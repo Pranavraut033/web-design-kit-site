@@ -1,6 +1,6 @@
 # Entry spec
 
-One interaction = one folder: `entries/<id>/entry.md` and `entries/<id>/demo.html`. The gold example is `entries/hold-to-confirm/`. Copy its structure. Check with `python3 tools/check_entries.py <id>...`.
+One interaction = one folder: `entries/<id>/entry.md` and `entries/<id>/demo.html`. The gold example is `entries/hold-to-confirm/`. Copy its structure. Check with `python3 tools/check_entries.py <id>...`. Then add the id to `tools/search-words.json` with the everyday words people would type for it, objects included, no brand names (the search forgives typos itself). Nothing warns about a missing id: the entry is then found only by the words on its card.
 
 ## entry.md
 
@@ -43,7 +43,8 @@ Body, with exactly these five `##` headings, a few lines each, plain words:
   `v += (-STIFFNESS * (x - target) - DAMPING * v) * dt; x += v * dt;`
   Stop when `|x - target| < 0.01` and `|v| < 0.01`.
 - **Reduced motion:** honour `@media (prefers-reduced-motion: reduce)` and, in script, `matchMedia('(prefers-reduced-motion: reduce)').matches`. Replace movement with an instant change or a fade of 150 ms or less. Progress that carries information (a fill, a bar) stays.
-- **Keyboard:** if the real control is focusable (button, toggle, slider, tabs), it works with the keyboard and shows a focus ring. Use real `<button>` elements or the right `role` and `aria-` state.
+- **Keyboard:** if the real control is focusable (button, toggle, slider, tabs), it works with the keyboard and shows a focus ring. Use real `<button>` elements or the right `role` and `aria-` state. Where Enter moves the focus or closes the control, ignore repeats (`e.key === 'Enter' && e.repeat`): a held key otherwise also presses whatever gets the focus next. Test by holding Enter, not only tapping it.
+- **Never trap the page's scroll.** On `wheel`, call `preventDefault()` only while the demo can still move in that direction; at either end let the page scroll on. No `overscroll-behavior: contain` on a vertical scroller unless that is the interaction shown. Test it in the gallery with the pointer over the card, both ways: a demo opened alone hides this fault.
 - **Light and dark** through the colour variables only. No hard-coded colours outside `:root`.
 - **`.hint` line** under the stage says how to try it, in a few words ("Press and hold", "Drag down past the top").
 - **First line of the file** is `<!-- ponytail: ... -->` naming what the demo simplifies compared with the real platform behaviour, or `<!-- ponytail: none -->`.
