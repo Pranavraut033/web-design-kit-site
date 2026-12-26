@@ -53,6 +53,13 @@ Source: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
 - Never give a long cache to a file whose name stays the same when it changes.
 - Cloudflare Pages advises against custom caching in most cases.
   https://developers.cloudflare.com/pages/configuration/serving-pages/
+- Right after a deploy the old page, or a mix of old and new, can still be served for about a minute.
+  Read it again before calling it a fault or a pass.
+- To prove a deploy, compare every live file with the built one (`curl` piped to `cmp`). That is faster
+  than opening every page again over the network. Headers, redirects, the 404 and the certificate
+  still need their own check.
+- A removed file can keep answering 200 from the host's cache. Ask for it with a throwaway query string
+  to see its real status.
 
 ## Page speed
 

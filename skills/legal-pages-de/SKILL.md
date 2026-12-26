@@ -64,6 +64,12 @@ wrote and turn their gap marks into `[NEEDS: …]`.
 
 - Note its date and the URL scanned. A local scan can miss tags that only load in production.
 - Check the repo for flows the scan could not see: form handlers, sign-up, payment, mail.
+- For mail, look up the MX record of the contact address's domain and confirm the provider with the owner. Do
+  not take it from an older page or address. A new contact address can mean a new recipient and
+  transfer: check that paragraph again in both languages.
+- Before a home address or private mailbox goes into a draft, tell the owner on which page it will be public.
+  § 5 DDG asks for the address on the imprint; Art. 13 GDPR says "identity and contact details". Do not copy
+  the street address into the privacy notice unasked: raise it as a reviewer question.
 - With no report, offer gdpr-audit if installed. If the owner declines, list flows from the source
   code and state at the top of the privacy drafts that no browser scan was used.
 - Take the hosting provider from the report if it names one, otherwise ask. Ask about server logs.

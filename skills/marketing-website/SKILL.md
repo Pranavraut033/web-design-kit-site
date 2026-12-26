@@ -40,7 +40,10 @@ said yes. This holds in every step, in fast mode, and when a fallback runs inste
 
 **Serving the page.** Several steps need the page over http, not as a file. Start a static
 server once the page exists, by the end of step 5: `python3 -m http.server 8765 --bind 127.0.0.1`
-in the folder that will be published, never a folder that also holds reports or drafts. On
+in the folder that will be published, never a folder that also holds reports or drafts. This
+server sends no cache rules, so after an edit a plain reload can still run the old script, stylesheet or
+framed page. Before you judge a fix, reload past the cache or put a version on those addresses
+(`site.js?v=2`), and check that the new file really loaded. On
 the owner's machine follow their own rule for local servers. Stop it when you finish, and
 remove anything you registered for it. If you are not allowed a server, say which checks
 that rules out.
@@ -106,6 +109,10 @@ Then set the direction. Read `references/award-craft.md` first.
 - **Plan the scroll story**: which element is carried from one screen into the next (the
   product visual growing, pinning, changing state as the copy advances). A page of separate
   blocks with nothing carried through is a template.
+  **Never put a pinned or scroll-driven scene between the visitor and what they came for.** If the page's job
+  is to browse, search or use something, that starts on the first screen and scrolling is plain scrolling.
+  Making the scene shorter or adding buttons does not cure it: people still feel forced through it.
+  There the signature moment reacts when the visitor acts on it.
 - Decide what the page will **not** do. Restraint elsewhere is what makes the moment land.
   Restraint is not emptiness: the page still needs enough real material to feel made.
 

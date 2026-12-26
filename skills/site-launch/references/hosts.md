@@ -41,6 +41,14 @@ Deploy methods that install or download a CLI, or connect a repository, are each
 - Deploy: drag and drop the build folder in the dashboard, or `npx wrangler pages deploy <folder>`
   after `npx wrangler login` and `npx wrangler pages project create`. A Direct Upload project cannot
   switch to Git later. https://developers.cloudflare.com/pages/get-started/direct-upload/
+  **Run by an agent, both commands can publish a Worker instead.** Wrangler (read in 4.177.0) detects
+  an agent and, while the Pages project does not exist yet, turns `pages project create` and the first
+  `pages deploy` into a Workers deploy, which can put the current folder online. So `project create`
+  is a deploy STOP too: let the owner create the project in the dashboard or run the command, or add
+  `--force` with their yes, which keeps it on Pages. Run wrangler from an empty folder with no
+  `wrangler.json`, `.jsonc` or `.toml` in any folder above it (it searches upwards), and give the full
+  path of the build folder, `--project-name` and `--branch`. A `workers.dev` address in the output
+  means a Worker went live: tell the owner at once.
   With Git integration, pushes deploy automatically.
   https://developers.cloudflare.com/pages/configuration/git-integration/
 - Headers: `_headers` file in the output folder; up to 100 rules; not applied to Pages Functions.
@@ -58,6 +66,10 @@ Deploy methods that install or download a CLI, or connect a repository, are each
   https://developers.cloudflare.com/ssl/edge-certificates/additional-options/always-use-https/
 - Rollback: dashboard, Deployments, "Rollback to this deployment". Production deployments only; old
   ones are deleted over time. https://developers.cloudflare.com/pages/configuration/rollbacks/
+- Old uploads stay public: each deployment keeps its own `<hash>.<project>.pages.dev` address, so a
+  new deploy does not take the old text offline. If a deploy removed personal data, a secret or a
+  tracker, list the deployments and offer to delete the old ones (STOP: it cannot be undone and
+  removes that way back). Then check that the old address no longer answers with the page.
 
 ## Netlify
 - Visitor data: the privacy statement says it does not apply to data processed as a processor "on

@@ -88,6 +88,11 @@ owner confirming every subdomain serves HTTPS. If the host cannot set headers, s
 Choose the deploy method with the owner (`references/hosts.md`) and show the command or clicks.
 Show the folder that will be uploaded and check it: no `.env` files, keys, source maps you do not
 want public, drafts or private notes. Also say whether the repository or site will be public.
+**Making a repository public is its own STOP**, apart from publishing the site: copies already taken
+cannot be called back. Search the current files and the whole history (`git log --all -p -m`) for keys,
+private addresses and emails, local paths, client and other project names. Notes written by an agent
+are a likely leak. Search for a word you know is there first, so that "nothing found" means something.
+An imprint with a home address belongs on the site: ask before it goes into the repository.
 After the yes, the owner signs in; then deploy to the host's own address first.
 Run the live checks (step 8) there before touching DNS.
 
@@ -108,6 +113,10 @@ registrar first, or the domain can become unreachable. This is its own STOP: it 
 protection until it is turned on again. Wait until `dig DS` returns nothing.
 
 Add the domain in the host first, then set DNS, using the values the host's dashboard shows.
+Do not look up a new name (`dig`, `curl`, browser) before its record exists: the "no such name" answer
+is cached too, often for up to an hour, and the correct record then looks broken from this network. Until
+then ask only the domain's own nameserver (`dig @<nameserver>`). If the normal lookup fails afterwards,
+try `dig @1.1.1.1` and `curl --resolve <host>:443:<ip>` before calling it a fault.
 Moving nameservers moves every record: compare the new zone with the export before and after.
 A CAA record can block the host's certificate; changing one is a STOP. DNS can take hours.
 
