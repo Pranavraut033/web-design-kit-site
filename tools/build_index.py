@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-"""Write index.html (headline, search, group tabs and every entry's demo live) from site/template.html
-and about.html (facts, how to read a sheet, the skill, questions) from site/about.html."""
+"""Write index.html (headline, search, group tabs and every entry's demo live) from site/template.html,
+about.html (facts, how to read a sheet, the skill, questions) from site/about.html, and how-it-was-built.html from site/how.html.
+
+The three pages are generated but committed. On a merge conflict resolve only the sources (site/, tools/, entries/), take either
+side of the pages and run this again. The ?v= numbers and the "updated" date come from file times, which git does not keep, so a
+build in another clone or worktree changes hundreds of lines with no change in content: judge a change by its sources."""
 import html
 import json
 import re

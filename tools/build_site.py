@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Write dist/: only the files that go online. Refuses to finish while something unfit to publish is in it.
-Run tools/build_index.py first. Legal pages are picked up from the repo root once they exist there."""
+Run tools/build_index.py first. Legal pages come from the repo root. imprint.html and impressum.html are git-ignored, so a new
+clone or worktree lacks them: copy them in from the main checkout, or this ends with NOT READY and exit code 1. dist/ is written
+even then, so chain the upload with && and never with a semicolon."""
 import re
 import shutil
 import sys
