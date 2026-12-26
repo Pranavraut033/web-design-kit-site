@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+// Use a page, record every frame, and lay the frames out as strips to read. A single screenshot misses motion.
+//   node record.mjs <url or file.html> <out folder> ['<steps as JSON>' | steps.json] [--size 1280x800] [--fps 10] [--touch] [--reduced]
+// Steps run in order:
+//   ["wait",ms] ["show","css"] ["move",x,y,ms] ["move","css",ms] ["by",dx,dy,ms] ["down"] ["up"] ["click",x,y] ["click","css"]
+//   ["press","Tab"] ["type","text"] ["scroll",dy,ms] ["note","label"]
+// x and y are pixels, or fractions of the window when between 0 and 1. "css" means the middle of that element; "show"
+// scrolls it to the middle first. With --touch, down, move and up are a finger. Writes strip-01.jpg ... with the time on
+// each frame, and prints when each step began. Movements of a pixel or two do not show in a strip: use a smaller --size. Needs Chrome and playwright (the project's own, or the copy gdpr-audit keeps).
+import { createRequire } from 'node:module';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const args = process.argv.slice(2);
+const flag = (name, fallback) => { const i = args.indexOf(name); return i < 0 ? fallback : args.splice(i, 2)[1]; };
+const on = (name) => { const i = args.indexOf(name); return i >= 0 && !!args.splice(i, 1); };
+const [width, height] = flag('--size', '1280x800').split('x').map(Number);
+const fps = Number(flag('--fps', '10'));
+const hasTouch = on('--touch'), reduced = on('--reduced');
+const [target, out, stepArg = '[["wait",3000]]'] = args;
+if (!target || !out || !width || !height || !fps) { console.error('usage: record.mjs <url or file> <out folder> [steps] [--size WxH] [--fps N] [--touch] [--reduced]'); process.exit(2); }
+const steps = JSON.parse(existsSync(stepArg) ? readFileSync(stepArg, 'utf8') : stepArg);
+
+let chromium;
+for (const base of [process.cwd(), join(homedir(), '.cache', 'gdpr-audit')])
+  try { chromium ??= createRequire(join(base, 'package.json'))('playwright').chromium; } catch { /* try the next place */ }
+if (!chromium) { console.error('playwright not found in this project or in ~/.cache/gdpr-audit. Ask before installing it.'); process.exit(3); }
+
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+try {
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  // The recording has no pointer of its own, so draw one: hollow when up, solid when held.
+  await context.addInitScript(() => addEventListener('DOMContentLoaded', () => {
+    const dot = document.createElement('div');
+    dot.style.cssText = 'position:fixed;left:-20px;top:-20px;width:14px;height:14px;margin:-7px;border-radius:50%;border:3px solid #f03;box-sizing:border-box;z-index:2147483647;pointer-events:none';
+    (document.querySelector('dialog[open]') || document.documentElement).append(dot);
+    const at = (e) => { dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px'; dot.style.background = e.buttons ? '#f03' : 'transparent'; };
+    for (const type of ['pointermove', 'pointerdown', 'pointerup']) addEventListener(type, at, true);
+  }));
+  const page = await context.newPage();
+  page.on('pageerror', (e) => console.log('page error:', e.message));
+  page.on('console', (m) => m.type() === 'error' && console.log('console error:', m.text()));
+  await page.goto(existsSync(target) ? pathToFileURL(resolve(target)).href : target, { waitUntil: 'load' });
+
+  const frames = [], notes = [];
+  const cdp = await context.newCDPSession(page);
+  cdp.on('Page.screencastFrame', (f) => {
+    cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
+    frames.push({ at: f.metadata.timestamp * 1000, data: f.data });
+  });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 70, maxWidth: 960, maxHeight: 960 });
+
+  const px = (v, size) => (v > 0 && v <= 1 ? v * size : v);
+  let x = width / 2, y = height / 2, held = false;
+  const touch = (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const place = async (a, b) => {
+    if (typeof a !== 'string') return [px(a, width), px(b, height)];
+    const box = await page.locator(a).first().boundingBox();
+    if (!box) throw new Error(`not on the page: ${a}`);
+    const at = [box.x + box.width / 2, box.y + box.height / 2];
+    if (at[0] < 0 || at[1] < 0 || at[0] > width || at[1] > height) throw new Error(`outside the window, add ["show", ...] first: ${a}`);
+    return at;
+  };
+  const glide = async (tx, ty, ms) => {
+    const [fx, fy, start] = [x, y, Date.now()];
+    for (let t = 0; t < 1;) {
+      t = ms ? Math.min(1, (Date.now() - start) / ms) : 1;
+      x = fx + (tx - fx) * t; y = fy + (ty - fy) * t;
+      if (!hasTouch) await page.mouse.move(x, y);
+      else if (held) await touch('touchMove');
+      if (t < 1) await page.waitForTimeout(8);
+    }
+  };
+  const begin = Date.now();
+  for (const [name, a, b, c] of steps) {
+    notes.push([Date.now(), name === 'note' ? a : [name, a, b].filter((v) => v !== undefined).join(' ')]);
+    if (name === 'wait') await page.waitForTimeout(a);
+    else if (name === 'show') await page.locator(a).first().evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    else if (name === 'move') await glide(...(await place(a, b)), (typeof a === 'string' ? b : c) ?? 300);
+    else if (name === 'by') await glide(x + a, y + b, c ?? 300);
+    else if (name === 'down') { held = true; await (hasTouch ? touch('touchStart') : page.mouse.down()); }
+    else if (name === 'up') { held = false; await (hasTouch ? touch('touchEnd') : page.mouse.up()); }
+    else if (name === 'click') {
+      [x, y] = await place(a, b);
+      await (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+    } else if (name === 'press') await page.keyboard.press(a);
+    else if (name === 'type') await page.keyboard.type(a, { delay: 40 });
+    else if (name === 'scroll') {
+      const parts = Math.max(1, Math.round((b ?? 400) / 16));
+      for (let i = 0; i < parts; i++) { await page.mouse.wheel(0, a / parts); await page.waitForTimeout(16); }
+    } else if (name !== 'note') throw new Error(`unknown step: ${name}`);
+  }
+  const end = Date.now();
+  await cdp.send('Page.stopScreencast');
+  if (!frames.length) throw new Error('no frames were recorded');
+
+  // Chrome sends a frame only when something changes, so each moment shows the last frame before it.
+  const shots = [];
+  for (let t = begin; t <= end; t += 1000 / fps) {
+    const frame = frames.findLast((f) => f.at <= t) ?? frames[0];
+    const note = notes.findLast(([at]) => at <= t)?.[1] ?? '';
+    shots.push({ data: frame.data, label: `${((t - begin) / 1000).toFixed(2)}s ${note}` });
+  }
+  mkdirSync(out, { recursive: true });
+  const cols = width > height ? 4 : 8, perSheet = cols * (width > height ? 4 : 2);
+  const sheet = await browser.newPage({ viewport: { width: 1920, height: 100 } });
+  for (let i = 0; i * perSheet < shots.length; i++) {
+    await sheet.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(${cols},1fr);gap:3px;background:#f0f}figure{margin:0;position:relative}img{width:100%;display:block}figcaption{position:absolute;left:0;top:0;font:15px monospace;background:#000;color:#ff0;padding:1px 5px}</style>`);
+    await sheet.evaluate((list) => {
+      for (const { data, label } of list) {
+        const figure = document.createElement('figure'), img = new Image(), caption = document.createElement('figcaption');
+        img.src = 'data:image/jpeg;base64,' + data; caption.textContent = label;
+        figure.append(img, caption); document.body.append(figure);
+      }
+      return Promise.all([...document.images].map((img) => img.decode()));
+    }, shots.slice(i * perSheet, (i + 1) * perSheet));
+    writeFileSync(join(out, `strip-${String(i + 1).padStart(2, '0')}.jpg`), await sheet.screenshot({ type: 'jpeg', quality: 80, fullPage: true }));
+  }
+  for (const [at, note] of notes) console.log(`${((at - begin) / 1000).toFixed(2)}s  ${note}`);
+  console.log(`${frames.length} frames recorded, ${Math.ceil(shots.length / perSheet)} strips in ${out}`);
+} finally { await browser.close(); }

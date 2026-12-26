@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly calendar</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="logic.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="where" aria-live="polite">
+    <h1 id="range"></h1>
+    <p><span id="status"></span> <button type="button" class="link" id="retry" hidden>Try again</button></p>
+  </div>
+  <div class="week-nav">
+    <button type="button" class="icon" id="prev" aria-label="Previous week"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+    <button type="button" id="today">Today</button>
+    <button type="button" class="icon" id="next" aria-label="Next week"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+  </div>
+  <button type="button" class="primary" id="new">New event</button>
+</header>
+
+<main>
+  <div class="cal" id="cal" tabindex="0" role="region" aria-label="Week view">
+    <div class="sheet">
+      <div class="heads" id="heads"><div class="corner"></div></div>
+      <div class="body" id="body"><div class="hours" id="hours" aria-hidden="true"></div></div>
+    </div>
+  </div>
+</main>
+
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <form id="form" novalidate>
+    <fieldset id="fields" role="none">
+      <h2 id="dialog-title"></h2>
+      <label class="wide">Title <input name="title" maxlength="100" autocomplete="off" aria-describedby="error"></label>
+      <label class="wide">Date <input name="date" type="date" max="9999-12-31" aria-describedby="error"></label>
+      <label>Starts <input name="start" type="time" aria-describedby="error"></label>
+      <label>Ends <input name="end" type="time" aria-describedby="error"></label>
+      <div class="notes wide">
+        <p class="error" id="error" role="alert"></p>
+        <p id="draft" hidden>Your unsaved changes are back. <button type="button" class="link" id="discard">Discard</button></p>
+      </div>
+      <div class="actions wide">
+        <button type="button" class="danger swap" id="delete" aria-busy="false"><span>Delete</span><span>Deleting…</span></button>
+        <button type="button" id="cancel">Cancel</button>
+        <button class="primary swap" id="save" aria-busy="false"><span>Save</span><span>Saving…</span></button>
+      </div>
+    </fieldset>
+  </form>
+</dialog>
+
+<div class="toasts" role="status">
+  <div class="toast" id="toast" hidden><span id="toast-text"></span><button type="button" id="toast-action"></button></div>
+</div>
+<noscript>This calendar needs JavaScript.</noscript>
+</body>
+</html>

@@ -1,0 +1,1298 @@
+[
+ {
+  "page": "tasks",
+  "pattern": "dead-press",
+  "verdict": "fault",
+  "evidence": "Held vs hover computed styles identical on Add, arrows, Edit, Delete, Save and card; no :active rule in styles.css."
+ },
+ {
+  "page": "tasks",
+  "pattern": "hard-hover",
+  "verdict": "fault",
+  "evidence": "Hover changes colours but transition-duration is 0s on every button; styles.css:57-62, 128, 136."
+ },
+ {
+  "page": "tasks",
+  "pattern": "sticky-hover",
+  "verdict": "fault",
+  "evidence": "390px touch: 1.5s after tapping the right arrow it still matches :hover with grey background; no hover media query."
+ },
+ {
+  "page": "tasks",
+  "pattern": "row-vanishes",
+  "verdict": "fault",
+  "evidence": "On delete, card gone in one frame and next cards at final position in that same frame; app.js:204."
+ },
+ {
+  "page": "tasks",
+  "pattern": "teleport",
+  "verdict": "fault",
+  "evidence": "Moved card goes from (36,155) to (348,639) in one frame with no travel; only an arrival ring at the destination."
+ },
+ {
+  "page": "tasks",
+  "pattern": "unmarked-arrival",
+  "verdict": "fine",
+  "evidence": "New card gets 0.9s 'arrive' ring, focus and is scrolled into view, also at 390px."
+ },
+ {
+  "page": "tasks",
+  "pattern": "second-click-hits-neighbour",
+  "verdict": "fault",
+  "evidence": "Two clicks 150ms apart on first card's right arrow moved both 'Book the van' and the next card, 'Order haze fluid'."
+ },
+ {
+  "page": "tasks",
+  "pattern": "button-resizes",
+  "verdict": "fault",
+  "evidence": "Edit dialog: 'Save changes' 138px becomes 'Saving\u2026' 103px; Cancel jumps 35px right (x 620.7 to 655.9)."
+ },
+ {
+  "page": "tasks",
+  "pattern": "message-shoves-layout",
+  "verdict": "fault",
+  "evidence": "Empty title error moves Notes and Save down 14px, dialog grows 28px, and it reverts on typing; app.js:142."
+ },
+ {
+  "page": "tasks",
+  "pattern": "loading-collapses",
+  "verdict": "fine",
+  "evidence": "Skeleton cards in all columns; desktop page 850px before and after, mobile grows 844 to 907, no blank or shrink."
+ },
+ {
+  "page": "tasks",
+  "pattern": "pop-overlay",
+  "verdict": "fault",
+  "evidence": "Dialog opens and closes in one frame: opacity 1, transition 0s, no animation; styles.css:150-160."
+ },
+ {
+  "page": "tasks",
+  "pattern": "rebuild-eats-input",
+  "verdict": "fine",
+  "evidence": "Card elements are kept and moved; all original nodes still connected after a move and save."
+ },
+ {
+  "page": "tasks",
+  "pattern": "focus-dropped",
+  "verdict": "fine",
+  "evidence": "Move keeps focus on arrow, add focuses new card, delete focuses next card, Escape returns to the Add button."
+ },
+ {
+  "page": "tasks",
+  "pattern": "scroll-lost",
+  "verdict": "fine",
+  "evidence": "After deletes scroll only clamps to the shorter page (mobile 14 to 0); neighbour focused and in place."
+ },
+ {
+  "page": "tasks",
+  "pattern": "typed-work-lost",
+  "verdict": "fault",
+  "evidence": "Typed title and notes, pressed Escape: closed without asking; reopened form was empty; app.js:121, 150."
+ },
+ {
+  "page": "tasks",
+  "pattern": "silent-reset",
+  "verdict": "does not apply",
+  "evidence": "No search, sort, filter or selection to lose; the only form is modal."
+ },
+ {
+  "page": "tasks",
+  "pattern": "message-out-of-sight",
+  "verdict": "fault",
+  "evidence": "Status sits in the page header: after adding one card at 390px, 'Added to To do' was at y -122, off screen."
+ },
+ {
+  "page": "tasks",
+  "pattern": "stale-message",
+  "verdict": "fault",
+  "evidence": "'Moved to In progress' still shown 9s later; say() has no timeout, app.js:14."
+ },
+ {
+  "page": "tasks",
+  "pattern": "no-way-back",
+  "verdict": "fault",
+  "evidence": "Delete is protected only by a confirm dialog ('removed for good'); no undo afterwards, app.js:199-209."
+ },
+ {
+  "page": "tasks",
+  "pattern": "false-cancel",
+  "verdict": "fault",
+  "evidence": "Cancel and first Escape are blocked while deleting, but pressing Escape twice closed the dialog and the card was still deleted."
+ },
+ {
+  "page": "tasks",
+  "pattern": "silent-wait",
+  "verdict": "fine",
+  "evidence": "Skeletons with disabled Add on load, 'Saving\u2026'/'Deleting\u2026' with locked fieldset, moves show at once with 'Saving\u2026'."
+ },
+ {
+  "page": "tasks",
+  "pattern": "late-answer-hijacks",
+  "verdict": "fault",
+  "evidence": "Save, Escape twice, open another card's Edit: the late response closed that new dialog; app.js:174-180."
+ },
+ {
+  "page": "tasks",
+  "pattern": "blind-drag",
+  "verdict": "fine",
+  "evidence": "Dragging over Waiting showed 4px corner marks on the column and source card at 0.4 opacity."
+ },
+ {
+  "page": "tasks",
+  "pattern": "page-scrolls-behind",
+  "verdict": "fault",
+  "evidence": "390px with Add dialog open: wheel scrolled page 0 to 63; desktop with extra cards 233 to 83."
+ },
+ {
+  "page": "inbox",
+  "pattern": "dead-press",
+  "verdict": "fault",
+  "evidence": "Held vs hover styles identical on filters, conversation rows, Close ticket and Send; no :active rule."
+ },
+ {
+  "page": "inbox",
+  "pattern": "hard-hover",
+  "verdict": "fault",
+  "evidence": "Hover backgrounds change with transition-duration 0s on all controls; style.css:39, 83, 98, 190."
+ },
+ {
+  "page": "inbox",
+  "pattern": "sticky-hover",
+  "verdict": "fault",
+  "evidence": "390px touch: 1.5s after tapping Close ticket it still matches :hover with the hover background."
+ },
+ {
+  "page": "inbox",
+  "pattern": "row-vanishes",
+  "verdict": "fault",
+  "evidence": "Closing a ticket removes its row and next row jumps y 188 to 99 in the same frame."
+ },
+ {
+  "page": "inbox",
+  "pattern": "teleport",
+  "verdict": "fault",
+  "evidence": "After sending a reply, the ticket row jumped from y 365 to 99 in one frame, no transform or highlight."
+ },
+ {
+  "page": "inbox",
+  "pattern": "unmarked-arrival",
+  "verdict": "fine",
+  "evidence": "Sent reply scrolls into view at thread end and a 'Reply sent to \u2026' toast appears; no highlight, though."
+ },
+ {
+  "page": "inbox",
+  "pattern": "second-click-hits-neighbour",
+  "verdict": "fault",
+  "evidence": "Close ticket becomes Reopen ticket under the pointer; second click 150ms later reopened it, logging both events."
+ },
+ {
+  "page": "inbox",
+  "pattern": "button-resizes",
+  "verdict": "fault",
+  "evidence": "Close ticket 110.6px to Reopen ticket 124px pushes assignee select 13px left; on mobile shrinks it 149 to 136. Send is fixed."
+ },
+ {
+  "page": "inbox",
+  "pattern": "message-shoves-layout",
+  "verdict": "fine",
+  "evidence": "Reply errors use reserved footer space: reply box and Send unmoved on desktop, at most 1px on mobile; toast is fixed."
+ },
+ {
+  "page": "inbox",
+  "pattern": "loading-collapses",
+  "verdict": "fine",
+  "evidence": "Panes keep size: page 850/844px and list area 751/737px before and after; only first load has a note."
+ },
+ {
+  "page": "inbox",
+  "pattern": "pop-overlay",
+  "verdict": "fault",
+  "evidence": "Status toast goes opacity 0 to 1 and back in one frame, transition 0s; style.css:193-206."
+ },
+ {
+  "page": "inbox",
+  "pattern": "rebuild-eats-input",
+  "verdict": "fault",
+  "evidence": "Row pressed while a save finished did not open on release; selected message text (314 chars) also dropped to 0; app.js:98, 129."
+ },
+ {
+  "page": "inbox",
+  "pattern": "focus-dropped",
+  "verdict": "fine",
+  "evidence": "Focus kept on toggle, Send, reply box, rows, and handled on mobile back. Minor miss: Try again after failed load drops to body."
+ },
+ {
+  "page": "inbox",
+  "pattern": "scroll-lost",
+  "verdict": "fine",
+  "evidence": "Mobile back kept list scroll 220 with row focused; desktop list 150 and messages 50 kept after a save."
+ },
+ {
+  "page": "inbox",
+  "pattern": "typed-work-lost",
+  "verdict": "fine",
+  "evidence": "Draft survives switching tickets and filters, is shown as 'Draft: \u2026' in the list, and stays after failed send."
+ },
+ {
+  "page": "inbox",
+  "pattern": "silent-reset",
+  "verdict": "fine",
+  "evidence": "Changing filter kept the open ticket and draft; opening tickets and saving keep the filter."
+ },
+ {
+  "page": "inbox",
+  "pattern": "message-out-of-sight",
+  "verdict": "fault",
+  "evidence": "Failed close: only message is a bottom-left toast (16,769) while the button is top right (1145,17)."
+ },
+ {
+  "page": "inbox",
+  "pattern": "stale-message",
+  "verdict": "fine",
+  "evidence": "Toast cleared after 6s; reply error clears on typing, app.js:63, 266-271."
+ },
+ {
+  "page": "inbox",
+  "pattern": "no-way-back",
+  "verdict": "fault",
+  "evidence": "Send reply (also Ctrl+Enter) goes to the customer for good with no undo or delay, app.js:180-205. Closing is reversible."
+ },
+ {
+  "page": "inbox",
+  "pattern": "false-cancel",
+  "verdict": "does not apply",
+  "evidence": "No dialog and no Cancel or Close control for a running request."
+ },
+ {
+  "page": "inbox",
+  "pattern": "silent-wait",
+  "verdict": "fine",
+  "evidence": "Loading note with disabled filters, 'Sending\u2026' with dimmed buttons; close and assign show their result immediately."
+ },
+ {
+  "page": "inbox",
+  "pattern": "late-answer-hijacks",
+  "verdict": "fine",
+  "evidence": "Sent, then switched ticket and typed: ticket, text and focus unchanged when response came; only toast and list updated."
+ },
+ {
+  "page": "inbox",
+  "pattern": "blind-drag",
+  "verdict": "does not apply",
+  "evidence": "No drag and drop anywhere in the code."
+ },
+ {
+  "page": "inbox",
+  "pattern": "page-scrolls-behind",
+  "verdict": "does not apply",
+  "evidence": "The page has no dialogs."
+ },
+ {
+  "page": "settings",
+  "pattern": "dead-press",
+  "verdict": "fine",
+  "evidence": "Buttons shift 1px down while held (styles.css:47), measured on Send invite, Resend, Remove; subtle, and nav links have none."
+ },
+ {
+  "page": "settings",
+  "pattern": "hard-hover",
+  "verdict": "fault",
+  "evidence": "Hover background and brightness change with transition-duration 0s on nav, primary and plain buttons; styles.css:39-52."
+ },
+ {
+  "page": "settings",
+  "pattern": "sticky-hover",
+  "verdict": "fault",
+  "evidence": "390px touch: 1.5s after tap, Save invoice details keeps brightness(.92) and Download keeps the grey hover background."
+ },
+ {
+  "page": "settings",
+  "pattern": "row-vanishes",
+  "verdict": "fault",
+  "evidence": "Removed member's row disappears and rows below move up 70px in the same frame, no fade."
+ },
+ {
+  "page": "settings",
+  "pattern": "teleport",
+  "verdict": "does not apply",
+  "evidence": "Nothing is sorted, reordered or moved between lists; role changes leave the row in place."
+ },
+ {
+  "page": "settings",
+  "pattern": "unmarked-arrival",
+  "verdict": "fault",
+  "evidence": "New invite row has no highlight; at 390px, after a second invite, it landed at y 1009-1137, below the 844px screen, no scroll."
+ },
+ {
+  "page": "settings",
+  "pattern": "second-click-hits-neighbour",
+  "verdict": "fault",
+  "evidence": "Save profile shrinks, so Discard slid under the pointer: second click 120ms later reverted the typed job title."
+ },
+ {
+  "page": "settings",
+  "pattern": "button-resizes",
+  "verdict": "fault",
+  "evidence": "Save profile 118px to Saving\u2026 94px pulls Discard 24px left; Change plan 124 to 115.5 moves Cancel."
+ },
+ {
+  "page": "settings",
+  "pattern": "message-shoves-layout",
+  "verdict": "fault",
+  "evidence": "Missing name error pushes Email and Save profile down 27px (y 736.6 to 763.6); app.js:99-111."
+ },
+ {
+  "page": "settings",
+  "pattern": "loading-collapses",
+  "verdict": "fault",
+  "evidence": "One text line stands in for the whole page: mobile main 24px to 721px, page height 844 to 1027 in one frame."
+ },
+ {
+  "page": "settings",
+  "pattern": "pop-overlay",
+  "verdict": "fault",
+  "evidence": "Plan dialog and toast both appear and go in one frame: opacity 1, transition 0s, no animation."
+ },
+ {
+  "page": "settings",
+  "pattern": "rebuild-eats-input",
+  "verdict": "fault",
+  "evidence": "Pressed Remove while a Resend finished; the list was rebuilt and the release opened no dialog; renderTeam innerHTML, app.js:223-240."
+ },
+ {
+  "page": "settings",
+  "pattern": "focus-dropped",
+  "verdict": "fault",
+  "evidence": "After removing a member focus jumps to the section h1 (620px above the screen on mobile); next Tab is 'See plan'."
+ },
+ {
+  "page": "settings",
+  "pattern": "scroll-lost",
+  "verdict": "fault",
+  "evidence": "Team scrolled to 265 (mobile 942), Billing, then browser Back: scroll 0; route() calls scrollTo(0,0), app.js:517."
+ },
+ {
+  "page": "settings",
+  "pattern": "typed-work-lost",
+  "verdict": "fault",
+  "evidence": "Replace card: typed number and expiry, Escape closed without asking, reopened empty; form.reset at app.js:171."
+ },
+ {
+  "page": "settings",
+  "pattern": "silent-reset",
+  "verdict": "fine",
+  "evidence": "Half-typed invite email and Admin role survived removing a member and switching sections; form resets only after a sent invite."
+ },
+ {
+  "page": "settings",
+  "pattern": "message-out-of-sight",
+  "verdict": "fine",
+  "evidence": "Notes sit by their buttons, toasts are fixed on screen. Weakest: notification 'Saved.' is on screen but 460-570px above the last row."
+ },
+ {
+  "page": "settings",
+  "pattern": "stale-message",
+  "verdict": "fault",
+  "evidence": "'Invite sent to gone@x.example.' still shown after that invite was cancelled; 'Saved.' still there after 9s."
+ },
+ {
+  "page": "settings",
+  "pattern": "no-way-back",
+  "verdict": "fault",
+  "evidence": "Remove member has only a confirm dialog, toast offers just Dismiss; Cancel invite happens at once. Account deletion is reversible."
+ },
+ {
+  "page": "settings",
+  "pattern": "false-cancel",
+  "verdict": "fault",
+  "evidence": "Cancel and Escape 150ms after Remove closed the dialog, yet both members were removed; app.js:178."
+ },
+ {
+  "page": "settings",
+  "pattern": "silent-wait",
+  "verdict": "fine",
+  "evidence": "Buttons show Saving\u2026/Sending\u2026 and dim, load shows text. Role select shows new value at once, toast after 0.7s."
+ },
+ {
+  "page": "settings",
+  "pattern": "late-answer-hijacks",
+  "verdict": "fault",
+  "evidence": "Escaped Adaeze's running removal, opened Ravi's dialog: the late response closed Ravi's dialog; app.js:186."
+ },
+ {
+  "page": "settings",
+  "pattern": "blind-drag",
+  "verdict": "does not apply",
+  "evidence": "No drag and drop; photo upload uses the file picker only."
+ },
+ {
+  "page": "settings",
+  "pattern": "page-scrolls-behind",
+  "verdict": "fault",
+  "evidence": "With Remove dialog open the wheel scrolled the page 0 to 200 on desktop and 834 to 534 at 390px."
+ },
+ {
+  "page": "files",
+  "pattern": "dead-press",
+  "verdict": "fault",
+  "evidence": "No :active rule; New folder, Upload, Rename and folder buttons have identical computed styles on hover and while held."
+ },
+ {
+  "page": "files",
+  "pattern": "hard-hover",
+  "verdict": "fault",
+  "evidence": "Border colour switches in one frame, transition 0s; the main Upload button's hover changes nothing (style.css:10,12)."
+ },
+ {
+  "page": "files",
+  "pattern": "sticky-hover",
+  "verdict": "fault",
+  "evidence": "After a tap at 390px, New folder and Rename keep the green hover border 500 ms later; hover is not gated by media query."
+ },
+ {
+  "page": "files",
+  "pattern": "row-vanishes",
+  "verdict": "fault",
+  "evidence": "Delete: 35 to 34 rows in one frame via replaceChildren (app.js:100), no animation; rows below snap up."
+ },
+ {
+  "page": "files",
+  "pattern": "teleport",
+  "verdict": "fault",
+  "evidence": "Renaming Archive to Zebra moved it from y=186 to y=292 in one frame, with zero animations."
+ },
+ {
+  "page": "files",
+  "pattern": "unmarked-arrival",
+  "verdict": "fault",
+  "evidence": "Uploaded zzz.txt landed at y=2102 in an 850px viewport with no scroll; a new folder row also gets no highlight."
+ },
+ {
+  "page": "files",
+  "pattern": "second-click-hits-neighbour",
+  "verdict": "fault",
+  "evidence": "Double-clicking folder Client work with 320 or 400 ms gap opened Invoice template.docx inside it; gaps up to 250 ms were safe."
+ },
+ {
+  "page": "files",
+  "pattern": "button-resizes",
+  "verdict": "does not apply",
+  "evidence": "No button changes its label; Delete stayed 70px wide and Save kept its text while waiting."
+ },
+ {
+  "page": "files",
+  "pattern": "message-shoves-layout",
+  "verdict": "fault",
+  "evidence": "Share dialog: the Saving note grew it from 460 to 488px and moved the email field up 14px. Name errors have reserved space."
+ },
+ {
+  "page": "files",
+  "pattern": "loading-collapses",
+  "verdict": "fault",
+  "evidence": "Opening a folder: page height 1608 to 362 (Loading\u2026) to 389px, on every navigation for 300 ms."
+ },
+ {
+  "page": "files",
+  "pattern": "pop-overlay",
+  "verdict": "fault",
+  "evidence": "Dialog is at opacity 1 on its first frame and gone in one frame, zero animations; status toast has no transition either."
+ },
+ {
+  "page": "files",
+  "pattern": "rebuild-eats-input",
+  "verdict": "fault",
+  "evidence": "Mouse held on Rename while an upload finished: click lost, no dialog. The same click without a rebuild worked."
+ },
+ {
+  "page": "files",
+  "pattern": "focus-dropped",
+  "verdict": "fault",
+  "evidence": "After deleting row f22 far down the list, focus jumped to New folder in the header (app.js:87)."
+ },
+ {
+  "page": "files",
+  "pattern": "scroll-lost",
+  "verdict": "fault",
+  "evidence": "Delete while scrolled: scrollY 900 to 0. Browser Back to the folder list: 500 to 0."
+ },
+ {
+  "page": "files",
+  "pattern": "typed-work-lost",
+  "verdict": "fault",
+  "evidence": "Typed a folder name, pressed Escape: closed without asking; reopening showed Untitled folder."
+ },
+ {
+  "page": "files",
+  "pattern": "silent-reset",
+  "verdict": "fine",
+  "evidence": "Half-typed share email survived a link access change. No search, sort or filter exists. Text typed during a pending Add is cleared, though."
+ },
+ {
+  "page": "files",
+  "pattern": "message-out-of-sight",
+  "verdict": "fine",
+  "evidence": "Status is fixed at the bottom of the viewport; name and share messages show inside the open dialog."
+ },
+ {
+  "page": "files",
+  "pattern": "stale-message",
+  "verdict": "fault",
+  "evidence": "'That person already has access.' still shown 5 s after typing another email; name error also stays after editing."
+ },
+ {
+  "page": "files",
+  "pattern": "no-way-back",
+  "verdict": "fault",
+  "evidence": "Delete has only a confirm dialog saying 'This cannot be undone'; no undo or bin (app.js:219-238)."
+ },
+ {
+  "page": "files",
+  "pattern": "false-cancel",
+  "verdict": "fault",
+  "evidence": "Share dialog: Escape during Saving\u2026 closed it, yet Photos still became Shared. Name and delete dialogs do cancel properly."
+ },
+ {
+  "page": "files",
+  "pattern": "silent-wait",
+  "verdict": "fault",
+  "evidence": "Create, Save and Delete only dim to 0.5 opacity for 450 ms, label unchanged. Uploads and sharing do show progress text."
+ },
+ {
+  "page": "files",
+  "pattern": "late-answer-hijacks",
+  "verdict": "fault",
+  "evidence": "Opened folder, uploaded, scrolled to 700; upload finishing refocused the breadcrumb and yanked scrollY to 0 (app.js:106)."
+ },
+ {
+  "page": "files",
+  "pattern": "blind-drag",
+  "verdict": "fault",
+  "evidence": "Screenshots before and during a synthetic file dragover are byte-identical, though dropping works (app.js:348)."
+ },
+ {
+  "page": "files",
+  "pattern": "page-scrolls-behind",
+  "verdict": "fault",
+  "evidence": "With New folder dialog open, wheel over the backdrop scrolled the page from 0 to 500."
+ },
+ {
+  "page": "shop",
+  "pattern": "dead-press",
+  "verdict": "fault",
+  "evidence": "No :active rule; Add to cart, main button, chips and light cards have identical styles hovered and held."
+ },
+ {
+  "page": "shop",
+  "pattern": "hard-hover",
+  "verdict": "fault",
+  "evidence": "Add to cart, main button and chips switch colour in one frame, transition 0s; only the card picture eases."
+ },
+ {
+  "page": "shop",
+  "pattern": "sticky-hover",
+  "verdict": "fault",
+  "evidence": "After a tap at 390px, Add to cart keeps its grey hover background and dark border 900 ms later."
+ },
+ {
+  "page": "shop",
+  "pattern": "row-vanishes",
+  "verdict": "fault",
+  "evidence": "Cart Remove: line gone and next line moved from y=326 to 179 in the same frame, zero animations."
+ },
+ {
+  "page": "shop",
+  "pattern": "teleport",
+  "verdict": "fault",
+  "evidence": "Changing sort replaced all card positions in one frame via innerHTML (updateShop), zero animations."
+ },
+ {
+  "page": "shop",
+  "pattern": "unmarked-arrival",
+  "verdict": "fine",
+  "evidence": "Adding shows a toast naming the plant and updates the sticky cart badge; an undone line gets visible focus and is scrolled into view."
+ },
+ {
+  "page": "shop",
+  "pattern": "second-click-hits-neighbour",
+  "verdict": "fault",
+  "evidence": "Double-click on Remove (120 ms) removed Swiss cheese plant and Snake plant; Undo restored only the second."
+ },
+ {
+  "page": "shop",
+  "pattern": "button-resizes",
+  "verdict": "fine",
+  "evidence": "Card button shrinks 104 to 92px on Adding\u2026 at 1280, but no neighbour moves; plant, order and mobile buttons keep their width."
+ },
+ {
+  "page": "shop",
+  "pattern": "message-shoves-layout",
+  "verdict": "fine",
+  "evidence": "Toast is fixed; the Clear filters button appears in reserved space: results stayed at y=706.7 desktop, 844.5 mobile."
+ },
+ {
+  "page": "shop",
+  "pattern": "loading-collapses",
+  "verdict": "fine",
+  "evidence": "First load only, with skeleton tiles; results moved 0.5px on desktop (CLS 0.005), 62px on mobile. Filtering never reloads."
+ },
+ {
+  "page": "shop",
+  "pattern": "pop-overlay",
+  "verdict": "fault",
+  "evidence": "Toast fades in over about 0.2 s but disappears in one frame, from opacity 1 to removed."
+ },
+ {
+  "page": "shop",
+  "pattern": "rebuild-eats-input",
+  "verdict": "fault",
+  "evidence": "Quantity change wiped selected text; Remove held while a pending add landed was ignored, the same press without rebuild worked."
+ },
+ {
+  "page": "shop",
+  "pattern": "focus-dropped",
+  "verdict": "fine",
+  "evidence": "By keyboard: Remove focuses Undo, Undo returns to the line's quantity, Place order keeps focus, then new heading is focused."
+ },
+ {
+  "page": "shop",
+  "pattern": "scroll-lost",
+  "verdict": "fine",
+  "evidence": "Back link and browser Back both restored scrollY 900 and the plant's focus; filtering and removing kept position."
+ },
+ {
+  "page": "shop",
+  "pattern": "typed-work-lost",
+  "verdict": "does not apply",
+  "evidence": "No text fields and no closable forms; only checkboxes and selects."
+ },
+ {
+  "page": "shop",
+  "pattern": "silent-reset",
+  "verdict": "fault",
+  "evidence": "Clear filters also reset sort from 'Price, low to high' to Featured; clicking the logo drops the sort too."
+ },
+ {
+  "page": "shop",
+  "pattern": "message-out-of-sight",
+  "verdict": "fine",
+  "evidence": "Toast is fixed at the bottom of the viewport and the cart badge sits in a sticky header; seen on both sizes."
+ },
+ {
+  "page": "shop",
+  "pattern": "stale-message",
+  "verdict": "fine",
+  "evidence": "Added toast clears after 7 s; Removed toast stays while Undo has focus (still there at 12 s), but Undo remains valid."
+ },
+ {
+  "page": "shop",
+  "pattern": "no-way-back",
+  "verdict": "fine",
+  "evidence": "Remove offers Undo, which restored the line and quantity, though at the end of the list."
+ },
+ {
+  "page": "shop",
+  "pattern": "false-cancel",
+  "verdict": "does not apply",
+  "evidence": "No dialogs and no Cancel or Close control anywhere."
+ },
+ {
+  "page": "shop",
+  "pattern": "silent-wait",
+  "verdict": "fine",
+  "evidence": "Adding\u2026, Placing order\u2026 and Loading plants\u2026 with skeletons are shown; cart controls are disabled while ordering."
+ },
+ {
+  "page": "shop",
+  "pattern": "late-answer-hijacks",
+  "verdict": "fault",
+  "evidence": "Placed order, moved on to the Aloe page; at about 1.1 s the page was switched to #/order."
+ },
+ {
+  "page": "shop",
+  "pattern": "blind-drag",
+  "verdict": "does not apply",
+  "evidence": "No drag and drop in the code."
+ },
+ {
+  "page": "shop",
+  "pattern": "page-scrolls-behind",
+  "verdict": "does not apply",
+  "evidence": "No dialogs or modal overlays."
+ },
+ {
+  "page": "invoices",
+  "pattern": "dead-press",
+  "verdict": "fault",
+  "evidence": "No :active rule; New invoice, Mark paid and Delete have identical computed styles at rest, on hover and held."
+ },
+ {
+  "page": "invoices",
+  "pattern": "hard-hover",
+  "verdict": "fault",
+  "evidence": "No :hover rule in the file; New invoice shows no change on hover apart from the cursor."
+ },
+ {
+  "page": "invoices",
+  "pattern": "sticky-hover",
+  "verdict": "does not apply",
+  "evidence": "There are no hover styles that could stick."
+ },
+ {
+  "page": "invoices",
+  "pattern": "row-vanishes",
+  "verdict": "fault",
+  "evidence": "Delete: 12 to 11 rows and next row's button moved from y=441 to 392 in one frame, zero animations."
+ },
+ {
+  "page": "invoices",
+  "pattern": "teleport",
+  "verdict": "does not apply",
+  "evidence": "Rows are always sorted by fixed invoice number, so no existing item changes order (index.html:222)."
+ },
+ {
+  "page": "invoices",
+  "pattern": "unmarked-arrival",
+  "verdict": "fault",
+  "evidence": "New invoice's row is on screen at the top but has no highlight or animation; only small grey text names it."
+ },
+ {
+  "page": "invoices",
+  "pattern": "second-click-hits-neighbour",
+  "verdict": "fault",
+  "evidence": "At 390px, double-click (150 ms) on a row's Delete level with the dialog's Delete invoice deleted INV-1008 unconfirmed. Alignment-dependent; desktop has no overlap."
+ },
+ {
+  "page": "invoices",
+  "pattern": "button-resizes",
+  "verdict": "fault",
+  "evidence": "Create invoice 123 to 96px pushes Cancel 28px; Delete invoice 122 to 95px pushes Cancel 27px; Mark paid 82 to 73px."
+ },
+ {
+  "page": "invoices",
+  "pattern": "message-shoves-layout",
+  "verdict": "fault",
+  "evidence": "Submitting an empty form grew the dialog from 424 to 462px and moved Due date and Save down 19px."
+ },
+ {
+  "page": "invoices",
+  "pattern": "loading-collapses",
+  "verdict": "fine",
+  "evidence": "Loading text appears only on first open (panel 104 to 675px, top stays at y=241); later actions keep the table."
+ },
+ {
+  "page": "invoices",
+  "pattern": "pop-overlay",
+  "verdict": "fault",
+  "evidence": "Dialogs have no transition in the CSS; the delete dialog closed in one frame at opacity 1, zero animations."
+ },
+ {
+  "page": "invoices",
+  "pattern": "rebuild-eats-input",
+  "verdict": "fault",
+  "evidence": "Mouse held on INV-1010 Delete while INV-1012's payment landed: click lost. The same click afterwards worked."
+ },
+ {
+  "page": "invoices",
+  "pattern": "focus-dropped",
+  "verdict": "fine",
+  "evidence": "After delete, focus goes to the next row; after pay, same row's Delete; after create, New invoice. Body only during the wait."
+ },
+ {
+  "page": "invoices",
+  "pattern": "scroll-lost",
+  "verdict": "fine",
+  "evidence": "Mobile delete kept scrollY at 1854 with focus on a neighbouring row; filtering did not move the page."
+ },
+ {
+  "page": "invoices",
+  "pattern": "typed-work-lost",
+  "verdict": "fault",
+  "evidence": "Typed client and amount, pressed Escape: closed without asking; reopened form was empty (form.reset, index.html:291)."
+ },
+ {
+  "page": "invoices",
+  "pattern": "silent-reset",
+  "verdict": "fault",
+  "evidence": "Creating a non-matching invoice cleared search 'harbor' and the Paid filter without saying so (index.html:335)."
+ },
+ {
+  "page": "invoices",
+  "pattern": "message-out-of-sight",
+  "verdict": "fault",
+  "evidence": "At 390px, after paying or deleting a low row, the message sat at y=-1536, far above the screen."
+ },
+ {
+  "page": "invoices",
+  "pattern": "stale-message",
+  "verdict": "fault",
+  "evidence": "'INV-1010 deleted.' still shown 9 s later, no code clears it; form errors stay after the fields are fixed."
+ },
+ {
+  "page": "invoices",
+  "pattern": "no-way-back",
+  "verdict": "fault",
+  "evidence": "Delete has only a confirm saying 'This cannot be undone'; Mark paid has no confirm, undo or way to unmark."
+ },
+ {
+  "page": "invoices",
+  "pattern": "false-cancel",
+  "verdict": "fine",
+  "evidence": "Escape pressed two or three times during Creating\u2026 and Deleting\u2026 was ignored, and Cancel is disabled until the request ends."
+ },
+ {
+  "page": "invoices",
+  "pattern": "silent-wait",
+  "verdict": "fine",
+  "evidence": "Shows Loading invoices\u2026, Saving\u2026, Creating\u2026 and Deleting\u2026; New invoice is disabled until loaded."
+ },
+ {
+  "page": "invoices",
+  "pattern": "late-answer-hijacks",
+  "verdict": "fault",
+  "evidence": "At 390px, Mark paid then scroll to 1200: when the answer came at 0.7 s, focus pulled the page back to 109."
+ },
+ {
+  "page": "invoices",
+  "pattern": "blind-drag",
+  "verdict": "does not apply",
+  "evidence": "No drag and drop in the code."
+ },
+ {
+  "page": "invoices",
+  "pattern": "page-scrolls-behind",
+  "verdict": "fault",
+  "evidence": "At 390px with New invoice open, wheel over the backdrop scrolled the page to 600."
+ },
+ {
+  "page": "habits",
+  "pattern": "dead-press",
+  "verdict": "fault",
+  "evidence": "Add and every Remove look identical held vs hovered (5 of 9 buttons); only .check scales, styles.css:114"
+ },
+ {
+  "page": "habits",
+  "pattern": "hard-hover",
+  "verdict": "fault",
+  "evidence": "Add has no hover change at all; Remove colour switches in one frame, no transition, styles.css:135"
+ },
+ {
+  "page": "habits",
+  "pattern": "sticky-hover",
+  "verdict": "fault",
+  "evidence": "390px touch: after tapping Remove and dismissing the confirm, it is still red a second later; no hover media guard"
+ },
+ {
+  "page": "habits",
+  "pattern": "row-vanishes",
+  "verdict": "fault",
+  "evidence": "Frame log: 4 rows to 3 and next row jumps 98px up in the same frame"
+ },
+ {
+  "page": "habits",
+  "pattern": "teleport",
+  "verdict": "does not apply",
+  "evidence": "No sorting, reordering or moving between lists; toggled habits keep their place"
+ },
+ {
+  "page": "habits",
+  "pattern": "unmarked-arrival",
+  "verdict": "fault",
+  "evidence": "New row styled like the others, no animation; on phone the 4th added row bottom is 940 in 844 viewport, no scroll"
+ },
+ {
+  "page": "habits",
+  "pattern": "second-click-hits-neighbour",
+  "verdict": "fine",
+  "evidence": "Next row's Remove slides under pointer, but a blocking confirm naming the habit comes before any removal"
+ },
+ {
+  "page": "habits",
+  "pattern": "button-resizes",
+  "verdict": "does not apply",
+  "evidence": "No button label changes; Add, check and Remove keep the same text"
+ },
+ {
+  "page": "habits",
+  "pattern": "message-shoves-layout",
+  "verdict": "fault",
+  "evidence": "Duplicate-name error moves list top from 161 to 189 in one frame, and back to 161 when cleared"
+ },
+ {
+  "page": "habits",
+  "pattern": "loading-collapses",
+  "verdict": "does not apply",
+  "evidence": "Data renders synchronously; no loading state replaces content"
+ },
+ {
+  "page": "habits",
+  "pattern": "pop-overlay",
+  "verdict": "does not apply",
+  "evidence": "Only the browser's native confirm; no page-made dialog, menu or toast"
+ },
+ {
+  "page": "habits",
+  "pattern": "rebuild-eats-input",
+  "verdict": "fault",
+  "evidence": "app.js:169 innerHTML rebuild: toggling row 1 replaced row 3's node and wiped the text selected in it"
+ },
+ {
+  "page": "habits",
+  "pattern": "focus-dropped",
+  "verdict": "fault",
+  "evidence": "Removing a habit by keyboard leaves document.activeElement on BODY; only toggle restores focus"
+ },
+ {
+  "page": "habits",
+  "pattern": "scroll-lost",
+  "verdict": "fine",
+  "evidence": "Phone, 14 habits: scrollY stayed 400 through remove and toggle"
+ },
+ {
+  "page": "habits",
+  "pattern": "typed-work-lost",
+  "verdict": "does not apply",
+  "evidence": "The add form is always open; no Cancel, Escape or outside-click close exists"
+ },
+ {
+  "page": "habits",
+  "pattern": "silent-reset",
+  "verdict": "fine",
+  "evidence": "Half-typed name in the add field survived toggling a habit; no search, sort or filter exists"
+ },
+ {
+  "page": "habits",
+  "pattern": "message-out-of-sight",
+  "verdict": "fault",
+  "evidence": "Save status sits below the list: phone top 857 of 844 after three adds, 1049 with 14 habits"
+ },
+ {
+  "page": "habits",
+  "pattern": "stale-message",
+  "verdict": "fault",
+  "evidence": "\"Stretch is already on your list\" stayed after typing another name, and after Stretch itself was removed"
+ },
+ {
+  "page": "habits",
+  "pattern": "no-way-back",
+  "verdict": "fault",
+  "evidence": "Remove deletes habit and history with only confirm(); no undo, app.js:99-105"
+ },
+ {
+  "page": "habits",
+  "pattern": "false-cancel",
+  "verdict": "does not apply",
+  "evidence": "No cancellable dialog is open while a save runs"
+ },
+ {
+  "page": "habits",
+  "pattern": "silent-wait",
+  "verdict": "fine",
+  "evidence": "\"Saving...\" shows straight away, then \"All changes saved\" about 350ms later; UI updates at once"
+ },
+ {
+  "page": "habits",
+  "pattern": "late-answer-hijacks",
+  "verdict": "does not apply",
+  "evidence": "The delayed save callback only sets the status text, app.js:78-81"
+ },
+ {
+  "page": "habits",
+  "pattern": "blind-drag",
+  "verdict": "does not apply",
+  "evidence": "No drag and drop in the code"
+ },
+ {
+  "page": "habits",
+  "pattern": "page-scrolls-behind",
+  "verdict": "does not apply",
+  "evidence": "Only native confirm(), which blocks the page"
+ },
+ {
+  "page": "music",
+  "pattern": "dead-press",
+  "verdict": "fault",
+  "evidence": "All six button types tested look identical held vs hovered; no :active rule in styles.css"
+ },
+ {
+  "page": "music",
+  "pattern": "hard-hover",
+  "verdict": "fault",
+  "evidence": "Hover borders and underline switch in one frame, no transitions; main green Play button shows no hover change"
+ },
+ {
+  "page": "music",
+  "pattern": "sticky-hover",
+  "verdict": "fault",
+  "evidence": "Phone touch: Next keeps its hover border 800ms after tap; styles.css:33 has no hover media guard"
+ },
+ {
+  "page": "music",
+  "pattern": "row-vanishes",
+  "verdict": "fault",
+  "evidence": "Queue Remove: row gone and rows below snapped up in the same frame; playlist Remove uses the same instant rebuild"
+ },
+ {
+  "page": "music",
+  "pattern": "teleport",
+  "verdict": "does not apply",
+  "evidence": "No sorting, reordering or moving songs between lists; adding copies a song"
+ },
+ {
+  "page": "music",
+  "pattern": "unmarked-arrival",
+  "verdict": "fault",
+  "evidence": "Queued song has no highlight or animation; on phone the queue is at 1384 in 844 viewport, no scroll"
+ },
+ {
+  "page": "music",
+  "pattern": "second-click-hits-neighbour",
+  "verdict": "fault",
+  "evidence": "Double-click on Remove deleted two songs, both in the queue and in a playlist"
+ },
+ {
+  "page": "music",
+  "pattern": "button-resizes",
+  "verdict": "fault",
+  "evidence": "Like to Unlike grows 44 to 58px, moving the duration 14px left; Shuffle and Repeat also shift the player buttons"
+ },
+ {
+  "page": "music",
+  "pattern": "message-shoves-layout",
+  "verdict": "fine",
+  "evidence": "Status line has reserved min-height; list top stayed at 165 when \"Saving playlist...\" appeared"
+ },
+ {
+  "page": "music",
+  "pattern": "loading-collapses",
+  "verdict": "fault",
+  "evidence": "Loading page is blank, then jumps: new-playlist form 172 to 243; phone page height 844 to 1948"
+ },
+ {
+  "page": "music",
+  "pattern": "pop-overlay",
+  "verdict": "does not apply",
+  "evidence": "Only native confirm and native selects; no page-made dialog, menu or toast"
+ },
+ {
+  "page": "music",
+  "pattern": "rebuild-eats-input",
+  "verdict": "fault",
+  "evidence": "Held mouse on Queue while the song auto-advanced; render() replaced the row and the click was lost, queue stayed empty"
+ },
+ {
+  "page": "music",
+  "pattern": "focus-dropped",
+  "verdict": "fault",
+  "evidence": "After Like, playlist Remove, Add to playlist and Delete playlist, activeElement is BODY"
+ },
+ {
+  "page": "music",
+  "pattern": "scroll-lost",
+  "verdict": "fault",
+  "evidence": "Desktop: All songs scrolled to 100, open Liked, return: scrollTop is 0"
+ },
+ {
+  "page": "music",
+  "pattern": "typed-work-lost",
+  "verdict": "does not apply",
+  "evidence": "No closable form; the new-playlist field is always present"
+ },
+ {
+  "page": "music",
+  "pattern": "silent-reset",
+  "verdict": "fine",
+  "evidence": "Search \"mira\" and half-typed playlist name both survived view switches and a Like"
+ },
+ {
+  "page": "music",
+  "pattern": "message-out-of-sight",
+  "verdict": "fault",
+  "evidence": "Queue on phone: status empty, queue 540px below the screen; adding a duplicate to a playlist gives no message"
+ },
+ {
+  "page": "music",
+  "pattern": "stale-message",
+  "verdict": "fine",
+  "evidence": "Saving and Deleting notes were cleared when finished; no-match text is recomputed on every render"
+ },
+ {
+  "page": "music",
+  "pattern": "no-way-back",
+  "verdict": "fault",
+  "evidence": "Clear queue and playlist Remove act at once without undo; Delete playlist has only confirm(), app.js:330,399"
+ },
+ {
+  "page": "music",
+  "pattern": "false-cancel",
+  "verdict": "does not apply",
+  "evidence": "No Cancel or Close exists while a request runs; confirm comes before the request"
+ },
+ {
+  "page": "music",
+  "pattern": "silent-wait",
+  "verdict": "fault",
+  "evidence": "During the 600ms load Play looks enabled (opacity 1, not disabled) but clicking does nothing, then or later"
+ },
+ {
+  "page": "music",
+  "pattern": "late-answer-hijacks",
+  "verdict": "fault",
+  "evidence": "Added playlist, clicked Liked songs; about 400ms later the view was switched to the new playlist, app.js:323"
+ },
+ {
+  "page": "music",
+  "pattern": "blind-drag",
+  "verdict": "does not apply",
+  "evidence": "No drag and drop of items; only the seek slider"
+ },
+ {
+  "page": "music",
+  "pattern": "page-scrolls-behind",
+  "verdict": "does not apply",
+  "evidence": "No page-made dialog; only native confirm()"
+ },
+ {
+  "page": "booking",
+  "pattern": "dead-press",
+  "verdict": "fault",
+  "evidence": "Confirm button, service and stylist cards look identical while held; zero :active rules"
+ },
+ {
+  "page": "booking",
+  "pattern": "hard-hover",
+  "verdict": "fault",
+  "evidence": "Zero :hover rules; Confirm booking and all cards show no hover response"
+ },
+ {
+  "page": "booking",
+  "pattern": "sticky-hover",
+  "verdict": "does not apply",
+  "evidence": "There are no hover styles to stick"
+ },
+ {
+  "page": "booking",
+  "pattern": "row-vanishes",
+  "verdict": "does not apply",
+  "evidence": "No row or card can be removed by the person"
+ },
+ {
+  "page": "booking",
+  "pattern": "teleport",
+  "verdict": "does not apply",
+  "evidence": "Nothing is sorted, reordered or moved between lists"
+ },
+ {
+  "page": "booking",
+  "pattern": "unmarked-arrival",
+  "verdict": "does not apply",
+  "evidence": "The person never adds an item to a list; time slots are loaded choices"
+ },
+ {
+  "page": "booking",
+  "pattern": "second-click-hits-neighbour",
+  "verdict": "fault",
+  "evidence": "Second click on \"Book another visit\" picked stylist Theo (phone: Full colour); second click on a date at page bottom also picked Theo"
+ },
+ {
+  "page": "booking",
+  "pattern": "button-resizes",
+  "verdict": "fine",
+  "evidence": "Confirm booking to Booking\u2026 stayed 262px wide; button is full width"
+ },
+ {
+  "page": "booking",
+  "pattern": "message-shoves-layout",
+  "verdict": "fault",
+  "evidence": "\"Enter your name.\" pushes the Phone field down 26px (1333 to 1359) and back up when fixed"
+ },
+ {
+  "page": "booking",
+  "pattern": "loading-collapses",
+  "verdict": "fault",
+  "evidence": "Changing date: Time box 321 to 102px, page 1430 to 1210, springs back after 500ms"
+ },
+ {
+  "page": "booking",
+  "pattern": "pop-overlay",
+  "verdict": "does not apply",
+  "evidence": "No dialogs, menus or toasts; the confirmation is a page section"
+ },
+ {
+  "page": "booking",
+  "pattern": "rebuild-eats-input",
+  "verdict": "fine",
+  "evidence": "Radios are updated in place; date and time nodes stayed connected after further picks, lines 156-178"
+ },
+ {
+  "page": "booking",
+  "pattern": "focus-dropped",
+  "verdict": "fine",
+  "evidence": "Focus goes to the error field, done heading or first service; Enter-submit sits on BODY only during the 900ms save"
+ },
+ {
+  "page": "booking",
+  "pattern": "scroll-lost",
+  "verdict": "fine",
+  "evidence": "Scroll ends where it was after changing date (1132 on phone); bottom-of-page dip returns to 580, counted under loading-collapses"
+ },
+ {
+  "page": "booking",
+  "pattern": "typed-work-lost",
+  "verdict": "does not apply",
+  "evidence": "No Cancel, Escape or close on the form; fields clear only after a finished booking"
+ },
+ {
+  "page": "booking",
+  "pattern": "silent-reset",
+  "verdict": "fault",
+  "evidence": "Switching service to Full colour changed Theo to Any available and cleared the 17:00 time, with no notice"
+ },
+ {
+  "page": "booking",
+  "pattern": "message-out-of-sight",
+  "verdict": "fault",
+  "evidence": "Phone: empty submit jumps to top while \"Choose a service first.\" sits at 2159 in 844 viewport"
+ },
+ {
+  "page": "booking",
+  "pattern": "stale-message",
+  "verdict": "fine",
+  "evidence": "Form error clears on any choice (line 228); name error cleared as soon as the name was valid"
+ },
+ {
+  "page": "booking",
+  "pattern": "no-way-back",
+  "verdict": "fault",
+  "evidence": "Booking commits on one click; the receipt offers only \"Book another visit\", no cancel, change or undo"
+ },
+ {
+  "page": "booking",
+  "pattern": "false-cancel",
+  "verdict": "does not apply",
+  "evidence": "No Cancel or Close exists while the booking request runs"
+ },
+ {
+  "page": "booking",
+  "pattern": "silent-wait",
+  "verdict": "fine",
+  "evidence": "Spinner with \"Checking the diary\u2026\" for times; \"Booking\u2026\", dimmed button and disabled fields while saving"
+ },
+ {
+  "page": "booking",
+  "pattern": "late-answer-hijacks",
+  "verdict": "fine",
+  "evidence": "Two quick date changes rendered only the latest result; request id guard at line 189"
+ },
+ {
+  "page": "booking",
+  "pattern": "blind-drag",
+  "verdict": "does not apply",
+  "evidence": "No drag and drop in the code"
+ },
+ {
+  "page": "booking",
+  "pattern": "page-scrolls-behind",
+  "verdict": "does not apply",
+  "evidence": "No dialog exists"
+ }
+]

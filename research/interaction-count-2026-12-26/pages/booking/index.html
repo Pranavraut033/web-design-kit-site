@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a visit | Marlow &amp; Pine Hair</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#eef2ef;--card:#fff;--ink:#14241f;--muted:#53665f;--line:#c9d5cf;--accent:#0f6b55;--tint:#e0f0ea;--err:#a3241b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+header,main{max-width:1040px;margin:0 auto;padding:20px 16px}
+h1{margin:0;font-size:2rem;line-height:1.2;letter-spacing:-.02em}
+h2{font-size:1.15rem;margin:0 0 12px}
+header p{margin:4px 0 0;color:var(--muted)}
+form{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){form{grid-template-columns:minmax(0,1fr) 300px;align-items:start}aside{position:sticky;top:16px;grid-column:2;grid-row:1/span 5}}
+fieldset,aside,#done{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0;min-width:0}
+legend{float:left;width:100%;font-weight:700;font-size:1.15rem;margin-bottom:12px;padding:0}
+legend+*{clear:both}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.grid.small{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+.opt{position:relative;display:block}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:block;height:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;pointer-events:none}
+.small .opt span{text-align:center;padding:9px 4px}
+.opt small{display:block;color:var(--muted)}
+.opt input:checked+span{border-color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 2px var(--accent)}
+.opt input:focus-visible+span,button:focus-visible,.field input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt input:disabled{cursor:not-allowed}
+.opt input:disabled+span{opacity:.6;background:var(--bg);border-style:dashed}
+h3{font-size:.9rem;color:var(--muted);margin:12px 0 6px}
+.muted{color:var(--muted);margin:0}
+.field{display:block;margin-bottom:12px;font-weight:600}
+.field input{display:block;width:100%;margin-top:4px;padding:10px 12px;font:inherit;font-weight:400;border:1px solid #7d918a;border-radius:8px}
+.field input[aria-invalid=true]{border-color:var(--err);border-width:2px}
+.err{color:var(--err);font-weight:600;margin:4px 0 0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px}
+dt{color:var(--muted)}
+dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+button{width:100%;min-height:48px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button[aria-disabled=true]{opacity:.65;cursor:wait}
+#done{max-width:520px;margin:0 auto}
+.spin{display:inline-block;width:1em;height:1em;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes s{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Marlow &amp; Pine Hair</h1>
+  <p>14 Orchard Lane. Tuesday to Saturday. Book your visit below.</p>
+</header>
+<main>
+<noscript><p>Please turn on JavaScript to book online.</p></noscript>
+<form id="form" novalidate>
+  <fieldset><legend>1. Service</legend><div class="grid" id="services"></div></fieldset>
+  <fieldset><legend>2. Stylist</legend><div class="grid" id="stylists"></div></fieldset>
+  <fieldset><legend>3. Date</legend><div class="grid small" id="dates"></div></fieldset>
+  <fieldset><legend>4. Time</legend><div id="status" class="muted" role="status"></div><div id="times"></div></fieldset>
+  <fieldset><legend>5. Your details</legend><div>
+    <label class="field">Name<input id="name" autocomplete="name" aria-describedby="nameErr"></label>
+    <p class="err" id="nameErr"></p>
+    <label class="field">Phone<input id="phone" type="tel" autocomplete="tel" aria-describedby="phoneErr"></label>
+    <p class="err" id="phoneErr"></p>
+  </div></fieldset>
+  <aside aria-labelledby="sumTitle">
+    <h2 id="sumTitle">Your booking</h2>
+    <dl id="summary"></dl>
+    <button id="submit">Confirm booking</button>
+    <p class="err" id="formErr" role="alert"></p>
+  </aside>
+</form>
+<section id="done" hidden>
+  <h2 id="doneTitle" tabindex="-1">You're booked in</h2>
+  <dl id="receipt"></dl>
+  <button type="button" id="again">Book another visit</button>
+</section>
+</main>
+<script>
+/* logic */
+const OPEN = 9 * 60, CLOSE = 18 * 60, STEP = 30;
+const SERVICES = [
+  {id:'cut', name:'Cut and finish', mins:45, price:42},
+  {id:'short', name:'Short cut', mins:30, price:28},
+  {id:'blow', name:'Wash and blow-dry', mins:45, price:32},
+  {id:'colour', name:'Full colour', mins:120, price:95},
+  {id:'lights', name:'Highlights', mins:150, price:120},
+  {id:'treat', name:'Repair treatment', mins:30, price:25}
+];
+// off: weekdays not worked (0 = Sunday). The salon is shut Sunday and Monday.
+const STYLISTS = [
+  {id:'ines', name:'Ines Calder', off:[3], does:['cut','blow','colour','lights','treat']},
+  {id:'theo', name:'Theo Brandt', off:[2], does:['cut','short','blow','treat']},
+  {id:'priya', name:'Priya Nand', off:[6], does:['cut','short','colour','lights','treat']}
+];
+const bookings = []; // {stylist, date, start, end}
+
+const dateKey = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const clock = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const works = (s, date) => ![0, 1, ...s.off].includes(parseKey(date).getDay());
+
+function isFree(stylist, date, start, mins, now, list = bookings) {
+  const today = dateKey(now);
+  if (date < today || (date === today && start <= now.getHours() * 60 + now.getMinutes())) return false;
+  return works(stylist, date) && start >= OPEN && start + mins <= CLOSE &&
+    !list.some(b => b.stylist === stylist.id && b.date === date && start < b.end && start + mins > b.start);
+}
+// Map of start time -> the stylist who would take it. who = stylist id or 'any'.
+function slots(service, who, date, now, list = bookings) {
+  const out = new Map();
+  const team = STYLISTS.filter(s => s.does.includes(service.id) && (who === 'any' || s.id === who));
+  for (let t = OPEN; t < CLOSE; t += STEP) {
+    const s = team.find(x => isFree(x, date, t, service.mins, now, list));
+    if (s) out.set(t, s);
+  }
+  return out;
+}
+/* end logic */
+
+const $ = id => document.getElementById(id);
+const form = $('form');
+const state = {service:null, stylist:'any', date:null, time:null};
+const days = Array.from({length:14}, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return dateKey(d); });
+const fmtDate = (k, opts = {weekday:'long', day:'numeric', month:'long'}) => parseKey(k).toLocaleDateString('en-GB', opts);
+let request = 0, loading = false, saving = false, offered = new Map();
+
+// Made-up existing bookings so some times are already taken.
+days.forEach((date, d) => STYLISTS.forEach((s, i) => {
+  [[10 * 60 + (i * 90) % 180, 60], [14 * 60 + ((d + i) % 4) * 30, 90]].forEach(([start, len]) =>
+    bookings.push({stylist:s.id, date, start, end:start + len}));
+}));
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text != null) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function option(group, value, title, sub) {
+  const label = el('label', null, 'opt'), input = el('input'), span = el('span', title);
+  input.type = 'radio'; input.name = group; input.value = value;
+  if (sub) span.append(el('small', sub));
+  label.append(input, span);
+  return label;
+}
+
+SERVICES.forEach(s => $('services').append(option('service', s.id, s.name, `${s.mins} min · £${s.price}`)));
+[{id:'any', name:'Any available'}, ...STYLISTS].forEach(s => $('stylists').append(option('stylist', s.id, s.name, ' ')));
+days.forEach(k => $('dates').append(option('date', k, fmtDate(k, {weekday:'short'}), fmtDate(k, {day:'numeric', month:'short'}))));
+
+const service = () => SERVICES.find(s => s.id === state.service);
+
+// Updates the radios in place so keyboard focus is never lost.
+function sync() {
+  const svc = service();
+  form.elements.stylist.forEach(input => {
+    const s = STYLISTS.find(x => x.id === input.value);
+    const no = !!(s && svc && !s.does.includes(svc.id));
+    input.disabled = no;
+    if (no && state.stylist === s.id) state.stylist = 'any';
+    input.nextSibling.querySelector('small').textContent = !s ? 'First free stylist' :
+      no ? "Doesn't offer this service" : 'Off ' + ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][s.off[0]] + ', Sun, Mon';
+  });
+  form.elements.stylist.value = state.stylist;
+  const now = new Date();
+  form.elements.date.forEach(input => {
+    const k = input.value;
+    const shut = [0, 1].includes(parseKey(k).getDay());
+    // Before a service is picked, only closed days are disabled.
+    const none = !shut && svc && !slots(svc, state.stylist, k, now).size;
+    input.disabled = shut || !!none;
+    input.nextSibling.querySelector('small').textContent = shut ? 'Closed' : none ? 'Full' : fmtDate(k, {day:'numeric', month:'short'});
+    if (input.disabled && state.date === k) { input.checked = false; state.date = null; }
+  });
+}
+
+function loadTimes() {
+  const id = ++request, svc = service();
+  $('times').replaceChildren();
+  offered = new Map();
+  loading = !!(svc && state.date);
+  if (!loading) { state.time = null; $('status').textContent = 'Choose a service and a date to see times.'; return render(); }
+  $('status').replaceChildren(el('span', null, 'spin'), 'Checking the diary…');
+  render();
+  setTimeout(() => {
+    if (id !== request) return; // a newer choice replaced this one
+    loading = false;
+    offered = slots(svc, state.stylist, state.date, new Date());
+    if (!offered.has(state.time)) state.time = null;
+    $('status').textContent = offered.size ? `${offered.size} times available.` : 'No times left. Try another day or stylist.';
+    [['Morning', t => t < 720], ['Afternoon', t => t >= 720]].forEach(([title, test]) => {
+      const times = [...offered.keys()].filter(test);
+      if (!times.length) return;
+      const grid = el('div', null, 'grid small');
+      times.forEach(t => grid.append(option('time', t, clock(t))));
+      $('times').append(el('h3', title), grid);
+    });
+    const chosen = $('times').querySelector(`input[value="${state.time}"]`);
+    if (chosen) chosen.checked = true;
+    render();
+  }, 500);
+}
+
+function rows(list, pairs) {
+  list.replaceChildren(...pairs.flatMap(([k, v]) => [el('dt', k), el('dd', v)]));
+}
+function details() {
+  const svc = service();
+  const picked = state.time != null && offered.get(state.time);
+  const stylist = STYLISTS.find(s => s.id === state.stylist) || picked;
+  return [
+    ['Service', svc ? svc.name : 'Not chosen'],
+    ['Stylist', stylist ? stylist.name : 'Any available'],
+    ['Date', state.date ? fmtDate(state.date) : 'Not chosen'],
+    ['Time', state.time != null && svc ? `${clock(state.time)} to ${clock(state.time + svc.mins)}` : 'Not chosen'],
+    ['Price', svc ? '£' + svc.price : '–']
+  ];
+}
+function render() { rows($('summary'), details()); }
+
+form.addEventListener('change', e => {
+  const {name, value} = e.target;
+  if (!(name in state)) return;
+  state[name] = name === 'time' ? Number(value) : value;
+  $('formErr').textContent = '';
+  if (name === 'time') return render();
+  sync();
+  loadTimes();
+});
+
+function check(input, error, ok, message) {
+  input.setAttribute('aria-invalid', !ok);
+  error.textContent = ok ? '' : message;
+  return ok;
+}
+const checkName = () => check($('name'), $('nameErr'), $('name').value.trim().length > 1, 'Enter your name.');
+const checkPhone = () => check($('phone'), $('phoneErr'), /^\+?[\d\s()-]+$/.test($('phone').value.trim()) && $('phone').value.replace(/\D/g, '').length >= 7, 'Enter a phone number with at least 7 digits.');
+[[$('name'), checkName], [$('phone'), checkPhone]].forEach(([input, fn]) =>
+  input.addEventListener('input', () => input.getAttribute('aria-invalid') === 'true' && fn()));
+
+function busy(on) {
+  saving = on;
+  $('submit').setAttribute('aria-disabled', on);
+  $('submit').textContent = on ? 'Booking…' : 'Confirm booking';
+  form.querySelectorAll('fieldset').forEach(f => f.disabled = on);
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (saving) return;
+  const missing = !state.service ? 'service' : !state.date ? 'date' : loading || state.time == null ? 'time' : null;
+  $('formErr').textContent = missing ? `Choose a ${missing} first.` : '';
+  if (missing) return (form.querySelector(`input[name="${missing}"]:not(:disabled)`) || form.querySelector('input[name="date"]:not(:disabled)'))?.focus();
+  const nameOk = checkName(), phoneOk = checkPhone();
+  if (!nameOk || !phoneOk) return $(nameOk ? 'phone' : 'name').focus();
+  busy(true);
+  setTimeout(() => {
+    busy(false);
+    const svc = service();
+    const stylist = slots(svc, state.stylist, state.date, new Date()).get(state.time);
+    if (!stylist) {
+      state.time = null;
+      sync(); loadTimes();
+      $('formErr').textContent = 'That time has just gone. Please choose another.';
+      return;
+    }
+    bookings.push({stylist:stylist.id, date:state.date, start:state.time, end:state.time + svc.mins});
+    const pairs = details();
+    pairs[1][1] = stylist.name;
+    rows($('receipt'), [...pairs, ['Name', $('name').value.trim()], ['Phone', $('phone').value.trim()],
+      ['Reference', 'MP-' + Math.random().toString(36).slice(2, 7).toUpperCase()]]);
+    form.hidden = true;
+    $('done').hidden = false;
+    $('doneTitle').focus();
+  }, 900);
+});
+
+$('again').addEventListener('click', () => {
+  form.reset(); // clears name and phone too
+  Object.assign(state, {service:null, stylist:'any', date:null, time:null});
+  form.querySelectorAll('[aria-invalid]').forEach(i => i.removeAttribute('aria-invalid'));
+  form.querySelectorAll('.err').forEach(p => p.textContent = '');
+  $('done').hidden = true;
+  form.hidden = false;
+  sync(); loadTimes();
+  form.querySelector('input').focus();
+});
+
+sync();
+loadTimes();
+</script>
+</body>
+</html>

@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Contacts</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#1d1f24;--muted:#6b7280;--accent:#2563eb;--danger:#dc2626;--star:#f59e0b;--line:#e5e7eb}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+h1{font-size:20px;margin:0;flex:1}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;min-height:44px;transition:transform 120ms ease-out,background-color 150ms ease-out}
+button:active:not(:disabled,[aria-busy=true]){transform:scale(.97)}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.primary{background:var(--accent);color:#fff}
+.ghost{background:transparent;color:var(--accent)}
+.danger{background:var(--danger);color:#fff}
+@media (hover:hover){
+  .primary:hover:not([aria-busy=true]){background:#1d56d8}
+  .ghost:hover:not(:disabled){background:#eff4ff}
+  .danger:hover:not(:disabled){background:#c81e1e}
+  .main:hover,.star:hover{background:#f8f9fb}
+}
+.primary:active:not([aria-busy=true]){background:#1e4fc4}
+.ghost:active:not(:disabled){background:#dbe7ff}
+.danger:active:not(:disabled){background:#b01818}
+.swap{display:inline-grid;place-items:center}
+.swap>span{grid-area:1/1}
+.swap[aria-busy=false]>:last-child,.swap[aria-busy=true]>:first-child{visibility:hidden}
+.search{padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:61px;z-index:1}
+input[type=search],input,textarea{display:block;width:100%;padding:12px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;color:var(--text);background:#fff}
+#status{font-size:14px;color:var(--muted);padding:8px 16px;min-height:32px}
+ul{list-style:none;margin:0;padding:0 8px 24px;background:var(--card);isolation:isolate}
+.row{display:flex;align-items:center;position:relative;background:var(--card);scroll-margin:150px 0 88px;border-bottom:1px solid var(--line)}
+.main{flex:1;display:flex;align-items:center;gap:12px;background:none;color:inherit;text-align:left;padding:12px 8px;border-radius:0;min-width:0}
+.avatar{flex:none;width:44px;height:44px;border-radius:50%;background:#dbeafe;color:#1e40af;display:flex;align-items:center;justify-content:center;font-weight:600}
+.text{display:flex;flex-direction:column;min-width:0}
+.name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.star{flex:none;background:none;color:var(--star);font-size:24px;line-height:1;min-width:44px;padding:0}
+.main:active:not(:disabled){transform:none;background:#eceef2}
+.star:active:not(:disabled){transform:scale(.9);background:#eceef2}
+.empty{text-align:center;color:var(--muted);padding:40px 16px;margin:0;background:var(--card)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 4px 12px rgba(0,0,0,.2)}
+dialog{border:0;border-radius:16px;padding:0;width:min(480px,calc(100vw - 24px));max-height:90vh;overflow:auto;color:var(--text);transform:translateY(8px)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog,dialog::backdrop{opacity:0;transition:opacity 180ms ease-out,transform 180ms ease-out,display 180ms allow-discrete,overlay 180ms allow-discrete}
+dialog[open],dialog[open]::backdrop{opacity:1}
+dialog[open]{transform:none}
+@starting-style{
+  dialog[open],dialog[open]::backdrop{opacity:0}
+  dialog[open]{transform:translateY(8px)}
+}
+/* On its way out it must not catch clicks meant for the page. */
+dialog:not([open]),dialog:not([open])::backdrop{pointer-events:none}
+html:has(dialog:modal){overflow:hidden}
+html.scrolls:has(dialog:modal){scrollbar-gutter:stable}
+form{padding:20px}
+h2{font-size:18px;margin:0 0 16px}
+label{display:block;margin-bottom:12px;font-size:14px;color:var(--muted)}
+label input,label textarea{margin-top:4px;color:var(--text)}
+textarea{min-height:80px;resize:vertical}
+.check{display:flex;align-items:center;gap:10px;color:var(--text);font-size:16px}
+.check input{width:20px;height:20px;margin:0}
+/* The error lines take the place of the gaps that were there, so nothing moves when they fill. */
+.error{margin:0;min-height:1lh;font-size:14px;line-height:17px;color:var(--danger)}
+label:has(+.error){margin-bottom:0}
+input[aria-invalid=true]{border-color:var(--danger)}
+#draft-note{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;font-size:14px;color:var(--muted)}
+#draft-note[hidden]{display:none}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#delete{margin-right:auto}
+#toasts{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:8px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:4px;max-width:100%;padding:4px 4px 4px 16px;border-radius:12px;background:var(--text);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2);pointer-events:auto}
+.toast[inert]{pointer-events:none}
+.toast span{overflow-wrap:anywhere;margin-right:8px}
+.toast button{flex:none;background:transparent;color:#93c5fd}
+.toast button:active{background:#3a3e47}
+@media (hover:hover){.toast button:hover:not(:active){background:#2d3038}}
+@media (prefers-reduced-motion:reduce){
+  button,button:active:not(:disabled,[aria-busy=true]),.star:active:not(:disabled){transition:none;transform:none}
+  dialog,dialog[open]{transform:none!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="heading" tabindex="-1">Contacts</h1>
+  <button class="primary" id="add" type="button">+ Add</button>
+</header>
+<div class="search">
+  <input type="search" id="search" placeholder="Search name, phone or email" aria-label="Search contacts" autocomplete="off">
+</div>
+<div id="status" role="status" aria-live="polite"></div>
+<ul id="list" aria-label="Contacts"></ul>
+<p class="empty" id="empty" hidden></p>
+<div id="toasts" role="status" aria-atomic="false"></div>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <form id="form" novalidate>
+    <h2 id="dlg-title">New contact</h2>
+    <input type="hidden" id="f-id">
+    <p id="draft-note" hidden>Your unsaved changes are back. <button class="ghost" id="discard" type="button">Discard</button></p>
+    <label>Name
+      <input id="f-name" required autocomplete="off" maxlength="80" aria-describedby="name-error">
+    </label>
+    <p class="error" id="name-error" role="alert"></p>
+    <label>Phone
+      <input id="f-phone" type="tel" autocomplete="off" maxlength="30">
+    </label>
+    <label>Email
+      <input id="f-email" type="email" autocomplete="off" maxlength="120">
+    </label>
+    <label>Notes
+      <textarea id="f-notes" maxlength="500"></textarea>
+    </label>
+    <label class="check"><input id="f-fav" type="checkbox"> Favourite</label>
+    <p class="error" id="save-error" role="alert"></p>
+    <div class="actions">
+      <button class="danger" id="delete" type="button" hidden>Delete</button>
+      <button class="ghost" id="cancel" type="button">Cancel</button>
+      <button class="primary swap" id="save" type="submit" aria-busy="false"><span>Save</span><span>Saving…</span></button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// Made-up sample data. Lives in memory only: a reload resets it.
+const seed = [
+  { id: '1', name: 'Alice Morgan', phone: '555-0101', email: 'alice@example.com', notes: 'Book club organiser', favourite: true },
+  { id: '2', name: 'Ben Carter', phone: '555-0132', email: 'ben.carter@example.com', notes: '', favourite: false },
+  { id: '3', name: 'Chloe Nguyen', phone: '555-0178', email: 'chloe@example.net', notes: 'Dentist on Tuesdays?', favourite: false },
+  { id: '4', name: 'Daniel Okafor', phone: '555-0144', email: 'daniel.o@example.org', notes: '', favourite: true },
+  { id: '5', name: 'Eva Lindqvist', phone: '555-0199', email: 'eva@example.com', notes: 'Flat 3, Harbour Road', favourite: false },
+  { id: '6', name: 'Farid Haddad', phone: '555-0123', email: 'farid.h@example.net', notes: '', favourite: false },
+];
+
+// Stands in for a server: every call waits a little, then changes the in-memory list.
+const wait = () => new Promise((resolve) => setTimeout(resolve, 350));
+let contacts = seed.map((c) => ({ ...c }));
+let nextId = 7;
+let items = [];
+
+const api = {
+  async list() { await wait(); return contacts.map((c) => ({ ...c })); },
+  async save(c) {
+    await wait();
+    if (c.id) contacts = contacts.map((x) => (x.id === c.id ? { ...c } : x));
+    else contacts.push({ ...c, id: String(nextId++) });
+  },
+  async remove(id) { await wait(); contacts = contacts.filter((x) => x.id !== id); },
+  async toggleFavourite(id) {
+    await wait();
+    contacts = contacts.map((x) => (x.id === id ? { ...x, favourite: !x.favourite } : x));
+  },
+};
+
+const $ = (sel) => document.querySelector(sel);
+const listEl = $('#list');
+const emptyEl = $('#empty');
+const statusEl = $('#status');
+const searchEl = $('#search');
+const dlg = $('#dlg');
+const form = $('#form');
+const delBtn = $('#delete');
+const f = {
+  id: $('#f-id'), name: $('#f-name'), phone: $('#f-phone'),
+  email: $('#f-email'), notes: $('#f-notes'), fav: $('#f-fav'),
+};
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function initials(name) {
+  const letters = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase());
+  return letters.join('') || '?';
+}
+
+const byId = (id) => items.find((c) => c.id === id);
+const rowOf = (id) => [...listEl.children].find((row) => row.dataset.key === id && !row.inert);
+const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+
+// Redraws a list but keeps one element per item, so a press, focus and selected text survive.
+// Moved rows slide, new rows fade in, removed rows fade out and the rest close the gap.
+// `instant` skips the motion, for when most of the list is replaced.
+function syncList(list, items, { key, create, update, instant = false }) {
+  const calm = instant || matchMedia('(prefers-reduced-motion: reduce)').matches
+  const ease = 'cubic-bezier(0.2, 0, 0, 1)'
+  const controls = row => [...row.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')]
+  const glide = (row, from, ms) => {
+    // Measure without a slide still under way, or an interrupted row jumps.
+    for (const a of row.getAnimations()) if (a.id === 'glide') a.cancel()
+    const to = row.getBoundingClientRect()
+    if (!calm && (from.x !== to.x || from.y !== to.y))
+      row.animate({ transform: [`translate(${from.x - to.x}px, ${from.y - to.y}px)`, 'none'] }, { id: 'glide', duration: ms, easing: ease })
+  }
+
+  const live = [...list.children].filter(row => !row.inert)
+  const rows = new Map(live.map(row => [row.dataset.key, row]))
+  const before = new Map(live.map(row => [row, row.getBoundingClientRect()]))
+  const wanted = new Set(items.map(item => String(key(item))))
+  const gone = live.filter(row => !wanted.has(row.dataset.key))
+  const focused = list.contains(document.activeElement) ? document.activeElement : null
+
+  let spot = list.firstElementChild
+  for (const item of items) {
+    const k = String(key(item))
+    while (spot && (spot.inert || !wanted.has(spot.dataset.key))) spot = spot.nextElementSibling
+    let row = rows.get(k)
+    if (!row) {
+      row = create(item)
+      row.dataset.key = k
+    }
+    update(row, item)
+    if (row === spot) spot = spot.nextElementSibling
+    else list.insertBefore(row, spot)
+  }
+
+  for (const row of list.children) {
+    if (before.has(row)) glide(row, before.get(row), 220)
+    else if (!row.inert && !instant) row.animate({ opacity: [0, 1] }, 200)
+  }
+
+  // Focus: back to the same control, or to its twin in the nearest row that stays.
+  if (focused && list.contains(focused)) {
+    const lost = gone.find(row => row.contains(focused))
+    if (lost) {
+      const at = live.indexOf(lost)
+      const near = [...live.slice(at + 1), ...live.slice(0, at).reverse()].find(row => !gone.includes(row))
+      const twin = near && (controls(near)[controls(lost).indexOf(focused)] ?? controls(near)[0])
+      twin?.focus({ preventScroll: true }) // empty list: the caller moves focus, for example to the heading
+    } else if (document.activeElement !== focused) focused.focus({ preventScroll: true })
+  }
+
+  for (const row of gone) row.inert = true
+  if (calm) return gone.forEach(row => row.remove())
+  if (!gone.length) return
+  for (const row of gone) row.animate({ opacity: [1, 0] }, { duration: 150, fill: 'forwards' })
+  // A timer, not the animation's end event, which does not fire in a hidden tab.
+  setTimeout(() => {
+    const rest = [...list.children].filter(row => !gone.includes(row)).map(row => [row, row.getBoundingClientRect()])
+    gone.forEach(row => row.remove())
+    for (const [row, from] of rest) glide(row, from, 200)
+  }, 150)
+}
+
+// Messages at the bottom edge. One with an action stays 6 seconds, or until answered if `stay` is set.
+// `onGone` runs when the message leaves without its action being used.
+const toastsEl = $('#toasts');
+let toasts = [];
+let toastId = 0;
+let focusBefore = null;
+
+function drawToasts() {
+  const hadFocus = toastsEl.contains(document.activeElement);
+  syncList(toastsEl, toasts, { key: (t) => t.id, create: toastFor, update() {} });
+  if (hadFocus && !toasts.length) (focusBefore?.isConnected ? focusBefore : $('#heading')).focus({ preventScroll: true });
+}
+
+function toast(text, action, onAction, { stay = false, onGone, about } = {}) {
+  settle(about);
+  toasts.push({ id: ++toastId, text, action, onAction, stay, onGone, about });
+  drawToasts();
+}
+
+// Takes back a message that is no longer true, such as an error since put right.
+function settle(about) {
+  if (about) toasts.filter((t) => t.about === about).forEach((t) => leave(t));
+}
+
+function leave(t, used = false) {
+  if (!toasts.includes(t)) return;
+  clearTimeout(t.timer);
+  toasts = toasts.filter((x) => x !== t);
+  drawToasts();
+  if (used) t.onAction();
+  else t.onGone?.();
+}
+
+function toastFor(t) {
+  const node = el('div', 'toast');
+  const act = el('button', '', t.action);
+  const close = el('button', '', '✕');
+  act.type = close.type = 'button';
+  close.setAttribute('aria-label', 'Dismiss');
+  act.addEventListener('click', () => leave(t, true));
+  close.addEventListener('click', () => leave(t));
+  node.append(el('span', '', t.text), act, close);
+  // The time runs only while the message can be reached: not under a dialog, a pointer or focus.
+  let over = false;
+  const arm = () => {
+    clearTimeout(t.timer);
+    if (!t.stay) t.timer = setTimeout(() => (dlg.open || over || node.contains(document.activeElement) ? arm() : leave(t)), 6000);
+  };
+  node.addEventListener('pointerenter', () => { over = true; });
+  node.addEventListener('pointerleave', () => { over = false; arm(); });
+  node.addEventListener('focusout', arm);
+  arm();
+  return node;
+}
+
+toastsEl.addEventListener('focusin', (e) => {
+  if (!toastsEl.contains(e.relatedTarget)) focusBefore = e.relatedTarget;
+});
+
+// Every change goes through here, then the list is read again. A reply that is older than the
+// latest change is dropped, so it cannot undo what is already on screen.
+let writing = 0;
+let asked = 0;
+let loaded = false;
+const deleted = new Set(); // hidden, waiting for their Undo to run out
+
+async function write(task) {
+  writing++;
+  try {
+    return await task;
+  } finally {
+    writing--;
+    refresh();
+  }
+}
+
+async function refresh() {
+  const mine = ++asked;
+  let fresh;
+  try {
+    fresh = await api.list();
+  } catch {
+    if (mine !== asked) return;
+    statusEl.textContent = '';
+    toast('Could not load contacts.', 'Retry', refresh, { stay: true, about: 'load' });
+    return;
+  }
+  settle('load');
+  if (mine !== asked || writing) return;
+  const added = loaded ? fresh.filter((c) => !byId(c.id)) : [];
+  items = fresh;
+  if (!loaded) statusEl.textContent = '';
+  render(!loaded);
+  loaded = true;
+  showEmpty();
+  for (const c of added) reveal(c.id);
+}
+
+function rowFor({ id }) {
+  const li = el('li', 'row');
+  const main = el('button', 'main');
+  const text = el('span', 'text');
+  text.append(el('span', 'name'), el('span', 'sub'));
+  main.append(el('span', 'avatar'), text);
+  main.addEventListener('click', () => openForm(byId(id)));
+
+  const star = el('button', 'star');
+  star.addEventListener('click', () => toggleStar(id));
+
+  li.append(main, star);
+  return li;
+}
+
+function updateRow(li, c) {
+  setText(li.querySelector('.name'), c.name);
+  setText(li.querySelector('.sub'), c.phone || c.email || '');
+  setText(li.querySelector('.avatar'), initials(c.name));
+  const star = li.querySelector('.star');
+  setText(star, c.favourite ? '★' : '☆');
+  star.setAttribute('aria-pressed', String(c.favourite));
+  star.setAttribute('aria-label', `Favourite ${c.name}`);
+}
+
+function render(instant = false) {
+  const q = searchEl.value.trim().toLowerCase();
+  const shown = items
+    .filter((c) => !deleted.has(c.id))
+    .filter((c) => [c.name, c.phone, c.email].some((v) => (v || '').toLowerCase().includes(q)))
+    .sort((a, b) => Number(b.favourite) - Number(a.favourite) || a.name.localeCompare(b.name));
+  syncList(listEl, shown, { key: (c) => c.id, create: rowFor, update: updateRow, instant });
+  showEmpty();
+  if (listEl.children.length > shown.length) setTimeout(showEmpty, 160); // once the last row has faded
+}
+
+function showEmpty() {
+  emptyEl.hidden = !loaded || listEl.children.length > 0;
+  emptyEl.textContent = items.some((c) => !deleted.has(c.id)) ? 'No contacts match your search.' : 'No contacts yet. Tap Add to create one.';
+}
+
+// Points out a row that is new, back or changed. If the search hides it, says so instead.
+function reveal(id) {
+  const row = rowOf(id);
+  const c = byId(id);
+  if (!row) {
+    if (c) toast(`Saved ${c.name}. Hidden by your search.`, 'Show', () => {
+      searchEl.value = '';
+      render(true);
+      reveal(id);
+      rowOf(id)?.querySelector('.main').focus({ preventScroll: true });
+    }, { about: 'search' });
+    return;
+  }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = () => row.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  // A sliding row reports where it is now, not where it will land.
+  if (row.getAnimations().some((a) => a.id === 'glide')) setTimeout(show, 230);
+  else show();
+  row.animate({ backgroundColor: ['#dbeafe', '#dbeafe', '#fff'] }, 1200);
+}
+
+let noteTimer;
+function note(text) {
+  clearTimeout(noteTimer);
+  statusEl.textContent = text;
+  noteTimer = setTimeout(() => { statusEl.textContent = ''; }, 4000);
+}
+
+function toggleStar(id) {
+  settle(`star:${id}`);
+  const flip = () => {
+    items = items.map((c) => (c.id === id ? { ...c, favourite: !c.favourite } : c));
+    render();
+  };
+  flip();
+  // On its way past the others the moving row stays on top.
+  const row = rowOf(id);
+  row?.animate({ zIndex: [1, 1] }, 220);
+  write(api.toggleFavourite(id)).catch(() => {
+    flip();
+    toast(`Could not update ${byId(id)?.name ?? 'the contact'}.`, 'Retry', () => toggleStar(id), { stay: true, about: `star:${id}` });
+  });
+}
+
+// The API cannot bring a contact back, so the request waits until Undo is no longer on offer.
+function removeContact(c) {
+  settle(`delete:${c.id}`);
+  deleted.add(c.id);
+  render();
+  if (![...listEl.children].some((row) => !row.inert)) $('#heading').focus({ preventScroll: true });
+  const putBack = () => {
+    deleted.delete(c.id);
+    render();
+  };
+  toast(`Deleted ${c.name}.`, 'Undo', () => {
+    putBack();
+    const row = rowOf(c.id);
+    if (!row) return;
+    reveal(c.id);
+    row.querySelector('.main').focus({ preventScroll: true });
+  }, {
+    onGone: () => write(api.remove(c.id)).then(() => {
+      items = items.filter((x) => x.id !== c.id);
+      deleted.delete(c.id);
+    }, () => {
+      putBack();
+      toast(`Could not delete ${c.name}.`, 'Retry', () => removeContact(c), { stay: true, about: `delete:${c.id}` });
+    }),
+  });
+}
+
+// Leaving the page ends the offer of Undo. Against a real server this request needs `keepalive`.
+addEventListener('pagehide', () => toasts.filter((t) => t.onGone).forEach((t) => leave(t)));
+
+// ---- The form
+const fields = ['name', 'phone', 'email', 'notes', 'favourite'];
+const input = { ...f, favourite: f.fav };
+const saveBtn = $('#save');
+const nameError = $('#name-error');
+const saveError = $('#save-error');
+const drafts = new Map(); // contact id ('' for a new one) -> the fields changed but not saved
+let base = {};            // what the form held when nothing was changed
+let busy = false;
+let opening = 0;
+
+const readForm = () => Object.fromEntries(fields.map((k) => [k, k === 'favourite' ? f.fav.checked : input[k].value]));
+function fillForm(values) {
+  for (const k of fields) {
+    if (k === 'favourite') f.fav.checked = values[k];
+    else input[k].value = values[k];
+  }
+}
+
+function setBusy(on) {
+  busy = on;
+  saveBtn.setAttribute('aria-busy', String(on));
+  $('#cancel').disabled = delBtn.disabled = $('#discard').disabled = on;
+}
+
+function setNameError(text) {
+  setText(nameError, text);
+  f.name.setAttribute('aria-invalid', String(!!text));
+}
+
+function openForm(c) {
+  opening++;
+  setBusy(false);
+  setNameError('');
+  saveError.textContent = '';
+  $('#dlg-title').textContent = c ? 'Edit contact' : 'New contact';
+  f.id.value = c ? c.id : '';
+  settle(`save:${f.id.value}`);
+  base = c ? Object.fromEntries(fields.map((k) => [k, c[k]])) : { name: '', phone: '', email: '', notes: '', favourite: false };
+  const draft = drafts.get(f.id.value);
+  fillForm({ ...base, ...draft });
+  $('#draft-note').hidden = !draft;
+  $('#draft-note').style.visibility = '';
+  delBtn.hidden = !c;
+  const root = document.documentElement;
+  root.classList.toggle('scrolls', root.scrollHeight > root.clientHeight);
+  dlg.showModal();
+  f.name.focus();
+}
+
+// Runs at every change rather than on close: the dialog's close event comes too late if it is reopened quickly.
+function keepDraft() {
+  const now = readForm();
+  const changed = fields.filter((k) => now[k] !== base[k]);
+  if (changed.length) drafts.set(f.id.value, Object.fromEntries(changed.map((k) => [k, now[k]])));
+  else drafts.delete(f.id.value);
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (busy || !dlg.open) return;
+  const name = f.name.value.trim();
+  if (!name) {
+    setNameError('Enter a name.');
+    f.name.focus();
+    return;
+  }
+  const c = {
+    id: f.id.value,
+    name,
+    phone: f.phone.value.trim(),
+    email: f.email.value.trim(),
+    notes: f.notes.value.trim(),
+    favourite: f.fav.checked,
+  };
+  const mine = opening;
+  const stillHere = () => mine === opening && dlg.open;
+  // Taken out now, so a late answer cannot clear a draft typed since.
+  const draft = drafts.get(c.id);
+  drafts.delete(c.id);
+  saveError.textContent = '';
+  setBusy(true);
+  try {
+    await write(api.save(c));
+  } catch {
+    if (draft && !drafts.has(c.id)) drafts.set(c.id, draft);
+    if (stillHere()) {
+      setBusy(false);
+      saveError.textContent = 'Could not save. Try again.';
+    } else {
+      toast(`Could not save ${name}.`, 'Open', () => openForm(byId(c.id) ?? null), { stay: true, about: `save:${c.id}` });
+    }
+    return;
+  }
+  if (stillHere()) dlg.close();
+  note(`Saved ${name}.`);
+  if (c.id) {
+    items = items.map((x) => (x.id === c.id ? c : x));
+    render();
+    reveal(c.id);
+  }
+});
+
+f.name.addEventListener('input', () => { if (f.name.value.trim()) setNameError(''); });
+form.addEventListener('input', () => {
+  saveError.textContent = '';
+  keepDraft();
+});
+// While saving, the fields keep focus but take no more typing: it would be lost.
+form.addEventListener('beforeinput', (e) => { if (busy) e.preventDefault(); });
+
+delBtn.addEventListener('click', () => {
+  const c = byId(f.id.value);
+  dlg.close();
+  if (c) removeContact(c);
+});
+
+$('#discard').addEventListener('click', () => {
+  fillForm(base);
+  keepDraft();
+  setNameError('');
+  $('#draft-note').style.visibility = 'hidden'; // keeps its space, so the form stays still
+  f.name.focus();
+});
+
+$('#cancel').addEventListener('click', () => dlg.close());
+dlg.addEventListener('cancel', (e) => {
+  if (busy) e.preventDefault();
+});
+$('#add').addEventListener('click', () => openForm(null));
+searchEl.addEventListener('input', () => {
+  settle('search');
+  render(true);
+});
+
+// The second half of a double click is for the thing that was there first, not for what took its place.
+let firstTarget = null;
+const crossed = (e) => e.detail > 1 && dlg.contains(firstTarget) !== dlg.contains(e.target);
+document.addEventListener('mousedown', (e) => { if (crossed(e)) e.preventDefault(); }, true); // keeps focus on the name
+document.addEventListener('click', (e) => {
+  if (e.detail < 2) {
+    if (e.detail) firstTarget = e.target;
+  } else if (e.target.closest('button') || crossed(e)) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  if (busy && e.target.closest('.check')) e.preventDefault();
+}, true);
+
+document.addEventListener('keydown', (e) => {
+  // Holding Enter does its job once.
+  if (e.repeat && e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') e.preventDefault();
+  // From the keyboard, Undo is a long way down the page, so the usual shortcut works too.
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === 'z' && !dlg.open && !e.target.matches('input')) {
+    const last = toasts.findLast((t) => t.onGone);
+    if (last) { e.preventDefault(); leave(last, true); }
+  }
+  // A second Escape would close the dialog even when `cancel` is prevented.
+  if (busy && dlg.open && e.key === 'Escape') e.preventDefault();
+});
+
+statusEl.textContent = 'Loading…';
+refresh();
+</script>
+</body>
+</html>

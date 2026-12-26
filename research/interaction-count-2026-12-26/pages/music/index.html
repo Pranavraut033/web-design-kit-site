@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tunebox</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <h1 class="logo">Tunebox</h1>
+    <nav>
+      <button class="nav-btn" data-view="library">All songs</button>
+      <button class="nav-btn" data-view="liked">Liked songs</button>
+    </nav>
+    <h2 class="label">Playlists</h2>
+    <ul id="playlist-list"></ul>
+    <form id="new-playlist-form" class="new-playlist">
+      <input id="new-playlist-name" placeholder="New playlist" maxlength="40" required aria-label="New playlist name">
+      <button type="submit">Add</button>
+    </form>
+  </aside>
+
+  <main>
+    <input id="search" class="search" type="search" placeholder="Search songs, artists, albums" aria-label="Search">
+    <div class="view-head">
+      <h2 id="view-title"></h2>
+      <button id="delete-playlist" hidden>Delete playlist</button>
+    </div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <ol id="song-list"></ol>
+  </main>
+
+  <aside class="queue-panel">
+    <h2 class="label">Queue</h2>
+    <ol id="queue-list"></ol>
+    <button id="clear-queue">Clear queue</button>
+  </aside>
+</div>
+
+<footer class="player">
+  <div class="now">
+    <div id="now-title">Nothing playing</div>
+    <div id="now-artist" class="meta"></div>
+  </div>
+  <div class="center">
+    <div class="controls">
+      <button id="shuffle-btn" aria-pressed="false">Shuffle: off</button>
+      <button id="prev-btn">Prev</button>
+      <button id="play-btn" aria-label="Play">Play</button>
+      <button id="next-btn">Next</button>
+      <button id="repeat-btn">Repeat: off</button>
+    </div>
+    <div class="progress">
+      <span id="time-now">0:00</span>
+      <input id="seek" type="range" min="0" max="100" value="0" aria-label="Seek">
+      <span id="time-total">0:00</span>
+    </div>
+  </div>
+  <div class="now-actions">
+    <button id="like-now" aria-pressed="false" disabled>Like</button>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three sketches for a second-hand record shop</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1b211e;--soft:#4c5751;--paper:#eef1ec;--line:#c3cbc4;--felt:#1f5a45;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.45 "Gill Sans","Gill Sans MT",Calibri,"Trebuchet MS",sans-serif}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #d9480f;outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:24px}
+header{padding:56px 0 8px}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.04;font-weight:600;letter-spacing:-.015em;max-width:18ch;text-wrap:balance}
+header p{margin-top:14px;max-width:52ch;color:var(--soft)}
+section{padding-top:72px}
+h2{font-size:clamp(28px,3.4vw,42px);line-height:1.1;font-weight:600;letter-spacing:-.01em}
+.do{font-size:20px;margin:6px 0 20px;color:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 40px;margin-top:28px;font-size:17px}
+.facts dt{font-weight:600}
+.facts dd{color:var(--soft);max-width:42ch}
+.facts dd+dt{margin-top:8px}
+.btn{border:0;background:var(--felt);color:#fff;padding:10px 20px;min-height:46px;border-radius:3px}
+.btn.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn:active{transform:translateY(1px)}
+
+/* 1 the window */
+#win{position:relative;overflow:hidden;isolation:isolate;background:#b9c7c0;user-select:none;-webkit-user-select:none}
+#ceil{position:relative;height:92px;background:linear-gradient(#cdd2c8,#dfe2d7);overflow:hidden}
+#over{position:absolute;z-index:7;inset:0 0 auto;height:92px;overflow:hidden}
+#board{position:relative;padding:34px 0 0}
+#board ul{position:relative;max-width:1160px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(6,1fr);gap:0 26px}
+.cell{position:relative;padding-bottom:26px}
+.cell::before{content:"";position:absolute;left:-100vw;right:-100vw;bottom:26px;height:46px;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.1) 5px,rgba(0,20,15,.16) 44px,rgba(0,20,15,.4));z-index:0}
+.cell:nth-child(n+2)::before{display:none}
+.cell:nth-child(7)::before{display:block}
+.spot{position:relative;aspect-ratio:1}
+.spot::before{content:"";position:absolute;inset:1px 1px 0;background:var(--dark)}
+.sleeve{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;touch-action:pan-y;will-change:transform;cursor:grab}
+.sleeve svg{display:block;width:100%;height:100%;box-shadow:calc(2px + var(--l,0)*18px) calc(2px + var(--l,0)*26px) calc(3px + var(--l,0)*30px) rgba(5,25,20,calc(.5 - var(--l,0)*.18))}
+.sleeve.gone svg{visibility:hidden}
+.sleeve.gone{cursor:pointer}
+.cell.up{z-index:4}
+.ticket{position:relative;z-index:1;margin-top:5px;min-height:41px;background:#f7f7f0;padding:3px 7px 4px;font-size:14px;line-height:1.2;box-shadow:0 1px 2px rgba(0,20,15,.45);width:fit-content;max-width:100%}
+.ticket b{font-weight:600;display:block}
+#shade{position:absolute;z-index:6;top:0;bottom:0;left:0;width:180%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(14,28,38,.5) 7%,rgba(14,28,38,.56) 36%,rgba(14,28,38,.4) 38%,rgba(14,28,38,.56) 40%,rgba(14,28,38,.5) 93%,transparent);transform:translateX(-120%)}
+.slab{position:absolute;top:0;left:0;width:30%;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,rgba(255,247,214,.95) 14%,rgba(255,247,214,.95) 44%,rgba(255,247,214,.2) 47%,rgba(255,247,214,.9) 50%,rgba(255,247,214,.9) 88%,transparent)}
+#slabA{height:100%}
+#slabB{height:150px;z-index:7;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
+#glass{position:absolute;inset:-10px;z-index:7;pointer-events:none;background:linear-gradient(112deg,transparent 22%,rgba(255,255,255,.13) 22.2%,rgba(255,255,255,.05) 34%,transparent 34.2%,transparent 37%,rgba(255,255,255,.09) 37.2%,transparent 41%)}
+.slip{background:var(--paper);padding:16px 0 4px}
+.slip .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;min-height:64px}
+.slip .wrap>div{flex:1 1 320px}
+.slip strong{font-size:22px;font-weight:600}
+
+/* 2 the bulb */
+#bulb{background:radial-gradient(90% 90% at 32% -10%,#6a5836,#33301f 42%,#1a1c17 78%);color:#f3eddd;overflow:hidden}
+#bulb .wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px 64px;align-items:center;padding-top:34px;padding-bottom:40px}
+#tip{touch-action:pan-y;cursor:grab;perspective:1100px;padding:3%;user-select:none;-webkit-user-select:none}
+#tip:active{cursor:grabbing}
+#tip:focus-visible,#bulb :focus-visible{outline-color:#ffc56b}
+#disc{display:block;width:100%;aspect-ratio:1;border-radius:50%;will-change:transform}
+.pick{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
+.pick button{background:none;border:0;box-shadow:inset 0 0 0 1px #8b8469;padding:8px 14px;min-height:44px;border-radius:3px;font-size:16px}
+.pick [aria-pressed=true]{background:#f3eddd;color:#1b1a13}
+#bulb h3{font-size:30px;line-height:1.1;font-weight:600}
+#rby{color:#cfc7b0}
+#rgrade{font-size:21px;margin:10px 0 16px}
+#marks{margin:4px -12px 18px}
+#marks button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px;min-height:44px;border-radius:3px;color:#d6ceb7;line-height:1.3;transition:background .25s,color .25s}
+#marks button.lit{background:#ffe9b8;color:#1b1a13}
+#marks button:hover:not(.lit){background:rgba(255,240,205,.09)}
+#bulb .btn{background:#ffe9b8;color:#1b1a13}
+#bulb small{color:#cfc7b0;font-size:16px}
+#rnote{margin-top:10px;min-height:1.45em;color:#cfc7b0}
+
+/* 3 the needle */
+#says{margin-bottom:6px;font-size:clamp(24px,3vw,36px);line-height:1.15;font-weight:600;min-height:1.15em}
+#strip{position:relative;height:210px;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+#strip:focus-visible{outline-offset:-3px}
+#strip canvas{position:absolute;inset:0;width:100%;height:100%}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+#days button{border:0;background:none;box-shadow:inset 0 0 0 1px var(--line);border-radius:3px;padding:8px 4px;min-height:58px;line-height:1.25;font-size:16px}
+#days b{display:block;font-weight:600}
+#days [aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:14px}
+
+#mine{padding-bottom:80px}
+#mine p{max-width:62ch;margin-top:12px}
+@media(max-width:760px){
+  body{font-size:17px}
+  .wrap{padding-inline:16px}
+  header{padding-top:36px}
+  section{padding-top:56px}
+  .facts{grid-template-columns:1fr}
+  .facts div+div{margin-top:4px}
+  .slip{position:sticky;bottom:0;z-index:8;padding:10px 0 12px;box-shadow:0 -1px 0 var(--line)}
+  .slip .wrap{gap:8px 12px}
+  .slip .wrap>div{flex-basis:100%}
+  #sinfo{font-size:15px;line-height:1.3}
+  #ceil,#over{height:64px}
+  #board{padding-top:24px}
+  #board ul{grid-template-columns:repeat(3,1fr);gap:0 12px;padding:0 16px}
+  .cell:nth-child(3n+1)::before{display:block}
+  .cell{padding-bottom:20px}.cell::before{bottom:20px}
+  .ticket{font-size:13px;padding:3px 5px;min-height:51px;width:100%}
+  #bulb .wrap{grid-template-columns:minmax(0,1fr);padding-top:20px}
+  #strip{height:170px}
+  #says{min-height:2.3em;display:flex;align-items:end}
+  #days{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Three sketches for a second‑hand record shop</h1>
+  <p>Rough, but they work: try each one with a mouse, a finger or the keyboard. Every record, price and opening time here is a made-up example.</p>
+</header>
+
+<main>
+<section aria-labelledby="h-win">
+  <div class="wrap">
+    <h2 id="h-win">Been in the window a while</h2>
+    <p class="do">Lift a sleeve out and look at the felt behind it.</p>
+  </div>
+  <div>
+  <div id="win">
+    <div id="ceil"></div><div id="over"><div class="slab" id="slabA"></div></div>
+    <div id="board"><div class="slab" id="slabB"></div><ul id="sleeves"></ul></div>
+    <div id="shade"></div><div id="glass"></div>
+  </div>
+  <div class="slip"><div class="wrap">
+      <div aria-live="polite"><strong id="stitle"></strong><p id="sinfo"></p></div>
+      <button class="btn" id="sres">Reserve it</button>
+      <button class="btn plain" id="bus">Send a bus past</button>
+  </div></div>
+  </div>
+  <div class="wrap">
+    <dl class="facts">
+      <div><dt>Seen where</dt><dd>A shop window in July. The reds went first, then the yellows, until everybody on the covers was blue. Take one down and the felt behind was still dark. A bus stopped outside and it all shivered.</dd></div>
+      <div><dt>What it tells</dt><dd>How long each record has been in. Bright came this week, blue has waited and costs less now. A dark square is one somebody has reserved.</dd></div>
+      <div><dt>Costs</dt><dd>Medium to build. Needs a cover photo and an arrival date for each record. Those photos are nearly all of the weight on a phone. It would annoy with sixty records: keep the window to a dozen and put the rest in a plain list.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section aria-labelledby="h-tip">
+  <div class="wrap">
+    <h2 id="h-tip">Tip it to the light</h2>
+    <p class="do">Take hold of the record and roll it sideways, slowly. Or press a line in the list.</p>
+  </div>
+  <div id="bulb"><div class="wrap">
+    <div class="pick" id="pick" role="group" aria-label="Choose a record"></div>
+    <div id="tip" tabindex="0" role="slider" aria-label="Tip the record. Arrow keys tip it, Home lays it flat." aria-valuemin="-36" aria-valuemax="36" aria-valuenow="0"><canvas id="disc"></canvas></div>
+    <div>
+      <h3 id="rname"></h3><p id="rby"></p>
+      <p id="rgrade"></p>
+      <small>What we saw at the counter</small>
+      <ul id="marks"></ul>
+      <button class="btn" id="rres"></button>
+      <p id="rnote" role="status"></p>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <dl class="facts">
+      <div><dt>Seen where</dt><dd>Behind the counter, under the one bare bulb. Flat on, a record looks perfect. Tip it, and at one angle only the scratches light up all at once. So does the writing by the label.</dd></div>
+      <div><dt>What it tells</dt><dd>The condition, before anyone makes the trip. It also shows that you looked properly.</dd></div>
+      <div><dt>Costs</dt><dd>Medium to build, very light on a phone: it is drawn, with no photos. The real cost is yours: somebody has to note the marks on each record. It would annoy a buyer who only wants the grade, so the grade stays in plain words beside it.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section aria-labelledby="h-day">
+  <div class="wrap">
+    <h2 id="h-day">How much of the side is left</h2>
+    <p class="do">Pick the needle up, let go over the time you would come.</p>
+    <p id="says" aria-live="polite"></p>
+  </div>
+  <div id="strip" tabindex="0" role="slider" aria-label="Time you would come. Arrow keys move the needle by a quarter of an hour." aria-valuemin="570" aria-valuemax="1245" aria-valuenow="720"><canvas id="groove"></canvas></div>
+  <div class="wrap">
+    <div id="days" role="group" aria-label="Opening hours by day"></div>
+    <div class="row"><button class="btn plain" id="now">Back to now</button></div>
+    <dl class="facts">
+      <div><dt>Seen where</dt><dd>At home, one lamp on. Drop the lever and the arm sinks through oil, slow, until the needle meets its own reflection. After the last song it rocks in the run-out with a tick every turn, until somebody gets up.</dd></div>
+      <div><dt>What it tells</dt><dd>If you are open, and how long is left. The groove is as long as the day. When you are shut the needle ticks in the run-out. It uses the visitor’s own clock.</dd></div>
+      <div><dt>Costs</dt><dd>Small to build and close to nothing on a phone. The quiet one: it could sit at the top of every page. The slow landing would annoy if you had to wait for the hours, so they are always written underneath.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="wrap" id="mine" aria-labelledby="h-mine">
+  <h2 id="h-mine">The one I would build</h2>
+  <p><b>Tip it to the light.</b> Condition is the question every second-hand buyer has, and a shop selling new records could not use it. I would put the needle strip above it for the opening hours, because it is small and answers the other question.</p>
+  <p>Left out: sound, real cover photos, tipping the phone itself in place of the picture, and sending the reservation. Also left out: flicking through a rack. It suits a record shop, but it is the first thing anyone would expect.</p>
+  <p>Pick one, or mix them.</p>
+</section>
+</main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const TAU = Math.PI * 2;
+
+// One clock for all three: physics at 120 steps a second, drawing once a frame, nothing at all when off screen.
+const scenes = [];
+let last = 0, raf = 0;
+function scene(el, step, draw) {
+  const s = { step, draw, on: false, left: 0 };
+  scenes.push(s);
+  // a still picture for when it is off screen or being resized
+  new ResizeObserver(() => draw()).observe(el);
+  new IntersectionObserver(([e]) => { s.on = e.isIntersecting; if (s.on && !raf) { last = 0; raf = requestAnimationFrame(tick); } }).observe(el);
+}
+function tick(now) {
+  const dt = last ? Math.min(.1, (now - last) / 1000) : 1 / 60;
+  last = now; raf = 0;
+  for (const s of scenes) if (s.on) {
+    for (s.left += dt; s.left >= 1 / 120; s.left -= 1 / 120) s.step(1 / 120);
+    s.draw();
+    raf ||= requestAnimationFrame(tick);
+  }
+}
+
+/* ---------- 1. The window ---------- */
+{
+  // Printed colour in light: magenta goes first, then yellow. Cyan and black hold on longest.
+  const ink = f => (c, m, y, k = 0) => {
+    c *= 1 - .12 * f; m *= Math.max(0, 1 - 1.5 * f); y *= 1 - .95 * clamp((f - .15) / .6, 0, 1); k *= 1 - .35 * f;
+    // real inks on slightly brown card, laid over each other
+    const over = [[250, 246, 236], [0, 140, 196], [214, 14, 104], [250, 214, 20], [34, 32, 34]], much = [100, c, m, y, k];
+    return `rgb(${[0, 1, 2].map(j => Math.round(over.reduce((v, q, n) => v * (1 - much[n] / 100 * (1 - q[j] / 255)), 255)))})`;
+  };
+  const r = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+  const o = (x, y, q, f) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;
+  const p = (d, f) => `<path d="${d}" fill="${f}"/>`;
+  const t = (s, x, y, z, f, w = 700) => `<text x="${x}" y="${y}" font-size="${z}" font-weight="${w}" fill="${f}">${s}</text>`;
+  const who = (x, y, s, skin, hair, coat) => `<g transform="translate(${x} ${y}) scale(${s})">${o(0, -4, 15, hair)}<ellipse cy="2" rx="10.5" ry="13" fill="${skin}"/>${p('M-28 56C-28 28-16 21-6 19V12H6V19C16 21 28 28 28 56Z', coat)}${p('M-11-5C-6-13 7-13 11-4 13-20-13-20-11-5Z', hair)}</g>`;
+
+  const list = [
+    { n: 'Thursday Coat', a: 'Mabel Orrin', d: 1, now: 14, art: i => r(0, 0, 100, 100, i(8, 78, 82)) + who(54, 52, 1.35, i(14, 42, 48), i(62, 72, 60, 55), i(85, 25, 38)) + t('MABEL', 6, 18, 14, i(4, 4, 24)) },
+    { n: 'Half a Postcard', a: 'The Promenaders', d: 67, was: 11, now: 5, art: i => r(0, 0, 100, 60, i(62, 12, 8)) + r(0, 60, 100, 40, i(22, 28, 62)) + o(76, 26, 11, i(4, 62, 92)) + p('M14 84 36 46 44 50 24 88Z', i(20, 92, 72)) + p('M36 46 58 82 52 86 32 52Z', i(24, 12, 16)) },
+    { n: 'Side Door', a: 'Side Door Six', d: 4, now: 9, art: i => r(0, 0, 100, 100, i(4, 6, 16)) + r(56, 0, 44, 100, i(16, 92, 26)) + t('SIDE', 7, 42, 27, i(72, 70, 20, 30)) + t('DOOR', 7, 67, 27, i(72, 70, 20, 30)) + o(88, 78, 4, i(4, 12, 80)) },
+    { n: 'Dots for Dolores', a: 'Ivo Lint Trio', d: 24, was: 16, now: 12, art: i => r(0, 0, 100, 100, i(78, 18, 52, 8)) + [0, 1, 2, 3].map(a => [0, 1, 2, 3].map(b => o(17 + a * 22, 17 + b * 22, (a * 3 + b * 5) % 4 * 2 + 3, (a + b) % 3 ? i(12, 74, 30) : i(4, 18, 86))).join('')).join('') },
+    { n: 'Salt on the Stairs', a: 'The Night Ferries', d: 2, now: 18, art: i => r(0, 0, 100, 100, i(94, 78, 24, 32)) + r(0, 56, 100, 44, i(88, 52, 26, 40)) + [14, 30, 44, 63, 82].map((x, n) => o(x, 50, 2.6, i(2, 24, 86)) + r(x - 1.4, 58, 2.8, 14 + n * 9 % 25, i(6, 46, 90))).join('') + p('M20 53H70L64 60H28Z', i(16, 88, 74)) },
+    { n: 'Two Umbrellas', a: 'Pell and Varga', d: 9, now: 13, held: true },
+    { n: 'Works Choir, Live', a: 'Kelham Works Choir', d: 52, was: 8, now: 4, art: i => r(0, 0, 100, 100, i(30, 66, 74, 6)) + [14, 38, 62, 86].map((x, n) => who(x, 42, .8, i(16, 42 + n * 4, 48), i(58, 66, 60, 40), i(66, 74, 36, 10))).join('') + [2, 26, 50, 74, 98].map(x => who(x, 66, .85, i(18, 44, 50), i(60, 58, 50, 50), i(52, 88, 40, 10))).join('') },
+    { n: 'Yellow Kitchen', a: 'Tam and the Lodgers', d: 0, now: 12, art: i => r(0, 0, 100, 100, i(4, 16, 88)) + r(0, 68, 100, 32, i(20, 82, 78)) + r(22, 36, 34, 34, i(84, 34, 20, 6)) + p('M56 42C72 40 72 62 56 60V56C66 56 66 47 56 47Z', i(84, 34, 20, 6)) + p('M34 30C28 22 42 18 36 8 48 18 34 22 40 30Z', i(4, 2, 12)) },
+    { n: 'Greenhouse', a: 'Posy Quill', d: 38, was: 15, now: 9, art: i => r(0, 0, 100, 100, i(46, 10, 60)) + [0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="50" cy="28" rx="11" ry="19" transform="rotate(${a} 50 46)" fill="${i(14, 76, 34)}"/>`).join('') + o(50, 46, 9, i(4, 24, 92)) + p('M48 64H52V100H48Z', i(80, 30, 80, 20)) },
+    { n: 'Headlamps', a: 'The Lay-Bys', d: 5, now: 10, art: i => r(0, 0, 100, 100, i(56, 84, 40, 38)) + p('M0 100 42 48H58L100 100Z', i(66, 60, 50, 55)) + p('M48 100 49.5 50H50.5L52 100Z', i(4, 8, 60)) + o(30, 44, 9, i(2, 10, 60)) + o(70, 44, 9, i(2, 10, 60)) + r(0, 44, 100, 3, i(10, 88, 60)) },
+    { n: 'Slow Hill', a: 'Wren Alder', d: 16, was: 20, now: 17, art: i => r(0, 0, 100, 100, i(12, 46, 62)) + o(68, 32, 14, i(4, 20, 74)) + p('M0 74C24 38 46 52 60 62S88 52 100 58V100H0Z', i(58, 54, 38, 14)) + p('M0 88C30 66 60 82 100 74V100H0Z', i(82, 48, 58, 28)) },
+    { n: 'Best Shoes', a: 'Dot Farrow', d: 3, now: 11, art: i => r(0, 0, 100, 100, i(50, 8, 22)) + who(36, 48, 1.15, i(28, 58, 66, 14), i(60, 72, 70, 60), i(10, 86, 62)) + who(74, 56, .95, i(12, 38, 40), i(24, 52, 84, 10), i(6, 24, 88)) },
+  ];
+  const felt = [78, 42, 72, 44], clothF = .72;
+  $('win').style.setProperty('--dark', ink(0)(...felt));
+  const pale = document.createElement('canvas'); pale.width = pale.height = 128;
+  { // felt nap
+    const g = pale.getContext('2d'); g.fillStyle = ink(clothF)(...felt); g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 2600; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.07)' : 'rgba(0,30,25,.08)'; g.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 3, 1); }
+  }
+  $('board').style.background = `linear-gradient(100deg,rgba(255,244,205,.28),transparent 45%,rgba(0,25,20,.2)),url(${pale.toDataURL()})`;
+
+  const since = d => {
+    if (!d) return 'Came in today.';
+    if (d < 7) return `Came in on ${new Date(Date.now() - d * 864e5).toLocaleDateString('en-GB', { weekday: 'long' })}.`;
+    return `${Math.round(d / 7)} week${d < 11 ? '' : 's'} in the window.`;
+  };
+  let shown, out = null;
+  const slip = s => {
+    shown = s;
+    $('stitle').textContent = `${s.n}, £${s.now}`;
+    $('sinfo').textContent = `${s.a}. ${since(s.d)}${s.was ? ` It was £${s.was}.` : ''}${s.mine ? ' Held for you until Saturday (example, nothing was sent).' : ''}`;
+    $('sres').textContent = s.mine ? 'Put it back' : 'Reserve it';
+  };
+  const label = s => { s.tick.innerHTML = `<b>${s.n}</b>${s.held ? 'Held until Saturday' : s.mine ? 'Held for you' : '£' + s.now}`; s.b?.setAttribute('aria-label', `${s.n}, ${s.a}, £${s.now}. ${s.mine ? 'Held for you.' : since(s.d)}`); };
+
+  for (const s of list) {
+    const li = document.createElement('li'); li.className = 'cell';
+    li.innerHTML = `<div class="spot"></div><p class="ticket"></p>`;
+    s.li = li; s.tick = li.lastChild;
+    Object.assign(s, { x: 0, y: 0, rot: 0, vx: 0, vy: 0, vr: 0, tx: 0, ty: 0, l: 0, ph: Math.random() * 9, crook: 0, cx: 0 });
+    if (!s.held) {
+      const b = s.b = document.createElement('button');
+      b.className = 'sleeve'; b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${s.art(ink(Math.min(1, s.d / 60)))}</svg>`;
+      li.firstChild.append(b);
+      let from = null, moved = false;
+      b.onpointerdown = e => { if (e.button || s.mine) return; from = [e.clientX - s.tx, e.clientY - s.ty]; moved = false; b.setPointerCapture(e.pointerId); };
+      b.onpointermove = e => {
+        if (!from) return;
+        const dx = e.clientX - from[0], dy = e.clientY - from[1];
+        if (!moved && Math.hypot(dx - s.tx, dy - s.ty) < 6) return;
+        if (!moved) { moved = true; if (out && out !== s) down(out); take(s); }
+        s.tx = dx; s.ty = dy; s.drag = true;
+      };
+      const end = () => { if (moved) down(s); from = null; s.drag = false; };
+      b.onpointerup = end; b.onpointercancel = end;
+      b.onclick = () => {
+        if (moved) { moved = false; return; }
+        if (s.mine) return slip(s);
+        if (out === s) return down(s);
+        if (out) down(out);
+        take(s); s.tx = 0; s.ty = -s.li.offsetWidth * .6;
+      };
+      b.onkeydown = e => { if (e.key === 'Escape' && out === s) down(s); if (e.key === 'Enter' || e.key === ' ') moved = false; };
+    }
+    label(s); $('sleeves').append(li);
+  }
+  const take = s => { out = s; s.crook = s.cx = 0; s.li.classList.add('up'); s.b.setAttribute('aria-pressed', 'true'); if (shown !== s) slip(s); };
+  const down = s => { if (out === s) out = null; s.tx = s.ty = 0; s.b.setAttribute('aria-pressed', 'false'); };
+  slip(list[0]);
+  $('sres').onclick = () => {
+    const s = shown; s.mine = !s.mine;
+    if (s.mine) { take(s); out = null; s.tx = 30; s.ty = -$('win').offsetHeight; s.leaving = true; s.b.setAttribute('aria-pressed', 'false'); }
+    else { s.leaving = false; s.b.classList.remove('gone'); down(s); }
+    label(s); slip(s);
+  };
+
+  // The bus: brakes evenly to a stop, idles, pulls away. Its place decides the shade, the shiver and the light on the ceiling.
+  const busy = { at: -1.42, v: 0, mode: 'away', wait: 1.6, buzz: 0 };
+  const arrive = () => { Object.assign(busy, { at: -1.42, v: 1.38, mode: 'in' }); };
+  $('bus').onclick = () => { if (busy.mode === 'away') arrive(); };
+  let T = 0;
+  scene($('win'), dt => {
+    T += dt;
+    const B = busy;
+    let buzz = 0;
+    if (B.mode === 'away') { B.wait -= dt; if (B.wait < 0 && !calm.matches) arrive(); }
+    else if (B.mode === 'in') { B.v -= .5 * dt; B.at += B.v * dt; buzz = clamp(B.at + 1, 0, .8); if (B.v <= 0) { B.v = 0; B.mode = 'stop'; B.wait = 2.6; } }
+    else if (B.mode === 'stop') { buzz = .75; B.wait -= dt; if (B.wait < 0) B.mode = 'out'; }
+    else { B.v += .42 * dt; B.at += B.v * dt; buzz = clamp(1.5 - B.at, 0, 1.5); if (B.at > 2) { B.mode = 'away'; B.at = -1.42; B.wait = 14 + Math.random() * 14; } }
+    B.buzz += (buzz * !calm.matches - B.buzz) * dt * 5;
+    for (const s of list) if (s.b) {
+      const home = !s.tx && !s.ty;
+      if (calm.matches) { s.x = s.tx; s.y = s.ty; s.vx = s.vy = s.vr = s.rot = 0; s.l = home ? 0 : 1; }
+      else {
+        const k = s.drag ? 320 : s.leaving ? 26 : 95, c = s.drag ? 30 : s.leaving ? 9 : 15;
+        s.vx += ((s.tx + s.cx - s.x) * k - s.vx * c) * dt; s.vy += ((s.ty - s.y) * k - s.vy * c) * dt;
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        if (home && s.y > 0) { // the ledge
+          if (s.vy > 40) for (const n of list) if (n.b && n !== s) n.vr += (Math.random() - .5) * s.vy * .03;
+          s.y = 0; s.vy *= -.18;
+        }
+        const lean = home ? s.crook : clamp(s.vx * .012, -14, 14) + (s.drag ? 0 : -2.5);
+        s.vr += ((lean - s.rot) * 160 - s.vr * 14) * dt; s.rot += s.vr * dt;
+        s.l += ((home ? 0 : 1) - s.l) * dt * 9;
+        // each bus walks it a little out of true, until a hand puts it straight
+        if (home && B.buzz > .3) { s.crook = clamp(s.crook + (Math.sin(s.ph * 7 + B.at) * .5 + Math.random() - .5) * B.buzz * dt * .9, -2.4, 2.4); s.cx = clamp(s.cx + (Math.random() - .5) * dt * 5, -3, 3); }
+      }
+      if (s.leaving && s.y < s.ty * .9) { s.b.classList.add('gone'); s.leaving = false; s.tx = s.ty = s.x = s.y = s.vx = s.vy = 0; }
+      if (home && s !== out && s.l < .03) s.li.classList.remove('up');
+    }
+  }, () => {
+    const W = $('win').clientWidth, B = busy;
+    $('shade').style.transform = `translateX(${(B.at + .5 - .9) * W}px)`;
+    const q = B.mode === 'out' ? clamp(B.at / 1.5, 0, 1) : 0, x = (1.05 - 1.4 * q) * W, a = Math.min(1, q * 9, (1 - q) * 5);
+    $('slabA').style.cssText = `opacity:${a};transform:translateX(${x}px) skewX(-34deg)`;
+    $('slabB').style.cssText = `opacity:${a * .55};transform:translateX(${x - $('ceil').offsetHeight * .33}px) skewX(16deg);transform-origin:0 0`;
+    const g = B.buzz * Math.sin(T * 71) * .9;
+    $('glass').style.transform = `translate(${g}px,${-g}px)`;
+    for (const s of list) if (s.b) {
+      const j = s.l < .5 ? B.buzz : 0, jy = -Math.abs(Math.sin(T * 47 + s.ph) + .6 * Math.sin(T * 61 + s.ph * 3)) * .9 * j;
+      s.b.style.transform = `translate(${s.x}px,${s.y + jy}px) rotate(${s.rot + Math.sin(T * 53 + s.ph * 2) * .16 * j}deg) scale(${1 + s.l * .06})`;
+      s.b.style.transformOrigin = '50% 100%';
+      if (s.l !== s.was_l) s.b.style.setProperty('--l', (s.was_l = s.l < .004 ? 0 : s.l).toFixed(3));
+    }
+  });
+}
+
+/* ---------- 2. The bulb ---------- */
+{
+  // ang: how the hairs run, in degrees from level. Each hair shines only when the light meets it square on, so ang sets the tilt that shows it.
+  const recs = [
+    { n: 'Kitchen Radio', by: 'The Lodger Street Band, 1971', price: 18, grade: 'Very good. Plays quiet.', col: '#b8432f', gaps: [.86, .74, .61, .52], marks: [
+      { say: 'Two hairlines across the second and third song. No click.', ang: -24, hairs: [[.27, -.7, .32, .3], [.33, -.61, .26, .4]] },
+      { say: 'Written by the label: “for Joan”.', ang: 40, wax: 'LS 71 A · for Joan' } ] },
+    { n: 'Coastal Weather', by: 'Edda Marsh, 1968', price: 6, grade: 'Well played. Crackles, does not jump.', col: '#2d6d86', gaps: [.88, .79, .66, .55, .49], marks: [
+      { say: 'A lot of light hairlines, all over. Crackle in the quiet bits.', ang: 32, hairs: [[-.55, .3, .6, .3], [-.5, .47, .5, .2], [-.2, .62, .6, -.3], [.35, .42, .5, .4], [.48, -.42, .4, .2], [-.15, -.72, .5, .3], [.1, -.6, .3, -.2], [-.75, -.12, .3, .2], [.6, .1, .3, .3]] },
+      { say: 'One you can feel, fourth song. Clicks for four turns.', ang: -52, deep: true, hairs: [[-.36, -.47, .42, .1]] },
+      { say: 'Cobweb marks round the hole. Somebody loved this.', ang: -30, hairs: [[.04, -.07, .14, 2], [-.09, -.03, .12, -2], [.02, .1, .16, 1], [.1, .04, .1, 3], [-.06, .1, .12, 2], [-.04, -.13, .1, -3]] } ] },
+    { n: 'Nine Quiet Songs', by: 'Wren Alder, 1974', price: 24, grade: 'Like new. We looked twice.', col: '#d9a62e', gaps: [.89, .8, .72, .64, .56, .49], marks: [
+      { say: 'No marks. Only the cutter’s writing: “cut at night”.', ang: -36, wax: 'WA 74 A · cut at night' } ] },
+  ];
+  const H0 = .3, MAX = 36, rad = Math.PI / 180;
+  const cv = $('disc'), g = cv.getContext('2d'), tip = $('tip');
+  let rec, base, R = 0;
+  let rx = 0, ry = 0, vx = 0, vy = 0, tx = 0, ty = 0, soft = false, held = null, hold = 0, T = 0, dirty = true, held2 = new Set();
+  // Sideways tilt, in degrees, at which hairs running at this angle catch the bulb.
+  const tiltFor = m => Math.asin(clamp(-H0 * Math.tan(m.ang * rad), -.58, .58)) / rad;
+
+  function press() { // everything that does not change with the light
+    const w = Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)); if (!w) return;
+    cv.width = cv.height = w; R = w / 2;
+    base = document.createElement('canvas'); base.width = base.height = w;
+    const b = base.getContext('2d'); b.translate(R, R);
+    const ring = (q, f) => { b.beginPath(); b.arc(0, 0, q * R, 0, TAU); b.fillStyle = f; b.fill(); };
+    ring(.995, '#2b2822'); ring(.985, '#0d0d0c');
+    for (let q = .95; q > .46; q -= 1.6 / R) { b.beginPath(); b.arc(0, 0, q * R, 0, TAU); b.strokeStyle = `rgba(255,240,215,${.012 + .035 * Math.abs(Math.sin(q * 91) * Math.sin(q * 37.3))})`; b.stroke(); }
+    for (const q of rec.gaps) { b.beginPath(); b.arc(0, 0, q * R, 0, TAU); b.strokeStyle = 'rgba(0,0,0,.85)'; b.lineWidth = R * .009; b.stroke(); }
+    ring(.455, '#0b0b0a'); ring(.335, rec.col);
+    b.beginPath(); b.arc(0, 0, .15 * R, 0, TAU); b.strokeStyle = 'rgba(0,0,0,.18)'; b.lineWidth = R * .006; b.stroke();
+    b.fillStyle = '#17150f'; b.textAlign = 'center'; b.font = `600 ${R * .05}px "Gill Sans","Gill Sans MT",Calibri,sans-serif`;
+    b.fillText(rec.n, 0, -.19 * R); b.font = `${R * .036}px "Gill Sans","Gill Sans MT",Calibri,sans-serif`;
+    b.fillText('Side A', 0, .22 * R); b.fillText('example', 0, .265 * R);
+    ring(.024, '#2b2822');
+    for (const m of rec.marks) m.lines = (m.hairs || []).map(([x, y, len, bend]) => {
+      const pts = [], n = 22; let a = m.ang * rad - bend * len / 2;
+      x -= Math.cos(m.ang * rad) * len / 2; y -= Math.sin(m.ang * rad) * len / 2;
+      for (let i = 0; i <= n; i++) { pts.push([x, y, Math.cos(a), Math.sin(a)]); x += Math.cos(a) * len / n; y += Math.sin(a) * len / n; a += bend * len / n; }
+      return pts;
+    });
+    dirty = true;
+  }
+
+  function paint() {
+    if (!base) return;
+    // Where the bulb stands, seen from the record.
+    const hx = -Math.sin(ry * rad), hy = -H0 + Math.sin(rx * rad), mag = Math.max(.04, Math.hypot(hx, hy)), dir = Math.atan2(hy, hx);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 2 * R, 2 * R); g.drawImage(base, 0, 0); g.translate(R, R);
+    g.globalCompositeOperation = 'lighter';
+    // Round grooves throw the light into two wedges that point at the bulb.
+    const w = clamp(.09 / mag, .1, 1.3) / TAU, c = g.createConicGradient(dir, 0, 0), warm = a => `rgba(255,228,178,${a})`;
+    for (const [at, a] of [[0, .62], [.5, .5], [1, .62]]) for (const [d, f] of [[-1.7, 0], [-.8, .22], [-.35, .7], [0, 1], [.35, .7], [.8, .22], [1.7, 0]]) { const s = at + d * w; if (s >= 0 && s <= 1) c.addColorStop(s, warm(a * f)); }
+    g.beginPath(); g.arc(0, 0, .975 * R, 0, TAU); g.arc(0, 0, .335 * R, 0, TAU, true); g.fillStyle = c; g.fill();
+    g.globalAlpha = .3; g.beginPath(); g.arc(0, 0, .335 * R, 0, TAU); g.fill(); g.globalAlpha = 1;
+    const bx = hx * 2.1 * R, by = hy * 2.1 * R, spot = g.createRadialGradient(bx, by, 0, bx, by, .2 * R);
+    spot.addColorStop(0, warm(.75)); spot.addColorStop(.18, warm(.28)); spot.addColorStop(1, warm(0));
+    g.beginPath(); g.arc(0, 0, .985 * R, 0, TAU); g.fillStyle = spot; g.fill();
+    // Hairs and handwriting
+    const lit = new Set(), px = Math.max(1, R / 280);
+    g.lineCap = 'round';
+    for (const m of rec.marks) {
+      let top = 0;
+      const want = -Math.sin(tiltFor(m) * rad);
+      if (m.wax) {
+        top = Math.exp(-(((hx - want) / .07) ** 2) - ((hy + H0) / .3) ** 2);
+        if (top > .02) {
+          g.font = `italic ${R * .066}px "Bradley Hand","Segoe Print","Comic Sans MS",cursive`; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillStyle = `rgba(255,243,218,${top})`;
+          const mid = (m.wax.length - 1) / 2;
+          [...m.wax].forEach((ch, i) => { g.save(); g.rotate(-(i - mid) * .098); g.fillText(ch, 0, .395 * R); g.restore(); });
+        }
+      } else for (const pts of m.lines) for (let i = 1; i < pts.length; i++) {
+        const [x, y, cx, cy] = pts[i], d = (hx - x * .05) * cx + (hy - y * .05) * cy, b = Math.exp(-((d / .055) ** 2)), end = Math.min(1, i / 4, (pts.length - i) / 4);
+        top = Math.max(top, b);
+        if (b < .02) continue;
+        g.beginPath(); g.moveTo(pts[i - 1][0] * R, pts[i - 1][1] * R); g.lineTo(x * R, y * R);
+        g.strokeStyle = `rgba(255,244,222,${b * end * (m.deep ? 1 : .85)})`; g.lineWidth = px * (m.deep ? 2.8 : 1.5); g.stroke();
+      }
+      if (top > .6) lit.add(m);
+    }
+    g.globalCompositeOperation = 'source-over';
+    cv.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    cv.style.filter = `drop-shadow(${-ry * .5}px ${18 + rx * .5}px 14px rgba(0,0,0,.5))`;
+    if (lit.size !== held2.size || [...lit].some(m => !held2.has(m))) { held2 = lit; for (const m of rec.marks) m.el.classList.toggle('lit', lit.has(m)); }
+  }
+
+  const tell = () => { // for the slider's spoken value, from where the hand is going and not from the sway
+    const seen = rec.marks.filter(m => Math.abs(tiltFor(m) - ty) < 4 && Math.abs(tx) < 9).map(m => m.say);
+    tip.setAttribute('aria-valuenow', Math.round(ty));
+    tip.setAttribute('aria-valuetext', `${Math.abs(Math.round(ty))} degrees ${ty < 0 ? 'left' : 'right'}. ${seen.join(' ') || 'Nothing shows at this angle.'}`);
+  };
+  const lay = (x, y, s) => { tx = clamp(x, -24, 24); ty = clamp(y, -MAX, MAX); soft = s; tell(); };
+
+  function choose(r) {
+    rec = r; held2 = new Set(); hold = 0; lay(0, 0, true);
+    for (const b of $('pick').children) b.setAttribute('aria-pressed', b.rec === r);
+    $('rname').textContent = r.n; $('rby').textContent = r.by; $('rgrade').textContent = r.grade;
+    $('marks').replaceChildren(...r.marks.map(m => {
+      const li = document.createElement('li'), b = m.el = document.createElement('button');
+      b.type = 'button'; b.textContent = m.say; b.onclick = () => { hold = 0; lay(0, tiltFor(m), true); }; li.append(b); return li;
+    }));
+    res(); press();
+  }
+  const res = () => { $('rres').textContent = rec.mine ? 'Let it go' : `Reserve for £${rec.price}`; $('rnote').textContent = rec.mine ? 'Held for you until Saturday. Example only, nothing was sent.' : ''; };
+  $('rres').onclick = () => { rec.mine = !rec.mine; res(); };
+  for (const r of recs) { const b = document.createElement('button'); b.type = 'button'; b.rec = r; b.textContent = `${r.n} £${r.price}`; b.onclick = () => choose(r); $('pick').append(b); }
+
+  tip.onpointerdown = e => { if (e.button) return; held = [e.clientX, e.clientY, tx, ty]; hold = 0; tip.setPointerCapture(e.pointerId); };
+  tip.onpointermove = e => { if (!held) return; const k = 62 / tip.clientWidth; lay(held[2] - (e.clientY - held[1]) * k, held[3] + (e.clientX - held[0]) * k, false); };
+  // Let go on a mark and the hand waits there a moment. Otherwise it rolls back level.
+  tip.onpointerup = tip.onpointercancel = () => { if (held) { held = null; hold = held2.size ? 3 : .25; } };
+  tip.onkeydown = e => {
+    const d = { ArrowLeft: [0, -3], ArrowRight: [0, 3], ArrowUp: [3, 0], ArrowDown: [-3, 0] }[e.key];
+    if (d) lay(tx + d[0], ty + d[1], true); else if (e.key === 'Home' || e.key === 'Escape') lay(0, 0, true); else return;
+    hold = 0; e.preventDefault();
+  };
+  new ResizeObserver(() => { press(); paint(); }).observe(cv);
+  choose(recs[0]);
+
+  scene($('bulb'), dt => {
+    T += dt;
+    if (hold > 0 && (hold -= dt) <= 0) lay(0, 0, true);
+    if (calm.matches) { if (rx !== tx || ry !== ty) { rx = tx; ry = ty; dirty = true; } return; }
+    // nobody holds a record perfectly still
+    const sx = .7 * Math.sin(T * .83) + .4 * Math.sin(T * 1.37 + 1), sy = 1.5 * Math.sin(T * .61) + .8 * Math.sin(T * 1.09 + 2);
+    const k = soft ? 16 : 130, c = soft ? 6.4 : 19;
+    vx += ((tx + sx - rx) * k - vx * c) * dt; vy += ((ty + sy - ry) * k - vy * c) * dt;
+    rx += vx * dt; ry += vy * dt; dirty = true;
+  }, () => { if (dirty) { dirty = false; paint(); } });
+}
+
+/* ---------- 3. The needle ---------- */
+{
+  const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const hours = [[12, 16], null, [10, 18], [10, 18], [10, 20], [10, 18], [9.5, 18]]; // example hours
+  const LO = 9.5, HI = 20.75, FAN = 1.12, TURN = 1.8; // one turn at 33 1/3
+  const cv = $('groove'), g = cv.getContext('2d'), strip = $('strip');
+  const clock = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+  const span = h => { const m = Math.round(h * 60), a = Math.floor(m / 60), b = m % 60; return [a && `${a}\u00a0h`, b && `${b}\u00a0min`].filter(Boolean).join(' ') || 'no time'; };
+  const today = () => { const d = new Date(); return { day: d.getDay(), h: d.getHours() + d.getMinutes() / 60 }; };
+  const next = day => { for (let i = 1; i < 8; i++) { const d = (day + i) % 7; if (hours[d]) return `${i === 1 ? 'tomorrow' : names[d]} at ${clock(hours[d][0])}`; } };
+  let live = true, day = today().day, at = 0, x = 0, v = 0, lift = 0, vl = 0, held = false, sinking = false, wait = 0, T = 0, W = 0, H = 0, A = 12, Z = 12, jolt = 0;
+
+  // Where the needle belongs: in the groove, on the lead-in before opening, in the run-out after closing.
+  const rest = () => { const h = hours[day]; if (!live) return at; const n = today().h; return !h ? HI - .3 : n < h[0] ? h[0] - .12 : n >= h[1] ? h[1] + .45 : n; };
+  const verdict = () => {
+    const h = hours[day], n = live ? today().h : at, who = live ? '' : `${names[day]} at ${clock(n)}: `;
+    let s;
+    if (!h) s = live ? `Shut today. Open ${next(day)}.` : `${names[day]}: shut all day.`;
+    else if (n < h[0]) s = live ? `Shut. Open today at ${clock(h[0])}.` : `${who}not open yet. Doors at ${clock(h[0])}.`;
+    else if (n >= h[1]) s = live ? `Shut. Open ${next(day)}.` : `${who}shut since ${clock(h[1])}.`;
+    else s = live ? `Open now. ${span(h[1] - n)} left.` : `${who}open, with ${span(h[1] - n)} left.`;
+    return s;
+  };
+  const say = s => { if ($('says').textContent !== s) $('says').textContent = s; };
+  const val = () => { const n = live ? clamp(today().h, LO, HI) : at; strip.setAttribute('aria-valuenow', Math.round(n * 60)); strip.setAttribute('aria-valuetext', verdict()); };
+  const marks = () => { for (const b of $('days').children) b.setAttribute('aria-pressed', b.day === day); };
+
+  for (const d of [1, 2, 3, 4, 5, 6, 0]) {
+    const b = document.createElement('button'); b.type = 'button'; b.day = d;
+    b.innerHTML = `<b>${names[d].slice(0, 3)}</b>${hours[d] ? hours[d].map(clock).join(' to ') : 'shut'}`;
+    b.onclick = () => { if (live) at = Math.round(clamp(rest(), LO, HI) * 4) / 4; live = false; day = d; marks(); raise(.55); };
+    $('days').append(b);
+  }
+  $('now').onclick = () => { live = true; day = today().day; marks(); raise(.55); };
+
+  const raise = s => { sinking = false; wait = s; if (live) say('…'); else say(hours[day] ? `${names[day]}, ${clock(at)}` : names[day]); val(); };
+  const toH = px => clamp(LO + (px - pad()) / (W - 2 * pad()) * (HI - LO), LO, HI), toX = h => pad() + (h - LO) / (HI - LO) * (W - 2 * pad());
+  const pad = () => Math.max(24, (W - 1112) / 2);
+  let deep = 0; // how far down the surface the finger landed: a groove runs outwards as it comes towards you
+  const aim = e => { const p = e.clientX - strip.getBoundingClientRect().left; live = false; at = Math.round(toH(W / 2 + (p - W / 2) / (1 + (FAN - 1) * deep)) * 12) / 12; raise(0); };
+  strip.onpointerdown = e => { if (e.button) return; held = true; strip.setPointerCapture(e.pointerId); deep = clamp((e.clientY - strip.getBoundingClientRect().top) / H * 2 - 1, 0, 1); aim(e); };
+  strip.onpointermove = e => { if (held) aim(e); };
+  strip.onpointerup = strip.onpointercancel = () => { if (held) { held = false; wait = .12; } };
+  strip.onkeydown = e => {
+    const d = { ArrowLeft: -.25, ArrowDown: -.25, ArrowRight: .25, ArrowUp: .25, PageDown: -1, PageUp: 1 }[e.key];
+    if (!d && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    if (live) at = Math.round(clamp(rest(), LO, HI) * 4) / 4;
+    live = false; at = e.key === 'Home' ? LO : e.key === 'End' ? HI : clamp(at + d, LO, HI); raise(.6);
+  };
+
+  const size = () => { const q = Math.min(2, devicePixelRatio || 1); W = strip.clientWidth; H = strip.clientHeight; cv.width = W * q; cv.height = H * q; g.setTransform(q, 0, 0, q, 0, 0); };
+  new ResizeObserver(size).observe(strip); size();
+  { const h = hours[day] || [HI, HI]; [A, Z] = h; x = rest(); say(verdict()); val(); marks(); }
+  setInterval(() => { if (live && !held && !sinking && wait <= 0 && lift === 0) { day = today().day; marks(); say(verdict()); val(); } }, 5000);
+
+  const UP = 34;
+  const inRunout = () => hours[day] && x > hours[day][1];
+  scene(strip, dt => {
+    const before = Math.floor(T / TURN); T += dt;
+    const h = hours[day] || [HI, HI];
+    if (calm.matches) {
+      T = 0; A = h[0]; Z = h[1]; x = rest(); lift = held ? UP : 0;
+      if (!held && wait > 0) { wait = 0; say(verdict()); }
+      return;
+    }
+    A += (h[0] - A) * dt * 5; Z += (h[1] - Z) * dt * 5;
+    if (held || wait > 0) { // the lever: up quickly
+      if (!held && (wait -= dt) <= 0) sinking = true;
+      vl += ((UP - lift) * 260 - vl * 26) * dt; lift += vl * dt;
+    } else if (sinking) { // oil: the same slow rate all the way down
+      if (lift > UP) lift = UP;
+      lift -= UP / 1.7 * dt; vl = 0;
+      if (lift <= 0) { lift = 0; sinking = false; jolt = 1; say(verdict()); }
+    }
+    const goal = rest() - (sinking ? .035 * (1 - lift / UP) : 0);
+    v += ((goal - x) * 90 - v * 17) * dt; x += v * dt;
+    jolt *= Math.exp(-dt * 9);
+    if (lift === 0 && inRunout() && Math.floor(T / TURN) > before) jolt = .75;
+  }, () => {
+    const y0 = Math.round(H * .5), foot = H, mid = W / 2, fan = FAN, turn = T / TURN * TAU;
+    const wave = px => (calm.matches ? 0 : 1.7 * Math.sin(turn + px / W * 1.6)); // a slightly bent record
+    g.clearRect(0, 0, W, H);
+    // the record, seen low across its surface
+    g.beginPath(); g.moveTo(0, foot); for (let p = 0; p <= W; p += 24) g.lineTo(p, y0 + wave(p)); g.lineTo(W, y0 + wave(W)); g.lineTo(W, foot); g.closePath(); g.fillStyle = '#121413'; g.fill();
+    g.save(); g.clip();
+    // grooves only while the shop is open
+    const x1 = toX(A), x2 = toX(Z);
+    for (let p = x1; p < x2; p += 2.5) {
+      const h = toH(p), loud = Math.abs(Math.sin(h * 13.1) * Math.sin(h * 5.7 + 1) + .5 * Math.sin(h * 31)), gap = Math.abs(h - Math.round(h)) * (W - 2 * pad()) / (HI - LO) < 2.6;
+      if (gap) continue;
+      g.beginPath(); g.moveTo(p, y0 + wave(p)); g.lineTo(mid + (p - mid) * fan, foot); g.strokeStyle = `rgba(214,232,224,${.1 + .2 * loud})`; g.lineWidth = .8; g.stroke();
+    }
+    // two lone grooves in the run-out
+    if (hours[day]) for (const e of [.18, .45]) { const p = toX(Z + e); g.beginPath(); g.moveTo(p, y0 + wave(p)); g.lineTo(mid + (p - mid) * fan, foot); g.strokeStyle = 'rgba(214,232,224,.4)'; g.lineWidth = 1; g.stroke(); }
+    // lamp shine: stays put, swells once a turn
+    const sh = W * .7, sw = W * (.11 + (calm.matches ? 0 : .018 * Math.sin(turn))), s = g.createLinearGradient(sh - sw, 0, sh + sw, 0);
+    s.addColorStop(0, 'rgba(255,236,196,0)'); s.addColorStop(.5, 'rgba(255,236,196,.26)'); s.addColorStop(1, 'rgba(255,236,196,0)'); g.fillStyle = s; g.fillRect(0, y0 - 4, W, H);
+    // the same few specks come round every turn
+    if (!calm.matches) for (const [h, off, z] of [[.13, 0, 1.3], [.31, .37, 1], [.52, .61, 1.7], [.77, .2, 1.1], [.9, .8, 1.4]]) {
+      const q = ((T / TURN + off) % 1) / .22; if (q > 1) continue;
+      const e = q * q, p = W * h; g.fillStyle = `rgba(235,240,236,${.75 * (1 - q * .4)})`; g.beginPath(); g.ellipse(mid + (p - mid) * (1 + (fan - 1) * e), y0 + e * (foot - y0), z, z * (1 + 2.5 * q), 0, 0, TAU); g.fill();
+    }
+    g.restore();
+    // hours
+    g.font = '15px "Gill Sans","Gill Sans MT",Calibri,"Trebuchet MS",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    const each = W < 700 ? 2 : 1;
+    for (let h = 10; h <= 20; h += each) { const p = toX(h), b = mid + (p - mid) * (1 + (fan - 1) * .82), on = h >= hours[day]?.[0] && h <= hours[day]?.[1]; g.fillStyle = '#121413'; const tw = g.measureText(h).width + 10; g.fillRect(b - tw / 2, foot - 26, tw, 20); g.fillStyle = on ? '#fff' : '#a3aca6'; g.fillText(h, b, foot - 11); }
+    // the needle, and itself in the black
+    const out = lift === 0 && inRunout() && !calm.matches, nudge = lift === 0 && !calm.matches ? (out ? 3 : .8) * Math.sin(turn) : 0;
+    const nx = toX(x) + nudge, surf = y0 + wave(nx), up = lift - (jolt > .02 ? Math.abs(Math.sin(jolt * 9)) * jolt * -3.5 : 0) + (lift === 0 && !out && !calm.matches ? Math.abs(Math.sin(T * 43) * Math.sin(T * 7.3)) * .8 : 0);
+    const head = (lean, body = '#1f5a45', shell = '#3d4843', tip = '#d9480f') => {
+      g.rotate(lean); if (W > 700) g.scale(1.35, 1.35);
+      g.beginPath(); g.moveTo(-2.6, -12); g.lineTo(2.6, -12); g.lineTo(0, 0); g.closePath(); g.fillStyle = tip; g.fill();
+      g.beginPath(); g.roundRect(-12, -28, 24, 17, 2); g.fillStyle = body; g.fill();
+      g.beginPath(); g.roundRect(-19, -36, 38, 9, 3); g.fillStyle = shell; g.fill();
+      g.beginPath(); g.moveTo(19, -33); g.quadraticCurveTo(33, -32, 35, -41); g.strokeStyle = shell; g.lineWidth = 3; g.lineCap = 'round'; g.stroke();
+    };
+    const lean = clamp(v * .05, -.25, .25);
+    g.save(); g.beginPath(); g.rect(0, surf, W, H); g.clip(); g.globalAlpha = .62; g.translate(nx, surf + up); g.scale(1, -1); g.filter = lift > 6 ? `blur(${Math.min(1.6, lift / 22)}px)` : 'none'; head(-lean, '#6fb598', '#a9b8b0', '#ff8a4c'); g.restore();
+    g.save(); g.translate(nx, surf - up); head(lean); g.restore();
+  });
+}
+</script>
+</body>
+</html>

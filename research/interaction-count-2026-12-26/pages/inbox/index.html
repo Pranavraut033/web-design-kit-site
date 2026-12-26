@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support inbox</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section class="list-pane" aria-label="Conversations">
+    <header class="list-head">
+      <h1>Support inbox</h1>
+      <p>Tarnfell Tents</p>
+    </header>
+    <div id="filters" role="group" aria-label="Show tickets">
+      <button type="button" data-filter="open" aria-pressed="true" disabled>Open <span></span></button>
+      <button type="button" data-filter="mine" aria-pressed="false" disabled>Mine <span></span></button>
+      <button type="button" data-filter="unassigned" aria-pressed="false" disabled>Unassigned <span></span></button>
+      <button type="button" data-filter="closed" aria-pressed="false" disabled>Closed <span></span></button>
+    </div>
+    <div class="list-scroll">
+      <ul id="list"></ul>
+      <p id="list-note">Loading conversations…</p>
+      <button type="button" id="retry" hidden>Try again</button>
+    </div>
+  </section>
+
+  <section class="thread-pane" aria-label="Selected conversation">
+    <p id="empty" hidden>Select a conversation to read it.</p>
+
+    <div id="ticket" hidden>
+      <header class="ticket-head">
+        <a class="back" href="#">Back to conversations</a>
+        <div class="ticket-title">
+          <h2 id="subject" tabindex="-1"></h2>
+          <p id="meta"></p>
+        </div>
+        <div class="ticket-actions">
+          <label for="assignee">Assigned to</label>
+          <select id="assignee"></select>
+          <button type="button" id="toggle"></button>
+        </div>
+      </header>
+
+      <div id="messages" role="region" aria-label="Messages" tabindex="0"></div>
+
+      <form id="composer" novalidate>
+        <label for="reply" id="reply-label"></label>
+        <textarea id="reply" rows="4" aria-describedby="reply-error"></textarea>
+        <div class="composer-foot">
+          <p id="reply-error" role="alert"></p>
+          <span id="shortcut"></span>
+          <button id="send"></button>
+        </div>
+      </form>
+      <p id="closed-note" hidden></p>
+    </div>
+  </section>
+</main>
+<div id="status" role="status"></div>
+<noscript>This inbox needs JavaScript to run.</noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

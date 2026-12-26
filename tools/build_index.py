@@ -222,7 +222,7 @@ def main():
                        + f" and {named[-1]}; one interaction can have several labels.") if len(named) > 1 else ""
 
     title = f"Stop your agent from making generic UI | {SITE_NAME}"
-    description = ("Sixteen skills that give a coding agent the work a design team does, from brand to final check. "
+    description = ("Eighteen skills that give a coding agent the work a design team does, from brand to final check. "
                    f"Includes {total} UI interactions with live demos.")
     a_title = f"About {SITE_NAME} | {AUTHOR}"
     a_description = ("Why coding agents make generic UI, what each skill in Web Design Kit does about it, "

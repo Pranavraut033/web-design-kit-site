@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three versions to try: invoices</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --ink:#1a1d2b; --wall:#e9ece6; --rule:#b9c2b6; --white:#fbfaf4; --pink:#f4c3bd; --yellow:#f3dc8c; --blue:#c5d6e4;
+  --sans:"Gill Sans","Gill Sans MT","Gill Sans Nova",Calibri,"Trebuchet MS",sans-serif; --pen:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--wall); color:var(--ink); font:18px/1.45 var(--sans); }
+header, section, footer { max-width:1180px; margin:0 auto; padding:0 16px; }
+header { padding-top:44px; }
+h1 { font-size:clamp(34px,5vw,56px); line-height:1.05; margin:0 0 12px; font-weight:600; letter-spacing:-.01em; }
+h2 { font-size:clamp(28px,3.4vw,40px); line-height:1.1; margin:0; font-weight:600; }
+header p, footer p { max-width:62ch; margin:0 0 8px; }
+section { margin-top:64px; }
+.do { margin:6px 0 16px; font-size:20px; }
+.stage { position:relative; overflow:hidden; margin:0 -16px; }
+@media (min-width:900px) { .stage { margin:0; border-radius:4px; } }
+canvas { display:block; }
+.over { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.bar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; padding:14px 0; min-height:76px; }
+.bar p { margin:0; flex:1 1 320px; }
+button { font:inherit; color:inherit; }
+.btn { background:var(--ink); color:#fff; border:0; border-radius:3px; padding:10px 18px; min-height:44px; cursor:pointer; }
+.btn:hover { background:#39405e; }
+.btn:active { translate:0 1px; }
+:focus-visible { outline:3px solid #1f5fd0; outline-offset:3px; box-shadow:0 0 0 3px #fff; }
+dl { display:grid; grid-template-columns:repeat(3,1fr); gap:8px 32px; margin:0; padding-top:14px; border-top:1px solid var(--rule); }
+dt { font-weight:600; } dd { margin:0; }
+@media (max-width:760px) { dl { grid-template-columns:1fr; } dl div { margin-bottom:6px; } }
+footer { margin-top:72px; padding-bottom:72px; }
+footer h2 { margin-bottom:10px; }
+
+/* 1 */
+#blot { background:#6d2429; padding:112px 34px 118px; }
+.sheet { position:relative; max-width:640px; margin:0 auto; background:var(--white); padding:22px 26px 20px; box-shadow:0 2px 3px #0004, 0 12px 26px #0003; }
+.sheet .eg { margin:0 0 8px; font-size:15px; }
+.sheet label, .sheet .total { display:grid; grid-template-columns:56px 1fr; align-items:center; border-bottom:1px solid #cfd6dc; }
+.sheet .line { display:grid; grid-template-columns:1fr 110px; gap:12px; border-bottom:1px solid #cfd6dc; }
+.sheet .total { border:0; margin-top:6px; }
+.sheet span { font-size:15px; }
+.sheet input, .sheet output { font:24px var(--pen); font-kerning:none; font-variant-ligatures:none; line-height:50px; height:50px; width:100%; min-width:0; border:0; padding:0; margin:0; background:none; color:#4a5480; border-radius:0; }
+.sheet .amt, .sheet output { text-align:right; }
+.sheet output { font-size:42px; line-height:64px; height:64px; display:block; }
+.sheet input:focus-visible { outline-offset:0; box-shadow:none; }
+@media (max-width:760px) { .sheet { padding:16px 14px; } .sheet input { font-size:19px; } .sheet .line { grid-template-columns:1fr 76px; } .sheet label, .sheet .total { grid-template-columns:44px 1fr; } }
+#roller { position:absolute; left:0; top:0; border:0; padding:0; background:none; cursor:grab; touch-action:none; will-change:transform; }
+#roller:active { cursor:grabbing; }
+
+/* 2 */
+#desk { height:470px; background:#2c5847; user-select:none; -webkit-user-select:none; }
+#desk.down { height:800px; }
+#papers { position:absolute; inset:0; z-index:0; }
+#shade { mix-blend-mode:multiply; }
+.paper { position:absolute; left:0; top:0; width:148px; height:106px; padding:10px 12px; border:0; text-align:left; line-height:1.2; font-size:17px; cursor:grab; touch-action:pan-y; display:flex; flex-direction:column; justify-content:space-between; border-radius:1px; }
+.paper b { font:600 20px var(--pen); } .paper small { font-size:15px; }
+.paper[data-late] small { font-weight:600; }
+.paper:active { cursor:grabbing; }
+.down .paper { font-size:15px; padding:6px 8px; height:86px; } .down .paper b { font-size:17px; } .down .paper small { font-size:14px; }
+.mark { position:absolute; left:0; top:0; width:148px; padding:10px 12px; font-size:15px; line-height:1.25; pointer-events:none; }
+.down .mark { font-size:14px; padding:6px 8px; }
+#sun { position:absolute; left:0; top:0; min-width:78px; height:44px; padding:0 10px; margin:0; background:#fff3c4; border:0; border-radius:22px; display:grid; place-items:center; font-weight:600; font-size:16px; cursor:ew-resize; touch-action:none; box-shadow:0 1px 4px #0006; white-space:nowrap; }
+.down #sun { cursor:ns-resize; min-width:70px; padding:0 6px; }
+details { margin:0 0 14px; } summary { cursor:pointer; padding:8px 0; }
+table { border-collapse:collapse; font-size:17px; } td, th { text-align:left; padding:4px 18px 4px 0; border-bottom:1px solid var(--rule); }
+
+/* 3 */
+#nail { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,560px); background:#cbd5da; }
+#nailbox { position:relative; min-height:500px; }
+#grab { position:absolute; cursor:grab; touch-action:none; }
+#grab:active { cursor:grabbing; }
+#slips { list-style:none; margin:0; padding:14px; background:#fff1a6; display:grid; gap:7px; align-content:center; }
+#slips li { --h:0px; position:relative; display:grid; grid-template-columns:minmax(0,1fr) 34px 66px 104px; gap:8px; align-items:center; min-height:50px; padding:3px 6px 3px 14px; line-height:1.15; cursor:pointer; }
+#slips li.paid { cursor:default; --at:calc(100% - 6px - 104px - 66px - 16px - 17px) 50%;
+  background-image:radial-gradient(circle at var(--at), #0006 7px, #0000 11px);
+  -webkit-mask:radial-gradient(circle at var(--at), #0000 7px, #000 7.8px); mask:radial-gradient(circle at var(--at), #0000 7px, #000 7.8px); }
+#slips li.next::after { content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--ink); }
+#slips small { display:block; font-size:15px; } #slips b { font:600 18px var(--pen); text-align:right; }
+#slips button { border:1px solid var(--ink); background:none; border-radius:3px; min-height:44px; padding:0 6px; font-size:16px; cursor:pointer; }
+#slips button:hover { background:#fff8; }
+#slips button:focus-visible { outline-offset:-3px; box-shadow:none; }
+@media (max-width:900px) { #nail { grid-template-columns:1fr; } #nailbox { min-height:430px; } #slips { padding:10px 8px; }
+  #slips li { grid-template-columns:minmax(0,1fr) 28px 58px 92px; gap:6px; padding-left:10px; font-size:17px; }
+  #slips li.paid { --at:calc(100% - 6px - 92px - 58px - 12px - 14px) 50%; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Three versions to try</h1>
+  <p>Send it, wait for it, get paid. Each version turns a different one of these into the moment people remember. All names, dates and amounts are made-up examples.</p>
+</header>
+
+<main>
+<section aria-labelledby="t1">
+  <h2 id="t1">Blot it</h2>
+  <p class="do">Change anything on the invoice, then roll the blotter down the page to send it.</p>
+  <div class="stage" id="blot">
+    <form class="sheet" id="sheet" autocomplete="off">
+      <p class="eg">Example invoice</p>
+      <label><span>To</span><input id="to" maxlength="22"></label>
+      <div class="line"><input id="d1" maxlength="22" aria-label="First item"><input id="a1" class="amt" inputmode="decimal" maxlength="7" aria-label="First item, pounds"></div>
+      <div class="line"><input id="d2" maxlength="22" aria-label="Second item"><input id="a2" class="amt" inputmode="decimal" maxlength="7" aria-label="Second item, pounds"></div>
+      <div class="total"><span>Total</span><output id="sum" for="a1 a2"></output></div>
+      <canvas class="over" id="wet" aria-hidden="true"></canvas>
+    </form>
+    <button id="roller" type="button" aria-label="Blotter. Press Enter to roll it down the page and send, or use the arrow keys."><canvas id="rollc"></canvas></button>
+  </div>
+  <div class="bar"><p id="say1" role="status"></p><button class="btn" id="send" type="button">Send</button></div>
+  <dl>
+    <div><dt>Seen where</dt><dd>A bookkeeper drying a line of ink with a rocker blotter: one end to the other, once. The blotting paper filled up with figures backwards.</dd></div>
+    <div><dt>What it tells</dt><dd>Ink that shines has not been sent. Flat, pale ink has gone. The roller keeps the last few you sent.</dd></div>
+    <div><dt>Costs</dt><dd>Medium to build. Light on a phone. Annoying for someone sending twenty at once, so the Send button stays.</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="t2">
+  <h2 id="t2">Still lying in the sun</h2>
+  <p class="do">Drag the date to move the sunlight. Pull a paper sideways off the desk when it is paid.</p>
+  <div class="stage" id="desk">
+    <canvas class="over" id="lino" aria-hidden="true"></canvas>
+    <div id="papers"></div>
+    <canvas class="over" id="shade" aria-hidden="true"></canvas>
+    <canvas class="over" id="dust" aria-hidden="true"></canvas>
+    <div id="sun" role="slider" tabindex="0" aria-label="Day of the month" aria-valuemin="1" aria-valuemax="30"></div>
+  </div>
+  <div class="bar"><p id="say2" role="status"></p><button class="btn" id="again2" type="button">Put it all back</button></div>
+  <details><summary>The same month as a list</summary><table><thead><tr><th>Client</th><th>Amount</th><th>Due</th><th>Now</th></tr></thead><tbody id="rows2"></tbody></table></details>
+  <dl>
+    <div><dt>Seen where</dt><dd>An office window in August. The sun crept along the desk and bleached it, except for a dark square where something always lay.</dd></div>
+    <div><dt>What it tells</dt><dd>The light stops at today. A paper lying in it is late, and yellows. Paid late leaves a dark patch, darker the later it was. Paid on time leaves nothing.</dd></div>
+    <div><dt>Costs</dt><dd>The most work, and the heaviest on a phone. Past about twenty open invoices the desk gets crowded and needs the list.</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="t3">
+  <h2 id="t3">Onto the nail</h2>
+  <p class="do">Press the paper down over the nail until it gives. The buttons in the list do the same.</p>
+  <div class="stage" id="nail">
+    <div id="nailbox"><canvas class="over" id="nailc" aria-hidden="true"></canvas><div id="grab"></div></div>
+    <ul id="slips"></ul>
+  </div>
+  <div class="bar"><p id="say3" role="status"></p></div>
+  <dl>
+    <div><dt>Seen where</dt><dd>The spike on that desk where paid tickets went. Every ticket kept its hole, and a whole bundle held to the window showed one spot of light.</dd></div>
+    <div><dt>What it tells</dt><dd>A hole with light in it means paid. The pile is this month's paid invoices. The one riding high is the newest.</dd></div>
+    <div><dt>Costs</dt><dd>The quiet one, and the least work. The hole in the list costs a phone nothing. The nail could get slow by the tenth in a row, hence the buttons.</dd></div>
+  </dl>
+</section>
+</main>
+
+<footer>
+  <h2>Which one I would build</h2>
+  <p><strong>Still lying in the sun</strong>, as the first screen. It answers "who is late?" before you read a word, and it is different every day. I would borrow the hole from the third version as the sign for paid everywhere else.</p>
+  <p>Left out of these sketches: real sending and saving, part payments, reminders, sound, and more than one month.</p>
+</footer>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const gbp = (n) => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const rgb = (c) => `rgb(${c.join()})`;
+const PAPER = { white: [251, 250, 244], pink: [244, 195, 189], yellow: [243, 220, 140], blue: [197, 214, 228] };
+
+function fit(c, w, h) { // canvas in CSS pixels, sharp on dense screens
+  const r = Math.min(2, devicePixelRatio || 1);
+  c.width = Math.round(w * r); c.height = Math.round(h * r); c.style.width = w + 'px'; c.style.height = h + 'px';
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); return g;
+}
+
+// One clock for all three. Physics runs in fixed steps, and only for what is on screen. step() returns true while moving.
+const H = 1 / 240, scenes = [];
+function scene(el, step, draw) {
+  const s = { step, draw, on: false };
+  new IntersectionObserver((e) => { s.on = e.at(-1).isIntersecting; }).observe(el);
+  scenes.push(s);
+}
+let last = performance.now(), acc = 0;
+requestAnimationFrame(function frame(now) {
+  requestAnimationFrame(frame);
+  acc += Math.min(.05, (now - last) / 1000); last = now;
+  let n = Math.floor(acc / H); acc -= n * H;
+  for (const s of scenes) if (s.on) {
+    if (still.matches) n = 2400; // reduced motion: go straight to where it comes to rest
+    for (let i = 0; i < n; i++) if (!s.step(H) && still.matches) break;
+    s.draw(now);
+  }
+});
+
+/* ---------- 1. Blot it ---------- */
+{
+  const stage = $('blot'), sheet = $('sheet'), roller = $('roller'), send = $('send');
+  const fields = ['to', 'd1', 'a1', 'd2', 'a2', 'sum'].map((id) => ({ el: $(id), old: '', chars: [] }));
+  const examples = [
+    ['Marlow & Finch', 'Kitchen shoot, 2 days', '900', 'Retouching', '340'],
+    ['Okafor Studio', 'Logo drawings', '275', 'Train fare', '38.50'],
+    ['Nettle Press', 'Book cover', '480', 'Second round', '50'],
+  ];
+  const R = 43, C = 2 * Math.PI * R, KNOB = 24, REST = 58;
+  const face = document.createElement('canvas'), pad = document.createElement('canvas'), rollc = $('rollc');
+  let fg, wg, rg, pg, W = 0, top = 0, bottom = 0;
+  let y = REST, v = 0, k = 0, hand = null, shove = false, lifted = false, sent = false, turn = 0;
+  let lay = 0, layV = 0, dirty = true, painted = 0, dirtyRoll = true;
+
+  const text = (f) => f.el.value ?? f.el.textContent;
+  function read(f) { // only the letters that changed are wet again
+    const now = text(f), old = f.old; let a = 0, b = 0;
+    while (a < now.length && now[a] === old[a]) a++;
+    while (b < now.length - a && b < old.length - a && now.at(-1 - b) === old.at(-1 - b)) b++;
+    const born = performance.now();
+    f.chars = [...f.chars.slice(0, a), ...[...now.slice(a, now.length - b)].map((ch, i) => ({ ch, born: born + i * 60, dry: false })), ...f.chars.slice(old.length - b)];
+    f.old = now; dirty = true;
+  }
+  const amounts = () => ['a1', 'a2'].map((id) => Number($(id).value.replace(/[£,\s]/g, '') || 0));
+  const total = () => amounts().reduce((a, b) => a + b, 0);
+  function add() { const t = total(); $('sum').textContent = t >= 0 ? gbp(t) : '£?'; fields.forEach(read); }
+
+  function place() { // where every letter sits on the sheet
+    const sy = sheet.offsetTop;
+    for (const f of fields) {
+      const el = f.el, cs = getComputedStyle(f.el), fs = parseFloat(cs.fontSize);
+      wg.font = `${fs}px ${cs.fontFamily}`; wg.fontKerning = 'none';
+      const m = wg.measureText('0'), all = wg.measureText(f.old).width, right = cs.textAlign === 'right' || cs.textAlign === 'end';
+      const x0 = el.offsetLeft + (right ? el.offsetWidth - all : 0);
+      f.font = wg.font; f.fs = fs;
+      f.base = el.offsetTop + (el.offsetHeight + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+      f.mid = sy + f.base - fs * .3;
+      f.chars.forEach((c, i) => { c.x = x0 + wg.measureText(f.old.slice(0, i)).width; });
+    }
+  }
+  const wetness = (c, now) => c.dry ? 0 : clamp(1 - (now - c.born) / 16000, .42, 1);
+  function glyph(c, f, w) { // thin strokes lose their shine first, full stops last
+    pg.globalCompositeOperation = 'source-over'; pg.clearRect(0, 0, 90, 90);
+    pg.font = f.font; pg.fillStyle = '#0a0f2c'; pg.fillText(c.ch, 14, 62);
+    if (w < 1) { pg.globalCompositeOperation = 'destination-out'; pg.lineWidth = (1 - w) * f.fs * .1; pg.strokeText(c.ch, 14, 62); }
+    pg.globalCompositeOperation = 'source-atop';
+    const s = f.fs * .032;
+    pg.fillStyle = '#b9ccff'; pg.fillText(c.ch, 14, 62);
+    pg.fillStyle = '#0a0f2c'; pg.fillText(c.ch, 14 + s, 62 + s * 1.3);
+  }
+  function drawWet(now) {
+    place(); wg.clearRect(0, 0, W, 900);
+    for (const f of fields) for (const c of f.chars) {
+      const w = wetness(c, now); if (!w || c.ch === ' ') continue;
+      glyph(c, f, w); wg.drawImage(pad, c.x - 14, f.base - 62, 90, 90);
+    }
+  }
+  function print(c, f, w) { // the wet letter comes off on the roller
+    fg.font = f.font; fg.globalAlpha = .25 + .6 * w; fg.fillStyle = '#27336f';
+    const s = (((sheet.offsetTop + f.base + k) % C) + C) % C;
+    for (const o of [-C, 0, C]) fg.fillText(c.ch, c.x, s + o);
+    fg.globalAlpha = 1;
+  }
+  function drawRoller() {
+    const w = W + 2 * KNOB, r = face.width / W, mid = R + 4;
+    rg.clearRect(0, 0, w, 2 * R + 8);
+    rg.fillStyle = '#2a1512';
+    for (const x of [0, w - KNOB]) { rg.beginPath(); rg.roundRect(x + 2, mid - 15, KNOB - 4, 30, 9); rg.fill(); }
+    rg.fillStyle = '#f0c9c0'; rg.fillRect(KNOB, mid - R, W, 2 * R);
+    for (let d = -R; d < R; d++) { // wrap the blotting paper round: what was pressed underneath comes up behind
+      const a = Math.asin(d / R), b = Math.asin(Math.min(1, (d + 1) / R)), len = R * (b - a);
+      const s = ((((y + k) - C / 2 - R * b) % C) + C) % C;
+      rg.drawImage(face, 0, s * r, face.width, Math.max(.5, Math.min(len, C - s) * r), KNOB, mid + d, W, 1.4);
+    }
+    const g = rg.createLinearGradient(0, mid - R, 0, mid + R);
+    [[0, '#5a1c1c88'], [.2, '#5a1c1c18'], [.36, '#ffffff38'], [.6, '#5a1c1c18'], [1, '#3a0f12b8']].forEach(([t, c]) => g.addColorStop(t, c));
+    rg.fillStyle = g; rg.fillRect(KNOB, mid - R, W, 2 * R);
+  }
+  const say = (t) => { if ($('say1').textContent !== t) $('say1').textContent = t; };
+  function home() { hand = null; shove = false; lifted = true; }
+  function finish() {
+    const who = $('to').value.trim(), t = total();
+    if (!who || !(t > 0)) { say('Not sent: it needs a name and an amount.'); home(); return; }
+    sent = true; shove = false; fields.forEach((f) => { f.el.readOnly = true; });
+    send.textContent = 'Write the next one';
+    say(`Sent to ${who}: ${gbp(t)}. (Example only, nothing left this page.) The blotter kept a copy, backwards.`);
+  }
+  function load() {
+    const e = examples[turn++ % examples.length]; sent = false;
+    ['to', 'd1', 'a1', 'd2', 'a2'].forEach((id, i) => { $(id).value = e[i]; $(id).readOnly = false; });
+    fields.forEach((f) => { f.old = ''; f.chars = []; }); add();
+    let i = 0; for (const f of fields) for (const c of f.chars) c.born = performance.now() - 7000 + i++ * 110; // written a moment ago, in order
+    send.textContent = 'Send'; say('Not sent. The ink is still wet.');
+    lay = 1; layV = 0;
+  }
+  function step(dt) {
+    const was = y;
+    if (lay || layV) { layV += (-90 * lay - 17 * layV) * dt; lay += layV * dt; if (Math.abs(lay) < .001 && Math.abs(layV) < .01) lay = layV = 0; }
+    if (lifted) { v += (70 * (REST - y) - 15 * v) * dt; if (Math.abs(y - REST) < .5 && Math.abs(v) < 4) { y = REST; v = 0; lifted = false; } }
+    else if (hand !== null) v += (420 * (hand - y) - 34 * v) * dt;
+    else {
+      if (shove && (y < (REST + bottom) / 2 || v < 150)) v += 1100 * dt;
+      v -= v * .9 * dt;                                                   // air
+      v = Math.abs(v) < 160 * dt ? 0 : v - Math.sign(v) * 160 * dt;       // rubbing
+    }
+    y += v * dt;
+    const end = bottom + REST;
+    if (y > end) { y = end; v = v > 30 ? -v * .22 : 0; }
+    if (y < REST && !lifted) { y = REST; v = v < -30 ? -v * .22 : 0; }
+    if (y !== was) dirtyRoll = true;
+    if (lifted) k -= y - was; // carried, not rolled
+    else if (y !== was) {
+      const lo = Math.min(was, y), hi = Math.max(was, y), now = performance.now();
+      for (const f of fields) if (f.mid >= lo && f.mid <= hi) for (const c of f.chars) if (!c.dry) { print(c, f, wetness(c, now)); c.dry = true; dirty = true; }
+      if (!sent && y > bottom + 12) finish();
+    }
+    if (!sent && !v && !lifted && !shove && hand === null && y > top && y <= bottom + 12) say('Part blotted, not sent. Keep rolling.');
+    return v !== 0 || lifted || lay !== 0 || shove;
+  }
+  function draw(now) {
+    const drying = !sent && fields.some((f) => f.chars.some((c) => !c.dry && now - c.born < 17000));
+    if (dirty || (drying && now - painted > 90)) { drawWet(now); painted = now; dirty = false; }
+    if (dirtyRoll) { drawRoller(); dirtyRoll = false; }
+    roller.style.transform = `translate(${sheet.offsetLeft - KNOB}px,${y - R - 4}px) scale(${lifted ? 1.03 : 1})`;
+    roller.style.filter = lifted ? 'drop-shadow(0 22px 14px #0005)' : 'drop-shadow(0 5px 4px #0006)';
+    sheet.style.transform = lay ? `translate(${lay * 40}px,${-lay * 26}px) rotate(${lay * 1.6}deg)` : '';
+    sheet.style.opacity = clamp(1.3 - lay * 1.3, 0, 1);
+  }
+  function size() {
+    if (sheet.offsetWidth === W) return;
+    W = sheet.offsetWidth; const h = sheet.offsetHeight;
+    top = sheet.offsetTop; bottom = top + h;
+    wg = fit($('wet'), W, h); rg = fit(rollc, W + 2 * KNOB, 2 * R + 8); pg = fit(pad, 90, 90);
+    fg = fit(face, W, C); // shortcut: a resize wipes the old prints, keep them as data if this is built
+    y = sent ? bottom + REST : REST; v = 0; dirty = dirtyRoll = true;
+  }
+  let grabbed = 0;
+  roller.addEventListener('pointerdown', (e) => { if (lifted || sent) return; roller.setPointerCapture(e.pointerId); grabbed = e.clientY - y; hand = y; shove = false; });
+  roller.addEventListener('pointermove', (e) => { if (hand !== null) hand = clamp(e.clientY - grabbed, REST, bottom + REST); });
+  for (const t of ['pointerup', 'pointercancel']) roller.addEventListener(t, () => { hand = null; });
+  const go = () => {
+    if (sent) { fg.globalCompositeOperation = 'destination-out'; fg.globalAlpha = .4; fg.fillRect(0, 0, W, C); fg.globalAlpha = 1; fg.globalCompositeOperation = 'source-over'; home(); load(); }
+    else if (!lifted) shove = true;
+  };
+  send.addEventListener('click', go);
+  roller.addEventListener('click', (e) => { if (e.detail === 0) go(); });
+  roller.addEventListener('keydown', (e) => {
+    const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return;
+    e.preventDefault(); if (!sent && !lifted) { shove = false; v = clamp(v + d * 190, -700, 700); }
+  });
+  sheet.addEventListener('submit', (e) => e.preventDefault());
+  sheet.addEventListener('focusin', () => { if (!sent && y > REST + 2) home(); }); // get out of the way of the pen
+  sheet.addEventListener('input', () => { add(); say('Not sent. The ink is still wet.'); });
+  new ResizeObserver(size).observe(sheet);
+  size(); load(); scene(stage, step, draw);
+}
+
+/* ---------- 2. Still lying in the sun ---------- */
+{
+  const desk = $('desk'), sun = $('sun'), TODAY = 19;
+  const DATA = [ // who, amount, sent, due, paid, row, paper
+    ['Pinder & Daughters', 420, 1, 4, 12, 0, 'yellow'], ['Marlow & Finch', 1240, 1, 11, 0, 0, 'white'], ['Okafor Studio', 275, 4, 18, 0, 0, 'pink'], ['Tilda Brandt', 980, 12, 26, 0, 0, 'white'],
+    ['Hale Joinery', 640, 1, 2, 5, 1, 'pink'], ['Cobb Bakery', 160, 1, 8, 0, 1, 'yellow'], ['Ruiz Dental', 2100, 1, 15, 14, 1, 'white'], ['Nettle Press', 530, 8, 22, 0, 1, 'blue'],
+    ['Low Tide Café', 310, 1, 6, 16, 2, 'white'], ['Fenwick Tiles', 450, 1, 13, 13, 2, 'yellow'], ['Juno Rao', 720, 6, 20, 0, 2, 'pink'], ['Bram Walsh', 390, 14, 28, 0, 2, 'white'],
+  ];
+  const DARK = [62, 118, 94], PALE = [232, 222, 172];
+  const list = DATA.map(([who, amt, sent, due, paid, row, col]) => {
+    const el = document.createElement('button'), mark = document.createElement('div');
+    el.type = 'button'; el.className = 'paper'; mark.className = 'mark'; $('papers').append(mark, el);
+    return { who, amt, sent, due, paid0: paid, paid, row, col: PAPER[col], el, mark, x: 0, y: 0, w: 0, h: 0, dx: 0, dy: 0, vx: 0, vy: 0, a: 0, va: 0, lift: 0, there: 0, hand: null, gone: false };
+  });
+  let lg, sg, dg, W = 0, HT = 0, L = 0, unit = 0, down = false, day = TODAY, target = 0, edge = null, ve = 0, dirty = true, t = 0;
+  const at = (d) => 20 + (d - 1) * unit;
+  const here = (p) => p.sent <= day && !(p.paid && p.paid <= day);
+  const late = (p) => Math.max(0, day - p.due);
+  const bars = [.07, .24, .43, .6, .8, .96].map((c, i) => ({ c, w: [.03, .055, .03, .045, .06, .03][i], tw: .04, v: 0 }));
+  const SLANT = .1, FAN = .05; // the sun comes in at an angle, so nothing it draws is square to the desk
+  const along = (x, y) => down ? y + SLANT * (x - W / 2) : x + SLANT * (y - HT / 2), across = (x, y) => (down ? x - FAN * y : y - FAN * x) + 14;
+  let nextBar = 6, motes = [];
+
+  function layout() {
+    W = desk.clientWidth; down = W < 900; desk.classList.toggle('down', down); HT = desk.clientHeight;
+    L = down ? HT : W; unit = (L - 40) / 33;
+    lg = fit($('lino'), W, HT); sg = fit($('shade'), W, HT); dg = fit($('dust'), W, HT);
+    const gutter = down ? 78 : 54, pw = down ? (W - gutter - 32) / 3 : 148;
+    for (const p of list) {
+      p.w = pw; p.h = down ? 86 : 106;
+      p.x = down ? 8 + p.row * (pw + 8) : at(p.due); p.y = down ? at(p.due) : 20 + p.row * ((HT - gutter - 24) / 3);
+      p.el.style.width = p.mark.style.width = pw + 'px'; p.mark.style.transform = `translate(${p.x}px,${p.y}px)`;
+    }
+    motes = Array.from({ length: down ? 45 : 90 }, () => ({ x: Math.random() * W, y: Math.random() * HT, vx: 0, vy: 0, r: .5 + Math.random() * .9, p: Math.random() * 9, q: .5 + Math.random() }));
+    target = at(day); edge = target; ve = 0; dirty = true; words();
+  }
+  // how bleached the lino is after some days of sun
+  const lino = (days) => mix(DARK, PALE, 1 - Math.exp(-Math.max(0, days) / 13));
+  function bleach(x, y, w, h, coveredTo, now) {
+    const a = down ? y : x, len = down ? h : w, g = down ? lg.createLinearGradient(0, y, 0, y + h) : lg.createLinearGradient(x, 0, x + w, 0);
+    for (let i = 0; i <= 16; i++) { const d = (a + len * i / 16 - 20) / unit + 1; g.addColorStop(i / 16, rgb(lino(now - Math.max(d, coveredTo)))); }
+    lg.fillStyle = g; lg.fillRect(x, y, w, h);
+  }
+  function drawLino() {
+    const now = (edge - 20) / unit + 1;
+    bleach(0, 0, W, HT, 0, now);
+    for (const p of list) if (p.sent <= now) bleach(p.x, p.y, p.w, p.h, p.paid ? Math.min(p.paid, now) : now, now);
+  }
+  const inSun = (x, y) => { if (along(x, y) > edge) return false; const c = across(x, y) / (down ? W : HT); return !bars.some((b) => Math.abs(c - b.c) < b.w / 2); };
+  function drawShade() {
+    const soft = 7 + 13 * edge / L, X = (a, b, c, d) => down ? [b, a, d, c] : [a, b, c, d], cross = down ? W : HT, SH = '156,164,198';
+    sg.globalCompositeOperation = 'copy'; sg.fillStyle = '#fff5d6'; sg.fillRect(0, 0, W, HT); sg.globalCompositeOperation = 'source-over'; sg.save();
+    if (down) sg.transform(1, 0, FAN, 1, -14, 0); else sg.transform(1, FAN, 0, 1, 0, -14);
+    for (const b of bars) { // the stacked planks outside
+      const m = b.c * cross, h = Math.max(1, b.w * cross / 2), s = 3 + 9 * b.w * 10, A = down ? [m - h - s, 0, m + h + s, 0] : [0, m - h - s, 0, m + h + s];
+      const g = sg.createLinearGradient(...A), e = s / (h + s) / 2, col = `rgba(${SH},${.8 * clamp(b.w / .02, 0, 1)})`;
+      g.addColorStop(0, `rgba(${SH},0)`); g.addColorStop(e, col); g.addColorStop(1 - e, col); g.addColorStop(1, `rgba(${SH},0)`);
+      sg.fillStyle = g; sg.fillRect(...X(0, m - h - s, edge + 60, 2 * (h + s)));
+    }
+    sg.restore(); sg.save();
+    if (down) sg.transform(1, -SLANT, 0, 1, 0, SLANT * W / 2); else sg.transform(1, 0, -SLANT, 1, SLANT * HT / 2, 0);
+    const g = down ? sg.createLinearGradient(0, edge - soft, 0, edge + soft) : sg.createLinearGradient(edge - soft, 0, edge + soft, 0);
+    g.addColorStop(0, `rgba(${SH},0)`); g.addColorStop(.5, `rgba(${SH},.5)`); g.addColorStop(1, `rgb(${SH})`);
+    sg.fillStyle = g; sg.fillRect(...X(edge - soft, 0, L - edge + soft + 60, cross)); sg.restore();
+  }
+  const stirs = [];
+  function stir(x, y, vx, vy) { if (stirs.length < 12) stirs.push({ x, y, vx: clamp(vx, -900, 900), vy: clamp(vy, -900, 900), wait: .12 }); } // dust follows a moment late
+  function words() {
+    const lying = list.filter((p) => here(p) && late(p)), rest = list.filter((p) => here(p) && !late(p)), sum = (a) => gbp(a.reduce((n, p) => n + p.amt, 0));
+    const when = day > TODAY ? `If nobody pays by ${day} June` : `${day} June`;
+    $('say2').textContent = `${when}: ${lying.length ? `${count(lying.length, 'invoice')} lying in the sun, ${sum(lying)} late` : 'nothing is late'}. ${rest.length ? `${rest.length} not due yet, ${sum(rest)}.` : ''}`;
+    sun.textContent = `${day} June`; sun.setAttribute('aria-valuenow', day); sun.setAttribute('aria-valuetext', `${day} June`);
+    $('rows2').replaceChildren(...list.toSorted((a, b) => a.due - b.due).filter((p) => p.sent <= day).map((p) => {
+      const tr = document.createElement('tr');
+      for (const c of [p.who, gbp(p.amt), `${p.due} June`, state(p)]) tr.insertCell().textContent = c;
+      return tr;
+    }));
+    for (const p of list) {
+      const n = late(p), on = here(p);
+      p.el.replaceChildren(Object.assign(document.createElement('span'), { textContent: p.who }), Object.assign(document.createElement('b'), { textContent: gbp(p.amt) }), Object.assign(document.createElement('small'), { textContent: n ? `${count(n, 'day')} late` : day === p.due ? 'due today' : `due ${p.due} June` }));
+      p.el.toggleAttribute('data-late', !!n); p.el.disabled = !on && !p.gone;
+      p.el.setAttribute('aria-label', `${p.who}, ${gbp(p.amt)}, ${state(p)}. Press Enter to mark it paid.`);
+      p.el.style.backgroundColor = rgb(mix(p.col, [222, 176, 84], Math.min(.75, n / 15)));
+      const over = p.paid && p.paid <= day ? p.paid - p.due : 0;
+      p.mark.textContent = over > 0 ? `${p.who}, paid ${count(over, 'day')} late` : '';
+      const c = lino(day - (p.paid || day)); p.mark.style.color = c[1] > 132 ? '#0b1712' : '#fff';
+    }
+  }
+  function state(p) { return p.paid && p.paid <= day ? (p.paid > p.due ? `paid ${count(p.paid - p.due, 'day')} late` : 'paid on time') : late(p) ? `${count(late(p), 'day')} late` : day === p.due ? 'due today' : 'not due yet'; }
+  function setDay(d) { d = clamp(Math.round(d), 1, 30); if (d !== day) { day = d; words(); } }
+  function pay(p, vx, vy) {
+    p.gone = true; p.hand = null; p.vx = vx; p.vy = vy; p.va += (vx > 0 ? 1 : -1) * .5; p.paid = day; dirty = true; words();
+    $('say2').textContent = `${p.who} paid ${gbp(p.amt)}${late(p) ? `, ${count(late(p), 'day')} late. Look at the desk where it lay` : ', on time. It leaves no mark'}.`;
+  }
+
+  function step(dt) {
+    t += dt; let moving = false;
+    ve += (34 * (target - edge) - 11.6 * ve) * dt; edge += ve * dt;
+    if (Math.abs(target - edge) > .05 || Math.abs(ve) > .05) { moving = true; dirty = true; } else edge = target;
+    for (const p of list) {
+      const on = here(p) || p.gone;
+      const goal = p.hand ? 1 : Math.min(.5, late(p) * .045); // left in the sun, paper curls up off the desk
+      p.lift += (goal - p.lift) * Math.min(1, dt * 9); p.there += ((on ? 1 : 0) - p.there) * Math.min(1, dt * 7);
+      if (Math.abs((on ? 1 : 0) - p.there) > .004) moving = true; else p.there = on ? 1 : 0;
+      if (p.gone) {
+        p.vx -= p.vx * .8 * dt; p.vy -= p.vy * .8 * dt; p.vy += Math.sin(t * 5 + p.x) * 160 * dt; // paper planes on the air
+        moving = true;
+        if (Math.hypot(p.dx, p.dy) > 380 || Math.hypot(p.vx, p.vy) < 40) { p.gone = false; p.there = 0; p.dx = p.dy = p.vx = p.vy = p.a = p.va = 0; words2(p); continue; }
+        if (Math.random() < .04) stir(p.x + p.dx + p.w / 2, p.y + p.dy + p.h / 2, p.vx, p.vy);
+      } else {
+        const hx = p.hand ? p.hand[0] : 0, hy = p.hand ? p.hand[1] : 0, s = p.hand ? 300 : 110, c = p.hand ? 28 : 15;
+        p.vx += (s * (hx - p.dx) - c * p.vx) * dt; p.vy += (s * (hy - p.dy) - c * p.vy) * dt;
+        if (Math.abs(p.vx) + Math.abs(p.vy) > .5) moving = true;
+      }
+      p.dx += p.vx * dt; p.dy += p.vy * dt;
+      p.va += (60 * (clamp(p.vx * .0005, -.3, .3) - p.a) - 7 * p.va) * dt; p.a += p.va * dt;
+    }
+    if (!still.matches) {
+      nextBar -= dt; if (nextBar < 0) { nextBar = 5 + Math.random() * 9; const b = bars[Math.random() * bars.length | 0]; b.tw = [0, .03, .045, .06][Math.random() * 4 | 0]; } // someone draws a plank off the rack
+      for (const b of bars) { b.v += (5 * (b.tw - b.w) - 4 * b.v) * dt; b.w = Math.max(0, b.w + b.v * dt); }
+    }
+    return moving;
+  }
+  function words2(p) { p.el.disabled = !here(p); }
+  function stepDust(dt) {
+    for (const s of stirs) s.wait -= dt;
+    while (stirs[0]?.wait < 0) {
+      const s = stirs.shift();
+      for (const m of motes) { const dx = m.x - s.x, dy = m.y - s.y, f = Math.exp(-(dx * dx + dy * dy) / 9000) * .16; m.vx += (s.vx - dy * 2) * f; m.vy += (s.vy + dx * 2) * f; }
+    }
+    for (const m of motes) {
+      const wx = 5 * Math.sin(t * .31 * m.q + m.p) + 3 * Math.sin(t * .83 + m.p * 2), wy = -7 * m.q + 3 * Math.sin(t * .47 + m.p);
+      const f = Math.min(1, dt * .75); m.vx += (wx - m.vx) * f; m.vy += (wy - m.vy) * f;
+      m.x = (m.x + m.vx * dt + W) % W; m.y = (m.y + m.vy * dt + HT) % HT;
+    }
+  }
+  let before = 0;
+  function draw(now) {
+    const dt = Math.min(.05, (now - before) / 1000); before = now;
+    if (dirty) { drawLino(); dirty = false; }
+    drawShade();
+    for (const p of list) {
+      const s = p.el.style, up = p.lift + (1 - p.there) * .8, lit = (down ? p.y : p.x) < edge, o = 1 + up * (lit ? 13 : 5);
+      s.visibility = p.there > .02 ? 'visible' : 'hidden';
+      s.opacity = p.gone ? clamp(1.6 - Math.hypot(p.dx, p.dy) / 240, 0, 1) : p.there;
+      s.transform = `translate(${p.x + p.dx}px,${p.y + p.dy}px) rotate(${p.a}rad) scale(${1 + .05 * (p.hand || p.gone ? p.lift : 0) + (1 - p.there) * .06})`;
+      s.boxShadow = `${down ? 1 : o}px ${down ? o : 1 + up * 4}px ${2 + up * 9}px rgba(10,30,24,${.5 - up * .2})`;
+      s.borderBottomRightRadius = `${up * 70}px ${up * 22}px`; s.borderTopRightRadius = `${up * 40}px ${up * 8}px`;
+      s.backgroundImage = lit ? `linear-gradient(115deg, #0000 ${88 - up * 30}%, rgba(255,255,255,${Math.min(.6, up)}))` : 'none';
+      s.outlineColor = lit ? '#10131f' : '#fff';
+      s.zIndex = p.hand || p.gone ? 2 : 1;
+      p.mark.style.opacity = p.gone ? 0 : 1 - p.there;
+    }
+    const tag = off !== null ? target : edge; // the tag stays under the finger, the light comes after
+    sun.style.transform = down ? `translate(${W - sun.offsetWidth - 4}px,${clamp(tag - 22, 4, HT - 48)}px)` : `translate(${clamp(tag - sun.offsetWidth / 2, 4, W - 90)}px,${HT - 50}px)`;
+    dg.clearRect(0, 0, W, HT);
+    if (still.matches) return;
+    stepDust(dt); dg.fillStyle = '#fff8dc';
+    for (const m of motes) {
+      if (!inSun(m.x, m.y)) continue; // only the beam shows it
+      dg.globalAlpha = .35 + .55 * Math.abs(Math.sin(t * .9 * m.q + m.p)); dg.beginPath(); dg.arc(m.x, m.y, m.r, 0, 7); dg.fill();
+    }
+    dg.globalAlpha = 1;
+  }
+
+  const pos = (e) => { const r = desk.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  let off = null;
+  const toDay = (a) => { target = clamp(a, at(1), at(30)); setDay((target - 20) / unit + 1); };
+  sun.addEventListener('pointerdown', (e) => { sun.setPointerCapture(e.pointerId); off = pos(e)[down ? 1 : 0] - target; });
+  sun.addEventListener('pointermove', (e) => { if (off !== null) toDay(pos(e)[down ? 1 : 0] - off); });
+  for (const n of ['pointerup', 'pointercancel']) sun.addEventListener(n, () => { off = null; target = at(day); });
+  sun.addEventListener('keydown', (e) => {
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 7, PageDown: -7, Home: -99, End: 99 }[e.key]; if (!d) return;
+    e.preventDefault(); setDay(day + d); target = at(day);
+  });
+  let px = 0, py = 0, pt = 0;
+  desk.addEventListener('pointermove', (e) => {
+    const [x, y] = pos(e), d = Math.max(8, e.timeStamp - pt) / 1000;
+    if (d < .1) stir(x, y, (x - px) / d, (y - py) / d); px = x; py = y; pt = e.timeStamp;
+  });
+  for (const p of list) {
+    let sx = 0, sy = 0;
+    p.el.addEventListener('pointerdown', (e) => { if (!here(p)) return; p.el.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; p.hand = [0, 0]; });
+    p.el.addEventListener('pointermove', (e) => { if (p.hand) p.hand = [e.clientX - sx, e.clientY - sy]; });
+    p.el.addEventListener('pointerup', () => {
+      if (!p.hand) return; const [hx, hy] = p.hand, far = Math.hypot(hx, hy), sp = Math.hypot(p.vx, p.vy); p.hand = null;
+      if (far > 80 || (far > 25 && sp > 500)) { const k = Math.max(sp, 420) / (sp > 60 ? sp : far); pay(p, (sp > 60 ? p.vx : hx) * k, (sp > 60 ? p.vy : hy) * k); }
+      else $('say2').textContent = `${p.who}, ${gbp(p.amt)}, ${state(p)}. Paid? Pull it further, off the desk.`;
+    });
+    p.el.addEventListener('pointercancel', () => { p.hand = null; });
+    p.el.addEventListener('click', (e) => {
+      if (e.detail || !here(p) || p.gone) return;
+      const next = list.filter((q) => q !== p && here(q)).sort((a, b) => a.due - b.due); pay(p, 520, -160);
+      (next.find((q) => q.due >= p.due) || next[0])?.el.focus({ preventScroll: true }); if (!next.length) sun.focus();
+    });
+  }
+  $('again2').addEventListener('click', () => { for (const p of list) { p.paid = p.paid0; p.gone = false; p.dx = p.dy = p.vx = p.vy = 0; } day = TODAY; target = at(day); dirty = true; words(); });
+  let seen = 0; new ResizeObserver(() => { if (desk.clientWidth !== seen) { seen = desk.clientWidth; layout(); } }).observe(desk);
+  layout(); scene(desk, step, draw);
+}
+
+/* ---------- 3. Onto the nail ---------- */
+{
+  const box = $('nailbox'), grab = $('grab'), ul = $('slips');
+  const DATA = [ // who, amount, days late, paid, paper
+    ['Cobb Bakery', 160, 11, 0, 'yellow'], ['Marlow & Finch', 1240, 8, 0, 'white'], ['Okafor Studio', 275, 1, 0, 'pink'], ['Nettle Press', 530, 0, 0, 'blue'],
+    ['Low Tide Café', 310, 0, 1, 'white'], ['Ruiz Dental', 2100, 0, 1, 'pink'], ['Fenwick Tiles', 450, 0, 1, 'yellow'], ['Hale Joinery', 640, 0, 1, 'blue'],
+  ];
+  const TILT = .5, TIP = 250, SW = 196, SD = 124, OX = 9, OY = -5; // the hole is always slightly off the middle
+  let g, W = 0, HT = 0, cx = 0, base = 0, t = 0, wind = 0, gust = 4, blow = 0, hand = null, press = false, grabY = 0, active = null;
+  const slips = DATA.map(([who, amt, late, paid, col], i) => {
+    const li = document.createElement('li'), name = document.createElement('span'), what = document.createElement('small'), hole = document.createElement('i'), sum = document.createElement('b'), b = document.createElement('button');
+    name.textContent = who; name.append(what); sum.textContent = gbp(amt); b.type = 'button'; li.style.backgroundColor = rgb(PAPER[col]); li.append(name, hole, sum, b); ul.append(li);
+    const s = { who, amt, late, paid: !!paid, col: PAPER[col], li, what, b, h: 0, v: 0, a: [.1, -.16, .22, -.07, .13, -.2, .05, .17][i], w: 0, bend: 0, vb: 0, gap: 7, curl: 5 + (i * 37 % 7), fade: 1 };
+    b.addEventListener('click', () => { if (s.paid) undo(s); else { if (press && active !== s) pop(active); take(s); press = true; hand ??= 0; } });
+    li.addEventListener('pointerdown', (e) => { if (!s.paid && e.target !== b && !press) take(s); });
+    return s;
+  });
+  let pile = slips.filter((s) => s.paid);
+  function take(s) { if (active === s) return; active = s; if (s) { s.h = TIP + 60; s.v = 0; s.bend = s.vb = 0; s.a = .06; s.w = 0; s.fade = 0; } words(); }
+  function undo(s) { s.paid = false; pile = pile.filter((p) => p !== s); if (!press && hand === null) active = null; if (!active) take(s); words(); }
+  function pop(s) {
+    s.paid = true; s.fade = 1; s.v = -620; s.gap = 26; s.w = (Math.random() < .5 ? -1 : 1) * (.5 + Math.random() * .5); s.vb = -s.bend * 9; pile.push(s);
+    navigator.vibrate?.(9); active = null; if (press) hand = null; press = false; words(`${s.who} paid ${gbp(s.amt)}. `);
+  }
+  function words(first = '') {
+    for (const s of slips) {
+      s.li.classList.toggle('paid', s.paid); s.li.classList.toggle('next', s === active);
+      s.what.textContent = s.paid ? 'paid' : s.late ? `${count(s.late, 'day')} late` : 'not due yet';
+      s.b.textContent = s.paid ? 'Undo' : 'Mark paid'; s.b.setAttribute('aria-label', `${s.b.textContent}: ${s.who}`);
+    }
+    const open = slips.filter((s) => !s.paid), sum = (a) => gbp(a.reduce((n, s) => n + s.amt, 0));
+    $('say3').textContent = first + (open.length ? `${pile.length} on the nail, ${sum(pile)}. Still waiting for ${open.length}, ${sum(open)}.` : `Everybody has paid: ${sum(pile)}.`);
+  }
+  function step(dt) {
+    t += dt; let moving = false;
+    if (!still.matches) { // the yard door opens now and then
+      gust -= dt; if (gust < 0) { gust = 7 + Math.random() * 9; blow = 1; pile.slice(-4).reverse().forEach((s, i) => { s.kick = i * .09 + .25; }); }
+      blow = Math.max(0, blow - dt / 2.2); wind = Math.sin(Math.PI * blow) ** 2;
+    }
+    if (!active && !press && hand === null) { const n = slips.find((s) => !s.paid && !pile.includes(s)); if (n && (!pile.length || Math.abs(pile.at(-1).v) < 40)) take(n); }
+    if (active) {
+      const s = active; moving = true;
+      if (press) hand += 210 * dt;
+      s.fade = Math.min(1, s.fade + dt * 5);
+      const want = TIP + 30 - (hand ?? 0);
+      if (want >= TIP) { s.v += (260 * (want - s.h) - 26 * s.v) * dt; s.vb += (-300 * s.bend - 16 * s.vb) * dt; s.bend += s.vb * dt; }
+      else { s.v += (500 * (TIP - s.h) - 40 * s.v) * dt; s.bend += ((TIP - want) - s.bend) * Math.min(1, dt * 30); s.vb = 0; }
+      s.h += s.v * dt;
+      if (hand !== null && s.bend > 42) pop(s);
+      else if (hand === null && Math.abs(s.v) < .5 && Math.abs(want - s.h) < .2 && s.fade === 1) moving = false;
+    }
+    let rest = 0;
+    pile.forEach((s, i) => {
+      s.gap += (7 - s.gap) * dt / 5; rest += i ? s.gap : 5; // it rides on the air, then sinks to meet the others
+      s.v += (16 * (rest - s.h) - 7.5 * s.v) * dt; s.h += s.v * dt; // quick for the first inch, then the tight hole holds it
+      if (s.h < rest - 3) { s.h = rest - 3; s.v = 0; }
+      s.vb += (-420 * s.bend - 11 * s.vb) * dt; s.bend += s.vb * dt;
+      if (s.kick > 0 && (s.kick -= dt) <= 0) s.w += (Math.random() < .5 - s.a ? 1 : -1) * (.5 + Math.random() * .7) * (i / pile.length);
+      s.w = Math.abs(s.w) < 1.9 * dt ? 0 : s.w - Math.sign(s.w) * 1.9 * dt; s.a += s.w * dt; // rubs to a stop and stays turned
+      if (Math.abs(s.v) > .3 || s.gap > 7.1 || s.w) moving = true;
+    });
+    return moving;
+  }
+  function path(s, top, drop = 0) {
+    const co = Math.cos(s.a), si = Math.sin(s.a), pts = [], n = 8, c = [[-SW / 2, -SD / 2], [SW / 2, -SD / 2], [SW / 2, SD / 2], [-SW / 2, SD / 2]];
+    for (let e = 0; e < 4; e++) for (let i = 0; i < n; i++) {
+      const [ax, ay] = c[e], [bx, by] = c[(e + 1) % 4], u = ax + (bx - ax) * i / n + OX, w = ay + (by - ay) * i / n + OY, r = (u * u + w * w) / 10000;
+      const f = wind * top * (5 + 4 * Math.sin(t * 17 - u * .03 + s.h)) * r;                       // corners lift on the gust
+      const h = s.h + s.curl * (r * .9 - .25) * (.4 + .6 * top) * Math.sign(u * (s.curl % 2 ? 1 : -1) + 60) + f - s.bend * Math.sqrt(r) * .95 - drop;
+      pts.push([cx + u * co - w * si, base - Math.max(-2, h) + (u * si + w * co) * TILT]);
+    }
+    g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); g.closePath(); return pts;
+  }
+  function nail(from) {
+    const y0 = base - from, y1 = base - TIP;
+    if (y0 <= y1) return;
+    const m = g.createLinearGradient(cx - 3, 0, cx + 3, 0); m.addColorStop(0, '#8d969c'); m.addColorStop(.35, '#eef2f4'); m.addColorStop(1, '#4b5459');
+    g.fillStyle = m; g.beginPath(); g.moveTo(cx - 3, y0); g.lineTo(cx - 3, Math.min(y0, y1 + 24)); g.lineTo(cx, y1); g.lineTo(cx + 3, Math.min(y0, y1 + 24)); g.lineTo(cx + 3, y0); g.fill();
+  }
+  function sheet(s, top) {
+    g.globalAlpha = s.fade;
+    if (top < 1 || s.paid) { path(s, top, 5); g.fillStyle = '#1a1d2b26'; g.fill(); }
+    const p = path(s, top), l = g.createLinearGradient(cx - SW / 2, 0, cx + SW / 2, 0);
+    l.addColorStop(0, rgb(mix(s.col, [255, 255, 255], .35))); l.addColorStop(.5, rgb(s.col)); l.addColorStop(1, rgb(mix(s.col, [60, 70, 90], .2 + Math.min(.2, s.bend * .005))));
+    g.fillStyle = l; g.fill(); g.strokeStyle = '#1a1d2b30'; g.lineWidth = 1; g.stroke();
+    const co = Math.cos(s.a), si = Math.sin(s.a), sag = s.bend * .5;
+    g.save(); g.transform(co, si * TILT, -si, co * TILT, cx, base - s.h + sag); g.fillStyle = '#1a1d2b';
+    g.font = `24px ${getComputedStyle(document.body).fontFamily}`; g.fillText(s.who, -SW / 2 + OX + 12, -SD / 2 + OY + 32, SW - 24);
+    g.font = '600 32px "Iowan Old Style",Palatino,Georgia,serif'; g.textAlign = 'right'; g.fillText(gbp(s.amt), SW / 2 + OX - 12, SD / 2 + OY - 14); g.textAlign = 'left';
+    g.restore();
+    if (s.paid) { g.fillStyle = '#1a1d2baa'; g.beginPath(); g.ellipse(cx, base - s.h, 5.5, 3, 0, 0, 7); g.fill(); }
+    g.globalAlpha = 1; return p;
+  }
+  function draw() {
+    g.clearRect(0, 0, W, HT);
+    g.fillStyle = '#b3bfc4'; g.fillRect(0, base - 30, W, HT);                                 // the desk
+    g.fillStyle = '#5d6b7340'; g.beginPath(); g.ellipse(cx + 34, base + 62, 128, 26, 0, 0, 7); g.fill();
+    g.fillStyle = '#31513f'; g.fillRect(cx - 80, base + 59, 160, 6);                          // felt
+    g.fillStyle = '#a8763d'; g.fillRect(cx - 78, base + 20, 156, 40);
+    g.fillStyle = '#cf9d5c'; g.beginPath(); g.moveTo(cx - 78, base + 20); g.lineTo(cx - 64, base - 22); g.lineTo(cx + 64, base - 22); g.lineTo(cx + 78, base + 20); g.fill();
+    nail(0);
+    pile.forEach((s, i) => { sheet(s, clamp(1 - (pile.length - 1 - i) * .3, 0, 1)); nail(s.h); });
+    if (active) sheet(active, 1);
+    const hy = active ? active.h : TIP + 30; if (hand === null) grab.style.top = `${base - hy - 60}px`;
+  }
+  function size() {
+    W = box.clientWidth; HT = box.clientHeight; g = fit($('nailc'), W, HT); cx = Math.round(W / 2) - 4; base = HT - 92;
+    Object.assign(grab.style, { left: `${cx - 120}px`, width: '240px', height: '130px' });
+  }
+  grab.addEventListener('pointerdown', (e) => { if (press || !active) return; grab.setPointerCapture(e.pointerId); grabY = e.clientY; hand = 0; });
+  grab.addEventListener('pointermove', (e) => { if (hand !== null && !press) hand = Math.max(-20, e.clientY - grabY); });
+  for (const n of ['pointerup', 'pointercancel']) grab.addEventListener(n, () => { if (!press) hand = null; });
+  new ResizeObserver(size).observe(box); size();
+  let r = 0; pile.forEach((s, i) => { r += i ? 7 : 5; s.h = r; });
+  take(slips[0]); active.h = TIP + 30; active.fade = 1; scene(box, step, draw);
+}
+</script>
+</body>
+</html>

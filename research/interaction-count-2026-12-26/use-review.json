@@ -1,0 +1,1161 @@
+[
+ {
+  "faults": [
+   {
+    "page": "tasks",
+    "control": "Every button (Add card, arrows, Edit, Delete, Save, Cancel) and the card itself",
+    "did": "Held the mouse down for 180 ms on six controls and the card, and compared computed styles with hover",
+    "happened": "Nothing changes on press. The held state is identical to hover, and hover itself switches with no easing.",
+    "expected": "A control visibly gives way the instant it is pressed and eases back on release.",
+    "evidence": "pressChanges=false on all 7 elements tested, transition-duration 0s; tasks/styles.css:48-62 and 128-140 have :hover rules but no :active rule",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "tasks",
+    "control": "Arrow buttons (move card to next column)",
+    "did": "Clicked the right arrow on the first To do card and recorded positions on every frame",
+    "happened": "The card vanishes from one place and is at the bottom of the next column on the next frame. The cards below it snap up at the same moment. The only clue is a border glow at the far end.",
+    "expected": "The card travels to its new place and the neighbours close the gap smoothly, so the eye can follow it.",
+    "evidence": "Single step from x36,y155 to x348,y639, neighbour from y323 to y155, no intermediate frames; tasks/app.js:102-111",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "tasks",
+    "control": "Arrow buttons, clicked twice quickly",
+    "did": "Double-clicked the right arrow of 'Order haze fluid' without moving the mouse",
+    "happened": "The first click moved that card. The second click landed on a different card that had shifted under the pointer, and moved 'Print cue sheets' as well.",
+    "expected": "A second quick click acts on the same card or does nothing. It never moves a card the person did not aim at.",
+    "evidence": "To do went from [Order haze, Find cover, Print cue] to [Find cover]; In progress gained both Order haze and Print cue; tasks/app.js:60-67 and 108-112",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "tasks",
+    "control": "Right arrow with the keyboard",
+    "did": "Focused the right arrow on a To do card and pressed Enter five times",
+    "happened": "On the third press the card reached Done and focus switched to the left arrow, so the fourth and fifth presses walked the card back to Waiting and In progress.",
+    "expected": "Repeating the same key at the end of the row does nothing. It never reverses what was just done.",
+    "evidence": "Focus and column after each press: right/doing, right/waiting, left/done, left/waiting, left/doing; tasks/app.js:63-64",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "tasks",
+    "control": "Dragging a card with the mouse",
+    "did": "Dragged a To do card over the top of In progress, paused, and dropped it there. Then dragged a card to the bottom of its own column.",
+    "happened": "The whole column gets corner marks, but no gap opens and no card moves. The card dropped at the top landed at the bottom. Dragging within a column showed no highlight and the drop did nothing, with no sign that it is not allowed.",
+    "expected": "While dragging, the board shows exactly where the card will land, and it lands there.",
+    "evidence": "Dropped at y=155, landed at y=639. Mid-drag the target cards stayed at 155/302/492. Same-column drag: highlight=false, order unchanged; tasks/app.js:28-42, 103; tasks/styles.css:104-113",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "tasks",
+    "control": "Card form: Escape or Cancel after typing",
+    "did": "Typed new notes in Edit and pressed Escape, then reopened. Typed a title in Add card, pressed Escape, and reopened.",
+    "happened": "The dialog closed at once and the typed text was gone, with no question and no draft on reopening.",
+    "expected": "Typed work is kept as a draft or the person is asked before it is thrown away.",
+    "evidence": "Notes on reopening were the old text, and the Add title was an empty string; tasks/app.js:121-125 and 150-151",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "tasks",
+    "control": "Move, add and delete when saving fails",
+    "did": "Made store.update, store.add and store.remove reject (failure injected by me) and repeated each action",
+    "happened": "After a failed move the status says 'Saving\u2026' forever and the card stays in the new column as if saved. After a failed add or delete the dialog simply unlocks with no message.",
+    "expected": "The person is told it failed, the card goes back or can be retried, and nothing is left claiming to be saving.",
+    "evidence": "1.5 s later: status still 'Saving\u2026', counts 3/4/1/2, uncaught page error. Add and delete dialogs were still open with no error text; tasks/app.js:108-116, 129-139, 174, 202 have no catch",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "tasks",
+    "control": "Status message in the page header",
+    "did": "Moved a card while scrolled down, in a short desktop window and on the phone, and also waited 6 s after a move",
+    "happened": "The confirmation appears above the visible area, so nothing is seen where the person is working. When it is visible, an old 'Moved to\u2026' message never goes away.",
+    "expected": "Confirmation appears where the person can see it, and leaves once it is no longer news.",
+    "evidence": "Status bottom edge at -211 px (1280x500, scrollY 286) and -650 px (390x844 with 10 extra cards added). Text unchanged after 6 s; tasks/app.js:14, 113-115; tasks/index.html:18",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "tasks",
+    "control": "Moving a card on the phone",
+    "did": "Tapped the right arrow at 390x844 and recorded the board scroll position",
+    "happened": "The board jumps sideways in one frame and stops between two columns: half of the old column is still showing and the new column is cut off at the right edge. Swiping has no resting points either.",
+    "expected": "The board glides to the destination column and settles with that column fully in view.",
+    "evidence": "scrollLeft 0 to 174 in one frame. Column spans x 130 to 402 on a 390 px screen; scroll-snap-type none; tasks/app.js:112; tasks/styles.css:66-73",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "tasks",
+    "control": "Card and delete dialogs opening and closing, and deleted card leaving",
+    "did": "Opened, saved and deleted while recording every frame",
+    "happened": "Dialogs and backdrop are fully there or gone in one frame. After a delete, the card vanishes and the next one snaps up in that same frame.",
+    "expected": "Dialogs arrive and leave with a short transition, and a removed card fades out while the others close up.",
+    "evidence": "Dialog opacity is 1 on its first open frame. On delete the next card goes from y302 to y155 in one step; tasks/app.js:154, 180, 204-206; tasks/styles.css:150-160",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "tasks",
+    "control": "Arrow button after a tap on the phone",
+    "did": "Tapped the right arrow and took a screenshot after the move had finished",
+    "happened": "The button keeps its grey hover background after the finger has gone, so it looks stuck or selected.",
+    "expected": "On touch, the highlight shows only during the press and clears on release.",
+    "evidence": "Seen in touch emulation about 0.7 s after the tap; the hover rules at tasks/styles.css:57 and 136 are not limited to devices that hover",
+    "weight": "only a designer notices"
+   },
+   {
+    "page": "files",
+    "control": "Every button, including Upload files, Rename, Delete, Save and file names",
+    "did": "Compared rest, hover and held styles on seven controls",
+    "happened": "No control reacts to being pressed. Upload files and Save do not react to hover either, and a file or folder name only changes the colour of a border it does not have, so nothing is seen.",
+    "expected": "Everything clickable responds to the pointer arriving and again to the press.",
+    "evidence": "pressChanges=false on all 7. hoverChanges=false on Upload files and Save; files/style.css:9-13 and 28",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "files",
+    "control": "File and folder rows",
+    "did": "Hovered a row, double-clicked its empty area, then clicked the folder icon",
+    "happened": "The row does not highlight and neither click opens anything. Only the letters of the name work.",
+    "expected": "The icon and row open the item, or at least the row shows what is clickable.",
+    "evidence": "The clickable name is 50 px wide in a 959 px row. Row background is the same on hover and the address hash stayed empty; files/app.js:116-123",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "files",
+    "control": "Opening a folder and going back",
+    "did": "Opened Client work, then used Back, recording every frame",
+    "happened": "The whole table disappears, 'Loading\u2026' shows for 0.3 s, and the table pops back, even for a folder seen a moment ago. The page height collapses and springs back each time.",
+    "expected": "The current list stays until the next one is ready, and a folder already seen returns at once.",
+    "evidence": "Main height 482 to 296 to 323 px going in, 323 to 296 to 482 px coming back, with 0 rows for about 300 ms; files/app.js:141-148 and 100-105",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "files",
+    "control": "Back to a long folder list",
+    "did": "Scrolled down a long list, opened a folder near the bottom, then pressed Back",
+    "happened": "The list came back at the very top, and the folder just visited was off screen.",
+    "expected": "Back returns to the same scroll position with the visited folder in view.",
+    "evidence": "scrollY 1377 before, 0 after (30 extra folders added for the test); files/app.js:142-148",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "files",
+    "control": "Deleting a file far down the list",
+    "did": "Scrolled to 1200 px in a 45-file list and deleted a file there",
+    "happened": "The page jumped to the top because focus was sent to the New folder button.",
+    "expected": "The list stays where it was and focus moves to the neighbouring row.",
+    "evidence": "scrollY 1200 to 0, active element newFolder; files/app.js:85-88, 155-159, 231-232",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "files",
+    "control": "Any row button while an upload finishes",
+    "did": "Pressed Rename on Photos for 150 ms while an upload completed, then released",
+    "happened": "The click was lost and no dialog opened, because every row is thrown away and rebuilt each time a file finishes. A focused breadcrumb link also lost focus.",
+    "expected": "Background work never swallows a click or takes focus. Only the uploaded row changes.",
+    "evidence": "0 dialogs with an upload finishing, 1 dialog for the same hold without one. Focus went from the link to BODY; files/app.js:331-336, 95-100, 106",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "files",
+    "control": "Dragging files over the page",
+    "did": "Sent dragenter and dragover with a file and compared screenshots. Then dropped a file while a dialog was open.",
+    "happened": "Nothing on the page changes while a file is held over it, although the hint says to drop anywhere. A drop with a dialog open is ignored with no message.",
+    "expected": "The page lights up as a drop area as soon as a file is over it, and a refused drop says so.",
+    "evidence": "Screenshots before and during are byte-identical (synthetic drag events). Item count 63 to 63 after the drop, no new message; files/app.js:348-354",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "files",
+    "control": "Status toast",
+    "did": "Uploaded three files together, renamed an item, and recorded the toast",
+    "happened": "The toast pops in and out with no transition. With several uploads each message replaces the last before it can be read, and there is never a final 'all done'.",
+    "expected": "The toast eases in and out, and a batch is reported once as a batch.",
+    "evidence": "'Uploaded up01' lasted 116 ms and 'Uploaded up02' 50 ms. Opacity is always 1 with 0s transition; files/app.js:79-83 and 331-338",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "files",
+    "control": "Uploaded file or new folder appearing in the list",
+    "did": "Uploaded a file whose name sorts last into a long list, and created folders",
+    "happened": "The new item is slotted into alphabetical order off screen. The list does not scroll to it, and it is not marked as new once the upload badge goes.",
+    "expected": "The new item is brought into view or briefly highlighted so the person can find it.",
+    "evidence": "New row at y=3162 in an 850 px window with scrollY 0. After creating a folder, focus stays on New folder; files/app.js:98-100, 186-187, 327-339",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "files",
+    "control": "Name dialog: pressing Save or Create",
+    "did": "Pressed Enter with a valid name and kept typing, then tried an empty name and typed a correction",
+    "happened": "The button only dims, with no sign of saving. Text typed after Enter still went into the saved name. An empty name takes 0.45 s to be refused, and the error stays while it is being corrected.",
+    "expected": "Enter locks in what was typed and shows it is working. An empty name is refused at once and the error clears on the next keystroke.",
+    "evidence": "Entered 'First.xlsx', saved 'First.xlsxZZZ'. Error appeared at 457 ms and was still there after typing 'abc'; files/app.js:172-185",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "files",
+    "control": "Share dialog: changing a role or general access",
+    "did": "Changed Maya's role and then General access, recording focus and dialog size",
+    "happened": "Everything in the dialog that can be changed is disabled for 0.45 s, the dialog grows and shifts upward when 'Saving\u2026' appears, and focus jumps to the email field instead of staying on the menu just used. The same focus jump happens on the phone.",
+    "expected": "The change applies in place, the dialog stays still, and focus remains on the control being used.",
+    "evidence": "11 controls disabled. Dialog y 195 to 181 and height 459 to 488. Focus went to 'email' after both changes; files/app.js:257-271, 245",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "files",
+    "control": "Escape while a share is saving",
+    "did": "Added bob@example.com and pressed Escape 100 ms later",
+    "happened": "The dialog closed as if cancelled, but Bob was still given access and no message said so. In the delete dialog the same key at the same moment does cancel.",
+    "expected": "Closing mid-save either cancels or clearly confirms that the share went through, the same way in every dialog.",
+    "evidence": "Bob is in the item's people list 700 ms later, with no toast about it. Escape mid-delete left the item count at 87; files/app.js:257-270 compared with 226",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "files",
+    "control": "Dialogs opening",
+    "did": "Opened Rename and recorded every frame",
+    "happened": "The dialog and dimmed background are fully there in one frame.",
+    "expected": "A short transition shows where the dialog came from and that the page is still behind it.",
+    "evidence": "Opacity 1 on the first open frame; files/app.js:160-161; files/style.css:35-36",
+    "weight": "only a designer notices"
+   },
+   {
+    "page": "files",
+    "control": "Row buttons on the phone",
+    "did": "Measured touch targets at 390x844",
+    "happened": "Rename, Share and Delete are short and sit side by side, with Delete right beside Share, so a slip is easy.",
+    "expected": "Touch targets are about 44 px or more, with the destructive one set apart.",
+    "evidence": "36 px high, 60 to 74 px wide, 8 px apart; files/style.css:7-9 and 48-55",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "tasks and files",
+    "control": "Page behind an open dialog",
+    "did": "Opened a dialog and turned the mouse wheel over the dimmed area",
+    "happened": "The page behind scrolls away while the dialog is open.",
+    "expected": "The page stays still until the dialog is closed.",
+    "evidence": "scrollY 0 to 200 in tasks (1280x500), and scrollY 300 in files after a 300 px wheel; no scroll lock at tasks/app.js:154 or files/app.js:161",
+    "weight": "only a designer notices"
+   },
+   {
+    "page": "habits",
+    "control": "Round tick button",
+    "did": "Pressed, held and released a tick while recording colour, scale and whether it was still the same element",
+    "happened": "The press shrinks nicely, but on release the button is replaced by a new one, so it snaps to full size and the colour flips in one frame. The fade written in the CSS never plays, and ticking off a habit has no moment of reward.",
+    "expected": "The circle springs back and fills smoothly, so finishing a habit feels like something happened.",
+    "evidence": "Scale 0.92 to none and green to transparent in one frame. Same element = false and 0 running animations; habits/app.js:169 rebuilds the list, so habits/styles.css:111 has no effect",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "habits",
+    "control": "Add and Remove buttons, and hover on the tick",
+    "did": "Compared rest, hover and held styles",
+    "happened": "Add does nothing on hover or press, Remove does nothing on press, and the tick does nothing on hover.",
+    "expected": "Each button reacts to hover and press in the same way the tick reacts to a press.",
+    "evidence": "Add: hoverChanges=false, pressChanges=false. Remove: pressChanges=false. Tick: hoverChanges=false; habits/styles.css:66-75 and 125-135",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "habits",
+    "control": "Remove",
+    "did": "Removed a habit with the mouse",
+    "happened": "A plain browser confirm box interrupts. After accepting, the row is gone in one frame, the list snaps up, and there is no way to undo losing the whole history.",
+    "expected": "The row slides out and an Undo stays available for a few seconds, or the confirmation belongs to the app.",
+    "evidence": "Native dialog 'Remove \"Drink water\" and its history?'. The list goes from 4 to 3 rows in one frame with the next habit already in its place; habits/app.js:99-105",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "habits",
+    "control": "Keyboard focus after Remove",
+    "did": "Accepted the removal and checked what had focus",
+    "happened": "Focus is dropped to the page body instead of a neighbouring habit.",
+    "expected": "Focus moves to the next habit, or to the input if none is left.",
+    "evidence": "Active element BODY after removal; habits/app.js:102 and 169",
+    "weight": "only a designer notices"
+   },
+   {
+    "page": "habits",
+    "control": "Adding a habit",
+    "did": "Added a habit on desktop, then six in a row on the phone",
+    "happened": "The new row pops in with nothing to mark it. On the phone, from the eighth habit it lands below the screen and the page does not move, so the input just empties. The 'saved' line is off screen from the seventh.",
+    "expected": "The new habit enters visibly, or is scrolled into view, so the person sees it was added.",
+    "evidence": "8th row at y=851 on an 844 px screen, scrollY 0. Status line at y=857 with 7 habits. No animation on the new row; habits/app.js:119-122, 169, 206-208; habits/index.html:30",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "habits",
+    "control": "Error under the Add field",
+    "did": "Submitted spaces, then a duplicate, then typed a new name, then ticked a habit",
+    "happened": "The 'already on your list' message stays while a new name is typed and even after ticking a habit. It pushes the list down when it appears and lets it jump back when it goes. An empty field gives a browser bubble, while spaces give this inline message.",
+    "expected": "The error clears as soon as the text changes, does not move the list, and looks the same for both kinds of empty.",
+    "evidence": "Still visible after typing 'Brand new' and after a toggle. List top is 189 px with the error and 161 px without. The empty case shows 'Please fill in this field.'; habits/app.js:199-206; habits/index.html:22, 25",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "habits",
+    "control": "Page left open past midnight",
+    "did": "Set the clock to 23:58, moved on 5 minutes, then tapped a habit that was shown as done",
+    "happened": "The page still showed yesterday's date and ticks. The tap left that habit ticked while the other three suddenly unticked, and the date stayed wrong.",
+    "expected": "The page moves to the new day by itself, before the person taps anything.",
+    "evidence": "At 00:03: 'Saturday 26 December, 4 of 4 done'. After one tap: '1 of 4 done', date still Saturday 26 December; habits/app.js:184-186 and 90-96",
+    "weight": "noticed after a while"
+   }
+  ],
+  "good": [
+   "tasks: an arrow move shows on screen at once and saves afterwards, and focus stays on the moved card's arrow",
+   "tasks: while a dialog is saving it is locked, the button says 'Saving\u2026' or 'Deleting\u2026' and barely changes width (105 to 103 px), and two Escape presses do not close it",
+   "tasks: an empty title is refused at once, focus goes back to the field, and the error clears on the first keystroke",
+   "tasks: after a delete, focus goes to the neighbouring card; after Escape it returns to the Edit button; after adding, the new card gets focus",
+   "tasks: column height stays at 731 px when the loading placeholders are replaced by cards",
+   "tasks: touch targets on the phone are 44x44 px, and the title field is focused when the form opens",
+   "files: Rename selects only the name and leaves the extension out, and focus returns to the same row's button after saving or Escape",
+   "files: a renamed item that re-sorts to another place is followed by focus and scrolled into view",
+   "files: Delete opens with Cancel focused, and Escape during the delete really cancels it",
+   "files: switching folders quickly never shows the wrong folder's contents, and browser Back works",
+   "files: uploads show in the list at once with an 'Uploading\u2026' badge and disabled buttons, and the scroll position holds while they finish",
+   "files: Copy link confirms with 'Link copied.' inside the dialog",
+   "habits: a tick registers at once without waiting for the save, and streak, week dots and the total update together",
+   "habits: the tick shrinks smoothly while pressed (to 0.92 over about 0.1 s)",
+   "habits: focus stays on the same tick after toggling, and toggling does not move the scroll position",
+   "habits: after adding, the input is cleared and keeps focus so several can be typed in a row",
+   "habits: the phone tick is 52x52 px, and Remove is 44 px high",
+   "habits: removing the last habit shows a clear empty message"
+  ],
+  "not_tried": [
+   "Real phones: touch dragging of cards, the on-screen keyboard covering fields, sticky hover on a real device, and iOS zooming into the 15 px inputs in files",
+   "Dragging real files from the desktop (synthetic drag events were used)",
+   "Safari and Firefox",
+   "Screen readers",
+   "Reduced motion and dark mode",
+   "Save failures in files and habits, which have no failing path to trigger",
+   "Downloading an uploaded file",
+   "Very long names and very large uploads"
+  ]
+ },
+ {
+  "faults": [
+   {
+    "page": "music",
+    "control": "Next / Prev / end of song, after changing the view or searching",
+    "did": "Played Cinder Road from the Late Drive playlist, opened All songs, pressed Next. Separately played a song, searched 'zzz', pressed Next; repeated by letting the song run out.",
+    "happened": "Next follows whatever list is on screen, not what is being played. The playlist was abandoned (Velvet Index played, the playlist's next was Amber Hours). With a search that matches nothing, Next stopped the music, and so did the song ending.",
+    "expected": "Playback keeps the list it was started from; browsing and searching never change what comes next.",
+    "evidence": "Late Drive: Cinder Road -> Velvet Index. Quiet Engine + search 'mira' -> Glass Harbor. Search 'zzz' + Next -> button back to 'Play', 0:00. music/app.js:239-254 neighbour() uses visibleSongs()",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "music",
+    "control": "Every button in song rows, queue and playlist list, used by keyboard",
+    "did": "Focused Like / Queue / Play next / song title / queue Remove / playlist name / playlist Remove and pressed Enter; pressed Space twice on Like; pressed Queue on row 8, then Tab.",
+    "happened": "Every press rebuilds all lists and drops keyboard focus to the page. The second Space on Like did not unlike, it started playing Paper Lanterns. Tab after row 8 went back to row 1. The Add to playlist select loses focus too.",
+    "expected": "Focus stays on the control you pressed, so you can press again or carry on from there.",
+    "evidence": "activeElement = BODY after all 7 controls tested; 0 of 12 rows survived one add. music/app.js:118-124 render(), innerHTML at 133, 161, 186; Space handler 416-421",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "music",
+    "control": "Prev with shuffle on",
+    "did": "Played Velvet Index, turned shuffle on, pressed Next, then Prev straight away. Five runs.",
+    "happened": "Prev never returned to the song just heard; it went to the row above the shuffled song in the list.",
+    "expected": "Prev goes back to the song you just heard.",
+    "evidence": "5 of 5 wrong, e.g. Velvet Index -> Basement Choir -> Prev -> Morning Fog. No play history kept: music/app.js:267-279",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "music",
+    "control": "Queue, then the song after it",
+    "did": "Played song 1, queued song 9, pressed Next twice. Also queued Low Orbit Lullaby with nothing playing and pressed Play.",
+    "happened": "After the queued song, playback carried on from the queued song's place in the list (song 10) instead of returning to song 2. With nothing playing, Play ignored the queue and started Paper Lanterns.",
+    "expected": "The queue is a detour: play it first, then resume where you were.",
+    "evidence": "Paper Lanterns -> Quiet Engine -> Tin Sparrow; Play with 1 queued -> Paper Lanterns, queue still 1. music/app.js:228-233, 256-259",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "music",
+    "control": "Clicking the song that is already playing",
+    "did": "Played Paper Lanterns, moved to 0:50, clicked its row again.",
+    "happened": "It restarted from 0:00, with no way back to the position.",
+    "expected": "Clicking the current song pauses, resumes or leaves it alone; it does not throw away your place.",
+    "evidence": "0:50 -> 0:00. music/app.js:221-226, 364",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "music",
+    "control": "Queue / Play next on a phone",
+    "did": "Tapped Queue and Play next on a row at 390x844.",
+    "happened": "Nothing visible changes: the queue is far down the page, the button does not react and the status line stays empty. On desktop the same happens once the queue outgrows its panel: new items land below the fold.",
+    "expected": "The tap is acknowledged where the finger is, with a short confirmation or a visible count.",
+    "evidence": "Phone: queue panel top at y=1322 to 1619 in an 844px viewport, status text ''. Desktop: the 17th item is out of view, no scroll to it. music/app.js:301-305",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "music",
+    "control": "Add to playlist",
+    "did": "Added Glass Harbor to Late Drive, then added it again.",
+    "happened": "The first add only changes a small number in the sidebar (4 to 5) and the select snaps back to its label. The second add does nothing and says nothing.",
+    "expected": "Say it was added, and say when it is already there.",
+    "evidence": "Second add: no change in count, page text or status. music/app.js:340-345",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "music",
+    "control": "Clear queue, Remove from playlist, Unlike inside Liked songs",
+    "did": "Queued four songs and pressed Clear queue; removed a song from a playlist; unliked a song in Liked songs.",
+    "happened": "All act at once and for good, with no undo or message, while deleting a playlist does ask. Rows vanish and the ones below jump up in one frame, putting the next row's button under the pointer.",
+    "expected": "A quick destructive action offers a moment to undo, and the list closes the gap so you can see what left.",
+    "evidence": "4 items -> 0 at 13ms; next row moved 230px -> 173px within 14ms; 0 animations; status ''. music/app.js:295-299, 347-352, 399-402",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "music",
+    "control": "New playlist",
+    "did": "Created 'Run' and opened Liked songs while it was saving; created 'Gym' with 'mira' still in the search box.",
+    "happened": "About 400ms later I was pulled out of Liked songs into Run. The new empty playlist Gym opened with 'No songs match \"mira\"'.",
+    "expected": "If you have moved on, the playlist appears in the sidebar and your view stays; a new playlist opens as empty, not as a failed search.",
+    "evidence": "Title 'Liked songs' -> 'Run' after the 400ms save. music/app.js:317-326 sets state.view regardless; state.query is never reset",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "music",
+    "control": "Every button at the moment of pressing",
+    "did": "Compared computed styles and pixels at hover and while the mouse was held down, on 7 controls.",
+    "happened": "Nothing changes on press. Hover is only a border colour that switches with no transition, and the green Play button has no visible hover at all.",
+    "expected": "A button visibly gives under the press and eases in and out of hover.",
+    "evidence": "0 pressed style changes on 7 of 7; Play 0 hover changes. No :active and no transition in music/styles.css; hover at line 33, overridden for Play at 154-159",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "music",
+    "control": "Player bar on a phone",
+    "did": "Played a song at 390x844, scrolled to the very bottom, measured the controls.",
+    "happened": "The fixed player is taller than the space reserved for it, so it permanently covers part of the Clear queue button. Prev, Play, Next, Like and the row buttons are only 30px high. After a tap, Next keeps its hover border.",
+    "expected": "The end of the page clears the player, main controls are about 44px, and hover styles do not stick after a tap.",
+    "evidence": "Player 208px vs 180px padding; Clear queue bottom 648 vs player top 636 at maximum scroll; buttons 30px. music/styles.css:30, 33, 167-168",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "music",
+    "control": "Player and sidebar while the library loads",
+    "did": "Pressed Play during the first 600ms; measured the sidebar before and after.",
+    "happened": "Play looks ready but does nothing. The playlist area is blank, then the New playlist form drops when the playlists arrive.",
+    "expected": "Controls that cannot work yet look unavailable, and space is held for what is loading.",
+    "evidence": "Play not disabled, 'Nothing playing' after the click; form y 172 -> 243. music/app.js:228-233, 132-139",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "music",
+    "control": "Seek slider with nothing playing",
+    "did": "Clicked at 70% of the slider before choosing a song.",
+    "happened": "The thumb moves and stays there while the time reads 0:00.",
+    "expected": "With nothing loaded the slider is inactive and stays at zero.",
+    "evidence": "seek.value 72, time 0:00. music/app.js:394-395 returns without resetting; Like is disabled in this state but the slider is not",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "music",
+    "control": "Switching view while scrolled down",
+    "did": "Scrolled All songs down in a short window (330px high) and opened Late Drive.",
+    "happened": "The new list opens part way down with its title off screen.",
+    "expected": "A different list opens at its top.",
+    "evidence": "main.scrollTop 250 -> 169, title at y=-86. setView in music/app.js:307-310 does not touch scroll",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "music",
+    "control": "Like/Unlike and Repeat labels",
+    "did": "Toggled Like on a row and cycled Repeat, measuring neighbours.",
+    "happened": "The label change resizes the button and pushes what is beside it; cycling Repeat shifts the whole transport row sideways.",
+    "expected": "A toggle keeps its size, so nothing around it moves.",
+    "evidence": "Duration and Like shift 14px left on Like; Play button x 608 -> 610 -> 605 over the Repeat states. music/app.js:176, 203",
+    "weight": "only a designer notices"
+   },
+   {
+    "page": "shop",
+    "control": "Place order, then going elsewhere",
+    "did": "Pressed Place order and clicked the logo 200ms later; tried Add to cart on the shop page. Also opened a plant from the cart during the wait.",
+    "happened": "I reached the shop, but its Add to cart button was dead with no sign why, and about a second later I was thrown onto the order page.",
+    "expected": "Either hold the person on the cart until the order is done, or let them leave and tell them there; never move them.",
+    "evidence": "hash '#/' -> '#/order' after the 1100ms wait; Add label unchanged 100ms after the click and the item was not added. shop/app.js:233 sets the hash always; line 240 ignores all buttons while ordering",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "shop",
+    "control": "Add to cart, pressed several times",
+    "did": "Clicked Add to cart on one plant four times at about 120ms intervals.",
+    "happened": "Only one plant was added; the other three clicks were swallowed during 'Adding\u2026'.",
+    "expected": "Each click counts, or the button becomes a quantity stepper, and the count moves at once.",
+    "evidence": "4 clicks -> cart +1; the badge changes only at 414ms. shop/app.js:185-191",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "shop",
+    "control": "Add to cart button width",
+    "did": "Sampled the button through one add.",
+    "happened": "The button shrinks to fit 'Adding\u2026' and grows back, so its left edge hops twice.",
+    "expected": "The button keeps its size while its label changes.",
+    "evidence": "Width 104 -> 92 -> 104px, left edge 218 -> 230 -> 218, at 13ms and 414ms. shop/app.js:190",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "shop",
+    "control": "Adding more than is in stock",
+    "did": "With both Peacock plants already in the cart, pressed Add to cart again, from the list and from the plant page.",
+    "happened": "The button works as normal, shows 'Adding\u2026' for 400ms, then refuses. The quantity picker still offers 2.",
+    "expected": "Once you hold them all, the button and picker already show that.",
+    "evidence": "Refusal toast at 414-419ms; #amount still '2'. shop/app.js:82 and 191-199",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "shop",
+    "control": "Undo after Remove in the cart",
+    "did": "Removed the first of four items and pressed Undo.",
+    "happened": "It came back at the bottom of the cart instead of where it was.",
+    "expected": "Undo puts things back exactly as they were.",
+    "evidence": "Swiss cheese plant y=198 -> after undo y=637, last of 4. shop/app.js:213-216 re-inserts into a Map, which appends",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "shop",
+    "control": "Undo message after Remove",
+    "did": "Removed an item with the mouse, moved the pointer away and waited 20 seconds.",
+    "happened": "The message never leaves. Focus is moved into it on every removal, and it waits while focused, so its 7s limit never applies until you click elsewhere.",
+    "expected": "After a mouse removal the message leaves by itself after a few seconds.",
+    "evidence": "Still showing at 11s and at 20s; the 'added' message left at about 7s. shop/app.js:177 with 210",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "shop",
+    "control": "Remove a cart line",
+    "did": "Removed the first line and sampled positions.",
+    "happened": "The line is gone and all the others have jumped up a full row in the next frame; the whole cart is redrawn.",
+    "expected": "The line leaves and the others close the gap, so you see which one went.",
+    "evidence": "Snake plant 344 -> 198px at 14ms, 0 animations. shop/app.js:141, 151-156",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "shop",
+    "control": "Filters and sort",
+    "did": "Ticked Half shade and changed the sort order while sampling the grid.",
+    "happened": "All cards are thrown away and replaced in one frame, including the ones that still match; plants swap places with nothing to follow.",
+    "expected": "Cards that stay remain and move to their new place; only the others leave.",
+    "evidence": "0 of 16 card nodes survived, 16 -> 6 cards at 31ms, page height 2828 -> 1823, 0 animations. shop/app.js:72",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "shop",
+    "control": "Filtering down to no results while scrolled",
+    "did": "Scrolled to 470px and ticked 'Safe for pets' so that nothing matched.",
+    "happened": "The page got shorter and jumped, so the chip I had just clicked moved away from the pointer.",
+    "expected": "The control you are using stays under your pointer whatever the result count.",
+    "evidence": "scrollY 470 -> 221, chip y 109 -> 358, page height 1320 -> 1071. shop/app.js:72-73, no height held",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "shop",
+    "control": "Clear filters",
+    "did": "Chose 'Price, low to high', ticked Half shade, pressed Clear filters.",
+    "happened": "The sort order was reset as well.",
+    "expected": "Clearing filters leaves the sort alone; the page itself does not treat sort as a filter when deciding to show the button.",
+    "evidence": "sort 'low' -> ''. shop/app.js:247 replaces the whole query, while line 64 excludes sort",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "shop",
+    "control": "First load",
+    "did": "Compared the placeholder page with the loaded page.",
+    "happened": "The placeholders are only as tall as the picture, so rows below the first jump down when plants arrive, and the filter chips widen and slide as their counts appear.",
+    "expected": "Placeholders have the shape of the real thing and nothing moves on arrival.",
+    "evidence": "Card 353 -> 463px, second row y 1099 -> 1209; last chip x 594 -> 631. shop/app.js:67 and 25",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "shop",
+    "control": "Buttons and light panels under the mouse",
+    "did": "Compared styles at rest, hover and held down on Add, chips, cards, light panels, Remove and Place order.",
+    "happened": "No style changes on press for any of them, and hover colours switch instantly. The big light panels, the main control of the page, have no hover response though the small chips do.",
+    "expected": "Everything clickable answers both hover and press, the largest controls most clearly.",
+    "evidence": "0 pressed style changes on the button, chip, panel and card styles; .spot 0 hover changes. No :active in shop/style.css; .spot 55-67 vs .chip:hover 76",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "shop",
+    "control": "Cart message arriving and leaving",
+    "did": "Sampled the message on arrival, on replacement by another, and on leaving.",
+    "happened": "It rises in over 200ms but disappears in one frame. Adding a second plant drops the visible message to invisible and replays the entrance.",
+    "expected": "It leaves as gently as it came, and a visible message updates in place.",
+    "evidence": "Opacity 1 -> 0 at 415ms -> 1 at 581ms on replace; removed in a single frame at 7414ms. shop/app.js:173, 179; style.css:135",
+    "weight": "only a designer notices"
+   },
+   {
+    "page": "shop",
+    "control": "'Back to plants' followed by the browser's Back",
+    "did": "Opened Kentia palm, pressed Back to plants, then browser Back.",
+    "happened": "The browser went forward to the plant I had just left, because the link adds a page to history.",
+    "expected": "After going back to the list, Back leaves the list.",
+    "evidence": "history.length 5 -> 6 after the link; browser Back -> #/plant/kentia. shop/app.js:76",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "shop",
+    "control": "Reloading with items in the cart",
+    "did": "Added a plant and refreshed the page.",
+    "happened": "The cart was empty, without a word.",
+    "expected": "A cart survives a refresh.",
+    "evidence": "Badge 1 -> 0. Cart is only an in-memory Map, shop/app.js:7",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "shop",
+    "control": "Add to cart after a tap on a phone",
+    "did": "Tapped Add at 390x844 and read its style 700ms later.",
+    "happened": "The button keeps its hover tint after the finger has gone.",
+    "expected": "Touch gives a brief press response and then returns to rest.",
+    "evidence": "Background rgb(255,255,255) -> rgb(241,245,249), still so after 700ms. shop/style.css:29, not limited to hover devices",
+    "weight": "only a designer notices"
+   },
+   {
+    "page": "inbox",
+    "control": "Clicking a conversation just as a change is saved",
+    "did": "Changed the assignee, then clicked another conversation so that the save finished while the button was down (normal 90ms click).",
+    "happened": "The click was lost and the old ticket stayed open, because the whole list is rebuilt under the pointer.",
+    "expected": "A click always opens what was clicked, whatever finishes in the background.",
+    "evidence": "Clicks started 530, 560 and 580ms after the change were ignored; 500, 600 and 620ms worked. inbox/app.js:98 replaceChildren, called from 177",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "inbox",
+    "control": "Selecting message text while a save finishes",
+    "did": "Changed the assignee and selected a message to copy.",
+    "happened": "The selection vanished when the save landed.",
+    "expected": "Background updates leave messages that did not change alone.",
+    "evidence": "98 characters selected -> 0; message node replaced. inbox/app.js:129",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "inbox",
+    "control": "Close ticket, or assigning under Unassigned",
+    "did": "Closed the third ticket in Open; assigned a ticket while viewing Unassigned.",
+    "happened": "The row disappears in one frame and the list closes up instantly. The ticket stays open on the right while nothing is selected on the left, so your place in the list is lost.",
+    "expected": "The row visibly leaves, and the app moves to the next ticket or keeps showing where you are.",
+    "evidence": "8 -> 7 rows at 14ms, no aria-current row afterwards; Unassigned 3 -> 2 with none selected. inbox/app.js:98, 165-167",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "inbox",
+    "control": "Close ticket confirmation",
+    "did": "Closed a ticket and looked for a way back; also double-clicked the button.",
+    "happened": "The message has no undo. The button turns into 'Reopen ticket' under the pointer at once, so a double click closes and reopens the ticket and writes both events into the conversation.",
+    "expected": "Closing offers undo in the message, and an accidental double click counts once.",
+    "evidence": "0 buttons in #status; double click -> 2 new events (closed, reopened). inbox/app.js:59-64, 261-264",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "inbox",
+    "control": "Close / Reopen button width",
+    "did": "Measured the header while closing a ticket.",
+    "happened": "The longer label widens the button and pushes the Assigned to select sideways.",
+    "expected": "The header holds still when a label changes.",
+    "evidence": "Button 111 -> 124px, select x 985 -> 972. inbox/app.js:124",
+    "weight": "only a designer notices"
+   },
+   {
+    "page": "inbox",
+    "control": "Sending a reply",
+    "did": "Replied to the last conversation in the list, at full height and in a 600px high window.",
+    "happened": "The new message pops in with no transition, the text clears and the row teleports from the bottom of the list to the top. In the shorter window the open conversation ends up out of view above the list.",
+    "expected": "The message settles into the thread, and the list shows where the conversation went or keeps it in view.",
+    "evidence": "Row y 719 -> 99 in one frame, 0 animations; short window: selected row y 512 -> -108, list scroll unchanged at 207. inbox/app.js:90-101, 203-204",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "inbox",
+    "control": "Writing a long reply",
+    "did": "Opened Hamish Orr's ticket at its newest message and typed 14 lines.",
+    "happened": "The reply box grows over the thread and hides the message being answered; the thread does not stay at its end.",
+    "expected": "If you were at the newest message it stays visible as the box grows.",
+    "evidence": "Distance from the end 0 -> 244px; message area 572 -> 328px. field-sizing in inbox/style.css:176; no scroll adjustment in app.js:266-272",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "inbox",
+    "control": "All buttons and rows, at the moment of pressing",
+    "did": "Compared styles at hover and held down on the ticket buttons, filters and rows.",
+    "happened": "Nothing changes on press and hover backgrounds switch instantly. On a phone, the Close ticket button keeps its hover grey after the tap.",
+    "expected": "A press is felt at once, hover eases, and nothing sticks after a tap.",
+    "evidence": "0 pressed style changes on the 5 buttons and rows tested; transition 0s; toggle rgb(255,255,255) -> rgb(228,234,230) 900ms after a tap. inbox/style.css:39, no :active",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "inbox",
+    "control": "Loading, and Try again after a failed load",
+    "did": "Watched the first 600ms; loaded with ?fail=load and pressed Try again by keyboard.",
+    "happened": "The right side is completely blank while loading and the filters slide apart when the counts arrive. Try again hides itself when pressed, so keyboard focus is lost.",
+    "expected": "The thread side shows it is loading, filters hold their place, and focus goes somewhere sensible after a retry.",
+    "evidence": "Thread text length 0; Closed filter x 210 -> 248; focus BODY during and after the retry. inbox/app.js:207-226",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "inbox",
+    "control": "Status message on a phone",
+    "did": "Sent a two-line reply at 390x844.",
+    "happened": "The 'Reply sent' message sits on top of the reply just sent for 6 seconds.",
+    "expected": "The confirmation does not cover the thing it confirms.",
+    "evidence": "Message box y 572-614, x 16-219; new reply y 500-612, x 37-374. Fixed bottom: 230px in inbox/style.css:227",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "inbox",
+    "control": "Status message appearing and leaving",
+    "did": "Sampled it when a save finished and as it expired.",
+    "happened": "It pops in fully formed and blinks out in one frame.",
+    "expected": "It eases in and out so it is noticed without a jolt.",
+    "evidence": "Opacity 1 -> 0 while the width collapses 186 -> 28px in the same frame; transition 0s. inbox/style.css:206, app.js:59-64",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "inbox",
+    "control": "Opening and leaving a ticket on a phone",
+    "did": "Tapped a conversation, then 'Back to conversations', then the browser's Back.",
+    "happened": "The list is swapped for the ticket in one frame with no sense of direction. After the in-page back link, the browser's Back reopens the ticket.",
+    "expected": "The ticket comes in from a side and leaves the same way, and Back after returning does not take you in again.",
+    "evidence": "List width 390 -> 0 in one frame, 0 animations; history 3 -> 4 after the link, browser Back -> #4109. inbox/index.html:35, style.css:213",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "inbox",
+    "control": "Opening a ticket on a phone held sideways",
+    "did": "Opened the five-message ticket at 844x390.",
+    "happened": "It opens at the oldest message; at normal height it opens at the newest.",
+    "expected": "It opens at the newest message at every size.",
+    "evidence": "#ticket scrollTop 0 of 722, last message at y=763 in a 390px viewport. scrollToEnd scrolls #messages (app.js:151-153) but #ticket is the scroller below 520px (style.css:233-236)",
+    "weight": "noticed after a while"
+   }
+  ],
+  "good": [
+   "inbox: unsent drafts are kept per ticket and return when you reopen it",
+   "inbox: a failed send keeps the text, explains it next to the box and leaves Send ready to press again",
+   "inbox: changes show at once and roll back with a message if the save fails",
+   "inbox: keyboard focus stays on the same conversation when the list is rebuilt, and typing is not interrupted when a save lands",
+   "inbox: the reply box keeps focus after sending with Cmd+Enter, and an empty send puts focus in the box without moving the footer",
+   "inbox: Send keeps its width while showing 'Sending\u2026'",
+   "inbox: reading position in a thread is kept when a save finishes while scrolled up",
+   "inbox: on a phone, focus moves to the ticket title on opening and back to the same row on return, with list scroll kept (175 -> 175)",
+   "inbox: controls are at least 44px high on small screens by rule",
+   "shop: returning to the list restores scroll (900 -> 900) and focuses the plant you came from",
+   "shop: filters live in the address and replace the history entry, so Back is not filled with filter steps",
+   "shop: the filter you just ticked keeps focus, and the page does not move when the results are tall enough",
+   "shop: changing a cart quantity updates totals at once and keeps focus on the select",
+   "shop: Remove offers Undo, including for the last item, and Undo returns focus to that line",
+   "shop: messages are built to wait while pointed at, and ordinary ones leave after 7 seconds",
+   "shop: Place order shows progress, locks the cart lines and moves focus to the confirmation heading",
+   "shop: Add keeps keyboard focus through its loading state",
+   "shop: plant pictures scale gently on hover (.25s), and reduced motion is respected in the CSS",
+   "shop: no control under 40px and no sideways scroll at 390px",
+   "music: the one-second tick updates only the time and slider, not the lists",
+   "music: the search box keeps focus and filters as you type",
+   "music: Prev restarts the song when more than 3 seconds in, by code",
+   "music: Play/Pause keeps its width when the label changes",
+   "music: queue scroll position is kept when other things change (300 -> 300)",
+   "music: page scroll is kept when liking a song on a phone (500 -> 500)",
+   "music: the status line has reserved space, so messages do not push the list",
+   "music: deleting a playlist asks first and names the playlist"
+  ],
+  "not_tried": [
+   "Real touch hardware: finger feel, momentum scrolling, iOS zoom on small inputs, and the on-screen keyboard covering the reply box",
+   "Native select popups, which headless Chrome does not draw; options were set by script",
+   "Screen readers",
+   "Safari and Firefox",
+   "Pixel checks of reduced motion, dark mode and high zoom",
+   "Hover hold on the shop message and the 3-second Prev rule were read in the code, not timed",
+   "Whether inbox drafts survive a page reload",
+   "Failures in the shop and music apps, which have no failure mode to trigger",
+   "Very long lists; data was limited to 8 open tickets, 16 plants and 12 songs"
+  ]
+ },
+ {
+  "faults": [
+   {
+    "page": "settings",
+    "control": "Cancel / Esc in the Remove person and Delete account dialogs while the request runs",
+    "did": "Pressed Remove, then Cancel 150 ms later. Separately pressed Enter in Delete account, then Esc 150 ms later.",
+    "happened": "The dialog closed as if the action had been called off, but it still went through. Ravi was removed (5 people became 4) and account deletion was scheduled at 709 ms.",
+    "expected": "While a destructive request is running the dialog should stay locked, or Cancel should really cancel it.",
+    "evidence": "app.js:178 closes the dialog unconditionally and there is no 'cancel' handler; busy() at app.js:184 carries on. Log: closed with 5 members, then 4 members and the toast 'Ravi Menon was removed.'",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "settings",
+    "control": "Remove dialog, request fails after the dialog was closed",
+    "did": "Went offline, pressed Remove, pressed Esc after 100 ms and waited 1 s",
+    "happened": "Nothing visible reported the failure. The error was written into the closed dialog and no toast appeared.",
+    "expected": "A failure should appear wherever the user is now, for example as a toast if the dialog has gone.",
+    "evidence": "app.js:190 always uses note(form). Toast text was '' and the note held the offline message with checkVisibility() = false.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "settings",
+    "control": "Opening another person's Remove dialog while the first removal is still running",
+    "did": "Remove person 6, Esc after 100 ms, then opened Remove for Adaeze Obi",
+    "happened": "Adaeze's dialog opened with its button already reading 'Removing\u2026', then closed by itself when the first request finished.",
+    "expected": "Each dialog should open in a fresh state and close only through its own action.",
+    "evidence": "One shared dialog and button. app.js:186 dialog.close() runs for the old request. Dialog open = true with label 'Removing\u2026' at 100 ms, open = false about 700 ms later.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "settings",
+    "control": "Buttons in the Team lists, pressed just as another action finishes",
+    "did": "Started Resend on an invite, then held the mouse down on Remove (Ravi) from about 610 ms to 780 ms",
+    "happened": "The press was swallowed. No click fired and no dialog opened.",
+    "expected": "A press should always count, whatever finishes in the background.",
+    "evidence": "renderTeam() replaces both lists with innerHTML (app.js:223, 229). pointerdown target was remove-5, no click event was recorded, dialog open = false.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "settings",
+    "control": "Removing a person or cancelling an invite",
+    "did": "Confirmed Remove for Hannah; pressed Cancel invite for Mei",
+    "happened": "The row vanished in a single frame and everything below snapped up 70 px, with no sign of what left.",
+    "expected": "The row should fade or collapse briefly so the eye can follow what went.",
+    "evidence": "At 714 ms members went 6 to 5 and the next Remove button moved from y 878.6 to 808.6 in one frame. On cancel invite the People list went from y 653 to 583. There are no transitions in styles.css.",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "settings",
+    "control": "Keyboard focus after removing a person or cancelling an invite",
+    "did": "Removed a person with the keyboard, then pressed Tab",
+    "happened": "Focus went to the 'Team members' heading, so the next Tab landed on 'See plan' at the top. The user has to tab back through the invite form and the list.",
+    "expected": "Focus should move to the next person's row, or the previous one if it was the last.",
+    "evidence": "keepFocus() at app.js:72-75 always targets the h1. Log: H1#team-h, then A 'See plan'.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "settings",
+    "control": "Sending an invite",
+    "did": "Sent an invite, then started typing the next address",
+    "happened": "The People list dropped 106 px in one frame when the note and the new row appeared, then jumped back up 36 px on the first typed character when the note vanished. The new row is not marked in any way.",
+    "expected": "Reserve space for the message and ease the new row in, so the list does not hop twice.",
+    "evidence": "#members y was 583.1, then 689.1 at 714 ms, then 653.1 on typing. '.note:empty{display:none}' at styles.css:65 and the input handler at app.js:130.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "settings",
+    "control": "Role menu for a team member",
+    "did": "Changed Hannah from Member to Admin, online and then offline",
+    "happened": "For 700 ms nothing showed that a save was running. Offline, the menu showed Admin and then switched back to Member by itself.",
+    "expected": "Show a small saving state beside the control for as long as the change is unconfirmed.",
+    "evidence": "app.js:384-398 sets no busy state. Value was 'Admin' with an empty toast until 713 ms; offline it reverted at 701 ms. The Notifications page does show 'Saving\u2026'.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "settings",
+    "control": "Every button that shows progress (Save profile, Send invite, Resend, Remove, Change plan, Keep my account)",
+    "did": "Pressed each one and sampled its box every frame",
+    "happened": "The button changed width when its label changed and pushed its neighbours sideways, then moved them back 700 ms later.",
+    "expected": "A button should keep its width while it shows progress.",
+    "evidence": "Save profile 118.2 to 94.2 px, moving Discard changes 24 px left. Remove 89.9 to 117.9 px, moving Cancel 28 px right. Send invite 113 to 105.3 px, which widened the email field by 7.7 px. app.js:81 swaps textContent.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "settings",
+    "control": "A busy button, hovered or pressed again",
+    "did": "Held the mouse down on 'Saving\u2026'",
+    "happened": "It still darkened and moved down 1 px as if it had accepted the press, but did nothing.",
+    "expected": "A busy button should not respond like a live one.",
+    "evidence": "While held: translate 0px 1px and filter brightness(0.92). styles.css:47 and 52 do not exclude aria-disabled.",
+    "weight": "only a designer notices"
+   },
+   {
+    "page": "settings",
+    "control": "Toast messages",
+    "did": "Cancelled an email change and sampled the toast, then rested the mouse on it for 6 s",
+    "happened": "It popped in and out in one frame, and it disappeared while the pointer was resting on it.",
+    "expected": "A toast should slide or fade in and out, and wait while someone is pointing at it or focused in it.",
+    "evidence": "Opacity was 1 in the first frame it existed. After 6.2 s of hovering it was gone. app.js:63 is a plain 6 s timer; transition duration is 0s.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "settings",
+    "control": "Error toast that stays until dismissed",
+    "did": "Let a notification change fail offline, then went to Team members. Separately opened a dialog with an error toast showing.",
+    "happened": "The old error followed into an unrelated section. With a dialog open the toast sat under the backdrop, so its Dismiss button could not be reached.",
+    "expected": "An error should stay with the thing that failed, and nothing dismissible should be stuck under a modal.",
+    "evidence": "The toast still read \"You're offline, so nothing changed\u2026\" on #team. elementFromPoint on Dismiss returned DIALOG#remove-dialog.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "settings",
+    "control": "Dialogs opening and closing",
+    "did": "Opened and confirmed the Remove dialog while sampling every frame, then scrolled the wheel behind the card dialog in a short window",
+    "happened": "The dialog and dark backdrop appeared at full strength in one frame and vanished the same way. The page behind scrolled 300 px while the dialog was open.",
+    "expected": "A short fade or scale in and out, with the page behind held still.",
+    "evidence": "Open at 15 ms with opacity 1. scrollY went 0 to 300 with the dialog open at 1280x500. overscroll-behavior on the dialog (styles.css:105) does not stop scrolling over the backdrop.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "settings",
+    "control": "Card number and expiry fields",
+    "did": "Typed 4242424242424242 and 0930, then pressed Enter",
+    "happened": "The number stayed one unbroken run of 16 digits, and 0930 was rejected with 'Use month and year, like 09/28.' The user has to go back and add the slash. The expiry field also does not ask for a number keypad on a phone.",
+    "expected": "Group the card digits and insert the slash while typing, or at least accept four digits.",
+    "evidence": "parseExpiry at app.js:431 requires '/'. Field values were '4242424242424242' and '0930'. inputMode of #card-exp is empty.",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "settings",
+    "control": "Browser Back between sections",
+    "did": "Scrolled Billing to 300 px, opened Team members, pressed Back",
+    "happened": "Billing came back scrolled to the top.",
+    "expected": "Back should return to where the user was.",
+    "evidence": "route() at app.js:517 always calls scrollTo(0, 0). scrollY was 300 before and 0 after Back.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "settings",
+    "control": "'Saved.' note beside Save profile",
+    "did": "Saved, waited 5 s, went to Team members and came back",
+    "happened": "'Saved.' was still there, so it no longer says anything about a recent action.",
+    "expected": "The confirmation should fade after a few seconds, or at least clear on leaving the section.",
+    "evidence": "The note text was 'Saved.' after 5 s and again after leaving and returning. Only the input handler at app.js:130 clears it.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "settings",
+    "control": "Form error and pending-email box on Profile",
+    "did": "Saved with an empty name, then saved a changed email",
+    "happened": "The rest of the form was shoved down in one frame: 27 px for the error and 142 px for the email notice, which moved the Save button away from the pointer that had just pressed it.",
+    "expected": "Reserve the error line, and ease larger notices open.",
+    "evidence": "Save button y went 736.6 to 763.6 at 14 ms on the error, and 736.6 to 878.6 at 709 ms on the email change.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "invoices",
+    "control": "Mark paid",
+    "did": "Pressed Mark paid on several invoices, at 1280 px and on the phone",
+    "happened": "One press changed the money totals for good. The button disappeared, and there is no undo and no way to set the invoice back to unpaid. On the phone it sits 8 px from Delete and is only 28.8 px tall.",
+    "expected": "A one-press change to money should offer Undo for a few seconds, or a way back.",
+    "evidence": "0 undo or unpaid controls after the action. Button box 81.8 x 28.8 px, gap 8 px. index.html:273-287 and index.html:228.",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "invoices",
+    "control": "Confirmation messages ('INV-1004 marked as paid', 'deleted')",
+    "did": "Marked an invoice paid and deleted another while scrolled down, on the phone",
+    "happened": "The message appeared far above the screen, so nothing visible confirmed the action beyond the row changing. It also never clears: it was still there 6 s later and stays through later searches.",
+    "expected": "Confirm next to the action or in a message fixed to the screen, and let it go after a few seconds.",
+    "evidence": "#message was at y = -1536 with scrollY 1854 on an 844 px screen. On desktop the text was unchanged after 6 more seconds. index.html:86 and 255.",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "invoices",
+    "control": "Any row button pressed while another row finishes saving",
+    "did": "Marked INV-1010 paid, then held the mouse down on Delete for INV-1009 from 620 ms to 780 ms",
+    "happened": "The press was lost and no dialog opened. Selected text in the table was also lost at the same moment.",
+    "expected": "Only the row that changed should update, so presses and selections elsewhere survive.",
+    "evidence": "render() rebuilds every row with replaceChildren (index.html:225). Confirm dialog open = false after the press. The selection 'LLP' became ''.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "invoices",
+    "control": "Cancelling the Delete dialog while another row was saving behind it",
+    "did": "Marked INV-1009 paid, opened Delete on INV-1007, waited 900 ms, pressed Esc",
+    "happened": "Keyboard focus was lost to the page body, so the user starts again from the top.",
+    "expected": "Focus should return to the Delete button that opened the dialog.",
+    "evidence": "activeElement was BODY. Without the re-render it correctly returns to 'Delete INV-1007'. The trigger node is replaced at index.html:225 while the dialog is open.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "invoices",
+    "control": "Rows leaving the list (delete, or mark paid under a filter)",
+    "did": "Deleted INV-1005, and marked an invoice paid with the Unpaid filter on, at both sizes",
+    "happened": "The row vanished in one frame and the rows below jumped up, so the next invoice's buttons landed where the last ones were. On the phone, paying the last row of a filtered list also snapped the page from 190 px to the top.",
+    "expected": "Show the row as Paid for a moment, then collapse it, so the user sees what left.",
+    "evidence": "INV-1012 went from y 331 to 281 in one frame at 714 ms with opacity 1 throughout. After the delete the next row moved from y 727 to 640.8. On the phone scrollY went 190 to 0 at 715 ms.",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "invoices",
+    "control": "New invoice dialog, field errors",
+    "did": "Submitted empty, then typed a client name",
+    "happened": "'Enter a client name.' and the red border stayed although the field was now filled in. They only clear on the next submit.",
+    "expected": "An error should clear as soon as the field is corrected.",
+    "evidence": "After typing 'Test Co' the error text was unchanged and aria-invalid was 'true'. showErrors runs only on open and submit (index.html:294, 324).",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "invoices",
+    "control": "New invoice dialog, Esc",
+    "did": "Typed a client name, pressed Esc, opened the dialog again",
+    "happened": "The typed details were thrown away without a word.",
+    "expected": "Keep the draft for the next opening, or ask before discarding typed work.",
+    "evidence": "The client field was '' on reopening. openCreate calls form.reset() (index.html:291).",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "invoices",
+    "control": "Adding an invoice while a search or filter is on",
+    "did": "Searched 'Halloran', then created an invoice for Test Co.",
+    "happened": "The search was wiped in the same frame, the list went from 1 row to 12, and the new row appeared at the top with nothing marking it.",
+    "expected": "Point out the new row briefly, and tell the user the search was cleared.",
+    "evidence": "At 711 ms the search value went from 'Halloran' to '' and the rows from 1 to 12. The message only says 'INV-1013 created for Test Co.' The new row's background is transparent. index.html:335.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "invoices",
+    "control": "All buttons, on hover and while held down",
+    "did": "Compared computed styles at rest, on hover and with the mouse held on New invoice, Mark paid and Delete",
+    "happened": "Nothing changed in any state apart from the cursor. The buttons feel dead until the label changes.",
+    "expected": "Buttons should answer the pointer on hover and at the instant of pressing.",
+    "evidence": "Rest, hover and pressed styles were identical for #new, Mark paid and Delete. There are no button :hover or :active rules in index.html:7-59.",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "invoices",
+    "control": "Buttons that show progress (Mark paid, Delete invoice, Create invoice)",
+    "did": "Pressed each and sampled its box every frame",
+    "happened": "The button shrank as its label changed, and in the dialogs Cancel slid sideways.",
+    "expected": "Keep the button's width while it is working.",
+    "evidence": "Mark paid 81.8 to 72.9 px. Delete invoice 122.2 to 94.8 px and Create invoice 123.5 to 96.1 px, each moving Cancel 27.4 px right.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "invoices",
+    "control": "Dialogs opening, showing errors and closing",
+    "did": "Opened New invoice, submitted it empty, and scrolled the wheel behind it in a short window",
+    "happened": "The dialog appeared at full strength in one frame. When the errors showed, the whole dialog jumped up 19 px and its buttons moved down 19 px. The page behind scrolled 300 px.",
+    "expected": "Ease the dialog in and out, reserve room for errors, and hold the page still behind it.",
+    "evidence": "Open at 14 ms with opacity 1. Dialog y 213.1 to 194.2 and height 423.8 to 461.5. scrollY 0 to 300 with the dialog open at 1280x500.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "booking",
+    "control": "Confirm booking pressed with nothing chosen, on the phone",
+    "did": "Tapped Confirm booking at the bottom of an empty form",
+    "happened": "The page jumped to the very top and showed no explanation. The message 'Choose a service first.' was more than a full screen below, and the focused option had no visible ring.",
+    "expected": "Show the message beside the section that needs attention, where the user has just been taken.",
+    "evidence": "scrollY 0, #formErr at y 2158.8 on an 844 px screen, focused radio :focus-visible = false. Screenshot bk3.png. index.html:255-256.",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "booking",
+    "control": "Choosing a different date, stylist or service once times are showing",
+    "did": "Scrolled to the bottom on desktop and clicked another date",
+    "happened": "The times were removed at once, the page shortened and lurched 220 px, then lurched back half a second later. The date just clicked slid away and a stylist option sat under the pointer. On the phone the details form below moved up 271 px and then down 323 px.",
+    "expected": "Keep the old times in place, dimmed, until the new ones arrive, so nothing moves.",
+    "evidence": "Desktop scrollY 580, 360 at 5 ms, 580 at 505 ms. The element under the pointer became 'theo'. Phone #name y 1180, 909, 1232. loadTimes() empties #times at index.html:182.",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "booking",
+    "control": "Changing stylist or service after choosing a date and time",
+    "did": "With 15:30 on Saturday chosen, switched to Theo and then to Priya. Separately chose Ines, then Short cut.",
+    "happened": "The chosen time was dropped, then the chosen date, and Ines was switched to 'Any available'. Nothing said so; the summary just changed to 'Not chosen'.",
+    "expected": "Say what was dropped and why, next to the choice that caused it.",
+    "evidence": "Summary went from '15:30 to 16:15' to 'Not chosen' at 515 ms, and the date went to 'Not chosen' at 15 ms. The status only read '3 times available.' or 'Choose a service and a date to see times.' index.html:163, 176, 192.",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "booking",
+    "control": "Summary while times are loading",
+    "did": "Switched to Theo with 15:30 chosen and sampled the summary",
+    "happened": "For half a second the summary promised Theo at 15:30, a time he does not have, and then took it back.",
+    "expected": "Show the time as being checked until it is known to be free.",
+    "evidence": "At 15 ms the summary read 'Theo Brandt / Saturday 26 December / 15:30 to 16:15'; at 515 ms it read 'Not chosen'. state.time is kept during loading (index.html:187-192).",
+    "weight": "only a designer notices"
+   },
+   {
+    "page": "booking",
+    "control": "Dates a stylist does not work",
+    "did": "Chose Cut and finish, then Theo",
+    "happened": "Both Tuesdays were marked 'Full', although Theo simply does not work Tuesdays, as his own card says.",
+    "expected": "A day off should be shown as a day off, so the user does not think it is booked out.",
+    "evidence": "Theo's dates read 'Tue Full'. index.html:173-175 gives 'Full' to any open day without slots, whatever the cause.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "booking",
+    "control": "Confirm booking pressed while times are still loading",
+    "did": "Chose a date and pressed Confirm 100 ms later",
+    "happened": "It said 'Choose a time first.' when no times were on screen, and moved focus to the first date in the list, not the one chosen.",
+    "expected": "Wait for the times and then point to them, or at least stay on the chosen date.",
+    "evidence": "Focus was on date 2026-12-26 while the third open date was selected. The fallback selector at index.html:256 takes the first enabled date.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "booking",
+    "control": "'That time has just gone' failure",
+    "did": "Filled the chosen slot from the page console while 'Booking\u2026' was showing, at both sizes",
+    "happened": "The message appeared by the button, but the times to choose from were off screen on the phone, focus stayed on Confirm, and the page jumped as the times reloaded.",
+    "expected": "Take the user to the remaining times, with the message there.",
+    "evidence": "Phone: scrollY 1677, 1402, 1673; the times status line ended at y -107 and the message at y 757; focus stayed on #submit. Desktop: scrollY 580, 360, 580. index.html:264-268. The bookings were injected to trigger this.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "booking",
+    "control": "Every option card and button, on hover and while held down",
+    "did": "Compared computed styles at rest, on hover and with the mouse held on a service, a date and Confirm booking",
+    "happened": "Nothing changed apart from the cursor. Cards respond only after release, and Confirm never looks pressed.",
+    "expected": "Cards and buttons should react on hover and at the instant of pressing.",
+    "evidence": "Rest, hover and pressed styles were identical for all three. There are no :hover or :active rules in index.html:8-48.",
+    "weight": "noticed at once"
+   },
+   {
+    "page": "booking",
+    "control": "Pressing Enter in the phone field to book",
+    "did": "Filled in the details and pressed Enter",
+    "happened": "Focus dropped to the page body for the whole 900 ms wait, because every field was disabled.",
+    "expected": "Keep focus where it was while the booking is sent.",
+    "evidence": "activeElement was BODY from 26 ms to 910 ms. busy() disables all fieldsets at index.html:248.",
+    "weight": "only a designer notices"
+   },
+   {
+    "page": "booking",
+    "control": "The moment the booking is confirmed",
+    "did": "Confirmed a booking at both sizes and sampled every frame",
+    "happened": "The whole form was swapped for the receipt in one frame and the page snapped from deep in the form to the top, with no transition at the most important moment.",
+    "expected": "A short transition that connects the button just pressed to the confirmation.",
+    "evidence": "Phone scrollY 1677 to 0 in one frame at 916 ms; desktop 542 to 0 at 910 ms; #done had opacity 1 in its first frame.",
+    "weight": "noticed after a while"
+   },
+   {
+    "page": "booking",
+    "control": "Book another visit",
+    "did": "Pressed it after a booking",
+    "happened": "Name and phone were wiped along with the visit, so the same person has to type them again.",
+    "expected": "Keep the person's details and clear only the visit.",
+    "evidence": "The name field was '' afterwards. form.reset() at index.html:282, with a comment saying it clears both.",
+    "weight": "noticed at once"
+   }
+  ],
+  "good": [
+   "settings: buttons and section links respond on hover, and live buttons move 1 px on press",
+   "settings: unsaved edits survive moving between sections, the section is marked 'Unsaved', and Discard restores the saved values",
+   "settings: field errors clear as soon as you type, and focus goes to the first bad field on submit",
+   "settings: when a notification box or role change fails offline, the control goes back to its true value and an error stays until dismissed",
+   "settings: when a request fails with the dialog still open, the dialog stays open and shows the error inside",
+   "settings: a half-typed invite is kept when another action redraws the team list",
+   "settings: the Remove dialog opens with focus on Cancel, and deleting the account requires typing the workspace name",
+   "settings: after changing the plan, focus returns to Change plan; invite, plan, card, delete and keep all completed on the phone size",
+   "settings: Notifications shows 'Saving\u2026' then 'Saved.' without moving the table",
+   "settings: phone controls are 44 px tall and the page does not scroll sideways",
+   "invoices: both dialogs lock while their request runs, so they cannot be dismissed or sent twice; keep this",
+   "invoices: after a delete, focus moves to the neighbouring row and scroll position is kept",
+   "invoices: after Mark paid, focus moves to the same row's Delete button",
+   "invoices: Delete does not move when Mark paid disappears, and several rows can be saved at once",
+   "invoices: search and filter respond instantly with a count, and the no-match state clears both and is easy to leave",
+   "invoices: the delete dialog names the invoice, client and amount and focuses Cancel; New invoice focuses the client field and fills in both dates",
+   "booking: a chosen time is kept when the date changes and that time is still free",
+   "booking: a newer choice replaces an older pending one, so stepping quickly through dates with the arrow keys never shows stale times",
+   "booking: arrow keys move through options without losing focus, because the options are updated in place",
+   "booking: name and phone errors clear while typing, and focus goes to the first bad field, in view on the phone",
+   "booking: the confirmation moves focus to its heading and shows the full details; Confirm cannot be sent twice"
+  ],
+  "not_tried": [
+   "A real phone: on-screen keyboard covering dialogs, momentum scrolling, tap highlight, and whether iOS zooms into the 15 px invoice fields (size measured, zoom not seen)",
+   "Safari and Firefox; only headless Chrome was used",
+   "Screen reader output",
+   "Reduced-motion and dark mode behaviour",
+   "Settings: downloading the data copy or an invoice file, an over-size or broken photo, the failed first load with Try again, and the leave-page warning (read in the source only)",
+   "Settings on the phone: changing a photo, saving invoice details, and changing a role",
+   "Invoices: the 'No invoices yet' state after deleting everything, and failed requests (the page has no failure path)",
+   "Booking: running past midnight or past a time slot with the page left open"
+  ]
+ }
+]

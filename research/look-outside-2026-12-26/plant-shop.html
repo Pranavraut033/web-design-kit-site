@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Houseplant shop: three versions to try</title>
+<style>
+:root { --ink:#18231c; --soft:#55625a; --page:#eef1ec; --card:#fbfcfa; --line:#cdd5cc; --green:#1d5138; --press:#143a28; }
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--page); color:var(--ink); font:17px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif; }
+h1,h2,h3,p,dl,dd,ul { margin:0; }
+h1 { font-size:clamp(30px,4.4vw,52px); line-height:1.08; font-weight:600; letter-spacing:-.02em; max-width:18ch; text-wrap:balance; }
+h2 { font-size:clamp(26px,3vw,38px); line-height:1.15; font-weight:600; letter-spacing:-.015em; }
+a { color:var(--green); }
+canvas { display:block; }
+.wrap { width:min(1160px,100% - 40px); margin-inline:auto; }
+header { padding:44px 0 36px; }
+header p { max-width:58ch; margin-top:14px; color:var(--soft); }
+nav { display:flex; flex-wrap:wrap; gap:4px 24px; margin-top:16px; }
+nav a { padding:8px 0; }
+.ask { display:flex; flex-wrap:wrap; gap:6px 28px; align-items:baseline; padding:0 0 18px; }
+.ask p { font-size:18px; }
+section { padding-bottom:84px; }
+
+button { font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+:focus-visible { outline:3px solid #0a67c9; outline-offset:3px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chips button { min-height:44px; padding:6px 14px; border:1px solid var(--line); border-radius:8px; background:var(--card); font-size:15px; transition:background-color .15s, transform .12s; }
+.chips button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
+.chips button:active, .order:active { transform:scale(.97); }
+.order { display:inline-grid; min-height:44px; padding:0 16px; align-items:center; border:0; border-radius:8px; background:var(--green); color:#fff; font-size:16px; font-weight:600; white-space:nowrap; transition:background-color .15s, transform .12s; }
+.order > span { grid-area:1/1; }
+.order[aria-pressed=false] > :last-child, .order[aria-pressed=true] > :first-child { visibility:hidden; }
+.order[aria-pressed=true] { background:#dfe8df; color:var(--ink); }
+@media (hover:hover) { .chips button[aria-pressed=false]:hover { background:#e2e8e0; } .order[aria-pressed=false]:hover { background:var(--press); } }
+.label { font-size:14px; color:var(--soft); }
+
+/* 1 the room */
+#room { position:relative; height:clamp(560px,92vh,860px); background:#8d8f7d; overflow:hidden; }
+#room canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y; }
+#over { pointer-events:none; }
+#hand { position:absolute; left:0; top:0; width:72px; height:72px; margin:-48px 0 0 -36px; padding:0; border:0; border-radius:14px; background:none; touch-action:none; cursor:grab; }
+#hand:active { cursor:grabbing; }
+#face { position:absolute; z-index:1; left:20px; top:20px; padding:12px 14px 14px; background:var(--card); border-radius:12px; }
+#face .label { margin-bottom:6px; }
+#slip { position:absolute; z-index:1; right:20px; bottom:20px; width:340px; padding:18px 20px 20px; background:var(--card); border-radius:12px; }
+#slip h3 { font-size:24px; line-height:1.2; font-weight:600; margin-top:10px; }
+#why { min-height:3em; }
+#where { font-weight:600; font-size:15px; min-height:1.5em; }
+#sunline { font-size:15px; }
+.day { position:relative; height:10px; margin:8px 0 2px; border-radius:3px; background:#d5dad3; }
+.day i { position:absolute; top:-4px; width:3px; height:18px; margin-left:-1px; background:var(--ink); border-radius:2px; }
+.ends { display:flex; justify-content:space-between; font-size:13px; color:var(--soft); font-variant-numeric:tabular-nums; }
+#slip .row { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:12px; min-height:44px; }
+#spots { padding-top:14px; }
+#spots .label { margin-bottom:6px; }
+
+/* 2 the tray */
+#sill { position:relative; background:#d9d3bb; }
+#tray { width:100%; height:470px; }
+#names { display:grid; grid-template-columns:repeat(5,1fr); position:absolute; left:0; bottom:14px; }
+#names li { list-style:none; text-align:center; padding:0 2px; line-height:1.25; color:#241c10; }
+#names { padding:0; }
+#names b { display:block; font-weight:600; font-size:16px; }
+#names span { font-size:14px; }
+#away { display:grid; grid-template-columns:auto 1fr minmax(0,560px); grid-template-rows:auto 1fr; gap:10px 28px; align-items:center; padding:20px 0 0; }
+#hold { min-height:64px; padding:0 30px; border:0; border-radius:12px; background:var(--green); color:#fff; font-size:20px; font-weight:600; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:background-color .15s, transform .12s; }
+#hold.on { background:var(--press); transform:scale(.97); }
+#count { font-size:34px; line-height:1.1; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+#plain { display:flex; align-items:center; gap:12px; grid-column:1/3; flex-wrap:wrap; align-self:start; }
+#plain input { width:260px; max-width:100%; height:44px; accent-color:var(--green); }
+#left { grid-column:3; grid-row:1/3; align-self:start; min-height:236px; }
+#left ul { padding:0; margin-top:8px; border-top:1px solid var(--line); }
+#left li { list-style:none; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--line); padding:7px 0; }
+#left li span { flex:1; }
+
+/* 3 the list */
+#bench { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:18px; }
+.item { display:flex; flex-direction:column; align-items:flex-start; background:var(--card); border-radius:12px; padding:0 18px 18px; }
+.turn { display:block; width:100%; padding:0; border:0; background:none; border-radius:12px; touch-action:pan-y; cursor:ew-resize; user-select:none; -webkit-user-select:none; }
+.turn canvas { width:100%; height:290px; pointer-events:none; }
+.item h3 { font-size:20px; font-weight:600; line-height:1.25; }
+.item .order { margin-top:auto; }
+.item p { font-size:15px; min-height:3em; margin:4px 0 12px; }
+
+.notes { display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:14px 36px; padding-top:30px; font-size:16px; }
+.notes dt { font-weight:600; }
+.notes dd { color:#3b473f; }
+#pick { padding-bottom:96px; }
+#pick p { max-width:62ch; margin-top:12px; }
+
+@media (max-width:760px) {
+  .wrap { width:calc(100% - 32px); }
+  header { padding:28px 0; }
+  section { padding-bottom:64px; }
+  #room { height:auto; background:none; }
+  #stage { position:relative; height:46vh; height:46svh; min-height:320px; overflow:hidden; }
+  #face { position:static; background:none; padding:0 16px 12px; }
+  #slip { position:static; width:auto; border-radius:0; padding:14px 16px 16px; }
+  #why { min-height:3em; }
+  #hand { width:64px; height:64px; margin:-42px 0 0 -32px; }
+  #tray { height:330px; }
+  #names { bottom:10px; }
+  #names b { font-size:13px; } #names span { font-size:12.5px; }
+  #left { grid-column:1/-1; grid-row:auto; min-height:262px; }
+  #away { grid-template-columns:minmax(0,1fr) 148px; grid-template-rows:auto; gap:10px 14px; padding-top:14px; }
+  #hold { padding:0 18px; font-size:18px; }
+  #plain input { width:100%; }
+  #count { font-size:24px; text-align:right; }
+  #bench { grid-template-columns:1fr 1fr; gap:10px; }
+  .item { padding:0 12px 14px; }
+  .turn canvas { height:200px; }
+  .item h3 { font-size:17px; } .item p { min-height:4.5em; }
+  .item .order { width:100%; padding:0 6px; justify-items:center; }
+  .notes { grid-template-columns:1fr; }
+}
+@media (min-width:761px) { #stage { position:absolute; inset:0; } }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Which plant will live in your home?</h1>
+  <p>Three versions of that one moment, each working. Plants, prices and care numbers are examples, and nothing is really ordered.</p>
+  <nav aria-label="Versions"><a href="#v1">1. Where have you got room?</a><a href="#v2">2. I forgot to water them</a><a href="#v3">3. It leans</a><a href="#pick">My pick</a></nav>
+</header>
+<main>
+
+<section id="v1" aria-labelledby="t1">
+  <div class="wrap ask"><h2 id="t1">1. Where have you got room?</h2><p>Carry the pot to a spot and let go. A day goes by.</p></div>
+  <div id="room">
+    <div id="face"><p class="label" id="fl">My window faces</p><div class="chips" role="group" aria-labelledby="fl"></div></div>
+    <div id="stage">
+      <canvas id="gl" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas>
+      <button id="hand" aria-label="The pot. Arrow keys carry it, Enter puts it down." aria-describedby="where"></button>
+    </div>
+    <div id="slip">
+      <p id="where"></p>
+      <p id="sunline"></p>
+      <div class="day" id="day" aria-hidden="true"><i></i></div>
+      <div class="ends" aria-hidden="true"><span>7:00</span><span id="clock"></span><span>17:30</span></div>
+      <h3 id="who"></h3>
+      <p id="why"></p>
+      <div class="row"><span id="cost"></span><span id="buy1"></span></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div id="spots"><p class="label" id="sl">Or name the spot</p><div class="chips" role="group" aria-labelledby="sl"></div></div>
+    <dl class="notes">
+      <div><dt>Seen where</dt><dd>A front room on a January afternoon, in the only hour the sun gets to the back wall. A speck of dust is bright, then crosses the edge of the beam and is not there.</dd></div>
+      <div><dt>What it tells</dt><dd>How long the sun reaches that spot, how far it is from the glass, and which plant can live on that. Some corners get the answer “nothing”.</dd></div>
+      <div><dt>Costs</dt><dd>The most work of the three. For ever: a light figure for each plant you sell. It would annoy someone who already knows the plant they want, so search has to stay above it.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="v2" aria-labelledby="t2">
+  <div class="wrap ask"><h2 id="t2">2. I forgot to water them</h2><p>Hold the button. Let go on the day you would remember.</p></div>
+  <div id="sill"><canvas id="tray" aria-hidden="true"></canvas><ul id="names"></ul></div>
+  <div class="wrap">
+    <div id="away">
+      <button id="hold">Hold to forget</button>
+      <p id="count">Just watered</p>
+      <div id="left" role="status"></div>
+      <label id="plain"><span class="label">Or set the days</span><input id="days" type="range" min="0" max="45" value="0"></label>
+    </div>
+    <dl class="notes">
+      <div><dt>Seen where</dt><dd>The peace lily that faints on a hot day in July. Water it, go and peel potatoes, and it comes back up one stem at a time, with a small jerk when a caught leaf slips free.</dd></div>
+      <div><dt>What it tells</dt><dd>Which plants put up with your habits, which faint and forgive you, and which are dead.</dd></div>
+      <div><dt>Costs</dt><dd>Middle. For ever: two numbers for each plant, the day it faints and the day it dies. It would annoy on a second visit, so remember the answer.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="v3" aria-labelledby="t3">
+  <div class="wrap">
+    <div class="ask"><h2 id="t3">3. It leans</h2><p>Say where your window is. Then turn a pot and leave it.</p></div>
+    <div id="face3"><p class="label" id="fl3" style="margin-bottom:6px">My window is on the left and faces</p><div class="chips" role="group" aria-labelledby="fl3"></div></div>
+    <p id="straight" role="status" style="margin-top:14px"></p>
+    <div id="bench"></div>
+    <dl class="notes">
+      <div><dt>Seen where</dt><dd>An old geranium that leans to the glass. Turned round on a Sunday it looks silly. By Tuesday the top has gone back, and the woody part stays as it was.</dd></div>
+      <div><dt>What it tells</dt><dd>How short of light each plant would be at your window. Straight is content. The more it leans, the hungrier it is.</dd></div>
+      <div><dt>Costs</dt><dd>The least, and it fits the ordinary shop list. For ever: one light figure and a drawing for each plant, because a photo cannot lean. It would annoy if it moved while someone reads, so it rests.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="pick" class="wrap" aria-labelledby="t4">
+  <h2 id="t4">I would build the second</h2>
+  <p>People know how often they forget. Few know how much light they have. The answer takes one press, and a fainted lily getting up again is the thing I would tell a friend about. The third could join it later in the shop list, using the same drawings.</p>
+  <p>Left out of all three: real stock, checkout, pets, small children, plant size, saving the answer, and tuning for slow phones. The room assumes a late September day at 50° north and one window with a tree outside.</p>
+  <p>Which one, or which parts of which?</p>
+</section>
+</main>
+
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const TAU = Math.PI * 2;
+
+// Example data. light: 1 north window .. 4 south window. faint / dead: days without water.
+const PLANTS = {
+  fern:   { name: 'Maidenhair fern', price: 12, light: 1.6, most: 2.4, faint: 4,  dead: 7 },
+  lily:   { name: 'Peace lily',      price: 18, light: 1.2, most: 3.2, faint: 8,  dead: 15 },
+  spider: { name: 'Spider plant',    price: 9,  light: 2,   most: 3.4, faint: 14, dead: 28 },
+  rubber: { name: 'Rubber plant',    price: 32, light: 2.8, most: 5,   faint: 21, dead: 38 },
+  snake:  { name: 'Snake plant',     price: 24, light: 1,   most: 5,   faint: 60, dead: 120 },
+  aloe:   { name: 'Aloe',            price: 14, light: 4,   most: 5,   faint: 40, dead: 80 },
+  zz:     { name: 'ZZ plant',        price: 26, light: .8,  most: 3.4, faint: 45, dead: 90 },
+};
+const euro = (n) => '€' + n;
+
+const ordered = new Set(); // one order for the whole page
+function orderButton(key) {
+  const b = document.createElement('button');
+  b.className = 'order'; b.dataset.order = key; b.setAttribute('aria-pressed', ordered.has(key));
+  b.setAttribute('aria-label', `Order ${PLANTS[key].name}, ${euro(PLANTS[key].price)}`);
+  b.innerHTML = '<span>Order</span><span>In your order</span>';
+  b.onclick = (e) => { if (e.detail > 1) return; ordered.has(key) ? ordered.delete(key) : ordered.add(key); for (const o of document.querySelectorAll(`[data-order=${key}]`)) o.setAttribute('aria-pressed', ordered.has(key)); };
+  return b;
+}
+function chips(box, options, value, pick) {
+  for (const [id, text] of options) {
+    const b = document.createElement('button');
+    b.textContent = text; b.dataset.id = id; b.setAttribute('aria-pressed', id === value);
+    b.onclick = () => { press(box, id); pick(id); };
+    box.append(b);
+  }
+}
+const press = (box, id) => { for (const b of box.children) b.setAttribute('aria-pressed', b.dataset.id === id); };
+
+/* ---------- plants: every leaf is a bent line in space, so a pot can be turned, a stem can faint, a top can lean ---------- */
+function rnd(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+const RIM = .3, POT = .5;
+const KINDS = { // n, type, length, start angle, bend, width, wilted angle, wilted bend, colour h s l
+  fern:   [20, 'fern',  [.55, .85], [.45, 1.45], [1.5, 2.2], .05,  .15, 3,   [96, 42, 38]],
+  lily:   [15, 'lance', [.68, 1.0], [.7, 1.45],  [.8, 1.3],  .115, .3,  3.1, [132, 38, 25]],
+  spider: [26, 'strap', [.6, .95],  [.45, 1.5],  [1.5, 2.5], .036, .2,  3,   [92, 40, 40]],
+  rubber: [11, 'broad', [.36, .46], [.45, .8],   [.3, .7],   .115, -1.15, .5, [140, 34, 22]],
+  snake:  [9,  'sword', [.55, 1.1], [1.3, 1.6],  [-.05, .08], .062, 1.1, .3, [118, 26, 28]],
+  aloe:   [17, 'sword', [.4, .66],  [.35, 1.4],  [-.5, -.1], .07,  .2,  .4,  [130, 24, 42]],
+  zz:     [9,  'pinna', [.7, 1.05], [.85, 1.5],  [.35, .7],  .06,  .3,  1.8, [126, 44, 24]],
+};
+function makePlant(kind, seed = 7) {
+  const [n, type, len, th, bend, w, thW, bendW, hsl] = KINDS[kind], r = rnd(seed * 97 + kind.length * 31), leaves = [];
+  for (let i = 0; i < n; i++) {
+    const u = (i + .5) / n, stem = type === 'broad';
+    leaves.push({ type, phi: i * 2.4 + r() * .5, len: mix(...len, stem ? 1 - u * .5 : r()), th: mix(...th, stem ? u : u * .85 + r() * .15), bend: mix(...bend, r()),
+      w: w * mix(.85, 1.15, r()), y0: stem ? .12 + u * .92 : 0, thW: thW + r() * .15, bendW, tone: r(),
+      wilt: 0, v: 0, goal: 0, sway: 0, sv: 0, late: r() });
+  }
+  if (kind === 'lily') for (let i = 0; i < 2; i++) leaves.push({ type: 'flower', phi: 1 + i * 2.3, len: 1.12 + i * .1, th: 1.42, bend: .25, w: .08, y0: 0, thW: .35, bendW: 3, tone: .5, wilt: 0, v: 0, goal: 0, sway: 0, sv: 0, late: .5 });
+  if (kind === 'spider') for (let i = 0; i < 2; i++) leaves.push({ type: 'baby', phi: .5 + i * 2.5, len: .95 + i * .15, th: .8, bend: 2.5, w: .01, y0: 0, thW: .3, bendW: 3, tone: .5, wilt: 0, v: 0, goal: 0, sway: 0, sv: 0, late: .3 });
+  return { kind, hsl, leaves, rot: 0, lean: [0, 0], brown: 0, dry: 0, grow: 1 };
+}
+function stepPlant(p, dt, push = 0) { // push: what the air or a carried pot does, in units per second squared
+  for (const l of p.leaves) {
+    l.v += (46 * (l.goal - l.wilt) - 7.5 * l.v) * dt; l.wilt += l.v * dt;
+    const k = 90 / (l.len * l.len) * (l.type === 'sword' ? 3 : 1);
+    l.sv += (push * (.6 + l.late * .8) - k * l.sway - 3.2 * l.sv) * dt; l.sway = clamp(l.sway + l.sv * dt, -.35, .35);
+  }
+}
+const N = 11, TALL = { fern: .6, lily: .85, spider: .48, rubber: 1.1, snake: 1, aloe: .8, zz: .95 };
+function spine(p, l, floor) {
+  const pts = [], w = clamp(l.wilt, -.15, 1.1), grow = smooth(l.late * .4, l.late * .4 + .6, p.grow);
+  const len = l.len * grow, ds = len / N, ph = l.phi + p.rot, c = Math.cos(ph), s = Math.sin(ph), tall = TALL[p.kind];
+  const stem = p.kind === 'rubber' ? p.grow : 1;
+  let a = mix(l.th, l.thW, w), b = mix(l.bend, l.bendW, w), r = l.y0 ? .015 : .05 + l.late * .07, y = l.y0 * stem;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, up = Math.max(0, y) / tall, k = Math.pow(Math.min(up, 1.3), 1.7) * tall, x = r * c + p.lean[0] * k + l.sway * t * t, d = r * s + p.lean[1] * k;
+    pts.push([x, -y + (p.lean[0] ** 2 + p.lean[1] ** 2) * k * .35 + d * .2, d]);
+    r += Math.cos(a) * ds; y += Math.sin(a) * ds; a = Math.max(-1.5, a - b / N);
+    if (!l.y0) y = Math.max(y, r < RIM + .02 ? .03 : l.type === 'flower' ? floor + .3 : floor);
+  }
+  return pts;
+}
+const PROFILE = {
+  lance: (t) => t < .42 ? .07 : Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow((t - .42) / .58, .8))), .85),
+  broad: (t) => t < .12 ? .1 : Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow((t - .12) / .88, .85))), .7),
+  strap: (t) => (.55 + t) * Math.pow(1 - t, .55),
+  sword: (t) => (.75 + t * .6) * Math.pow(1 - t, .5),
+  flower: (t) => t < .8 ? .05 : Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow((t - .8) / .2, .75))), .8),
+};
+function drawLeaf(c, p, l, pts, S) {
+  const [h, s, li] = p.hsl, dead = p.brown, back = pts[N][2], side = Math.sin(l.phi + p.rot);
+  const near = clamp(.5 - pts[N][0] * .55), lum = li * (.72 + near * .5 + l.tone * .14) * (back < 0 ? .84 : 1);
+  const col = (dl = 0, a = 1) => `hsla(${mix(h, 38, Math.min(1, dead * 1.25))},${mix(s, 34, dead)}%,${mix(lum, 40 + l.tone * 9, dead) + dl}%,${a})`;
+  c.lineCap = c.lineJoin = 'round';
+  if (l.type === 'fern' || l.type === 'pinna' || l.type === 'baby') {
+    c.strokeStyle = l.type === 'fern' ? `hsl(20,30%,${20 + dead * 12}%)` : col(l.type === 'pinna' ? 6 : 16); c.lineWidth = Math.max(.8, S * (l.type === 'pinna' ? .024 : .008));
+    c.beginPath(); pts.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](q[0] * S, q[1] * S)); c.stroke();
+    if (l.type === 'baby') {
+      const q = pts[N];
+      for (let i = 0; i < 9; i++) { const a = Math.PI * (.05 + i / 9 * .95) + .1, L = S * (.13 + (i % 3) * .025);
+        c.strokeStyle = col(6 + (i % 2) * 8); c.lineWidth = Math.max(1, S * .018); c.beginPath(); c.moveTo(q[0] * S, q[1] * S);
+        c.quadraticCurveTo(q[0] * S + Math.cos(a) * L, q[1] * S - Math.sin(a) * L * .9, q[0] * S + Math.cos(a) * L * 1.35, q[1] * S - Math.sin(a) * L * .35 + L * .25); c.stroke(); }
+      return;
+    }
+    const fern = l.type === 'fern', m = fern ? 15 : 10;
+    for (let i = 2; i <= m; i++) {
+      const t = i / m, f = t * N, k = Math.min(N - 1, f | 0), u = f - k, A = pts[k], B = pts[k + 1], x = mix(A[0], B[0], u) * S, y = mix(A[1], B[1], u) * S, dir = Math.atan2(B[1] - A[1], B[0] - A[0]);
+      const size = l.w * S * (fern ? 1.5 * Math.sin(Math.PI * (.12 + t * .8)) : 1.5 * (1.05 - t * .45));
+      for (const e of [-1, 1]) {
+        const a = dir + e * (fern ? 1.15 : .8 - p.brown * .3), wide = fern ? .62 : .42 * (.6 + .4 * Math.abs(side));
+        c.fillStyle = i > m - 4 && (p.tips || 0) * (l.tone > .45) > .4 ? 'hsl(30,38%,34%)' : col((e < 0 ? 5 : -3) + (i % 2) * 2); c.beginPath();
+        c.ellipse(x + Math.cos(a) * size * .8, y + Math.sin(a) * size * .8, size * (1 - dead * .25), size * wide * (1 - dead * .45), a, 0, TAU); c.fill();
+      }
+    }
+    return;
+  }
+  const prof = PROFILE[l.type], W = l.w * S * (.5 + .5 * Math.abs(side)) * (1 - dead * .4), L = [], R = [];
+  for (let i = 0; i <= N; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1, q = prof(i / N) * W;
+    L.push([pts[i][0] * S + dy / m * q, pts[i][1] * S - dx / m * q]); R.push([pts[i][0] * S - dy / m * q, pts[i][1] * S + dx / m * q]);
+  }
+  const mid = pts.map((q) => [q[0] * S, q[1] * S]);
+  const shape = (A, B) => { c.beginPath(); A.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](q[0], q[1])); for (let i = N; i >= 0; i--) c.lineTo(B[i][0], B[i][1]); c.closePath(); };
+  if (l.type === 'flower') {
+    c.strokeStyle = col(14); c.lineWidth = Math.max(1, S * .016); c.beginPath(); mid.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](q[0], q[1])); c.stroke();
+    c.fillStyle = `hsl(${mix(80, 40, dead)},${20 + dead * 20}%,${mix(93, 58, dead)}%)`;
+    const a = mid[N - 1], b = mid[N], d = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    c.save(); c.translate(b[0], b[1]); c.rotate(d + Math.PI / 2); c.beginPath(); c.moveTo(0, S * .05); c.bezierCurveTo(-S * .13, -S * .02, -S * .07, -S * .17, S * .01, -S * .24); c.bezierCurveTo(S * .08, -S * .14, S * .1, 0, 0, S * .05); c.fill();
+    c.fillStyle = `hsl(50,45%,${70 - dead * 25}%)`; c.beginPath(); c.ellipse(S * .012, -S * .05, S * .014, S * .06, .1, 0, TAU); c.fill(); c.restore();
+    return;
+  }
+  c.fillStyle = col(-3); shape(L, R); c.fill();
+  c.fillStyle = col(5); shape(L[0][1] + L[N >> 1][1] < R[0][1] + R[N >> 1][1] ? L : R, mid); c.fill();
+  if (p.kind === 'snake') { // pale edge and dark bands
+    c.save(); shape(L, R); c.clip(); c.strokeStyle = col(-13, .75); c.lineWidth = S * .016;
+    for (let i = 1; i < N * 2; i++) { const f = i / 2, k = Math.min(N - 1, f | 0), u = f - k, x = mix(mid[k][0], mid[k + 1][0], u), y = mix(mid[k][1], mid[k + 1][1], u); c.beginPath(); c.moveTo(x - W * 1.4, y + (i % 3) * S * .008); c.quadraticCurveTo(x, y - S * .03, x + W * 1.4, y); c.stroke(); }
+    c.restore(); c.strokeStyle = 'hsla(58,45%,66%,.9)'; c.lineWidth = Math.max(1, S * .009); shape(L, R); c.stroke();
+  } else if (l.type !== 'sword') {
+    c.strokeStyle = p.kind === 'spider' ? `hsla(70,45%,${82 - dead * 15}%,.95)` : col(20, .8); c.lineWidth = Math.max(.7, S * (p.kind === 'spider' ? .014 : .007));
+    c.beginPath(); mid.forEach((q, i) => i < N && c[i ? 'lineTo' : 'moveTo'](q[0], q[1])); c.stroke();
+  }
+  const tip = Math.max(p.tips || 0, p.brown > .05 ? .6 : 0) * (l.tone > .45 ? 1 : .3); // a leaf that has fainted keeps a crisp end
+  if (tip > .1) { c.save(); shape(L, R); c.clip(); c.fillStyle = 'hsl(30,38%,34%)'; c.beginPath(); c.arc(mid[N][0], mid[N][1], S * .1 * tip, 0, TAU); c.fill(); c.restore(); }
+}
+function drawPot(c, S, p, tint = 17) {
+  const r = RIM * S, h = POT * S, b = r * .72, e = .2, g = c.createLinearGradient(-r, 0, r, 0);
+  g.addColorStop(0, `hsl(${tint},52%,62%)`); g.addColorStop(.35, `hsl(${tint},50%,50%)`); g.addColorStop(1, `hsl(${tint - 5},46%,29%)`);
+  c.fillStyle = g; c.beginPath(); c.moveTo(-r * .93, 0); c.lineTo(-b, h); c.ellipse(0, h, b, b * e, 0, Math.PI, 0, true); c.lineTo(r * .93, 0); c.closePath(); c.fill();
+  c.save(); c.clip(); c.fillStyle = 'rgba(60,20,10,.28)'; c.fillRect(-r, h * .2, r * 2, h * .07);
+  const crust = p.dry * .22 + .04; c.fillStyle = `rgba(245,236,222,${crust})`; // salt on the clay turns round with the pot
+  for (let i = 0; i < 16; i++) { const a = i * 2.4 + p.rot, z = Math.sin(a), k = i * .618 % 1; if (z > 0) { c.beginPath(); c.ellipse(Math.cos(a) * r * .8, h * (.72 + k * .28), S * (.03 + k * .06) * z, S * (.012 + k * .03), .1, 0, TAU); c.fill(); } }
+  c.restore();
+  c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, r, r * e, 0, Math.PI, 0); c.lineTo(r * .985, h * .2); c.ellipse(0, h * .2, r * .985, r * e, 0, 0, Math.PI); c.closePath(); c.fill();
+  c.fillStyle = `hsl(${tint},40%,40%)`; c.beginPath(); c.ellipse(0, 0, r, r * e, 0, 0, TAU); c.fill();
+  c.fillStyle = `hsl(${mix(24, 32, p.dry)},${mix(32, 26, p.dry)}%,${mix(13, 43, p.dry)}%)`; c.beginPath(); c.ellipse(0, r * .02, r * .88, r * e * .84, 0, 0, TAU); c.fill();
+  const chip = p.rot + .9; // one chip in the rim, so a turn can be seen
+  if (Math.sin(chip) > 0) { c.fillStyle = `hsl(${tint + 6},50%,72%)`; c.beginPath(); c.ellipse(Math.cos(chip) * r * .98, Math.sin(chip) * r * e + h * .02, S * .035 * Math.sin(chip), S * .022, 0, 0, TAU); c.fill(); }
+}
+// Origin is the middle of the pot's rim. S is pixels for one unit, about the height of the plant.
+function drawPlant(c, p, x, y, S, tint, flat) {
+  c.save(); c.translate(x, y);
+  const ls = p.grow > .01 ? p.leaves.map((l) => [l, spine(p, l, -POT + .04)]).sort((a, b) => a[1][N][2] - b[1][N][2]) : [];
+  const behind = ls.filter(([l, q]) => !l.y0 && q[N][2] < 0 && q[N][1] > .08);
+  for (const [l, q] of behind) drawLeaf(c, p, l, q, S);
+  drawPot(c, S, p, tint);
+  if (behind.length) { c.save(); c.beginPath(); c.rect(-S * 3, -S * 3, S * 6, S * 3); c.clip(); for (const [l, q] of behind) drawLeaf(c, p, l, q, S); c.restore(); }
+  let stem = p.kind !== 'rubber' || p.grow < .02;
+  for (const [l, q] of ls) {
+    if (behind.some((b) => b[0] === l)) continue;
+    if (!stem && q[N][2] > 0) { drawStem(c, p, S); stem = true; }
+    drawLeaf(c, p, l, q, S);
+  }
+  if (!stem) drawStem(c, p, S);
+  c.restore();
+}
+function drawStem(c, p, S) {
+  c.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const at = (t) => { const y = t * 1.1 * p.grow, k = Math.pow(y / 1.1, 1.7) * 1.1; return [(p.lean[0] * k) * S, (-y + (p.lean[0] ** 2 + p.lean[1] ** 2) * k * .35) * S]; };
+    const a = at(i / 9), b = at((i + 1) / 9);
+    c.strokeStyle = i < 6 ? `hsl(28,20%,${34 - i}%)` : `hsl(100,26%,${30 - p.brown * 5}%)`; c.lineWidth = S * (.045 - i * .003); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke();
+  }
+}
+
+/* ---------- one loop: 1/120 s steps, only for what is on screen ---------- */
+const scenes = [];
+function scene(el, step, draw) {
+  const s = { on: false, step, draw, first: true };
+  new IntersectionObserver(([e]) => { s.on = e.isIntersecting; }, { rootMargin: '80px' }).observe(el);
+  scenes.push(s);
+}
+let last = 0, rest = 0, now = 0;
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; rest += dt;
+  const n = Math.floor(rest * 120); rest -= n / 120;
+  for (let i = 0; i < n; i++) { now += 1 / 120; for (const s of scenes) if (s.on) s.step(1 / 120); }
+  for (const s of scenes) if (s.on || s.first) { s.draw(dt); s.first = false; }
+  requestAnimationFrame(frame);
+}
+function fit(cv, max = 2) {
+  const r = Math.min(max, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+  const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h); return [c, w, h];
+}
+// One wind for the page: gusts with calm between. The branch is heavy and stops first, small leaves shiver on.
+const wind = { gust: 0, goal: 0, next: 1, branch: 0, bv: 0, shiver: .2, phase: 0 };
+scenes.push({ on: true, draw() {}, step(dt) {
+  if (calm.matches) return;
+  const w = wind;
+  if ((w.next -= dt) < 0) { w.goal = w.goal > .2 ? 0 : .5 + Math.random() * .5; w.next = w.goal ? .8 + Math.random() * 1.6 : 3 + Math.random() * 5; }
+  w.gust += (w.goal - w.gust) * dt * 2.2;
+  w.bv += (w.gust * 1.6 - w.branch * 5 - w.bv * 1.5) * dt; w.branch += w.bv * dt;
+  w.shiver += (Math.max(.12, w.gust) - w.shiver) * dt * (w.gust > w.shiver ? 4 : .45);
+  w.phase += dt * (.8 + w.shiver * 5);
+} });
+
+/* ========== 1. the room ========== */
+(() => {
+  const stage = $('#stage'), gl = $('#gl').getContext('webgl', { antialias: false, alpha: false }), over = $('#over'), hand = $('#hand');
+  const AZ = { n: 0, e: 90, s: 180, w: 270 }, OPEN = 7, SHUT = 17.5;
+  let W = 4.6, facing = 'w', hour = 15.4, run = null;
+  const win = { y0: .95, y1: 2.2, z0: .7, z1: 2.85 };
+  let boxes, tops;
+  function furnish() {
+    boxes = [ // from, to
+      [[0, .84, win.z0 - .12], [.34, .9, win.z1 + .12]],        // sill
+      [[0, .16, .95], [.12, .74, 2.6]],                         // radiator
+      [[W - 1.75, .2, 0], [W - .35, .72, .46]],                  // sideboard
+      [[W - 1.65, 0, .06], [W - .45, .2, .4]],                   // its dark foot
+      [[1.02, .4, .12], [1.42, .45, .52]], [[1.1, 0, .2], [1.34, .4, .44]], // stool
+    ];
+    tops = [
+      { id: 'sill', name: 'On the sill', b: boxes[0], x: .19, z: 1.2 }, { id: 'stool', name: 'On the stool', b: boxes[4], x: 1.22, z: .32 },
+      { id: 'side', name: 'On the sideboard', b: boxes[2], x: W - .9, z: .25 },
+    ];
+  }
+  /* camera, shared by the shader and the hand */
+  const cam = {}; let vw = 1, vh = 1;
+  const norm = (v) => { const m = Math.hypot(...v); return v.map((a) => a / m); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  function aim() {
+    vw = stage.clientWidth; vh = stage.clientHeight; const tall = vw / vh < 1.15;
+    W = tall ? 3.6 : 4.6; furnish();
+    cam.C = tall ? [2.75, 1.75, 5.5] : [3.35, 1.6, 5.35]; const to = tall ? [1.6, .78, 0] : [2.15, .78, 0];
+    cam.F = norm(to.map((v, i) => v - cam.C[i])); cam.R = norm(cross(cam.F, [0, 1, 0])); cam.U = cross(cam.R, cam.F);
+    const t = tall ? .47 : Math.max(.72, .5 * vw / vh); cam.T = [t, t * vh / vw]; cam.S = tall ? 0 : .16;
+  }
+  const project = (p) => { const d = p.map((v, i) => v - cam.C[i]), z = dot(d, cam.F); return [((dot(d, cam.R) / z - cam.S) / cam.T[0] + 1) * vw / 2, (1 - dot(d, cam.U) / z / cam.T[1]) * vh / 2, vw / 2 / cam.T[0] / z]; };
+  const PR = .16;
+  function resolve(x, z) { // from a place on the floor plan to somewhere a pot can stand
+    for (const s of tops) { const [a, b] = s.b; if (x < b[0] + PR * .6 && x > a[0] - PR * .6 && z < b[2] + PR * .6 && z > a[2] - PR * .6) return { s, p: [clamp(x, a[0] + PR, Math.max(a[0] + PR, b[0] - PR)), b[1], clamp(z, a[2] + PR, Math.max(a[2] + PR, b[2] - PR))] }; }
+    return { s: null, p: [clamp(x, .3, W - .25), 0, clamp(z, .22, 3.25)] };
+  }
+  function under(px, py) {
+    const u = (px / vw * 2 - 1) * cam.T[0] + cam.S, v = (1 - py / vh * 2) * cam.T[1], d = cam.F.map((f, i) => f + cam.R[i] * u + cam.U[i] * v);
+    for (const s of tops) { const t = (s.b[1][1] - cam.C[1]) / d[1]; if (t > 0) { const x = cam.C[0] + d[0] * t, z = cam.C[2] + d[2] * t; if (x > s.b[0][0] - .12 && x < s.b[1][0] + .1 && z > s.b[0][2] - .3 && z < s.b[1][2] + .12) return { s, p: resolve(clamp(x, s.b[0][0], s.b[1][0]), clamp(z, s.b[0][2], s.b[1][2])).p }; } }
+    let t = d[1] < 0 ? -cam.C[1] / d[1] : 1e9; t = Math.min(t, d[2] < 0 ? -cam.C[2] / d[2] : 1e9, d[0] < 0 ? -cam.C[0] / d[0] : (W - cam.C[0]) / d[0]);
+    return resolve(cam.C[0] + d[0] * t, cam.C[2] + d[2] * t);
+  }
+  /* sun and sky. The same sums run in the shader */
+  function sunAt(h) {
+    const H = (h - 12) * Math.PI / 12, lat = 50 * Math.PI / 180, up = Math.cos(lat) * Math.cos(H), A = Math.atan2(-Math.sin(H), -Math.sin(lat) * Math.cos(H)) - AZ[facing] * Math.PI / 180, flat = Math.sqrt(1 - up * up);
+    return [-Math.cos(A) * flat, up, -Math.sin(A) * flat];
+  }
+  function beam(p, s) { // 0..1: does the sun reach this point through the glass
+    if (s[0] > -.03 || s[1] < .05) return 0;
+    const t = -p[0] / s[0], y = p[1] + s[1] * t, z = p[2] + s[2] * t, e = .02 + .012 * t, edge = (v) => smooth(-e, e, v);
+    return edge(y - win.y0) * edge(win.y1 - y) * edge(z - win.z0) * edge(win.z1 - z);
+  }
+  function sky(p) {
+    let sum = 0;
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const l = [-p[0], mix(win.y0, win.y1, (j + .5) / 3) - p[1], mix(win.z0, win.z1, (i + .5) / 4) - p[2]], d2 = dot(l, l); sum += -l[0] / (d2 * Math.sqrt(d2)); }
+    return sum / 12 * 2;
+  }
+  const skyOf = { n: .75, e: .9, s: 1.1, w: .95 };
+  function judge(p) {
+    const at = [p[0], p[1] + .3, p[2]], lit = [];
+    for (let h = OPEN; h <= SHUT; h += .1) lit.push(beam(at, sunAt(h)) > .5);
+    const hours = lit.filter(Boolean).length / 10, day = sky(at) * skyOf[facing];
+    const kind = hours >= 3 && day > .3 ? 'aloe' : hours >= 1 && day > .2 || day > .62 ? 'rubber' : day > .27 ? 'spider' : day > .15 ? 'lily' : day > .085 ? 'zz' : null;
+    return { lit, hours, day, kind };
+  }
+
+  /* the pot */
+  let spot = { s: null, p: [2.6, 0, 1.9] }, known, held = false, off = [0, 0], cursor = [0, 0], moved = false;
+  const pot = { p: [...spot.p], v: [0, 0, 0], lift: 0, lv: 0 };
+  let plant = null, coming = null, push = 0;
+  const say = (h) => { const m = Math.round(h * 6) * 10; return `${m / 60 | 0}:${String(m % 60).padStart(2, '0')}`; };
+  let shown = '';
+  function report() {
+    known = judge(spot.p);
+    const gap = Math.max(0, spot.p[0]).toFixed(1), n = known;
+    $('#where').textContent = spot.s ? `${spot.s.name}, ${gap} m from the glass` : `On the floor, ${gap} m from the glass`;
+    const a = n.lit.indexOf(true), b = n.lit.lastIndexOf(true), from = OPEN + a / 10, to = Math.min(SHUT, OPEN + (b + 1) / 10), long = (Math.round(to * 6) - Math.round(from * 6)) * 10;
+    $('#sunline').textContent = a < 0 || !long ? 'The sun never gets here' : `Sun for ${[long >= 60 && (long / 60 | 0) + ' h', long % 60 && long % 60 + ' min'].filter(Boolean).join(' ')}, from ${say(from)} to ${say(to)}`;
+    const pc = (i) => (i / n.lit.length * 100).toFixed(1) + '%';
+    $('#day').style.background = a < 0 ? '' : `linear-gradient(90deg,#d5dad3 ${pc(a)},#e79a1c ${pc(a)} ${pc(b + 1)},#d5dad3 ${pc(b + 1)})`;
+    const k = moved ? n.kind || 'none' : 'empty';
+    if (k === shown) return; shown = k;
+    const P = PLANTS[n.kind];
+    $('#who').textContent = k === 'empty' ? 'The pot is empty' : P ? P.name : 'Nothing we sell';
+    $('#why').textContent = { empty: 'Put it where you have room. What can live there comes up.', none: 'Too dark to live here for long. Try a step nearer the glass.', aloe: 'Wants hours of sun, and gets them here.', rubber: 'Likes it bright, and can take a little sun.', spider: 'Good daylight is enough for it.', lily: 'Happy to stand back from the window.', zz: 'Gets by on very little light.' }[k];
+    $('#cost').textContent = k === 'empty' || !P ? '' : euro(P.price);
+    $('#buy1').replaceChildren(...(k === 'empty' || !P ? [] : [orderButton(n.kind)]));
+  }
+  function putDown() {
+    moved = true; report();
+    if (!plant || plant.kind !== known.kind || coming !== null) coming = known.kind || 'none';
+    const a = known.lit.indexOf(true), b = known.lit.lastIndexOf(true), stop = a < 0 ? 13 : OPEN + (a + b) / 20;
+    run = { stop, left: (stop - hour + 10.5) % 10.5 + (Math.abs(stop - hour) < 3 && stop >= hour ? 10.5 : 0) };
+    press($('#spots .chips'), spot.s?.id ?? spot.id);
+    if (calm.matches) { hour = stop; run = null; pot.p = [...spot.p]; plant = known.kind ? makePlant(known.kind) : null; coming = null; dirty = true; }
+  }
+  function go(px, py) {
+    const slip = $('#slip'), a = slip.offsetLeft - 60, b = slip.offsetTop - 10; if (slip.offsetParent && b < vh - 60 && px > a && py > b) px = a; // never under the card
+    cursor = [clamp(px, 8, vw - 8), clamp(py, 8, vh - 8)]; const h = under(...cursor); spot = h; dirty = true; report(); }
+  const local = (e) => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  hand.addEventListener('pointerdown', (e) => { if (e.button) return; hand.setPointerCapture(e.pointerId); held = true; const q = local(e), b = project(pot.p); off = [b[0] - q[0], b[1] - q[1]]; });
+  hand.addEventListener('pointermove', (e) => { if (held) { const q = local(e); go(q[0] + off[0], q[1] + off[1]); stir(q, e); } });
+  const drop = () => { if (held) { held = false; putDown(); } };
+  hand.addEventListener('pointerup', drop); hand.addEventListener('pointercancel', drop);
+  let settle;
+  hand.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (d) { e.preventDefault(); if (!settle) cursor = project(spot.p).slice(0, 2); go(cursor[0] + d[0] * vw * .035, cursor[1] + d[1] * vh * .035); clearTimeout(settle); settle = setTimeout(() => { settle = 0; putDown(); }, 900); }
+    else if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); clearTimeout(settle); settle = 0; putDown(); }
+  });
+  $('#gl').addEventListener('click', (e) => { go(...local(e)); putDown(); });
+  chips($('#face .chips'), [['n', 'North'], ['e', 'East'], ['s', 'South'], ['w', 'West']], 'w', (f) => { facing = f; report(); if (moved) putDown(); else run = { stop: f === 'e' ? 9 : 14.5, left: 6 }; if (calm.matches && !moved) { hour = f === 'e' ? 9 : 14.5; run = null; } dirty = true; });
+  const PLACES = [['sill', 'Window sill'], ['near', 'Floor by the window'], ['stool', 'Stool'], ['mid', 'Middle of the room'], ['side', 'Sideboard'], ['far', 'Far corner']];
+  chips($('#spots .chips'), PLACES, '', (id) => {
+    const t = tops.find((t) => t.id === id);
+    spot = t ? resolve(t.x, t.z) : { s: null, id, p: { near: [.75, 0, 2.2], mid: [W * .5, 0, 1.9], far: [W - .28, 0, .9] }[id] };
+    dirty = true; putDown();
+  });
+
+  /* dust: seen only where the sun is */
+  const dust = Array.from({ length: 150 }, () => ({ p: [Math.random() * 4, .1 + Math.random() * 2.2, Math.random() * 3.6], v: [0, 0, 0], s: Math.random(), k: Math.random() * 9 }));
+  let lastQ = null;
+  function stir(q, e) {
+    if (lastQ && !calm.matches) { const dx = q[0] - lastQ[0], dy = q[1] - lastQ[1]; if (Math.hypot(dx, dy) < 200) for (const d of dust) { const s = project(d.p), m = Math.hypot(s[0] - q[0], s[1] - q[1]); if (m < 110) { const f = (1 - m / 110) / s[2] * 5; d.v[0] += dx * f * (.5 + d.s); d.v[1] -= dy * f * (.5 + d.s) - .06 * f; } } }
+    lastQ = q;
+  }
+  stage.addEventListener('pointermove', (e) => { if (!held) stir(local(e), e); });
+  stage.addEventListener('pointerleave', () => { lastQ = null; });
+
+  /* light, drawn by the graphics card */
+  const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FS = `precision highp float;
+uniform vec2 res,T;uniform vec3 C,R,U,F,sun,sunC,skyC,pot,bounce;uniform float W,side,boI,plantR,branch,shiver,phase,seed;uniform vec4 win;uniform vec3 bA[6],bB[6];
+float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+vec2 bx(vec3 o,vec3 v,vec3 a,vec3 b){vec3 p=(a-o)*v,q=(b-o)*v,m=min(p,q),n=max(p,q);return vec2(max(max(m.x,m.y),m.z),min(min(n.x,n.y),n.z));}
+float open(vec3 o,vec3 d,float far){vec3 v=1./d;for(int i=0;i<6;i++){vec2 t=bx(o,v,bA[i],bB[i]);if(t.y>max(t.x,.002)&&t.x<far&&t.y>.004)return 0.;}return 1.;}
+float leaves(vec2 v,float s){ // light left over by the tree: round coins that open and shut
+  v+=vec2(branch*.22,branch*.12);float cov=smoothstep(.36,.6,ns(v*.9+vec2(3.1,7.7))*.65+ns(v*2.3)*.35+(v.y-2.6)*.09);
+  float br=abs(v.y-2.5-.32*v.x+.1*sin(v.x*2.));float wood=1.-smoothstep(.05-.03*s,.07+s*.5,br)*1.;
+  vec2 g=v/.21,i=floor(g);float c=0.;
+  for(int a=-1;a<2;a++)for(int b=-1;b<2;b++){vec2 k=i+vec2(a,b);float r=h1(k),q=h1(k+9.7);vec2 m=k+vec2(r,q)+.22*(.3+shiver)*vec2(sin(phase*(1.+r)+q*20.),cos(phase*(.8+q)+r*20.));
+    float z=(.28+.5*q)*(.72+.38*shiver*sin(phase*(1.4+q)+r*30.)+.2*sin(phase*.31+q*12.));float d=length(g-m);c+=smoothstep(z+.12+s,z-.18-s,d);}
+  return mix(1.,min(c,1.)*.95+.04,cov)*(1.-wood*.75*step(.01,cov+.3));}
+float bar(float d,float w,float e){return smoothstep(-e,e,abs(d)-w);}
+float glass(vec3 p){if(sun.x>-.03||sun.y<.03)return 0.;float t=-p.x/sun.x;vec3 q=p+sun*t;float e=.008+.011*t;
+  float a=smoothstep(-e,e,q.y-win.x)*smoothstep(-e,e,win.y-q.y)*smoothstep(-e,e,q.z-win.z)*smoothstep(-e,e,win.w-q.z);if(a<.002)return 0.;
+  a*=bar(q.z-(win.z+win.w)*.5,.028,e)*bar(q.y-1.78,.02,e);
+  vec3 o=q+sun*(3./-sun.x);return a*leaves(o.zy,.05+.05*t);}
+float blob(vec3 p){ // the pot and its plant in the way of the sun
+  vec2 d=normalize(sun.xz),o=pot.xz-p.xz;float t=dot(o,d);if(t<0.)return 1.;float m=length(o-d*t),y=p.y+sun.y*t/length(sun.xz)-pot.y;
+  float s=1.-(1.-smoothstep(.13,.17+t*.02,m))*(1.-smoothstep(.29,.33,y));
+  vec3 c=pot+vec3(0,.58,0)-p;float u=dot(c,sun);if(u>0.&&plantR>.02){float r=length(c-sun*u);float n=ns(p.xz*17.+p.y*13.+phase*.03);s*=1.-.8*(1.-smoothstep(plantR*(.55+n*.5),plantR*(.75+n*.5)+.02*t,r));}
+  return s;}
+void main(){
+  vec2 uv=(gl_FragCoord.xy/res*2.-1.)*T;vec3 d=normalize(F+R*(uv.x+side)+U*uv.y),v=1./d;float t=1e9;vec3 n=vec3(0),alb=vec3(.7);float id=0.;
+  const float H=2.62;
+  float a=-C.x/d.x;if(a>0.&&a<t){t=a;n=vec3(1,0,0);id=1.;} a=(W-C.x)/d.x;if(a>0.&&a<t){t=a;n=vec3(-1,0,0);id=2.;}
+  a=-C.y/d.y;if(a>0.&&a<t){t=a;n=vec3(0,1,0);id=3.;} a=(H-C.y)/d.y;if(a>0.&&a<t){t=a;n=vec3(0,-1,0);id=4.;}
+  a=-C.z/d.z;if(a>0.&&a<t){t=a;n=vec3(0,0,1);id=5.;}
+  for(int i=0;i<6;i++){vec2 q=bx(C,v,bA[i],bB[i]);if(q.x>0.&&q.x<q.y&&q.x<t){t=q.x;vec3 m=C+d*t,c=(m-(bA[i]+bB[i])*.5)/((bB[i]-bA[i])*.5);vec3 b=abs(c);n=b.x>b.y&&b.x>b.z?vec3(sign(c.x),0,0):b.y>b.z?vec3(0,sign(c.y),0):vec3(0,0,sign(c.z));id=10.+float(i);}}
+  vec3 p=C+d*t;float glow=0.;vec3 em=vec3(0);
+  float grain=ns(p.xy*3.+p.z*2.)*.5+ns(p.zy*9.)*.5;
+  if(id<2.5||id==5.){alb=vec3(.60,.635,.545)*(.96+.06*grain);if(p.y<.11)alb=vec3(.78,.77,.72);if(p.y<.118&&p.y>.105)alb*=.55;}
+  if(id==4.)alb=vec3(.8,.79,.75);
+  if(id==3.){float b=floor(p.z/.145),o=h1(vec2(b,3.))*2.,k=floor((p.x+o)/1.5),r=h1(vec2(b,k));alb=mix(vec3(.40,.245,.135),vec3(.53,.345,.2),r)*(.82+.3*ns(vec2(p.x*2.2+r*9.,p.z*42.)));
+    float g=min(fract(p.z/.145),1.-fract(p.z/.145))*.145;alb*=smoothstep(0.,.006,g)*.6+.4;
+    vec2 q=abs(p.xz-vec2(W*.56,2.05))-vec2(W*.25,.72);float e=max(q.x,q.y);if(e<0.){alb=mix(vec3(.30,.36,.42),vec3(.62,.58,.50),step(.5,fract(p.x*3.2))*.35)*(.85+.3*h1(floor(p.xz*170.)));if(e>-.07)alb=vec3(.55,.24,.17)*(.85+.3*h1(floor(p.xz*170.)));}}
+  if(id==5.){vec2 q=abs(p.xy-vec2(W-1.05,1.62))-vec2(.3,.38);float e=max(q.x,q.y);if(e<.025)alb=vec3(.2,.13,.08);if(e<0.)alb=vec3(.82,.8,.73);if(e<-.09){vec2 m=p.xy-vec2(W-1.05,1.62);float y=m.y+.27;float s=1.-smoothstep(.004,.008,abs(m.x-.03*sin(y*9.)));for(int i=0;i<5;i++){float f=float(i);vec2 l=m-vec2(.03*sin((.1+f*.085)*9.),-.27+.1+f*.085);float g=mod(f,2.)<.5?1.:-1.;l.x*=g;l=mat2(.82,-.57,.57,.82)*l;s=max(s,1.-smoothstep(.9,1.05,length((l-vec2(.075,0.))/vec2(.075,.026))));}alb=mix(alb,vec3(.2,.3,.2),s*step(0.,y));}}
+  if(id==10.)alb=vec3(.82,.81,.76);
+  if(id==11.){alb=vec3(.8,.79,.74)*(.6+.4*smoothstep(.1,.35,abs(fract(p.z*11.)-.5)));}
+  if(id==12.){alb=mix(vec3(.36,.19,.095),vec3(.46,.26,.135),ns(vec2(p.x*1.6,p.y*34.+p.z*30.)));if(n.z>.5){float m=abs(fract((p.x-(W-1.75))/.7)-.5);alb*=smoothstep(.5,.488,m)*.7+.3;if(length(vec2((abs(m-.42))*.7,p.y-.5))<.014)alb=vec3(.7,.55,.25);}}
+  if(id==13.)alb=vec3(.15,.1,.07);if(id==15.)alb=vec3(.5,.36,.21)*(.8+.2*step(.012,abs(fract(p.y*5.)-.5)*.2)); if(id==14.)alb=vec3(.62,.47,.29);
+  float out_=0.;
+  if(id==1.&&p.y>win.x&&p.y<win.y&&p.z>win.z&&p.z<win.w){float m=bar(p.z-(win.z+win.w)*.5,.028,.004)*bar(p.y-1.78,.02,.004);vec2 e=min(p.zy-win.zx,win.wy-p.zy);m*=smoothstep(.035,.042,min(e.x,e.y));
+    vec3 o=p+d*(3./max(-d.x,.05));float l=leaves(o.zy,.12);vec3 s=mix(skyC*1.9+sunC*.12,vec3(.16,.25,.07)*(skyC*1.5+sunC*.16),1.-l);if(m>.5){em=s;out_=1.;}alb=vec3(.86,.85,.8);}
+  else if(id==1.){vec2 q=max(win.zx-p.zy,p.zy-win.wy);if(max(q.x,q.y)<.09)alb=vec3(.86,.85,.8);}
+  vec3 col;
+  if(out_>.5)col=em;else{
+    vec3 o=p+n*.004;float j=.5,k=ign(gl_FragCoord.yx*1.7+31.),s=0.;
+    for(int i=0;i<18;i++){float f=float(i);vec3 w=vec3(.001,mix(win.x,win.y,(mod(f,6.)+k)/6.),mix(win.z,win.w,(floor(f/6.)+j)/3.)),l=w-o;float q=dot(l,l);l/=sqrt(q);float c=max(0.,dot(n,l))*max(0.,-l.x)/(q+.07);if(c>.0002)s+=c*open(o,l,sqrt(q)-.36);}
+    s=s/18.*2.1;
+    float ao=(1.-.35*exp(-p.x*4.))*(1.-.35*exp(-(W-p.x)*4.))*(1.-.35*exp(-p.y*4.))*(1.-.3*exp(-(2.62-p.y)*4.))*(1.-.35*exp(-p.z*4.));if(id>9.)ao=.72;
+    if(n.y>.5&&abs(p.y-pot.y)<.13){float q=length(p.xz-pot.xz);ao*=1.-.62*exp(-max(0.,q-.1)*15.)*(1.-smoothstep(0.,.13,abs(p.y-pot.y)));s*=1.-.6*exp(-max(0.,q-.1)*12.);}
+    float g=glass(o);if(g>.003)g*=max(0.,dot(n,sun))*blob(o)*open(o,sun,-o.x/sun.x-.02);
+    vec3 b=bounce-p;float bd=dot(b,b);float bn=.35+.65*max(0.,dot(n,b/sqrt(bd+.001)));
+    col=alb*(skyC*(s*1.35+.15*ao)+sunC*(g*3.1+boI*bn/(1.+bd*1.1)*ao));
+  }
+  float hz=0.,sj=h1(gl_FragCoord.xy*.71+seed*2.);for(int i=0;i<9;i++){vec3 q=C+d*t*((float(i)+sj)/9.);if(q.z<4.2)hz+=glass(q);}
+  col+=sunC*hz/9.*t*.028;
+  col*=1.-.28*dot(uv/T,uv/T)*.5;
+  col=1.-exp(-col*1.95);col=pow(col,vec3(1./2.2));col+=(h1(gl_FragCoord.xy+seed)-.5)*.018;gl_FragColor=vec4(col,1.);}`;
+  let loc = {}, scale = 1, slow = 0, dirty = true, tick = 0;
+  function build() {
+    if (!gl) return;
+    const prog = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); gl.attachShader(prog, s); }
+    gl.linkProgram(prog); gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(prog, 'a'), 2, gl.FLOAT, false, 0, 0);
+    loc = new Proxy({}, { get: (o, k) => o[k] ??= gl.getUniformLocation(prog, k) });
+  }
+  build();
+  $('#gl').addEventListener('webglcontextlost', (e) => e.preventDefault());
+  $('#gl').addEventListener('webglcontextrestored', build);
+  let light = {};
+  function lightNow() {
+    const s = sunAt(hour), up = clamp(s[1] / .64), low = 1 - up, strong = smooth(.07, .3, s[1]);
+    light = { s, sunC: [1.0 * strong, mix(.86, .5, low * low) * strong, mix(.66, .2, low) * strong], sky: [.74, .86, 1].map((v, i) => v * skyOf[facing] * mix(.22, 1, smooth(.03, .45, s[1])) * (i === 2 ? mix(1, .92, low) : 1)), b: [0, 0, 0], bi: 0 };
+    let n = 0; // where the sun lands, so the patch can light the room
+    if (s[0] < -.03 && s[1] > .05) for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
+      const q = [0, mix(win.y0, win.y1, (j + .5) / 3), mix(win.z0, win.z1, (i + .5) / 4)]; const t = Math.min(q[1] / s[1], s[2] > 0 ? q[2] / s[2] : 1e9, W / -s[0]);
+      const h = q.map((v, k) => v - s[k] * t); if (h[2] < 4.4) { n++; for (let k = 0; k < 3; k++) light.b[k] += h[k]; }
+    }
+    if (n) { light.b = light.b.map((v) => v / n); light.bi = n / 12 * -s[0] * .3; }
+  }
+  function paint() {
+    if (!gl || gl.isContextLost()) return;
+    const cv = gl.canvas, r = Math.min(devicePixelRatio || 1, 1.5) * scale, w = Math.round(vw * r), h = Math.round(vh * r);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    gl.viewport(0, 0, w, h);
+    const f = (k, ...v) => gl['uniform' + v.length + 'f'](loc[k], ...v), L = light;
+    f('res', w, h); f('T', ...cam.T); f('C', ...cam.C); f('R', ...cam.R); f('U', ...cam.U); f('F', ...cam.F); f('W', W); f('side', cam.S);
+    f('sun', ...L.s); f('sunC', ...L.sunC); f('skyC', ...L.sky); f('pot', pot.p[0], pot.p[1] + pot.lift, pot.p[2]); f('bounce', ...L.b); f('boI', L.bi);
+    f('plantR', plant ? .26 * plant.grow : 0); f('branch', wind.branch); f('shiver', wind.shiver); f('phase', wind.phase + 3); f('seed', 1.7);
+    f('win', win.y0, win.y1, win.z0, win.z1); gl.uniform3fv(loc.bA, boxes.flatMap((b) => b[0])); gl.uniform3fv(loc.bB, boxes.flatMap((b) => b[1]));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  const tmp = document.createElement('canvas');
+  function paintOver() {
+    const [c, w, h] = fit(over), at = [pot.p[0], pot.p[1] + pot.lift, pot.p[2]], b = project(at), S = b[2] * .52;
+    // pot and plant, then the light of the place they stand in
+    const r = Math.min(2, devicePixelRatio || 1), size = Math.ceil(S * 3.6 * r); if (tmp.width < size) tmp.width = tmp.height = size + 40;
+    const k = tmp.getContext('2d'); k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, tmp.width, tmp.height); k.setTransform(r, 0, 0, r, 0, 0);
+    const ox = S * 1.8, oy = S * 2.1;
+    const none = { kind: 'none', hsl: [0, 0, 0], leaves: [], rot: 0, lean: [0, 0], brown: 0, dry: .3, grow: 0 };
+    drawPlant(k, plant || none, ox, oy, S);
+    const day = sky([at[0], at[1] + .35, at[2]]), lit = beam([at[0], at[1] + .35, at[2]], light.s) * light.sunC[0], dim = clamp(.3 + day * .85 * light.sky[1] + light.bi * .7 * light.sunC[0], .2, 1);
+    k.globalCompositeOperation = 'source-atop'; const g = k.createLinearGradient(ox - S * .5, 0, ox + S * .5, 0);
+    g.addColorStop(0, `rgba(18,20,26,${(1 - dim) * .62 * (1 - lit * .9)})`); g.addColorStop(1, `rgba(16,16,22,${(1 - dim * .62) * .85 * (1 - lit * .45)})`); k.fillStyle = g; k.fillRect(0, 0, S * 4, S * 4);
+    if (lit > .02) { k.globalCompositeOperation = 'source-atop'; const q = k.createLinearGradient(ox - S * .6, 0, ox + S * .35, 0); q.addColorStop(0, `rgba(255,206,120,${lit * .42})`); q.addColorStop(1, 'rgba(255,190,90,0)'); k.fillStyle = q; k.fillRect(0, 0, S * 4, S * 4); }
+    k.globalCompositeOperation = 'source-over';
+    c.drawImage(tmp, 0, 0, size, size, b[0] - ox, b[1] - oy - S * POT, size / r, size / r);
+    if (light.sunC[0] > .05) for (const d of dust) { const l = beam(d.p, light.s); if (l < .05) continue; const q = project(d.p); c.fillStyle = `rgba(255,232,190,${l * light.sunC[0] * (.25 + d.s * .6)})`; c.beginPath(); c.arc(q[0], q[1], q[2] * (.0028 + d.s * .0035), 0, TAU); c.fill(); }
+    paintNear(c);
+    hand.style.transform = `translate(${b[0]}px,${b[1]}px)`;
+    $('#clock').textContent = say(hour); $('#day i').style.left = clamp((hour - OPEN) / 10.5) * 100 + '%';
+  }
+  // close to the eye and out of focus: the plant that hangs by the door. Drawn tiny and stretched, which blurs it.
+  const nearPlant = Object.assign(makePlant('spider', 5), { rot: .4, brown: .1 }), soft = document.createElement('canvas');
+  function paintNear(c) {
+    const S = Math.min(vw * .42, vh * .42), m = 13, w = S * 2.4, h = S * 1.5; soft.width = Math.ceil(w / m); soft.height = Math.ceil(h / m);
+    const k = soft.getContext('2d'); k.scale(1 / m, 1 / m); k.save(); k.translate(w / 2, S * .28); for (const l of nearPlant.leaves) drawLeaf(k, nearPlant, l, spine(nearPlant, l, -1.2), S); k.restore();
+    k.globalCompositeOperation = 'source-atop'; k.fillStyle = `rgba(16,24,20,${.66 - light.sunC[0] * .16})`; k.fillRect(0, 0, w, h);
+    c.imageSmoothingQuality = 'high'; c.drawImage(soft, vw - w * .62, -S * .2, soft.width * m, soft.height * m);
+  }
+  aim(); report();
+  new ResizeObserver(() => { const t = spot.s?.id; aim(); if (t) { const s = tops.find((q) => q.id === t); spot = resolve(clamp(spot.p[0], s.b[0][0], s.b[1][0]), clamp(spot.p[2], s.b[0][2], s.b[1][2])); if (!spot.s) spot = resolve(s.x, s.z); } else spot = { ...spot, p: resolve(spot.p[0], spot.p[2]).p }; pot.p = [...spot.p]; report(); lightNow(); paint(); paintOver(); }).observe(stage);
+
+  scene(stage, (dt) => {
+    if (run) { const v = Math.min(2.3, .25 + run.left * 1.5) * dt; run.left -= v; hour += v; if (hour > SHUT) hour -= 10.5; if (run.left <= 0) { hour = run.stop; run = null; } }
+    // the hand pulls the pot on a spring; let go, it falls and knocks
+    let ax = 0;
+    for (let i = 0; i < 3; i++) { const a = 260 * (spot.p[i] - pot.p[i]) - 30 * pot.v[i]; if (!i) ax = a; pot.v[i] += a * dt; pot.p[i] += pot.v[i] * dt; }
+    if (calm.matches) { pot.p = [...spot.p]; pot.v = [0, 0, 0]; }
+    const carry = held || settle || Math.hypot(pot.v[0], pot.v[2]) > .5;
+    if (carry && !calm.matches) { pot.lv += (180 * (.11 - pot.lift) - 22 * pot.lv) * dt; } else pot.lv -= 9.8 * dt;
+    pot.lift += pot.lv * dt; if (pot.lift < 0) { pot.lift = 0; pot.lv = pot.lv < -.25 ? -pot.lv * .28 : 0; }
+    push = -ax * .9 + (calm.matches ? 0 : wind.gust * 1.2 * sky(pot.p));
+    if (plant) stepPlant(plant, dt, push);
+    stepPlant(nearPlant, dt, calm.matches ? 0 : wind.gust * 1.4);
+    if (coming !== null && !held) {
+      if (plant && plant.grow > 0) plant.grow = Math.max(0, plant.grow - dt * 4);
+      else { plant = coming === 'none' ? null : Object.assign(makePlant(coming), { grow: .001 }); coming = null; }
+    } else if (plant && plant.grow < 1) plant.grow = Math.min(1, plant.grow + dt * mix(.9, .35, plant.grow));
+    if (!calm.matches) for (const d of dust) {
+      const p = d.p, near = Math.exp(-((p[0] - .4) ** 2) * 6), drift = [-.018 * (p[1] > 1.3 ? 1 : -1) + Math.sin(now * .3 + d.k) * .012, near * .06 - .009 + Math.sin(now * .23 + d.k * 2) * .012, Math.cos(now * .19 + d.k * 3) * .014];
+      for (let i = 0; i < 3; i++) { d.v[i] += (drift[i] - d.v[i]) * dt * .9; p[i] += d.v[i] * dt; }
+      if (p[1] < .03 || p[1] > 2.5) p[1] = p[1] < 1 ? 2.4 : .1; if (p[0] < .02) p[0] = 4; if (p[0] > 4.2) p[0] = .1; p[2] = (p[2] + 3.7) % 3.7;
+    }
+  }, (dt) => {
+    if (calm.matches && !dirty && !held) return; dirty = false;
+    if (dt > .026) { if (++slow > 20 && scale > .45) { scale *= .8; slow = 0; } } else slow = Math.max(0, slow - .2); // shortcut: only lowers sharpness, add a way back up when it is built for real
+    lightNow(); if (calm.matches || run || held || pot.lift || tick++ % 2 === 0) paint(); paintOver();
+  });
+})();
+
+/* ========== 2. the tray ========== */
+(() => {
+  const cv = $('#tray'), hold = $('#hold'), range = $('#days'), row = ['fern', 'lily', 'spider', 'rubber', 'snake'];
+  const plants = row.map((k, i) => Object.assign(makePlant(k, 3 + i), { rot: i * .7, best: 0, up: null }));
+  const names = row.map((k) => { const li = document.createElement('li'); li.innerHTML = `<b>${PLANTS[k].name}</b><span></span>`; $('#names').append(li); return li.lastChild; });
+  let day = 0, away = false, since = 9, water = 1, can = 1, tip = 0, done = 0, pressed = 0, words = '';
+  const state = (k, d) => d < PLANTS[k].faint ? 0 : d < PLANTS[k].dead ? 1 : 2;
+  function setDay(d) { // what the days do to each stem
+    day = d;
+    plants.forEach((p) => { const P = PLANTS[p.kind]; p.up = null; for (const l of p.leaves) { const f = P.faint * mix(.72, 1.02, l.late); l.goal = smooth(f * .9, f * 1.12, d); } });
+  }
+  function start() { if (away) return; away = true; pressed = now; setDay(0); done = 0; plants.forEach((p) => { p.up = null; }); hold.classList.add('on'); $('#left').setAttribute('aria-live', 'off'); tell(); result(); }
+  function pour() { // water, a wait, then up one stem at a time
+    since = 0; done = day;
+    plants.forEach((p) => { const s = state(p.kind, day); p.up = s === 2 ? null : p.leaves.map((l, i) => [l, 1.7 + (s ? .35 * ((i * 7) % p.leaves.length) : .1 * i)]).sort((a, b) => a[1] - b[1]); });
+    if (calm.matches) plants.forEach((p) => { if (p.up) { p.leaves.forEach((l) => { l.goal = l.wilt = 0; }); p.up = null; } });
+    result();
+  }
+  function stop() { if (!away) return; away = false; hold.classList.remove('on'); $('#left').setAttribute('aria-live', 'polite'); day = Math.floor(day); range.value = day; if (day < 1) { setDay(0); tell(); result(); $('#count').textContent = 'Keep holding'; return; } pour(); tell(); }
+  hold.addEventListener('pointerdown', (e) => { if (e.button) return; hold.setPointerCapture(e.pointerId); start(); });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) hold.addEventListener(t, stop);
+  hold.addEventListener('contextmenu', (e) => e.preventDefault());
+  hold.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) start(); } });
+  hold.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') stop(); });
+  let idle; range.oninput = () => { setDay(+range.value); done = 0; since = 9; tell(); result(); clearTimeout(idle); idle = setTimeout(() => { if (day && !away) { pour(); tell(); } }, 1100); };
+  function tell() {
+    const d = Math.floor(day), c = d ? `${d} day${d > 1 ? 's' : ''}` : 'Just watered'; if ($('#count').textContent !== c) $('#count').textContent = c;
+    row.forEach((k, i) => { const s = state(k, d), t = s === 2 ? 'dead' : s ? (done ? 'gets up again' : 'fainted') : d >= PLANTS[k].faint * .7 ? 'drooping' : 'standing'; if (names[i].textContent !== t) names[i].textContent = t; });
+  }
+  function result() {
+    const d = Math.floor(day), ok = row.filter((k) => !state(k, d)), faint = row.filter((k) => state(k, d) === 1), key = ok + '|' + faint + '|' + !!d; if (key === words) { const p = $('#left p'); if (p && d) p.textContent = head(d, ok, faint); return; } words = key;
+    const p = document.createElement('p'), ul = document.createElement('ul'); p.textContent = head(d, ok, faint);
+    for (const k of ok.slice(-3).reverse()) { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = `${PLANTS[k].name}, ${euro(PLANTS[k].price)}`; li.append(s, orderButton(k)); ul.append(li); }
+    $('#left').replaceChildren(p, ul);
+  }
+  const gone = (d) => { const g = row.filter((k) => state(k, d) === 2).map((k) => PLANTS[k].name.toLowerCase()); return g.length ? ` The ${g.join(' and the ')} would die.` : ''; };
+  const head = (d, ok, faint) => !d ? 'With water every day they all stand. The three that wait longest:' : `Watered every ${d === 1 ? 'day' : d + ' days'}, ${ok.length === 5 ? 'all five stay' : ok.length === 1 ? 'one stays' : ok.length + ' stay'} standing.${faint.length ? ` The ${faint.map((k) => PLANTS[k].name.toLowerCase()).join(' and the ')} would faint and forgive you.` : ''}${gone(d)}${ok.length > 3 ? ' The three that wait longest:' : ''}`;
+  result(); tell();
+
+  const shade = document.createElement('canvas');
+  scene(cv, (dt) => {
+    since += dt;
+    if (away) { const was = day; setDay(Math.min(45, day + (2.6 + day * .13) * dt)); if ((was | 0) !== (day | 0)) { tell(); result(); range.value = day | 0; } }
+    water += ((away ? Math.max(0, 1 - day / 3) : since > .7 && since < 2.4 ? 1 : since >= 2.4 ? .35 : water) - water) * dt * (away ? 6 : 1.8);
+    can += ((away ? 0 : 1) - can) * dt * (away ? 5 : 7); tip += ((since > .3 && since < 1.7 ? 1 : 0) - tip) * dt * 9;
+    plants.forEach((p, i) => {
+      const P = PLANTS[p.kind], s = state(p.kind, day);
+      if (p.up) while (p.up.length && since > p.up[0][1]) { const [l] = p.up.shift(); if (l.goal > .05) { l.goal = 0; l.v -= 1.5; } else l.goal = 0; } // slips free with a jerk
+      const crisp = away || !done ? (day >= P.dead ? 1 : .4 * smooth(P.faint * 1.15, P.dead, day)) : s === 2 ? 1 : 0; p.brown += (crisp - p.brown) * dt * (crisp > p.brown ? 5 : 2.2);
+      p.tips = (p.tips || 0) + ((done && s === 1 ? 1 : away && day < P.faint ? 0 : p.tips || 0) - (p.tips || 0)) * dt * 4;
+      const dry = !done || away ? clamp(day / P.faint) : since > 1.4 + i * .12 ? 0 : p.dry; p.dry += (dry - p.dry) * dt * 5;
+      if (calm.matches) { p.leaves.forEach((l) => { l.wilt = l.goal; l.v = 0; }); p.brown = crisp; p.dry = dry; }
+      else stepPlant(p, dt, wind.gust * 1.5 * Math.sin(now * 1.7 + i) + wind.gust);
+    });
+    if (calm.matches) { can = away ? 0 : 1; tip = 0; }
+  }, () => {
+    const [c, w, h] = fit(cv), small = w < 760, foot = small ? 62 : 72, left = small ? 0 : w * .04, span = small ? w : w * .8;
+    const S = Math.min(span / 5 / (small ? 1.02 : 1.25), (h - foot - 40) / 1.72), base = h - foot - (small ? 26 : 36), rim = base - POT * S;
+    // July: high sun from the left, one slanted patch of it on the wall
+    const g = c.createLinearGradient(0, 0, w, h * .7); g.addColorStop(0, '#f1e6bd'); g.addColorStop(.45, '#ded2ab'); g.addColorStop(1, '#a9a68e'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const slip = Math.min(1, day / 45) * w * .1, br = wind.branch * 14;
+    c.save(); c.beginPath(); const px = w * .1 + slip, pw = w * (small ? .7 : .5); c.moveTo(px, -10); c.lineTo(px + pw, -10); c.lineTo(px + pw + h * .42, base); c.lineTo(px + h * .42, base); c.closePath(); c.clip();
+    const q = c.createLinearGradient(px, 0, px + pw, h); q.addColorStop(0, 'rgba(255,246,205,.95)'); q.addColorStop(1, 'rgba(255,226,150,.6)'); c.fillStyle = q; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(160,138,90,.32)'; c.beginPath(); c.moveTo(px + pw * .48, -10); c.lineTo(px + pw * .52, -10); c.lineTo(px + pw * .52 + h * .42, base); c.lineTo(px + pw * .48 + h * .42, base); c.fill();
+    c.restore();
+    // shadows on the wall: drawn tiny and stretched, which softens them
+    const m = 9; shade.width = Math.ceil(w / m); shade.height = Math.ceil(h / m); const k = shade.getContext('2d'); k.scale(1 / m, 1 / m);
+    plants.forEach((p, i) => { drawPlant(k, p, left + span * (i + .5) / 5 + S * .42, rim + S * .13, S); }); k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#4b3f22'; k.fillRect(0, 0, w, h);
+    c.save(); c.beginPath(); c.rect(0, 0, w, base - S * .02); c.clip(); c.globalAlpha = .34; c.imageSmoothingQuality = 'high'; c.drawImage(shade, 0, 0, shade.width * m, shade.height * m); c.restore();
+    // sill
+    const y0 = base - S * .02, f = c.createLinearGradient(0, y0, 0, h); f.addColorStop(0, '#efe7cf'); f.addColorStop(.3, '#e4d9ba'); f.addColorStop(1, '#d3c59f'); c.fillStyle = f; c.fillRect(0, y0, w, h - y0); c.fillStyle = 'rgba(90,74,40,.28)'; c.fillRect(0, y0 - 1, w, 2);
+    // tray
+    const tx = left + (small ? 6 : 14), tw = span - (small ? 12 : 28), ty = base + S * .0, th = S * .15;
+    c.fillStyle = 'rgba(70,55,25,.28)'; c.beginPath(); c.ellipse(tx + tw / 2 + S * .12, ty + th * 1.25, tw / 2, th * .45, 0, 0, TAU); c.fill();
+    c.fillStyle = '#7d8680'; c.beginPath(); c.roundRect(tx, ty - th * .5, tw, th * .9, th * .4); c.fill();
+    if (water > .02) { const s = c.createLinearGradient(tx, 0, tx + tw, 0); s.addColorStop(0, `rgba(250,246,220,${.85 * water})`); s.addColorStop(.4, `rgba(176,196,190,${.9 * water})`); s.addColorStop(1, `rgba(98,120,116,${.9 * water})`); c.fillStyle = s; c.beginPath(); c.roundRect(tx + th * .25, ty - th * .36, tw - th * .5, th * .75, th * .3); c.fill(); }
+    plants.forEach((p, i) => { const x = left + span * (i + .5) / 5; c.fillStyle = 'rgba(40,35,20,.35)'; c.beginPath(); c.ellipse(x + S * .06, ty + S * .02, S * .27, S * .05, 0, 0, TAU); c.fill(); drawPlant(c, p, x, rim, S, 15 + i * 2 % 5); });
+    const z = c.createLinearGradient(0, ty, 0, ty + th * .95); z.addColorStop(0, '#c9d0ca'); z.addColorStop(.25, '#a3aca6'); z.addColorStop(1, '#6f7973'); c.fillStyle = z; c.beginPath(); c.roundRect(tx, ty + th * .3, tw, th * .62, [2, 2, th * .3, th * .3]); c.fill();
+    // the can is you: gone while you are away
+    const cs = S * (small ? .8 : 1), rx = small ? w + cs * .9 : left + span + cs * .62, cx = mix(w + cs * 1.4, rx, can) - tip * cs * (small ? 1.15 : .5), cy = base - cs * .1 - tip * S * .75, a = -tip * .62;
+    if (tip > .4 && since < 1.75) { const sx = cx + Math.cos(a) * -cs * .78 + Math.sin(a) * cs * .52, sy = cy + Math.sin(a) * -cs * .78 - Math.cos(a) * cs * .52; c.strokeStyle = 'rgba(225,238,236,.85)'; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.lineWidth = S * (.022 - i * .005); c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(sx - S * (.12 + i * .03), sy + S * .05, sx - S * (.16 + i * .035) + Math.sin(now * 40 + i * 2) * 1.2, ty); c.stroke(); } }
+    if (can > .02) {
+      c.fillStyle = `rgba(70,55,25,${.25 * can * (1 - tip)})`; c.beginPath(); c.ellipse(cx + cs * .1, base + cs * .06, cs * .42, cs * .06, 0, 0, TAU); c.fill();
+      c.save(); c.translate(cx, cy); c.rotate(a); const u = c.createLinearGradient(-cs * .32, 0, cs * .34, 0); u.addColorStop(0, '#6f9a8c'); u.addColorStop(.3, '#4d7a6d'); u.addColorStop(1, '#223f38');
+      c.strokeStyle = '#335c51'; c.lineWidth = cs * .05; c.lineCap = 'round'; c.beginPath(); c.moveTo(cs * .28, -cs * .4); c.bezierCurveTo(cs * .75, -cs * .55, cs * .68, cs * .05, cs * .3, -cs * .02); c.stroke();
+      c.strokeStyle = '#5b897b'; c.lineWidth = cs * .075; c.beginPath(); c.moveTo(-cs * .25, -cs * .05); c.quadraticCurveTo(-cs * .5, -cs * .1, -cs * .75, -cs * .5); c.stroke(); c.lineWidth = cs * .05; c.beginPath(); c.moveTo(-cs * .82, -cs * .46); c.lineTo(-cs * .7, -cs * .56); c.stroke();
+      c.fillStyle = u; c.beginPath(); c.moveTo(-cs * .3, -cs * .48); c.lineTo(-cs * .34, cs * .1); c.ellipse(0, cs * .1, cs * .34, cs * .06, 0, Math.PI, 0, true); c.lineTo(cs * .3, -cs * .48); c.closePath(); c.fill();
+      c.fillStyle = '#1c332d'; c.beginPath(); c.ellipse(0, -cs * .48, cs * .3, cs * .06, 0, 0, TAU); c.fill(); c.fillStyle = '#5b897b'; c.beginPath(); c.ellipse(cs * .04, -cs * .48, cs * .26, cs * .05, 0, -.9, 1.6); c.fill(); c.restore();
+    }
+    const nm = $('#names'); if (nm.dataset.w !== w + '') { nm.dataset.w = w; nm.style.left = left + 'px'; nm.style.width = span + 'px'; }
+  });
+})();
+
+/* ========== 3. the list ========== */
+(() => {
+  const HAVE = { n: 1, e: 2, w: 3, s: 4 }, WORD = { n: 'a north window', e: 'an east window', w: 'a west window', s: 'a south window' };
+  let facing = 'e';
+  const items = ['aloe', 'rubber', 'spider', 'fern', 'lily', 'zz'].map((k, i) => {
+    const P = PLANTS[k], el = document.createElement('article'); el.className = 'item';
+    el.innerHTML = `<button class="turn" aria-label="Turn the pot of the ${P.name.toLowerCase()} half round"><canvas></canvas></button><h3>${P.name}, ${euro(P.price)}</h3><p></p>`; el.append(orderButton(k)); $('#bench').append(el);
+    const it = { P, p: makePlant(k, 11 + i), el, cv: $('canvas', el), v: 0, goal: 0, still: 0, drag: null, wake: true, size: 0 }, b = $('.turn', el);
+    it.p.dry = .25;
+    b.addEventListener('pointerdown', (e) => { if (!e.button) { it.drag = { x: e.clientX, x0: e.clientX, t: e.timeStamp }; b.setPointerCapture(e.pointerId); it.wake = true; } });
+    b.addEventListener('pointermove', (e) => { const d = it.drag; if (!d) return; const dx = e.clientX - d.x, a = -dx / (it.cv.clientHeight * .17), dt = Math.max(4, e.timeStamp - d.t) / 1000; it.p.rot += a; it.v = mix(it.v, clamp(a / dt, -14, 14), .5); d.x = e.clientX; d.t = e.timeStamp; it.still = 0; it.wake = true; });
+    const end = (e) => { if (!it.drag) return; it.moved = Math.abs(e.clientX - it.drag.x0) > 6; if (e.timeStamp - it.drag.t > 90) it.v = 0; it.drag = null; };
+    b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+    b.addEventListener('click', (e) => { if (it.moved && e.detail) { it.moved = false; return; } it.moved = false; it.still = 0; it.wake = true; if (calm.matches) { it.p.rot += Math.PI; it.hop = true; } else it.v = 7.42; });
+    return it;
+  });
+  function choose() {
+    const have = HAVE[facing]; let good = 0;
+    for (const it of items) {
+      const short = clamp((it.P.light - have) / 3), hot = have > it.P.most; it.goal = short < .08 ? 0 : .42 + short * .38; it.p.tipGoal = hot ? 1 : 0; it.wake = true; it.still = 1;
+      if (short < .08 && !hot) good++;
+      $('p', it.el).textContent = hot ? 'Stands straight, but this sun burns its tips. Keep it a step back.' : short < .08 ? 'Stands straight. Enough light for it.' : short < .35 ? 'Leans a little. Turn it every week.' : 'Leans hard. Too dark for it here.';
+    }
+    $('#straight').textContent = `At ${WORD[facing]}, ${good} of 6 would stand straight and stay well.`;
+  }
+  chips($('#face3 .chips'), [['n', 'North'], ['e', 'East'], ['s', 'South'], ['w', 'West']], facing, (f) => { facing = f; choose(); });
+  choose();
+  scene($('#bench'), (dt) => {
+    for (const it of items) {
+      const p = it.p; if (!it.wake) continue;
+      if (!it.drag) { // clay on grit: rubbing stops it, a little more at the chip
+        const chip = Math.abs(((p.rot % Math.PI) + Math.PI) % Math.PI - 1.2) < .22 ? 5 : 0, rub = (7.5 + chip) * dt; it.v = Math.abs(it.v) <= rub ? 0 : it.v - Math.sign(it.v) * rub; it.v *= 1 - .25 * dt; p.rot += it.v * dt;
+      }
+      // the lean has grown in, so it turns with the pot. Then the soft top goes back to the glass.
+      const turned = p.rot - (it.was ?? p.rot); it.was = p.rot; const c = Math.cos(turned), s = Math.sin(turned), [x, d] = p.lean; p.lean = [x * c - d * s, x * s + d * c];
+      it.still = it.v || it.drag ? 0 : it.still + dt;
+      const rate = calm.matches ? 1e3 : .95 * smooth(.35, 1.6, it.still) * dt; p.lean[0] += (-it.goal - p.lean[0]) * Math.min(1, rate); p.lean[1] += (0 - p.lean[1]) * Math.min(1, rate);
+      p.tips = (p.tips || 0) + ((p.tipGoal || 0) - (p.tips || 0)) * (calm.matches ? 1 : dt * 1.5);
+      stepPlant(p, dt, -it.v * .8);
+      if (it.still > 8 && !it.drag) it.wake = false;
+    }
+  }, () => {
+    for (const it of items) {
+      if (!it.wake && it.size === it.cv.clientWidth) continue; it.size = it.cv.clientWidth;
+      const [c, w, h] = fit(it.cv), S = Math.min(h / 2.08, w / 1.8), x = w / 2 + S * .06, y = h - S * POT - 16;
+      const g = c.createRadialGradient(x + S * .22, h - 13, 0, x + S * .22, h - 13, S * .5); g.addColorStop(0, 'rgba(24,35,28,.34)'); g.addColorStop(1, 'rgba(24,35,28,0)'); c.save(); c.translate(0, (h - 13) * .84); c.scale(1, .16); c.fillStyle = g; c.fillRect(0, 0, w, h * 2); c.restore();
+      drawPlant(c, it.p, x, y, S, 17);
+    }
+  });
+})();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

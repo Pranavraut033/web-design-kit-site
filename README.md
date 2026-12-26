@@ -1,6 +1,6 @@
 # Web design kit
 
-Sixteen skills that stop a coding agent from making generic UI, by Pranav Raut. They cover the jobs
+Eighteen skills that stop a coding agent from making generic UI, by Pranav Raut. They cover the jobs
 a design team splits up: brand, words, components, motion, accessibility, speed and launch. The
 motion comes from a collection of 219 UI interactions (microinteractions) kept here too. Each
 interaction has an agreed name, a short written entry with its numbers, and a demo you can
@@ -15,6 +15,7 @@ version that lists the passes it skipped. Each skill also works on its own.
 |---|---|---|
 | all | `marketing-website` | The conductor: brief, reference sites, one signature moment, then the skills below in order, then a browser check |
 | 1 | `reference-sites` | Keeps your library of reference sites and picks ones that fit a brief |
+| 1 | `look-outside` | Finds ideas in the real world (light, wind, dust, how a record slows down) and pitches a few live sketches for you to try before anything is built |
 | 2 | `brand-first-design` | Researches a theme, palette and type for the product |
 | 3 | `page-copy` | Headline, section copy, button and form text, as a draft for approval |
 | 4 | `site-media` | Screenshots, hero image or video, share image, favicons, sounds, each with a licence line |
@@ -22,6 +23,7 @@ version that lists the passes it skipped. Each skill also works on its own.
 | 5 | `conversion-blocks` | Pricing, FAQ, sign-up and contact forms, buy button, testimonials |
 | 6 | `ui-builder` | Tokens, reusable components, every state |
 | 7 | `ui-interactions` | Picks motion by name from the 219 entries and builds it in your stack |
+| 7 | `fix-the-feel` | Uses the finished page and fixes what feels generated: dead buttons, rows that vanish, lost clicks and typing, no undo. 21 patterns with a before and an after, counted on real pages |
 | 8 | `a11y-audit` | Keyboard, names, contrast, zoom, motion, mapped to WCAG 2.2 |
 | 9 | `page-speed` | Measures loading, fixes the heaviest things, shows before and after |
 | 10 | `rank-and-cite` | Makes the page easy for Google and AI answer engines to find and quote; sets up Search Console, and Cloudflare's visit counter on Cloudflare sites |
@@ -39,8 +41,11 @@ replaces your words. None of them will say a site is compliant, accessible or aw
 |---|---|
 | `entries/<id>/` | `entry.md` (what it is, when to use it, numbers, reduced-motion version) and `demo.html` (one self-contained file) |
 | `index.html` | The showcase page with every demo, built from the entries |
-| `skills/` | The sixteen skills, one folder each |
+| `skills/` | The eighteen skills, one folder each |
 | `tests/gdpr-audit/` | Tests and evals for the GDPR scanner |
+| `tests/fix-the-feel/` | Tests for the list recipe and the page recorder in `fix-the-feel` |
+| `research/interaction-count-2026-12-26/` | The pages and counts behind `fix-the-feel` |
+| `research/look-outside-2026-12-26/` | Four pitch pages made with `look-outside`, to open and try, and what the tests did not show |
 | `research/master-list.md` | The wider list of 353 interactions and 17 principles, built or not, with a source where one was found |
 | `site/`, `tools/` | The page template and the scripts that build and check everything |
 | `vendor/` | Google's Material Web library (Apache-2.0), used only by six Material demos |

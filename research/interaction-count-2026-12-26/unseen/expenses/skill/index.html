@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team expenses</title>
+<style>
+:root { color-scheme: light dark; --line: #8886; --muted: light-dark(#555, #aaa); --bad: light-dark(#b00020, #ff8a9a); --good: light-dark(#176b2c, #7fd694); }
+* { box-sizing: border-box; }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 62rem; margin: 0 auto; padding: 1rem; }
+h1, h2 { line-height: 1.2; }
+h2 { font-size: 1.15rem; margin-top: 2rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; align-items: start; }
+label { display: grid; gap: .25rem; font-size: .9rem; }
+input, select, button { font: inherit; padding: .4rem .6rem; min-width: 0; }
+button { cursor: pointer; touch-action: manipulation; transition: transform 120ms ease-out, filter 150ms ease-out; }
+@media (hover: hover) { button:hover:not(:disabled, [aria-disabled="true"]) { filter: brightness(.93); } }
+button:active:not(:disabled, [aria-disabled="true"]) { transform: scale(.97); filter: brightness(.85); }
+button:disabled, button[aria-disabled="true"] { cursor: wait; }
+button[aria-disabled="true"] { opacity: .65; }
+/* Both labels share one cell, so the button keeps the wider size. */
+.swap { display: inline-grid; justify-items: center; }
+.swap > span { grid-area: 1 / 1; }
+.swap[aria-busy="false"] > :last-child, .swap[aria-busy="true"] > :first-child { visibility: hidden; }
+.totals div { border: 1px solid var(--line); border-radius: .5rem; padding: .75rem; }
+.totals strong { display: block; font-size: 1.5rem; }
+.scroll { overflow: auto hidden; }
+table { width: 100%; border-collapse: collapse; margin-top: .75rem; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.num { text-align: right; white-space: nowrap; }
+.approved { color: var(--good); }
+.rejected, .error { color: var(--bad); }
+.pending { color: var(--muted); }
+/* Reserved widths: a new status or button set must not move the columns. */
+th:nth-child(6)::after, th:nth-child(7)::after { content: ''; display: block; width: 5.5rem; }
+th:nth-child(7)::after { width: 10.5rem; }
+.actions { display: flex; gap: .25rem; }
+#status { min-height: 1.5em; }
+body { padding-bottom: 5rem; }
+#toast { position: fixed; bottom: 1rem; left: 1rem; right: 1rem; width: fit-content; max-width: calc(100% - 2rem); margin-inline: auto;
+  display: flex; align-items: center; gap: .75rem; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: .5rem;
+  background: Canvas; box-shadow: 0 4px 16px #0003; opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: opacity 150ms ease-in, transform 150ms ease-in; }
+#toast.top { top: 1rem; bottom: auto; }
+#toast.on { opacity: 1; transform: none; pointer-events: auto; transition: opacity 180ms ease-out, transform 180ms ease-out; }
+#toastText { overflow-wrap: anywhere; min-width: 0; }
+#undo { flex: none; }
+@media (prefers-reduced-motion: reduce) { button, #toast, #toast.on { transition-property: opacity, filter; transform: none; } button:active:not(:disabled) { transform: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Team expenses</h1>
+
+<h2 id="totalHead">Monthly total</h2>
+<label style="max-width:14rem">Month <select id="month"></select></label>
+<div class="grid totals" style="margin-top:.75rem">
+  <div>Approved <strong id="tApproved">–</strong></div>
+  <div>Pending <strong id="tPending">–</strong></div>
+  <div>Total (excludes rejected) <strong id="tTotal">–</strong></div>
+</div>
+
+<h2>Add expense</h2>
+<form id="form">
+  <div class="grid">
+    <label>Who paid <select name="person" required></select></label>
+    <label>Description <input name="desc" required maxlength="100" pattern=".*\S.*" title="Enter a description"></label>
+    <label>Category <select name="category" required></select></label>
+    <label>Amount (EUR) <input name="amount" type="number" required min="0.01" max="100000" step="0.01" inputmode="decimal"></label>
+    <label>Date <input name="date" type="date" required></label>
+  </div>
+  <p><button id="add" class="swap" aria-busy="false" disabled><span>Add expense</span><span>Saving…</span></button></p>
+</form>
+<p id="status" role="status">Loading expenses…</p>
+
+<h2>Expenses</h2>
+<div class="grid">
+  <label>Status <select id="fStatus"><option value="">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
+  <label>Person <select id="fPerson"></select></label>
+  <label>Category <select id="fCategory"></select></label>
+  <label>Search <input id="fSearch" type="search" placeholder="Description"></label>
+</div>
+<div class="scroll">
+  <table>
+    <thead><tr><th>Date</th><th>Who</th><th>Description</th><th>Category</th><th class="num">Amount</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+<p id="summary"></p>
+</main>
+<div id="toast"><span id="toastText" role="status"></span><button type="button" id="undo" hidden>Undo</button></div>
+
+<script>
+const PEOPLE = ['Amara', 'Ben', 'Chidi', 'Dana'];
+const CATEGORIES = ['Travel', 'Meals', 'Software', 'Equipment', 'Other'];
+const $ = id => document.getElementById(id);
+const form = $('form');
+const money = cents => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+const pad = n => String(n).padStart(2, '0');
+const now = new Date();
+const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const wait = () => new Promise(r => setTimeout(r, 500)); // stands in for the server
+
+// Made-up data, dated relative to today so the current month is never empty.
+function seed() {
+  const day = (monthsAgo, d) => {
+    const x = new Date(now.getFullYear(), now.getMonth() - monthsAgo, monthsAgo ? d : Math.min(d, now.getDate()));
+    return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+  };
+  return [
+    ['Amara', 'Train to client workshop', 'Travel', 8940, day(0, 3), 'pending'],
+    ['Ben', 'Design tool subscription', 'Software', 1500, day(0, 1), 'approved'],
+    ['Chidi', 'Team lunch', 'Meals', 6420, day(0, 12), 'pending'],
+    ['Dana', 'USB-C monitor cable', 'Equipment', 1899, day(0, 8), 'approved'],
+    ['Ben', 'Airport taxi', 'Travel', 4200, day(0, 15), 'rejected'],
+    ['Amara', 'Conference ticket', 'Other', 29900, day(1, 9), 'approved'],
+    ['Dana', 'Keyboard', 'Equipment', 7999, day(1, 21), 'approved'],
+  ].map(([person, desc, category, cents, date, status], i) => ({ id: i + 1, person, desc, category, cents, date, status }));
+}
+
+function totals(list, month) {
+  const sum = status => list.filter(e => e.date.startsWith(month) && e.status === status).reduce((s, e) => s + e.cents, 0);
+  const approved = sum('approved'), pending = sum('pending');
+  return { approved, pending, total: approved + pending };
+}
+
+let expenses = [];
+const busy = new Map(); // id -> status being saved
+
+function options(select, values, first) {
+  select.replaceChildren(...(first ? [new Option(first, '')] : []), ...values.map(v => new Option(v, v)));
+}
+
+function monthOptions(selected) {
+  const months = [...new Set([today.slice(0, 7), ...expenses.map(e => e.date.slice(0, 7))])].sort().reverse();
+  $('month').replaceChildren(...months.map(m => {
+    const [y, mo] = m.split('-');
+    return new Option(new Date(y, mo - 1).toLocaleDateString('en', { month: 'long', year: 'numeric' }), m);
+  }));
+  $('month').value = selected;
+}
+
+// Redraws the list keeping one row per item, so presses, selection and focus survive.
+// `instant` is for filter changes, where rows should simply be there.
+function syncList(list, items, { key, create, update, instant }) {
+  const calm = instant || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const controls = row => [...row.querySelectorAll('button')];
+  const glide = (row, from, ms) => {
+    // Drop an unfinished slide first, or the target would be measured mid-way.
+    for (const a of row.getAnimations()) if (a.id === 'glide') a.cancel();
+    const to = row.getBoundingClientRect();
+    if (!calm && from.y !== to.y)
+      row.animate({ transform: [`translateY(${from.y - to.y}px)`, 'none'] }, { id: 'glide', duration: ms, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+  };
+  if (instant) for (const row of [...list.children]) if (row.inert) row.remove();
+  const live = [...list.children].filter(row => !row.inert);
+  const rows = new Map(live.map(row => [row.dataset.key, row]));
+  const before = new Map(live.map(row => [row, row.getBoundingClientRect()]));
+  const wanted = new Set(items.map(item => String(key(item))));
+  const gone = live.filter(row => !wanted.has(row.dataset.key));
+  const focused = list.contains(document.activeElement) ? document.activeElement : null;
+
+  let spot = list.firstElementChild;
+  for (const item of items) {
+    const k = String(key(item));
+    while (spot && (spot.inert || !wanted.has(spot.dataset.key))) spot = spot.nextElementSibling;
+    let row = rows.get(k);
+    if (!row) {
+      row = create(item);
+      row.dataset.key = k;
+    }
+    update(row, item);
+    if (row === spot) spot = spot.nextElementSibling;
+    else list.insertBefore(row, spot);
+  }
+  for (const row of list.children) if (before.has(row)) glide(row, before.get(row), 220);
+
+  const lost = focused && gone.find(row => row.contains(focused));
+  if (lost) {
+    const at = live.indexOf(lost);
+    const near = [...live.slice(at + 1), ...live.slice(0, at).reverse()].find(row => !gone.includes(row));
+    const twin = near && (controls(near)[controls(lost).indexOf(focused)] ?? controls(near)[0]);
+    twin?.focus({ preventScroll: true });
+  }
+
+  for (const row of gone) row.inert = true;
+  if (calm) return gone.forEach(row => row.remove());
+  if (!gone.length) return;
+  for (const row of gone) row.animate({ opacity: [1, 0] }, { duration: 150, fill: 'forwards' });
+  // A timer, not the animation's end event, which does not fire in a hidden tab.
+  setTimeout(() => {
+    const rest = [...list.children].filter(row => !gone.includes(row)).map(row => [row, row.getBoundingClientRect()]);
+    gone.forEach(row => row.remove());
+    for (const [row, from] of rest) glide(row, from, 200);
+  }, 150);
+}
+
+const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+
+function createRow() {
+  const tr = document.createElement('tr');
+  for (let i = 0; i < 7; i++) tr.insertCell();
+  tr.cells[4].className = 'num';
+  tr.cells[6].append(Object.assign(document.createElement('div'), { className: 'actions' }));
+  return tr;
+}
+
+function updateRow(tr, e) {
+  [e.date, e.person, e.desc, e.category, money(e.cents), e.status[0].toUpperCase() + e.status.slice(1)]
+    .forEach((text, i) => setText(tr.cells[i], text));
+  tr.cells[5].className = e.status;
+  const actions = tr.cells[6].firstChild;
+  // Buttons are rebuilt only when the status changes, so a press on them is never lost.
+  if (tr.dataset.status !== e.status) {
+    const hadFocus = actions.contains(document.activeElement);
+    if (tr.dataset.status) tr.swappedAt = performance.now();
+    tr.dataset.status = e.status;
+    const choices = e.status === 'pending' ? [['Approve', 'approved'], ['Reject', 'rejected']] : [['Reopen', 'pending']];
+    actions.replaceChildren(...choices.map(([label, status]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swap';
+      b.innerHTML = `<span>${label}</span><span>Saving…</span>`;
+      b.dataset.id = e.id;
+      b.dataset.to = status;
+      b.setAttribute('aria-label', `${label} ${e.desc}, ${money(e.cents)}`);
+      b.onclick = event => {
+        // A pointer click right after the buttons or rows moved was meant for what was there before.
+        const now = performance.now();
+        if (event.detail > 1 || (event.detail && (now < tr.movedUntil || now - tr.swappedAt < 400))) return;
+        decide(e, status);
+      };
+      return b;
+    }));
+    if (hadFocus) actions.firstChild.focus({ preventScroll: true });
+  }
+  for (const b of actions.children) {
+    b.setAttribute('aria-busy', busy.get(e.id) === b.dataset.to);
+    b.setAttribute('aria-disabled', busy.has(e.id));
+  }
+}
+
+const matches = e =>
+  e.date.startsWith($('month').value) &&
+  (!$('fStatus').value || e.status === $('fStatus').value) &&
+  (!$('fPerson').value || e.person === $('fPerson').value) &&
+  (!$('fCategory').value || e.category === $('fCategory').value) &&
+  e.desc.toLowerCase().includes($('fSearch').value.trim().toLowerCase());
+
+function render(instant = false) {
+  const t = totals(expenses, $('month').value);
+  $('tApproved').textContent = money(t.approved);
+  $('tPending').textContent = money(t.pending);
+  $('tTotal').textContent = money(t.total);
+
+  const shown = expenses.filter(matches).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  syncList($('rows'), shown, { key: e => e.id, create: createRow, update: updateRow, instant });
+  $('summary').textContent = shown.length
+    ? `${shown.length} shown, ${money(shown.reduce((s, e) => s + e.cents, 0))}`
+    : 'No expenses match this month and these filters.';
+}
+
+const rowOf = id => $('rows').querySelector(`tr[data-key="${id}"]:not([inert])`);
+
+let toastTimer, toastId, undo;
+function hideToast() {
+  clearTimeout(toastTimer);
+  $('toast').classList.remove('on');
+  $('toast').inert = true;
+  // Emptied after the fade, so the box does not shrink on the way out.
+  toastTimer = setTimeout(() => { $('undo').hidden = true; $('toastText').textContent = ''; }, 160);
+}
+function expireToast() {
+  clearTimeout(toastTimer);
+  // A tap can leave :hover stuck, so it only counts where there is a real pointer.
+  if (!$('toast').matches(matchMedia('(hover: hover)').matches ? ':hover, :focus-within' : ':focus-within')) toastTimer = setTimeout(hideToast, 6000);
+}
+function showToast(text, id, { action, label = 'Undo', error } = {}) {
+  const row = rowOf(id);
+  toastId = id;
+  undo = action;
+  $('toastText').textContent = text;
+  $('toastText').className = error ? 'error' : '';
+  $('undo').hidden = !action;
+  $('undo').textContent = label;
+  $('toast').inert = false;
+  // Never over the row that was just changed.
+  $('toast').classList.toggle('top', !!row && row.getBoundingClientRect().bottom > innerHeight - 100);
+  $('toast').classList.add('on');
+  if (error) clearTimeout(toastTimer); else expireToast();
+}
+$('toast').onpointerenter = () => clearTimeout(toastTimer);
+$('toast').addEventListener('focusin', () => clearTimeout(toastTimer));
+// After the event, so :hover and :focus-within are up to date.
+$('toast').onpointerleave = $('toast').onfocusout = () => setTimeout(() => { if ($('toast').matches('.on') && !$('toastText').className) expireToast(); });
+$('undo').onclick = event => {
+  if (event.detail > 1) return;
+  const id = toastId, run = undo;
+  (rowOf(id)?.querySelector('button') || $('fStatus')).focus({ preventScroll: true });
+  run();
+};
+
+async function decide(expense, status, undoing = false) {
+  if (busy.has(expense.id)) return;
+  const previous = expense.status;
+  const absent = undoing && !rowOf(expense.id);
+  if (absent) showToast('Undoing…', expense.id);
+  else if (toastId === expense.id) hideToast();
+  $('status').textContent = '';
+  busy.set(expense.id, status);
+  render();
+  try {
+    await wait();
+    expense.status = status;
+  } catch {
+    busy.delete(expense.id);
+    render();
+    showToast(`Could not save "${expense.desc}". It is still ${previous}.`, expense.id,
+      { error: true, label: 'Try again', action: () => decide(expense, status, undoing) });
+    return;
+  }
+  busy.delete(expense.id);
+  const row = rowOf(expense.id);
+  const hadFocus = row?.contains(document.activeElement);
+  // Rows below a leaving one are about to slide under the pointer: hold their clicks for that long.
+  if (row && !matches(expense)) for (let r = row.nextElementSibling; r; r = r.nextElementSibling) r.movedUntil = performance.now() + 380;
+  render();
+  // Keep keyboard users in place if their row left and there is no neighbour to take over.
+  if (hadFocus && (document.activeElement === document.body || document.activeElement.closest('[inert]'))) $('fStatus').focus({ preventScroll: true });
+  if (absent && rowOf(expense.id)) reveal(rowOf(expense.id), true);
+  showToast(`"${expense.desc}" is now ${status}.`, expense.id, undoing ? {} : { action: () => decide(expense, previous, true) });
+}
+
+function reveal(row, scroll) {
+  row.animate({ backgroundColor: ['#f5b50055', '#f5b50055', 'transparent'] }, 1400);
+  if (scroll) row.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+// A held Enter must act once, even after focus moves to the next button.
+for (const id of ['rows', 'form', 'toast']) $(id).addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.repeat) event.preventDefault();
+});
+
+const FILTERS = { fStatus: 'status filter', fPerson: 'person filter', fCategory: 'category filter', fSearch: 'search' };
+const view = () => ['month', ...Object.keys(FILTERS)].map(id => $(id).value).join('\n');
+
+function setAdding(on) {
+  $('add').setAttribute('aria-busy', on);
+  $('add').setAttribute('aria-disabled', on);
+}
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  if ($('add').disabled || $('add').getAttribute('aria-busy') === 'true') return;
+  const data = Object.fromEntries(new FormData(form));
+  const viewBefore = view();
+  setAdding(true);
+  $('status').className = '';
+  $('status').textContent = 'Saving…';
+  try {
+    await wait();
+  } catch {
+    $('status').className = 'error';
+    $('status').textContent = 'Could not save. Your entry is still in the form. Try again.';
+    return;
+  } finally {
+    setAdding(false);
+  }
+  const added = {
+    id: expenses.length + 1, person: data.person, desc: data.desc.trim(), category: data.category,
+    cents: Math.round(data.amount * 100), date: data.date, status: 'pending',
+  };
+  expenses.push(added);
+  // Keep anything typed while saving; clear only if the fields are unchanged.
+  const untouched = form.desc.value === data.desc && form.amount.value === data.amount;
+  if (untouched) form.desc.value = form.amount.value = '';
+
+  // Show the new row, changing only what would hide it, and nothing the person changed while waiting.
+  const notes = [];
+  const moved = view() !== viewBefore;
+  let month = $('month').value;
+  if (!moved) month = added.date.slice(0, 7);
+  const switched = month !== $('month').value;
+  monthOptions(month);
+  if (switched) notes.push(`Now showing ${$('month').selectedOptions[0].text}.`);
+  if (!moved) {
+    const hides = {
+      fStatus: v => v !== added.status, fPerson: v => v !== added.person, fCategory: v => v !== added.category,
+      fSearch: v => !added.desc.toLowerCase().includes(v.trim().toLowerCase()),
+    };
+    const cleared = Object.keys(FILTERS).filter(id => $(id).value && hides[id]($(id).value));
+    for (const id of cleared) $(id).value = '';
+    if (cleared.length) notes.push(`Cleared the ${cleared.map(id => FILTERS[id]).join(' and ')} to show it.`);
+  } else if (!matches(added)) {
+    notes.push('The current month or filters hide it.');
+  }
+  render(switched || view() !== viewBefore);
+  $('status').textContent = [`Added "${added.desc}" as pending.`, ...notes].join(' ');
+
+  const row = rowOf(added.id);
+  if (row) reveal(row, untouched && !moved);
+};
+// A finished message goes once the next entry is started.
+form.addEventListener('input', () => { if ($('add').getAttribute('aria-busy') !== 'true') $('status').textContent = ''; });
+
+for (const id of ['month', 'fStatus', 'fPerson', 'fCategory', 'fSearch']) $(id).addEventListener('input', () => { $('status').textContent = $('add').getAttribute('aria-busy') === 'true' ? 'Saving…' : ''; render(true); });
+
+options(form.person, PEOPLE, 'Choose…');
+options(form.category, CATEGORIES, 'Choose…');
+options($('fPerson'), PEOPLE, 'All');
+options($('fCategory'), CATEGORIES, 'All');
+form.date.value = form.date.max = today;
+form.date.defaultValue = today;
+
+// Self-check of the money logic.
+const sample = [['2026-01', 10, 'approved'], ['2026-01', 20, 'pending'], ['2026-01', 40, 'rejected'], ['2026-02', 80, 'approved']]
+  .map(([m, cents, status]) => ({ date: m + '-01', cents, status }));
+console.assert(JSON.stringify(totals(sample, '2026-01')) === '{"approved":10,"pending":20,"total":30}', 'totals() is wrong');
+
+wait().then(() => {
+  expenses = seed();
+  monthOptions(today.slice(0, 7));
+  render();
+  $('add').disabled = false;
+  $('status').textContent = '';
+});
+</script>
+</body>
+</html>

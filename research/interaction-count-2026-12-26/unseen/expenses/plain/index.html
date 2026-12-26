@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team expenses</title>
+<style>
+:root { color-scheme: light dark; --accent: light-dark(#2456c9, #8fb0ff); --surface: light-dark(#fff, #262626); --hover: light-dark(#eef2fb, #333a4a); --line: #8886; --muted: light-dark(#555, #aaa); --bad: light-dark(#b00020, #ff8a9a); --good: light-dark(#176b2c, #7fd694); }
+* { box-sizing: border-box; }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 62rem; margin: 0 auto; padding: 1rem 1rem 6rem; }
+h1, h2 { line-height: 1.2; }
+h2 { font-size: 1.15rem; margin-top: 2rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; align-items: start; }
+label { display: grid; gap: .25rem; font-size: .9rem; }
+input, select, button { font: inherit; padding: .4rem .6rem; min-width: 0; }
+input, select, button { border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); color: inherit; min-height: 2.4rem; }
+button { cursor: pointer; touch-action: manipulation; user-select: none; }
+input, select, button, tbody tr { transition: background-color .15s, border-color .15s, scale .1s; }
+button:active { scale: .96; background: var(--hover); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input:user-invalid, select:user-invalid { border-color: var(--bad); }
+#add { background: var(--accent); border-color: var(--accent); color: light-dark(#fff, #10131a); font-weight: 600; min-width: 10rem; }
+button[aria-disabled="true"] { cursor: wait; opacity: .65; scale: none; }
+@media (hover: hover) {
+  button:not([aria-disabled="true"]):hover, input:hover, select:hover { border-color: var(--accent); }
+  #add:not([aria-disabled="true"]):hover { filter: brightness(1.1); }
+  tbody tr:hover { background: var(--hover); }
+}
+@media (pointer: coarse) { input, select, button { min-height: 2.75rem; } }
+.totals div { border: 1px solid var(--line); border-radius: .5rem; padding: .75rem; }
+.totals strong { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: .75rem; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.date { white-space: nowrap; }
+.approved { color: var(--good); }
+.rejected, .error { color: var(--bad); }
+.pending { color: var(--muted); }
+.act { display: flex; gap: .25rem; min-width: 12.25rem; }
+.act button { min-width: 6rem; }
+.loading td { height: 17rem; vertical-align: middle; text-align: center; color: var(--muted); }
+#status { position: fixed; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); translate: -50% .5rem; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .6rem 1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); box-shadow: 0 4px 16px #0004; opacity: 0; pointer-events: none; z-index: 2; transition: opacity .2s, translate .2s; }
+#status.show { opacity: 1; translate: -50% 0; }
+@media (max-width: 40rem) {
+  th:last-child, td:last-child { position: sticky; right: 0; background: Canvas; box-shadow: -4px 0 6px -4px #0006; }
+  .loading td { position: static; box-shadow: none; }
+  .act { flex-direction: column; min-width: 6rem; }
+  /* the pinned column covers Amount, so repeat it above the buttons */
+  .act::before { content: attr(data-amount); text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* status takes the second button's place: visible on phones, and the row keeps its height */
+  .act[data-status]::after { content: attr(data-status); display: grid; place-content: center; min-height: 2.4rem; }
+  .act[data-status="Approved"]::after { color: var(--good); }
+  .act[data-status="Rejected"]::after { color: var(--bad); }
+}
+@media (max-width: 40rem) and (pointer: coarse) { .act[data-status]::after { min-height: 2.75rem; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } button:active { scale: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Team expenses</h1>
+
+<h2 id="totalHead">Monthly total</h2>
+<label style="max-width:14rem">Month <select id="month"></select></label>
+<div class="grid totals" style="margin-top:.75rem">
+  <div>Approved <strong id="tApproved">–</strong></div>
+  <div>Pending <strong id="tPending">–</strong></div>
+  <div>Total (excludes rejected) <strong id="tTotal">–</strong></div>
+</div>
+
+<h2>Add expense</h2>
+<form id="form">
+  <div class="grid">
+    <label>Who paid <select name="person" required></select></label>
+    <label>Description <input name="desc" required maxlength="100" pattern=".*\S.*" title="Enter a description"></label>
+    <label>Category <select name="category" required></select></label>
+    <label>Amount (EUR) <input name="amount" type="number" required min="0.01" max="100000" step="0.01" inputmode="decimal"></label>
+    <label>Date <input name="date" type="date" required></label>
+  </div>
+  <p><button id="add" aria-disabled="true">Add expense</button></p>
+</form>
+<p id="status" role="status"></p>
+
+<h2>Expenses</h2>
+<div class="grid">
+  <label>Status <select id="fStatus"><option value="">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
+  <label>Person <select id="fPerson"></select></label>
+  <label>Category <select id="fCategory"></select></label>
+  <label>Search <input id="fSearch" type="search" placeholder="Description"></label>
+</div>
+<div class="scroll">
+  <table>
+    <thead><tr><th>Date</th><th>Who</th><th>Description</th><th>Category</th><th class="num">Amount</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="rows"><tr class="loading"><td colspan="7">Loading expenses…</td></tr></tbody>
+  </table>
+</div>
+<p><span id="summary"></span> <button type="button" id="clear" hidden>Clear filters</button></p>
+</main>
+
+<script>
+const PEOPLE = ['Amara', 'Ben', 'Chidi', 'Dana'];
+const CATEGORIES = ['Travel', 'Meals', 'Software', 'Equipment', 'Other'];
+const $ = id => document.getElementById(id);
+const form = $('form');
+const money = cents => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+const pad = n => String(n).padStart(2, '0');
+const now = new Date();
+const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const wait = () => new Promise(r => setTimeout(r, 500)); // stands in for the server
+
+// Made-up data, dated relative to today so the current month is never empty.
+function seed() {
+  const day = (monthsAgo, d) => {
+    const x = new Date(now.getFullYear(), now.getMonth() - monthsAgo, monthsAgo ? d : Math.min(d, now.getDate()));
+    return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+  };
+  return [
+    ['Amara', 'Train to client workshop', 'Travel', 8940, day(0, 3), 'pending'],
+    ['Ben', 'Design tool subscription', 'Software', 1500, day(0, 1), 'approved'],
+    ['Chidi', 'Team lunch', 'Meals', 6420, day(0, 12), 'pending'],
+    ['Dana', 'USB-C monitor cable', 'Equipment', 1899, day(0, 8), 'approved'],
+    ['Ben', 'Airport taxi', 'Travel', 4200, day(0, 15), 'rejected'],
+    ['Amara', 'Conference ticket', 'Other', 29900, day(1, 9), 'approved'],
+    ['Dana', 'Keyboard', 'Equipment', 7999, day(1, 21), 'approved'],
+  ].map(([person, desc, category, cents, date, status], i) => ({ id: i + 1, person, desc, category, cents, date, status }));
+}
+
+function totals(list, month) {
+  const sum = status => list.filter(e => e.date.startsWith(month) && e.status === status).reduce((s, e) => s + e.cents, 0);
+  const approved = sum('approved'), pending = sum('pending');
+  return { approved, pending, total: approved + pending };
+}
+
+let expenses = [];
+const busy = new Map(); // id -> status being saved
+const rows = new Map(); // id -> <tr>, reused so focus and in-progress clicks survive a redraw
+const FILTERS = ['fStatus', 'fPerson', 'fCategory', 'fSearch'];
+let loaded = false, toastTimer;
+
+function say(text, keep) {
+  clearTimeout(toastTimer);
+  $('status').textContent = text;
+  $('status').classList.toggle('show', !!text);
+  if (text && !keep) toastTimer = setTimeout(() => $('status').classList.remove('show'), 4000);
+}
+
+function clearFilters() {
+  for (const id of FILTERS) $(id).value = '';
+}
+
+function options(select, values, first) {
+  select.replaceChildren(...(first ? [new Option(first, '')] : []), ...values.map(v => new Option(v, v)));
+}
+
+function monthOptions(selected) {
+  const months = [...new Set([today.slice(0, 7), ...expenses.map(e => e.date.slice(0, 7))])].sort().reverse();
+  $('month').replaceChildren(...months.map(m => {
+    const [y, mo] = m.split('-');
+    return new Option(new Date(y, mo - 1).toLocaleDateString('en', { month: 'long', year: 'numeric' }), m);
+  }));
+  $('month').value = selected;
+}
+
+function render() {
+  if (!loaded) return;
+  const month = $('month').value;
+  const t = totals(expenses, month);
+  $('tApproved').textContent = money(t.approved);
+  $('tPending').textContent = money(t.pending);
+  $('tTotal').textContent = money(t.total);
+
+  const q = $('fSearch').value.trim().toLowerCase();
+  const shown = expenses.filter(e =>
+    e.date.startsWith(month) &&
+    (!$('fStatus').value || e.status === $('fStatus').value) &&
+    (!$('fPerson').value || e.person === $('fPerson').value) &&
+    (!$('fCategory').value || e.category === $('fCategory').value) &&
+    e.desc.toLowerCase().includes(q)
+  ).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+  const ids = new Set(shown.map(e => e.id));
+  for (const tr of [...$('rows').children]) if (!ids.has(Number(tr.dataset.id))) tr.remove();
+  shown.forEach((e, i) => {
+    const tr = rowFor(e);
+    if ($('rows').children[i] !== tr) $('rows').insertBefore(tr, $('rows').children[i] || null);
+  });
+  $('summary').textContent = shown.length
+    ? `${shown.length} shown, ${money(shown.reduce((s, e) => s + e.cents, 0))}`
+    : 'No expenses match this month and these filters.';
+  $('clear').hidden = shown.length > 0 || !FILTERS.some(id => $(id).value);
+}
+
+function rowFor(e) {
+  let tr = rows.get(e.id);
+  if (!tr) {
+    tr = document.createElement('tr');
+    tr.dataset.id = e.id;
+    const [y, m, d] = e.date.split('-');
+    const date = new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    for (const [text, cls] of [[date, 'date'], [e.person], [e.desc], [e.category], [money(e.cents), 'num'], [''], ['']]) {
+      const td = tr.insertCell();
+      td.textContent = text;
+      td.className = cls || '';
+    }
+    tr.cells[6].append(Object.assign(document.createElement('div'), { className: 'act' }));
+    tr.cells[6].firstChild.dataset.amount = money(e.cents);
+    rows.set(e.id, tr);
+  }
+  const act = tr.cells[6].firstChild;
+  if (tr.dataset.status !== e.status) {
+    tr.dataset.status = e.status;
+    tr.cells[5].textContent = e.status[0].toUpperCase() + e.status.slice(1);
+    tr.cells[5].className = e.status;
+    if (e.status === 'pending') delete act.dataset.status;
+    else act.dataset.status = tr.cells[5].textContent;
+    const choices = e.status === 'pending' ? [['Approve', 'approved'], ['Reject', 'rejected']] : [['Reopen', 'pending']];
+    act.replaceChildren(...choices.map(([label, status]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.label = label;
+      b.dataset.to = status;
+      b.setAttribute('aria-label', `${label} ${e.desc}, ${money(e.cents)}`);
+      b.onclick = () => decide(e, status);
+      // A held Enter must not approve and then reopen.
+      b.onkeydown = event => { if (event.repeat && event.key === 'Enter') event.preventDefault(); };
+      return b;
+    }));
+  }
+  for (const b of act.children) {
+    b.textContent = busy.get(e.id) === b.dataset.to ? 'Saving…' : b.dataset.label;
+    b.setAttribute('aria-disabled', busy.has(e.id));
+  }
+  return tr;
+}
+
+async function decide(expense, status) {
+  if (busy.has(expense.id)) return;
+  busy.set(expense.id, status);
+  render();
+  await wait();
+  busy.delete(expense.id);
+  expense.status = status;
+  const tr = rows.get(expense.id);
+  const hadFocus = tr.contains(document.activeElement);
+  const index = [...$('rows').children].indexOf(tr);
+  render();
+  say(`"${expense.desc}" is now ${status}.`);
+  // Keep keyboard users in place: same row, or its neighbour if the filter removed it.
+  if (hadFocus) {
+    const next = tr.isConnected ? tr : $('rows').children[Math.min(index, $('rows').children.length - 1)];
+    (next?.querySelector('button') || $('fStatus')).focus({ preventScroll: true });
+  }
+}
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  const add = $('add');
+  if (add.getAttribute('aria-disabled') === 'true') return;
+  const data = Object.fromEntries(new FormData(form));
+  const from = document.activeElement;
+  add.setAttribute('aria-disabled', true);
+  add.textContent = 'Saving…';
+  say('Saving…', true);
+  await wait();
+  expenses.push({
+    id: expenses.length + 1, person: data.person, desc: data.desc.trim(), category: data.category,
+    cents: Math.round(data.amount * 100), date: data.date, status: 'pending',
+  });
+  // Keep anything typed while saving; clear only if the fields are unchanged.
+  const unchanged = form.desc.value === data.desc && form.amount.value === data.amount;
+  if (unchanged) {
+    // reset() also clears :user-invalid, so the emptied fields don't turn red.
+    const { person, category, date } = Object.fromEntries(new FormData(form));
+    form.reset();
+    form.person.value = person;
+    form.category.value = category;
+    form.date.value = date;
+  }
+  add.removeAttribute('aria-disabled');
+  add.textContent = 'Add expense';
+  if (unchanged && [add, from, document.body].includes(document.activeElement)) form.desc.focus({ preventScroll: true });
+  // Show the new row: jump to its month and clear filters.
+  monthOptions(data.date.slice(0, 7));
+  clearFilters();
+  render();
+  say(`Added "${data.desc.trim()}" as pending.`);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    rows.get(expenses.at(-1).id).animate([{ backgroundColor: '#4a7ae055' }, {}], { duration: 1500, easing: 'ease-in' });
+};
+
+for (const id of ['month', ...FILTERS]) $(id).addEventListener('input', render);
+$('clear').onclick = () => { clearFilters(); render(); $('fStatus').focus(); };
+
+options(form.person, PEOPLE, 'Choose…');
+options(form.category, CATEGORIES, 'Choose…');
+options($('fPerson'), PEOPLE, 'All');
+options($('fCategory'), CATEGORIES, 'All');
+form.date.value = form.date.max = today;
+form.date.defaultValue = today;
+
+// Self-check of the money logic.
+const sample = [['2026-01', 10, 'approved'], ['2026-01', 20, 'pending'], ['2026-01', 40, 'rejected'], ['2026-02', 80, 'approved']]
+  .map(([m, cents, status]) => ({ date: m + '-01', cents, status }));
+console.assert(JSON.stringify(totals(sample, '2026-01')) === '{"approved":10,"pending":20,"total":30}', 'totals() is wrong');
+
+$('status').textContent = 'Loading expenses…'; // announced only; the table shows it
+wait().then(() => {
+  expenses = seed();
+  loaded = true;
+  $('rows').replaceChildren();
+  monthOptions(today.slice(0, 7));
+  render();
+  $('add').removeAttribute('aria-disabled');
+  say('');
+});
+</script>
+</body>
+</html>

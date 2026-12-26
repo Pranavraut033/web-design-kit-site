@@ -126,6 +126,10 @@ These are separate skills and may not be installed. If its files are nowhere to 
   there is no separate `/stitch` to install.
 - **No visual direction yet** (new product, no palette or type): run `brand-first-design` first.
   Motion comes after the look.
+- **"Something creative, something nobody else has":** that is `look-outside`. It finds an idea in the real world and
+  pitches live sketches first. Come back here for the ordinary effects around it.
+- **"It feels stiff" about a screen that already works:** that is `fix-the-feel`. It uses the screen, finds what is
+  wrong with how it responds, and links each fix to an entry here.
 - **Messy components, tokens or Tailwind classes:** that is `ui-builder`. Do its token and
   component steps first, then add interactions to the finished components, so each effect lives
   in one place.

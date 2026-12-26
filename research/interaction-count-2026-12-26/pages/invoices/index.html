@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoices</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#1c1e21;--muted:#5f646c;--line:#e1e1dd;--accent:#1f5fbf;--bad:#b3261e;--good:#1d6b39}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px}
+header,.toolbar,.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header{justify-content:space-between}
+h1{font-size:24px;margin:0}
+h2{font-size:18px;margin:0 0 12px}
+button,input,select{font:inherit;color:inherit;border:1px solid #b9bcc2;border-radius:6px;padding:7px 12px;background:var(--card)}
+button{cursor:pointer}
+button:disabled,button[aria-disabled="true"]{opacity:.55;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:var(--bad)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.summary{display:flex;flex-wrap:wrap;gap:8px 32px;margin:20px 0}
+.summary dt{color:var(--muted);font-size:13px}
+.summary dd{margin:0;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.toolbar{margin-bottom:8px}
+.toolbar input{flex:1;min-width:180px}
+#count,#message{color:var(--muted);font-size:13px;margin:4px 0;min-height:1.45em}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.empty{padding:40px 16px;text-align:center}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.date,.id{white-space:nowrap}
+td.client{overflow-wrap:anywhere}
+.status{font-weight:600;font-size:13px}
+.Paid{color:var(--good)}.Overdue{color:var(--bad)}.Unpaid{color:#80560a}
+td .actions{justify-content:flex-end;flex-wrap:nowrap}
+td button{padding:4px 10px;font-size:13px;white-space:nowrap}
+dialog{border:1px solid var(--line);border-radius:10px;padding:20px;width:min(420px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+label{display:block;margin-bottom:12px;font-weight:600}
+label input{display:block;width:100%;font-weight:400;margin-top:4px}
+input[aria-invalid="true"]{border-color:var(--bad)}
+.error{display:block;color:var(--bad);font-size:13px;font-weight:400}
+dialog .actions{justify-content:flex-end;margin-top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:880px){
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{border-bottom:1px solid var(--line);padding:8px 0}
+  tr:last-child{border-bottom:0}
+  td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 12px;text-align:right}
+  td::before{content:attr(data-label);color:var(--muted);font-size:13px;text-align:left}
+  td .actions{margin-left:auto}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Invoices</h1>
+    <button type="button" class="primary" id="new" disabled>New invoice</button>
+  </header>
+
+  <dl class="summary">
+    <div><dt>Outstanding</dt><dd id="sum-outstanding">–</dd></div>
+    <div><dt>Overdue</dt><dd id="sum-overdue">–</dd></div>
+    <div><dt>Paid</dt><dd id="sum-paid">–</dd></div>
+  </dl>
+
+  <div class="toolbar">
+    <label class="sr" for="search">Search by client or invoice number</label>
+    <input type="search" id="search" placeholder="Search client or number">
+    <label class="sr" for="filter">Status</label>
+    <select id="filter">
+      <option value="All">All statuses</option>
+      <option value="Unpaid">Unpaid (incl. overdue)</option>
+      <option value="Overdue">Overdue</option>
+      <option value="Paid">Paid</option>
+    </select>
+  </div>
+  <p id="count" aria-live="polite"></p>
+  <p id="message" role="status"></p>
+
+  <div class="panel">
+    <div class="empty" id="loading">Loading invoices…</div>
+    <table id="table" hidden>
+      <thead><tr>
+        <th scope="col">Number</th><th scope="col">Client</th><th scope="col">Issued</th><th scope="col">Due</th>
+        <th scope="col" class="num">Amount</th><th scope="col">Status</th><th scope="col"><span class="sr">Actions</span></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="none" hidden>
+      <p>No invoices yet.</p>
+      <button type="button" class="primary" id="first">Create an invoice</button>
+    </div>
+    <div class="empty" id="nomatch" hidden>
+      <p>No invoices match your search and filter.</p>
+      <button type="button" id="clear">Clear search and filter</button>
+    </div>
+  </div>
+</main>
+
+<dialog id="create" aria-labelledby="create-title">
+  <form id="form" novalidate>
+    <h2 id="create-title">New invoice</h2>
+    <label>Client
+      <input name="client" autocomplete="off" maxlength="100" aria-describedby="err-client">
+      <span class="error" id="err-client"></span>
+    </label>
+    <label>Amount (USD)
+      <input name="amount" inputmode="decimal" autocomplete="off" aria-describedby="err-amount">
+      <span class="error" id="err-amount"></span>
+    </label>
+    <label>Issue date
+      <input type="date" name="issued" aria-describedby="err-issued">
+      <span class="error" id="err-issued"></span>
+    </label>
+    <label>Due date
+      <input type="date" name="due" aria-describedby="err-due">
+      <span class="error" id="err-due"></span>
+    </label>
+    <div class="actions">
+      <button type="button" data-close>Cancel</button>
+      <button type="submit" class="primary" id="save">Create invoice</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <h2 id="confirm-title">Delete invoice?</h2>
+  <p id="confirm-text"></p>
+  <div class="actions">
+    <button type="button" data-close autofocus>Cancel</button>
+    <button type="button" class="danger" id="delete">Delete invoice</button>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const money = cents => new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'}).format(cents / 100);
+// Local YYYY-MM-DD, so plain string comparison works and time zones cannot shift a day.
+const isoDay = (offset = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const showDay = s => new Date(s + 'T00:00').toLocaleDateString('en-US', {day: 'numeric', month: 'short', year: 'numeric'});
+const wait = () => new Promise(resolve => setTimeout(resolve, 700));
+
+function parseCents(text) {
+  const t = text.trim().replace(/^\$/, '');
+  if (!/^(\d{1,9}|\d{1,3}(,\d{3}){1,2})(\.\d{1,2})?$/.test(t)) return null;
+  const cents = Math.round(Number(t.replace(/,/g, '')) * 100);
+  return cents > 0 ? cents : null;
+}
+const statusOf = (inv, today) => inv.paid ? 'Paid' : inv.due < today ? 'Overdue' : 'Unpaid';
+function matches(inv, query, filter, today) {
+  const status = statusOf(inv, today);
+  const inFilter = filter === 'All' || filter === status || (filter === 'Unpaid' && status === 'Overdue');
+  return inFilter && `${inv.number} ${inv.client}`.toLowerCase().includes(query.trim().toLowerCase());
+}
+
+console.assert(parseCents('1,234.50') === 123450 && parseCents('0.29') === 29, 'amounts');
+console.assert([ '', '0', '-5', '1.234', '1e3', '12,34' ].every(t => parseCents(t) === null), 'bad amounts');
+console.assert(statusOf({due: '2026-01-01'}, '2026-01-01') === 'Unpaid' && statusOf({due: '2026-01-01'}, '2026-01-02') === 'Overdue', 'status');
+console.assert(matches({number: 'INV-1', client: 'Acme', due: '2000-01-01'}, ' acm', 'Unpaid', '2026-01-01'), 'filter');
+
+// [client, cents, issued (days from today), due (days from today), paid]
+const invoices = [
+  ['Harbor & Finch Studio', 284000, -52, -22, true],
+  ['Northwind Bakery Co.', 46550, -48, -18, false],
+  ['Kestrel Logistics', 1275000, -41, -11, true],
+  ['Marigold Dental Group', 93000, -37, -7, false],
+  ['The Greater Eastside Community Arts and Education Foundation', 512500, -33, -3, false],
+  ['Pinecrest Veterinary', 68000, -29, 1, true],
+  ['Osei Architecture', 340000, -24, 6, false],
+  ['Blue Lantern Books', 21875, -19, 11, true],
+  ['Ridgeway Solar', 899900, -15, 15, false],
+  ['Castellano Family Vineyards', 156000, -10, 20, false],
+  ['Juniper Fitness', 72000, -6, 24, false],
+  ['Halloran & Wu LLP', 425000, -2, 28, false],
+].map(([client, cents, issued, due, paid], i) =>
+  ({number: 'INV-' + (1001 + i), client, cents, issued: isoDay(issued), due: isoDay(due), paid}));
+let lastNumber = 1000 + invoices.length; // only goes up, so a deleted number is never reused
+
+const busy = new Set(); // numbers with a mark-paid request in flight
+let loaded = false, deleting = null, pending = false;
+
+function el(tag, props, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+function cell(label, className, ...children) {
+  const td = el('td', {className}, ...children);
+  td.dataset.label = label;
+  return td;
+}
+function actionButton(text, action, inv) {
+  const b = el('button', {type: 'button', textContent: text});
+  b.dataset.action = action;
+  b.dataset.number = inv.number;
+  b.setAttribute('aria-label', `${text} ${inv.number}`);
+  return b;
+}
+
+function render() {
+  if (!loaded) return;
+  const today = isoDay();
+  const total = test => money(invoices.filter(test).reduce((sum, i) => sum + i.cents, 0));
+  $('sum-outstanding').textContent = total(i => !i.paid);
+  $('sum-overdue').textContent = total(i => statusOf(i, today) === 'Overdue');
+  $('sum-paid').textContent = total(i => i.paid);
+
+  const shown = invoices.filter(i => matches(i, $('search').value, $('filter').value, today))
+    .sort((a, b) => b.number.localeCompare(a.number, 'en', {numeric: true}));
+
+  const focused = $('rows').contains(document.activeElement) ? {...document.activeElement.dataset} : null;
+  $('rows').replaceChildren(...shown.map(inv => {
+    const status = statusOf(inv, today);
+    const actions = el('div', {className: 'actions'});
+    if (!inv.paid) {
+      const waiting = busy.has(inv.number);
+      const pay = actionButton(waiting ? 'Saving…' : 'Mark paid', 'pay', inv);
+      pay.setAttribute('aria-disabled', waiting); // not `disabled`: keeps focus on the button
+      actions.append(pay);
+    }
+    const del = actionButton('Delete', 'delete', inv);
+    del.className = 'danger';
+    del.disabled = busy.has(inv.number);
+    actions.append(del);
+    return el('tr', {},
+      cell('Number', 'id', inv.number),
+      cell('Client', 'client', inv.client),
+      cell('Issued', 'date', showDay(inv.issued)),
+      cell('Due', 'date', showDay(inv.due)),
+      cell('Amount', 'num', money(inv.cents)),
+      cell('Status', '', el('span', {className: 'status ' + status, textContent: status})),
+      cell('', '', actions));
+  }));
+  if (focused) $('rows').querySelector(`[data-action="${focused.action}"][data-number="${focused.number}"]`)?.focus();
+
+  $('table').hidden = !shown.length;
+  $('none').hidden = invoices.length > 0;
+  $('nomatch').hidden = !invoices.length || shown.length > 0;
+  $('count').textContent = invoices.length ? `Showing ${shown.length} of ${invoices.length} invoices` : '';
+}
+
+function announce(text) { $('message').textContent = text; }
+
+// The row that takes over when this one leaves the table.
+function neighbourOf(number) {
+  const numbers = [...$('rows').querySelectorAll('[data-action="delete"]')].map(b => b.dataset.number);
+  const at = numbers.indexOf(number);
+  return numbers[at + 1] || numbers[at - 1];
+}
+function focusRow(...numbers) {
+  const buttons = numbers.map(n => $('rows').querySelector(`[data-action="delete"][data-number="${n}"]`));
+  (buttons.find(Boolean) || $('new')).focus();
+}
+
+function clearFilters() {
+  $('search').value = '';
+  $('filter').value = 'All';
+}
+
+async function markPaid(number) {
+  if (busy.has(number)) return;
+  busy.add(number);
+  render();
+  await wait();
+  busy.delete(number);
+  const inv = invoices.find(i => i.number === number);
+  if (inv) inv.paid = true;
+  const hadFocus = document.activeElement?.dataset.number === number;
+  const next = neighbourOf(number);
+  render();
+  // The pay button is gone now: move to this row's Delete, or a neighbour if the row left the filter.
+  if (hadFocus) focusRow(number, next);
+  announce(`${number} marked as paid.`);
+}
+
+function openCreate() {
+  const form = $('form');
+  form.reset();
+  form.elements.issued.value = isoDay();
+  form.elements.due.value = isoDay(30);
+  showErrors({});
+  $('create').showModal();
+}
+
+function showErrors(errors) {
+  for (const name of ['client', 'amount', 'issued', 'due']) {
+    $('err-' + name).textContent = errors[name] || '';
+    $('form').elements[name].setAttribute('aria-invalid', name in errors);
+  }
+}
+
+// Locks a dialog while its request runs, so it cannot be dismissed or sent twice.
+function setPending(dialog, button, text) {
+  pending = !!text;
+  button.dataset.idle ||= button.textContent;
+  button.textContent = text || button.dataset.idle;
+  for (const node of dialog.querySelectorAll('input, button')) node.disabled = pending;
+}
+
+$('form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (pending) return;
+  const {client, amount, issued, due} = $('form').elements;
+  const cents = parseCents(amount.value);
+  const errors = {};
+  if (!client.value.trim()) errors.client = 'Enter a client name.';
+  if (cents === null) errors.amount = 'Enter an amount above 0, with at most 2 decimals.';
+  if (!issued.value) errors.issued = 'Enter an issue date.';
+  if (!due.value) errors.due = 'Enter a due date.';
+  else if (due.value < issued.value) errors.due = 'Due date cannot be before the issue date.';
+  showErrors(errors);
+  const firstBad = Object.keys(errors)[0];
+  if (firstBad) return $('form').elements[firstBad].focus();
+
+  const draft = {client: client.value.trim(), cents, issued: issued.value, due: due.value, paid: false};
+  setPending($('create'), $('save'), 'Creating…');
+  await wait();
+  const inv = {number: 'INV-' + ++lastNumber, ...draft};
+  invoices.push(inv);
+  setPending($('create'), $('save'));
+  $('create').close();
+  if (!matches(inv, $('search').value, $('filter').value, isoDay())) clearFilters();
+  render();
+  $('new').focus();
+  announce(`${inv.number} created for ${inv.client}.`);
+});
+
+$('rows').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const {action, number} = button.dataset;
+  if (action === 'pay') return markPaid(number);
+  const inv = invoices.find(i => i.number === number);
+  deleting = number;
+  $('confirm-text').textContent = `${inv.number} for ${inv.client}, ${money(inv.cents)}. This cannot be undone.`;
+  $('confirm').showModal();
+});
+
+$('delete').addEventListener('click', async () => {
+  if (pending) return;
+  const number = deleting;
+  setPending($('confirm'), $('delete'), 'Deleting…');
+  await wait();
+  const index = invoices.findIndex(i => i.number === number);
+  if (index >= 0) invoices.splice(index, 1);
+  setPending($('confirm'), $('delete'));
+  $('confirm').close();
+  const next = neighbourOf(number);
+  render();
+  focusRow(next);
+  announce(`${number} deleted.`);
+});
+
+for (const dialog of [$('create'), $('confirm')]) {
+  dialog.addEventListener('cancel', e => { if (pending) e.preventDefault(); });
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+}
+// On document: a disabled button drops focus to body. Some browsers force-close on a second Esc.
+document.addEventListener('keydown', e => { if (pending && e.key === 'Escape') e.preventDefault(); });
+$('new').addEventListener('click', openCreate);
+$('first').addEventListener('click', openCreate);
+$('search').addEventListener('input', render);
+$('filter').addEventListener('change', render);
+$('clear').addEventListener('click', () => { clearFilters(); render(); $('search').focus(); });
+
+wait().then(() => {
+  loaded = true;
+  $('loading').hidden = true;
+  $('new').disabled = false;
+  render();
+});
+</script>
+</body>
+</html>

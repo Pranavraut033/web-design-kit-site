@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Tempest: production board</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="store.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>The Tempest</h1>
+      <p>Millbrook Players. Opens Friday 12 March.</p>
+    </div>
+    <p id="status" role="status"></p>
+  </header>
+
+  <main id="board" class="board" aria-label="Task board" aria-busy="true">
+    <noscript>This board needs JavaScript to run.</noscript>
+  </main>
+
+  <dialog id="card-dialog" aria-labelledby="card-heading">
+    <form id="card-form" novalidate>
+      <fieldset>
+        <h2 id="card-heading"></h2>
+        <label for="title">Title</label>
+        <input id="title" name="title" maxlength="140" autocomplete="off" required aria-describedby="title-error" autofocus>
+        <p id="title-error" class="error" hidden>Give the card a title.</p>
+        <label for="notes">Notes <span class="optional">(optional)</span></label>
+        <textarea id="notes" name="notes" rows="4" maxlength="1000"></textarea>
+        <label for="column">Column</label>
+        <select id="column" name="column"></select>
+        <div class="buttons">
+          <button type="button" data-close>Cancel</button>
+          <button id="card-save" class="primary">Save</button>
+        </div>
+      </fieldset>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-heading" aria-describedby="delete-text">
+    <form id="delete-form">
+      <fieldset>
+        <h2 id="delete-heading">Delete this card?</h2>
+        <p id="delete-text"></p>
+        <div class="buttons">
+          <button type="button" data-close autofocus>Keep card</button>
+          <button id="delete-confirm" class="danger">Delete card</button>
+        </div>
+      </fieldset>
+    </form>
+  </dialog>
+
+  <template id="column-template">
+    <section class="column">
+      <header>
+        <h2></h2>
+        <span class="count"></span>
+        <button type="button" class="add" disabled>Add card</button>
+      </header>
+      <ul class="list" role="list"><li class="skeleton"></li><li class="skeleton"></li></ul>
+      <p class="empty">No cards here. Add one, or drag one in.</p>
+    </section>
+  </template>
+
+  <template id="card-template">
+    <li class="card" draggable="true" tabindex="-1">
+      <h3></h3>
+      <p class="notes"></p>
+      <div class="actions">
+        <button type="button" class="left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4-4L3 8l4 4"/></svg></button>
+        <button type="button" class="right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+        <button type="button" class="edit">Edit</button>
+        <button type="button" class="delete">Delete</button>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

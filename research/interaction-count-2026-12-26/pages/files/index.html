@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelf: your files</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Shelf</h1>
+  <div class="tools">
+    <button id="newFolder" type="button">New folder</button>
+    <button id="upload" type="button" class="primary">Upload files</button>
+    <input id="picker" type="file" multiple hidden>
+  </div>
+</header>
+<main>
+  <nav aria-label="Folder path"><ol id="crumbs"></ol></nav>
+  <p class="hint">Drop files anywhere to upload. This demo keeps everything in memory, so reloading resets it.</p>
+  <table id="list">
+    <caption class="sr">Files and folders</caption>
+    <thead><tr><th scope="col">Name</th><th scope="col" class="extra">Modified</th><th scope="col" class="extra">Size</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="state"></div>
+</main>
+<div id="status" role="status" aria-live="polite"></div>
+<noscript>This page needs JavaScript.</noscript>
+<script src="app.js"></script>
+</body>
+</html>

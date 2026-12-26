@@ -103,6 +103,9 @@ Then set the direction. Read `references/award-craft.md` first.
 - **Commit to one signature moment**: the single thing a visitor will remember and describe
   to someone else. It is the product doing its real thing, live, at a scale that owns the
   screen. An effect from a catalogue is a way to build it, never the idea itself.
+  In full mode find it with `look-outside`, if installed, **before** you open the reference sites: it starts from real
+  behaviour (light, weight, wind, wear) and pitches a few live sketches. The owner picks one. With no owner present,
+  build its recommended pick and list the others as an open decision.
   With no access to the real product or its screenshots, the moment is an **illustration**:
   label it as an illustration **on the page** and for the owner, invent no features, screens, data or results, and make sure the
   headline and title claim nothing that only the drawing shows.
@@ -236,6 +239,8 @@ Fallback: ease-out for entering, 180–250 ms for small things, springs for anyt
 - Never hide the price, the main action or anything a visitor must read behind a reveal.
 - A preloader never holds back the main content. Skip it unless there is something heavy.
 - Animate only `transform` and `opacity` where you can; stop work that is off screen.
+- Then run `fix-the-feel`, if installed, on what people press: buttons, menu, forms, dialogs. It must not
+  touch the signature moment.
 
 ### 8. Access: `a11y-audit`
 

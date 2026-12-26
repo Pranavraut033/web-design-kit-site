@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team expenses</title>
+<style>
+:root { color-scheme: light dark; --line: #8886; --muted: light-dark(#555, #aaa); --bad: light-dark(#b00020, #ff8a9a); --good: light-dark(#176b2c, #7fd694); }
+* { box-sizing: border-box; }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 62rem; margin: 0 auto; padding: 1rem; }
+h1, h2 { line-height: 1.2; }
+h2 { font-size: 1.15rem; margin-top: 2rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; align-items: start; }
+label { display: grid; gap: .25rem; font-size: .9rem; }
+input, select, button { font: inherit; padding: .4rem .6rem; min-width: 0; }
+button { cursor: pointer; }
+button:disabled { cursor: wait; }
+.totals div { border: 1px solid var(--line); border-radius: .5rem; padding: .75rem; }
+.totals strong { display: block; font-size: 1.5rem; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: .75rem; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.num { text-align: right; white-space: nowrap; }
+.approved { color: var(--good); }
+.rejected, .error { color: var(--bad); }
+.pending { color: var(--muted); }
+td button { margin: 0 .25rem .25rem 0; }
+#status { min-height: 1.5em; }
+</style>
+</head>
+<body>
+<main>
+<h1>Team expenses</h1>
+
+<h2 id="totalHead">Monthly total</h2>
+<label style="max-width:14rem">Month <select id="month"></select></label>
+<div class="grid totals" style="margin-top:.75rem">
+  <div>Approved <strong id="tApproved">–</strong></div>
+  <div>Pending <strong id="tPending">–</strong></div>
+  <div>Total (excludes rejected) <strong id="tTotal">–</strong></div>
+</div>
+
+<h2>Add expense</h2>
+<form id="form">
+  <div class="grid">
+    <label>Who paid <select name="person" required></select></label>
+    <label>Description <input name="desc" required maxlength="100" pattern=".*\S.*" title="Enter a description"></label>
+    <label>Category <select name="category" required></select></label>
+    <label>Amount (EUR) <input name="amount" type="number" required min="0.01" max="100000" step="0.01" inputmode="decimal"></label>
+    <label>Date <input name="date" type="date" required></label>
+  </div>
+  <p><button id="add" disabled>Add expense</button></p>
+</form>
+<p id="status" role="status">Loading expenses…</p>
+
+<h2>Expenses</h2>
+<div class="grid">
+  <label>Status <select id="fStatus"><option value="">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
+  <label>Person <select id="fPerson"></select></label>
+  <label>Category <select id="fCategory"></select></label>
+  <label>Search <input id="fSearch" type="search" placeholder="Description"></label>
+</div>
+<div class="scroll">
+  <table>
+    <thead><tr><th>Date</th><th>Who</th><th>Description</th><th>Category</th><th class="num">Amount</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+<p id="summary"></p>
+</main>
+
+<script>
+const PEOPLE = ['Amara', 'Ben', 'Chidi', 'Dana'];
+const CATEGORIES = ['Travel', 'Meals', 'Software', 'Equipment', 'Other'];
+const $ = id => document.getElementById(id);
+const form = $('form');
+const money = cents => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+const pad = n => String(n).padStart(2, '0');
+const now = new Date();
+const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const wait = () => new Promise(r => setTimeout(r, 500)); // stands in for the server
+
+// Made-up data, dated relative to today so the current month is never empty.
+function seed() {
+  const day = (monthsAgo, d) => {
+    const x = new Date(now.getFullYear(), now.getMonth() - monthsAgo, monthsAgo ? d : Math.min(d, now.getDate()));
+    return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+  };
+  return [
+    ['Amara', 'Train to client workshop', 'Travel', 8940, day(0, 3), 'pending'],
+    ['Ben', 'Design tool subscription', 'Software', 1500, day(0, 1), 'approved'],
+    ['Chidi', 'Team lunch', 'Meals', 6420, day(0, 12), 'pending'],
+    ['Dana', 'USB-C monitor cable', 'Equipment', 1899, day(0, 8), 'approved'],
+    ['Ben', 'Airport taxi', 'Travel', 4200, day(0, 15), 'rejected'],
+    ['Amara', 'Conference ticket', 'Other', 29900, day(1, 9), 'approved'],
+    ['Dana', 'Keyboard', 'Equipment', 7999, day(1, 21), 'approved'],
+  ].map(([person, desc, category, cents, date, status], i) => ({ id: i + 1, person, desc, category, cents, date, status }));
+}
+
+function totals(list, month) {
+  const sum = status => list.filter(e => e.date.startsWith(month) && e.status === status).reduce((s, e) => s + e.cents, 0);
+  const approved = sum('approved'), pending = sum('pending');
+  return { approved, pending, total: approved + pending };
+}
+
+let expenses = [];
+const busy = new Set(); // ids with a decision in flight
+
+function options(select, values, first) {
+  select.replaceChildren(...(first ? [new Option(first, '')] : []), ...values.map(v => new Option(v, v)));
+}
+
+function monthOptions(selected) {
+  const months = [...new Set([today.slice(0, 7), ...expenses.map(e => e.date.slice(0, 7))])].sort().reverse();
+  $('month').replaceChildren(...months.map(m => {
+    const [y, mo] = m.split('-');
+    return new Option(new Date(y, mo - 1).toLocaleDateString('en', { month: 'long', year: 'numeric' }), m);
+  }));
+  $('month').value = selected;
+}
+
+function render() {
+  const month = $('month').value;
+  const t = totals(expenses, month);
+  $('tApproved').textContent = money(t.approved);
+  $('tPending').textContent = money(t.pending);
+  $('tTotal').textContent = money(t.total);
+
+  const q = $('fSearch').value.trim().toLowerCase();
+  const shown = expenses.filter(e =>
+    e.date.startsWith(month) &&
+    (!$('fStatus').value || e.status === $('fStatus').value) &&
+    (!$('fPerson').value || e.person === $('fPerson').value) &&
+    (!$('fCategory').value || e.category === $('fCategory').value) &&
+    e.desc.toLowerCase().includes(q)
+  ).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+  $('rows').replaceChildren(...shown.map(e => {
+    const tr = document.createElement('tr');
+    const cell = (text, cls = '') => {
+      const td = tr.insertCell();
+      td.textContent = text;
+      td.className = cls;
+      return td;
+    };
+    cell(e.date); cell(e.person); cell(e.desc); cell(e.category); cell(money(e.cents), 'num');
+    cell(e.status[0].toUpperCase() + e.status.slice(1), e.status);
+    const actions = cell('');
+    const choices = e.status === 'pending' ? [['Approve', 'approved'], ['Reject', 'rejected']] : [['Reopen', 'pending']];
+    for (const [label, status] of choices) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = busy.has(e.id) ? 'Saving…' : label;
+      b.disabled = busy.has(e.id);
+      b.dataset.id = e.id;
+      b.setAttribute('aria-label', `${label} ${e.desc}, ${money(e.cents)}`);
+      b.onclick = () => decide(e, status);
+      actions.append(b);
+    }
+    return tr;
+  }));
+  $('summary').textContent = shown.length
+    ? `${shown.length} shown, ${money(shown.reduce((s, e) => s + e.cents, 0))}`
+    : 'No expenses match this month and these filters.';
+}
+
+async function decide(expense, status) {
+  busy.add(expense.id);
+  render();
+  await wait();
+  busy.delete(expense.id);
+  expense.status = status;
+  render();
+  $('status').textContent = `"${expense.desc}" is now ${status}.`;
+  // Keep keyboard users in place after the row is redrawn (it may have been filtered out).
+  if (document.activeElement === document.body) (document.querySelector(`button[data-id="${expense.id}"]`) || $('fStatus')).focus();
+}
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  if ($('add').disabled) return;
+  const data = Object.fromEntries(new FormData(form));
+  $('add').disabled = true;
+  $('status').textContent = 'Saving…';
+  await wait();
+  expenses.push({
+    id: expenses.length + 1, person: data.person, desc: data.desc.trim(), category: data.category,
+    cents: Math.round(data.amount * 100), date: data.date, status: 'pending',
+  });
+  // Keep anything typed while saving; clear only if the fields are unchanged.
+  if (form.desc.value === data.desc && form.amount.value === data.amount) form.desc.value = form.amount.value = '';
+  $('add').disabled = false;
+  // Show the new row: jump to its month and clear filters.
+  monthOptions(data.date.slice(0, 7));
+  for (const id of ['fStatus', 'fPerson', 'fCategory', 'fSearch']) $(id).value = '';
+  render();
+  $('status').textContent = `Added "${data.desc.trim()}" as pending.`;
+};
+
+for (const id of ['month', 'fStatus', 'fPerson', 'fCategory', 'fSearch']) $(id).addEventListener('input', render);
+
+options(form.person, PEOPLE, 'Choose…');
+options(form.category, CATEGORIES, 'Choose…');
+options($('fPerson'), PEOPLE, 'All');
+options($('fCategory'), CATEGORIES, 'All');
+form.date.value = form.date.max = today;
+form.date.defaultValue = today;
+
+// Self-check of the money logic.
+const sample = [['2026-01', 10, 'approved'], ['2026-01', 20, 'pending'], ['2026-01', 40, 'rejected'], ['2026-02', 80, 'approved']]
+  .map(([m, cents, status]) => ({ date: m + '-01', cents, status }));
+console.assert(JSON.stringify(totals(sample, '2026-01')) === '{"approved":10,"pending":20,"total":30}', 'totals() is wrong');
+
+wait().then(() => {
+  expenses = seed();
+  monthOptions(today.slice(0, 7));
+  render();
+  $('add').disabled = false;
+  $('status').textContent = '';
+});
+</script>
+</body>
+</html>

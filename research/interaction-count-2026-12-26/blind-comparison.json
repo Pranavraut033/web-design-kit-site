@@ -1,0 +1,2060 @@
+{
+ "use": {
+  "calendar": {
+   "ranking": [
+    "plain",
+    "skill",
+    "original"
+   ],
+   "margin": "first is slightly better than second",
+   "broken": [
+    {
+     "version": "plain",
+     "what": "Double-clicking an event or an empty slot opens the form and closes it again at once, so it looks as if nothing opens.",
+     "evidence": "In two runs, a real double click on Dentist, Farmers' market, Call Mum, Budget review and Swimming left no dialog open; only Lunch, which sits under the dialog, stayed open. Empty slot: closed in 5 of 5 double presses (gaps 40-400 ms and a real dblclick). P and Q stayed open every time. Source: a click beside an untouched form closes it, and the second click of the pair counts as one."
+    },
+    {
+     "version": "plain",
+     "what": "Double-clicking an event that lies under the form's Delete button deletes it.",
+     "evidence": "Event placed at Wed 15:30-17:30, double-clicked at the Delete position: gone, toast 'Deleted \"UnderDel\"', in 2 of 2 runs. Undo is offered for about 10 s."
+    },
+    {
+     "version": "original",
+     "what": "Double-clicking an event that lies under the form's Delete button deletes it.",
+     "evidence": "Same test, deleted in 2 of 2 runs, with Undo offered. P kept the event and left the form open both times."
+    },
+    {
+     "version": "skill",
+     "what": "The title of a short event beside another event is not visible at all, and half-hour titles are cut.",
+     "evidence": "'Collect parcel' shows only a clipped '15:00-15:1' in every desktop screenshot; 'Team stand-up' shows as 'Team sta...', and on the phone only 'T' is visible before the time in the partly scrolled Friday column."
+    },
+    {
+     "version": "original",
+     "what": "The title of a short event beside another event is not visible at all, and half-hour titles are cut.",
+     "evidence": "Same screenshots as P: only '15:00-15:1' for 'Collect parcel'. R shows 'Collect p...' and the full 'Team stand-up'."
+    },
+    {
+     "version": "original",
+     "what": "Pressing Escape twice during a save that then fails loses the typed edit.",
+     "evidence": "With ?fail=update, title 'Lunch Z', Enter, Escape, Escape: form closed, toast said it could not be saved, reopening showed the old title, 2 of 2 runs. P kept the form open with the text."
+    },
+    {
+     "version": "plain",
+     "what": "Pressing Escape twice during a save that then fails loses the typed edit.",
+     "evidence": "Same steps and result as Q, 2 of 2 runs."
+    },
+    {
+     "version": "original",
+     "what": "A double click on Undo also opens an unwanted New event form behind the message.",
+     "evidence": "Real double click on Undo after moving Dentist: dialog open in 2 of 2 runs. In P and R no dialog opened, though two separate clicks 120 ms apart opened one in all three."
+    },
+    {
+     "version": "skill",
+     "what": "Dragging an event again while its first move is still saving ignores the drag and opens an empty New event form.",
+     "evidence": "Second drag 0 or 150 ms after the first: 4 of 4 tries opened New event at 14:30; at 300 ms, 1 of 2."
+    },
+    {
+     "version": "plain",
+     "what": "Dragging an event again while its first move is still saving ignores the drag and opens an empty New event form.",
+     "evidence": "Second drag 0 or 150 ms after the first: 4 of 4 tries. Q also dropped the quick second move (4 of 6 tries up to 300 ms) but opened no form."
+    }
+   ],
+   "worse_than_plainest": [
+    {
+     "version": "skill",
+     "what": "Cancel does not really cancel. After typing 'Half typed' and pressing Cancel, the next new event at another slot opens with that title. A cancelled end time of 14:15 came back on reopening, and Enter saved it. A small 'Your unsaved changes are back. Discard' line explains it, but it is an extra step. Q simply forgets."
+    },
+    {
+     "version": "skill",
+     "what": "The form always keeps an empty gap above its buttons, and the phone header has an extra blank band that costs about half an hour of calendar height."
+    },
+    {
+     "version": "plain",
+     "what": "Closing the form by clicking beside it is what breaks double-clicking. The plainer Q keeps the form open."
+    },
+    {
+     "version": "plain",
+     "what": "The dashed '+ 17:00' box follows the pointer over every empty slot, which is slightly busier than Q, though it helps show where a click will land."
+    }
+   ],
+   "why_letters": {
+    "P": "skill",
+    "Q": "original",
+    "R": "plain"
+   },
+   "why": "R is easiest to read and move around in. \"Team stand-up\" and \"Collect p…\" are legible, where P and Q show \"Team sta…\" or no title at all. Next/previous week appears at once; P waits about 400 ms on a first visit, Q every time. Hovering shows where a new event will land.\nP is the most robust: it ignores stray double clicks, keeps the form when a save fails, and offers \"Try again\" after a failed move. But explicitly cancelled text returns in the next form, and short events are unreadable.\nR's real fault is that double-clicking most events or an empty slot flashes the form shut. If you habitually double-click, choose P.\nQ works, but blanks on every week change. I had Q above P until the double-click and failure tests."
+  },
+  "expenses": {
+   "ranking": [
+    "plain",
+    "skill",
+    "original"
+   ],
+   "margin": "first is slightly better than second",
+   "broken": [
+    {
+     "version": "original",
+     "what": "Pressing Approve on one row while another row's save finishes loses the click; nothing happens.",
+     "evidence": "Clicked Approve on Team lunch, then held the mouse on Approve for Train across the redraw: Train stayed Pending in 5 of 6 tries. In Q and R it was approved 6 of 6. The source rebuilds the whole table on every save."
+    },
+    {
+     "version": "original",
+     "what": "Holding Enter on Approve flips the expense between approved and pending, so the end state is arbitrary.",
+     "evidence": "Held Enter for about 2 seconds, twice: one run ended Pending, the other Approved, with 'Saving...' on a second change seen midway. Q and R ended Approved both times."
+    },
+    {
+     "version": "original",
+     "what": "A search, filter or month chosen while an add is saving is wiped when the save finishes.",
+     "evidence": "Typed 'lunch' in Search during the save: the box was empty afterwards and all 6 rows showed. Status=Pending with November went back to All and December. Same result twice."
+    },
+    {
+     "version": "plain",
+     "what": "A search, filter or month chosen while an add is saving is wiped when the save finishes, with no message about it.",
+     "evidence": "Same test, same result as P, twice. R kept both choices and said 'The current month or filters hide it.'"
+    },
+    {
+     "version": "plain",
+     "what": "A second click on the same spot 520-750 ms after Approve reopens the expense, because Reopen appears under the pointer.",
+     "evidence": "Clicks 520, 600 and 750 ms apart each left Team lunch Pending, in both runs. R stayed Approved every time."
+    },
+    {
+     "version": "original",
+     "what": "A second click on the same spot 520-750 ms after Approve reopens the expense.",
+     "evidence": "Clicks 520, 600 and 750 ms apart each left Team lunch Pending, in both runs."
+    }
+   ],
+   "worse_than_plainest": [
+    {
+     "version": "skill",
+     "what": "On a phone, each add scrolls the page down to show the new row. The Description field ended 19px from the top, against 122px in P, so its label is off screen when entering several in a row."
+    },
+    {
+     "version": "skill",
+     "what": "The phone table is wider than P's (694px against 591px of content), so approving needs more sideways scrolling."
+    },
+    {
+     "version": "skill",
+     "what": "The first frames after adding show the new row's text overlapping the row that is sliding down."
+    },
+    {
+     "version": "skill",
+     "what": "A deliberate quick second click on the same spot, or on a row that just moved up, is ignored without any feedback."
+    },
+    {
+     "version": "plain",
+     "what": "The floating message covers row buttons or the Search field near the bottom of a phone screen for about 4 seconds. P's message sits in the page and covers nothing."
+    },
+    {
+     "version": "plain",
+     "what": "Phone rows are taller because the buttons stack, and the Category column is mostly hidden behind the pinned Actions column until you scroll."
+    },
+    {
+     "version": "plain",
+     "what": "The add confirmation fades after about 4 seconds, while P's stays until the next action."
+    }
+   ],
+   "why_letters": {
+    "P": "original",
+    "Q": "plain",
+    "R": "skill"
+   },
+   "why": "On a 390px phone, Q shows who, what, amount and Approve/Reject together. In P and R you scroll the table sideways, and who and description are gone when you tap Approve. After each add, Q puts the cursor back in Description, so entering several is quick.\n\nR is close and the most careful: a 6-second Undo that works even after the row leaves the Pending filter, a note when it clears a filter or switches month, and protection against stray second clicks. Someone approving only on desktop could fairly prefer R.\n\nP loses clicks when another row finishes saving, its columns shift during saves, and focus drops to the page body during approvals.\n\nI ranked before reading source and kept that order."
+  },
+  "notes": {
+   "ranking": [
+    "skill",
+    "plain",
+    "original"
+   ],
+   "margin": "too close to call",
+   "broken": [
+    {
+     "version": "skill",
+     "what": "Double-clicking New note leaves focus on the New button, so the first word typed is lost.",
+     "evidence": "Real double clicks with gaps of 60, 120, 250 and 400 ms, script run twice: typing 'Buy milk today' gave the title 'milk today' each time. The first space presses New again, which moves focus to the title. P and R kept the full text."
+    },
+    {
+     "version": "skill",
+     "what": "On the phone layout, double-tapping New note opens a blank note with focus on Delete instead of the title.",
+     "evidence": "Tap gaps of 200 (twice) and 350 ms all ended with focus on the Delete button. In one run, typing 'hello world' afterwards discarded the blank note and returned to the list."
+    },
+    {
+     "version": "plain",
+     "what": "Double-clicking Delete also deletes the next note, which the user never chose. One Undo restores both, but it disappears between 5 and 10 seconds later.",
+     "evidence": "Gaps of 120, 250 and 400 ms, script run twice: the message read '2 notes deleted' each time. Q removed one note."
+    },
+    {
+     "version": "original",
+     "what": "Double-clicking Delete also deletes the next note, which the user never chose. One Undo restores both, but it disappears between 5 and 10 seconds later.",
+     "evidence": "Same script and same result as P in both runs: '2 notes deleted' at 120, 250 and 400 ms."
+    },
+    {
+     "version": "plain",
+     "what": "Double-clicking a pin in the list can also pin or unpin a different note that has moved under the pointer. There is no message and no undo.",
+     "evidence": "Pinning 'Things Noor said' twice quickly also pinned 'Library books' at 120 ms in one run, and unpinned 'Flat: numbers and codes' at 300 ms in both runs. Q changed only the chosen note."
+    },
+    {
+     "version": "original",
+     "what": "Double-clicking a pin in the list also changes a different note that has moved under the pointer. There is no message and no undo.",
+     "evidence": "Both runs: at 120 ms another note, 'Buy milk today', was pinned as well. At 300 ms 'Flat: numbers and codes' was unpinned."
+    },
+    {
+     "version": "plain",
+     "what": "On the phone layout, double-tapping New note cancels the new note, and double-tapping Delete deletes the note and then opens a blank new one.",
+     "evidence": "The second tap lands on the button that has taken the first one's place. New: gaps of 80, 200 (twice) and 350 ms all ended back on the list. Delete: gaps of 80, 200 and 350 ms all ended in a blank note."
+    },
+    {
+     "version": "original",
+     "what": "On the phone layout, double-tapping New note cancels the new note, and double-tapping Delete deletes the note and then opens a blank new one.",
+     "evidence": "Same script and same results as P at every gap."
+    },
+    {
+     "version": "original",
+     "what": "Your reading place in a long note is lost, even when you click the row of the note that is already open.",
+     "evidence": "120-line note: leaving and coming back went from scroll 2738 to 0, and clicking the open note's own row went from 600 to 0. The code always resets the scroll when a note is opened. Q also resets on leaving and returning, but not on clicking the same row. P kept 2738 in both cases."
+    }
+   ],
+   "worse_than_plainest": [
+    {
+     "version": "skill",
+     "what": "Double-clicking New note loses the first typed word. The plainest version, R, keeps all of it."
+    },
+    {
+     "version": "skill",
+     "what": "Deleting several notes briskly from the same button is ignored after the first: four clicks about 350 ms apart removed one note, where R removed four and offered one Undo."
+    },
+    {
+     "version": "skill",
+     "what": "The extra space at the bottom of the list makes it scroll at 1280x850 with the starting notes, so an arrow key or a delete can push the 'Pinned' heading out of view. R's list fits exactly."
+    },
+    {
+     "version": "plain",
+     "what": "Going back or deleting on a phone starts from a nearly blank white screen before the list fades in (about 0.2 s). R shows the list at once."
+    },
+    {
+     "version": "plain",
+     "what": "Rows slide over each other and their text overlaps briefly on pin and undo. Q does this too. It is short and mostly helps show where the note went."
+    }
+   ],
+   "why_letters": {
+    "P": "plain",
+    "Q": "skill",
+    "R": "original"
+   },
+   "why": "All three do every main task with single presses and look nearly the same on desktop. Q is safest when pressed twice: a double-click on Delete removes one note, where P and R remove two, and a double-click on a list pin never touches a neighbour. Q also keeps the open note listed when an edit stops matching the search, and its last row clears the Undo message. Its fault is that double-clicking New drops the first typed word.\nP feels nicer in ordinary use: it returns to your place in a long note, its phone header stays on one line, and it slides between phone screens.\nR works, but rows jump without explanation, and on a phone the text shifts 17px at the first keystroke."
+  },
+  "contacts": {
+   "ranking": [
+    "plain",
+    "skill",
+    "original"
+   ],
+   "margin": "first is slightly better than second",
+   "broken": [
+    {
+     "version": "original",
+     "what": "Reopening a contact while its save is still running shows the old values, and saving again silently wipes the first edit.",
+     "evidence": "Changed Ben's phone to 999, pressed Enter, reopened him at once: form showed 555-0132. Saved a second edit and the list ended at 555-0132. Same with Eva's 111, lost in two further fresh runs."
+    },
+    {
+     "version": "original",
+     "what": "Saving with an empty or spaces-only name does nothing and gives no message.",
+     "evidence": "Pressed Save on an empty form at desktop size and Enter on a spaces-only name at phone size: the form stayed open with no error text both times. P and R show 'Enter a name.'"
+    },
+    {
+     "version": "original",
+     "what": "A contact added or renamed while a search is active is hidden with no message.",
+     "evidence": "With 'ben' in the search, added Xavier: list still showed only Ben and no status. Renamed Ben to Zack under the same search: empty list, no notice. One run of each."
+    },
+    {
+     "version": "original",
+     "what": "Keyboard focus is thrown to the page body after editing, deleting or starring.",
+     "evidence": "Active element was BODY after edit, delete and star in several separate runs; the next Tab started again at the first contact."
+    },
+    {
+     "version": "plain",
+     "what": "A starred row changes place about 0.7s after the tap, so a second star tap aimed just before that lands on the wrong contact. Q does the same.",
+     "evidence": "Starred Farid, aimed at Eva at 600ms, tapped at 850ms: Chloe was starred instead, in 2 of 2 runs in both P and Q. R starred Eva both times."
+    }
+   ],
+   "worse_than_plainest": [
+    {
+     "version": "skill",
+     "what": "Cancel and Escape do not drop edits. Reopening the contact, or pressing Add after a cancelled new contact, brings the abandoned text back until you press Discard. The edit form is also the only place to read email and notes, so you can be looking at values you rejected."
+    },
+    {
+     "version": "skill",
+     "what": "Undo while a search is active restores the contact but says nothing, so it looks as if nothing happened."
+    },
+    {
+     "version": "skill",
+     "what": "A quick second click on a star is ignored, so an immediate un-star does not register. P and Q toggle it back."
+    },
+    {
+     "version": "skill",
+     "what": "A long name in the 'Saved' line wraps at phone width and pushes the whole list down until it clears."
+    },
+    {
+     "version": "plain",
+     "what": "Undoing a delete, or adding or renaming a contact out of the current search, clears the search text without asking. Q leaves it alone."
+    },
+    {
+     "version": "plain",
+     "what": "The Undo message keeps counting down (8s) behind an open form. After 10s in another contact it was gone; R still offered it."
+    },
+    {
+     "version": "plain",
+     "what": "While a newly starred row slides up, it disappears behind the other rows for part of the move. R keeps it on top."
+    },
+    {
+     "version": "plain",
+     "what": "You must wait for the form to finish saving before adding the next contact. Q closes at once and accepted two quick adds. R waits like P."
+    }
+   ],
+   "why_letters": {
+    "P": "plain",
+    "Q": "original",
+    "R": "skill"
+   },
+   "why": "P and R both save in the open form, block double saves, offer stacked Undo and Cmd+Z, and keep keyboard focus. Q is clearly last: \"cannot be undone\" popup with no undo, silent refusal of an empty name, focus lost after each change, slow stars, and lost edits.\nP edges R because Cancel means cancel. In R, a phone number I cancelled returned on reopening, under a small grey note, and Enter then saved it. Undo or add during a search shows the contact in P, though it clears the search; R's undo gives no sign.\nR wins elsewhere: starred rows move at once (P's move about 0.7s later, so my next tap hit the wrong person), and Undo waits while another contact is open."
+  }
+ },
+ "count": {
+  "notes": [
+   {
+    "pattern": "dead-press",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "All list rows identical hover vs held (style.css:80 cancels it); toolbar buttons only shift 1px, same colour."
+   },
+   {
+    "pattern": "dead-press",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Held: buttons scale .96 and darken; rows scale .98 and darken, measured against settled hover."
+   },
+   {
+    "pattern": "dead-press",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Held: buttons scale .97, toolbar ones darken; rows darken to rgb(219,225,222), measured against settled hover."
+   },
+   {
+    "pattern": "hard-hover",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Full hover colour on first read, transition-duration 0s on every button and row; no transition anywhere in style.css."
+   },
+   {
+    "pattern": "hard-hover",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Hover background eases over .12s, rows .15s (style.css:53,78); intermediate alpha .47 and .85 measured."
+   },
+   {
+    "pattern": "hard-hover",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Hover background eases over 150ms on buttons and rows (style.css:52,78); intermediate alpha .74 and .34 measured."
+   },
+   {
+    "pattern": "sticky-hover",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Touch emulation: editor Pin still rgb(232,236,234) 600ms after tap; button:hover is unguarded (style.css:53)."
+   },
+   {
+    "pattern": "sticky-hover",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Same tap on Pin returns to transparent; hover rules sit inside @media (hover: hover) (style.css:55)."
+   },
+   {
+    "pattern": "sticky-hover",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Same tap on Pin returns to transparent; hover rules sit inside @media (hover: hover) (style.css:54)."
+   },
+   {
+    "pattern": "row-vanishes",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Delete: row gone and row below jumps 463 to 399px in the same frame, no row animations."
+   },
+   {
+    "pattern": "row-vanishes",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Deleted row itself goes at once, but rows below slide 463 to 399px over 180ms."
+   },
+   {
+    "pattern": "row-vanishes",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Deleted row fades 1 to 0 over 150ms in place, then rows below slide over 220ms."
+   },
+   {
+    "pattern": "teleport",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Pinning jumps row 614 to 287px in one frame; typing in a lower note jumps it 677 to 399px."
+   },
+   {
+    "pattern": "teleport",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Pinned row slides 614 to 287px and edited row 677 to 399px, about 12 intermediate positions, 180ms."
+   },
+   {
+    "pattern": "teleport",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Pinned row slides 614 to 287px and edited row 677 to 399px, about 14 intermediate positions, 220ms."
+   },
+   {
+    "pattern": "unmarked-arrival",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "49 notes, list scrolled to 900: New note's row lands at top -564px; list stays at 900, even after typing."
+   },
+   {
+    "pattern": "unmarked-arrival",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "49 notes, list scrolled to 900: New note's row lands at top -564px; list stays at 900, even after typing."
+   },
+   {
+    "pattern": "unmarked-arrival",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Same test: list scrolls to the new row (top 126px, highlighted); undone delete gets a 1.2s yellow tint."
+   },
+   {
+    "pattern": "second-click-hits-neighbour",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Double-click Delete removed 2 notes; phone double tap on Delete hit New note; row pin double-click pinned a neighbour."
+   },
+   {
+    "pattern": "second-click-hits-neighbour",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Double-click Delete removed 2 notes; phone double tap on Delete hit New note and created one."
+   },
+   {
+    "pattern": "second-click-hits-neighbour",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Double-click Delete removed 1; phone double tap created nothing; second click swallowed (app.js:375)."
+   },
+   {
+    "pattern": "button-resizes",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "No button label ever changes; Saving/Saved is a separate status span (app.js:80)."
+   },
+   {
+    "pattern": "button-resizes",
+    "version": "plain",
+    "verdict": "does not apply",
+    "evidence": "No button label ever changes; Saving/Saved is a separate status span (app.js:80)."
+   },
+   {
+    "pattern": "button-resizes",
+    "version": "skill",
+    "verdict": "does not apply",
+    "evidence": "No button label ever changes; Saving/Saved is a separate status span (app.js:81)."
+   },
+   {
+    "pattern": "message-shoves-layout",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "At 390px, date to Saving… moves title and text up 17px and toolbar buttons 8px; 37px at 360px width."
+   },
+   {
+    "pattern": "message-shoves-layout",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "At 390px title stays at 72px through date, Saving…, Saved; no shift at 12 widths; toast is fixed."
+   },
+   {
+    "pattern": "message-shoves-layout",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "At 390px title stays at 81px through date, Saving…, Saved; no vertical shift at 12 widths; toast is fixed."
+   },
+   {
+    "pattern": "loading-collapses",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "List box 724px high before and after load (710 on phone); skeleton rows replaced in the same panel."
+   },
+   {
+    "pattern": "loading-collapses",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "List box 724px high before and after load (710 on phone); skeleton rows replaced in the same panel."
+   },
+   {
+    "pattern": "loading-collapses",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "List box 724px high before and after load (710 on phone); skeleton rows replaced in the same panel."
+   },
+   {
+    "pattern": "pop-overlay",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Undo toast rises in over 180ms but leaves opacity 1 to display none in one frame, on Undo and timeout."
+   },
+   {
+    "pattern": "pop-overlay",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Toast fades in and out over 180ms; about 12 intermediate opacities measured at the 10s timeout."
+   },
+   {
+    "pattern": "pop-overlay",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Toast fades in over 180ms and out over 150ms; about 11 intermediate opacities measured at the 10s timeout."
+   },
+   {
+    "pattern": "rebuild-eats-input",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "0 of 49 row nodes survive any change, even opening a note; click held across a rebuild was lost."
+   },
+   {
+    "pattern": "rebuild-eats-input",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "0 of 49 rows survive pin, delete, undo or reorder (app.js:183); click held across a reorder was lost."
+   },
+   {
+    "pattern": "rebuild-eats-input",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "All existing row nodes survive typing, pin, delete, undo; click held across a reorder still opened its note."
+   },
+   {
+    "pattern": "focus-dropped",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Keyboard pin, delete, undo, clear search and phone Back all left focus on a sensible control, never body."
+   },
+   {
+    "pattern": "focus-dropped",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Keyboard pin, delete, undo, clear search and phone Back all left focus on a sensible control, never body."
+   },
+   {
+    "pattern": "focus-dropped",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Keyboard pin, delete, undo, clear search and phone Back all left focus on a sensible control, never body."
+   },
+   {
+    "pattern": "scroll-lost",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Filtering at scroll 700 hides first 11 of 40 matches; search then clear returns to 0. Back and delete keep place."
+   },
+   {
+    "pattern": "scroll-lost",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Filtering at scroll 700 hides first 11 of 40 matches; search then clear returns to 0. Back and delete keep place."
+   },
+   {
+    "pattern": "scroll-lost",
+    "version": "skill",
+    "verdict": "fault",
+    "evidence": "Filtering at scroll 700 hides first 2 of 40 matches; search then clear returns to 0. Back and delete keep place."
+   },
+   {
+    "pattern": "typed-work-lost",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Typed, pressed Escape, switched note at once: text was saved; a new draft left early was saved too."
+   },
+   {
+    "pattern": "typed-work-lost",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Typed, pressed Escape, switched note at once: text was saved; a new draft left early was saved too."
+   },
+   {
+    "pattern": "typed-work-lost",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Typed, pressed Escape, switched note at once: text was saved; a new draft left early was saved too."
+   },
+   {
+    "pattern": "silent-reset",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "With search \"the\", New note empties the search box and shows all notes (app.js:308)."
+   },
+   {
+    "pattern": "silent-reset",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "With search \"the\", New note empties the search box and shows all notes (app.js:361)."
+   },
+   {
+    "pattern": "silent-reset",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "With search \"the\", New note keeps the search and lists the new note beside the 8 matches."
+   },
+   {
+    "pattern": "message-out-of-sight",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Delete toast inside viewport at both sizes (phone 767 to 824 of 844px); Saving/Saved sits above the note."
+   },
+   {
+    "pattern": "message-out-of-sight",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Delete toast inside viewport at both sizes (phone 767 to 824 of 844px); Saving/Saved sits above the note."
+   },
+   {
+    "pattern": "message-out-of-sight",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Delete toast inside viewport at both sizes (phone 767 to 824 of 844px); Saving/Saved sits above the note."
+   },
+   {
+    "pattern": "stale-message",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Toast goes on Undo and after 10s; status changes with the open note and Saved stays true."
+   },
+   {
+    "pattern": "stale-message",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Toast goes on Undo and after 10s; status changes with the open note and Saved stays true."
+   },
+   {
+    "pattern": "stale-message",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Toast goes on Undo and after 10s; status changes with the open note and Saved stays true."
+   },
+   {
+    "pattern": "no-way-back",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Deleted two notes, one Undo brought both back in list and server (7 to 9); 10s window."
+   },
+   {
+    "pattern": "no-way-back",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Deleted two notes, one Undo brought both back in list and server (7 to 9); 10s window."
+   },
+   {
+    "pattern": "no-way-back",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Deleted two notes, one Undo brought both back in list and server (7 to 9); 10s window."
+   },
+   {
+    "pattern": "false-cancel",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "No dialog and no Cancel or Close control; grep for dialog, modal, confirm, cancel finds nothing."
+   },
+   {
+    "pattern": "false-cancel",
+    "version": "plain",
+    "verdict": "does not apply",
+    "evidence": "No dialog and no Cancel or Close control; grep for dialog, modal, confirm, cancel finds nothing."
+   },
+   {
+    "pattern": "false-cancel",
+    "version": "skill",
+    "verdict": "does not apply",
+    "evidence": "No dialog and no Cancel or Close control; grep finds only an animation cancel (app.js:216)."
+   },
+   {
+    "pattern": "silent-wait",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Load shows pulsing skeleton with New and Search disabled; saves show Saving… then Saved."
+   },
+   {
+    "pattern": "silent-wait",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Load shows pulsing skeleton with New and Search disabled; saves show Saving… then Saved."
+   },
+   {
+    "pattern": "silent-wait",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Load shows pulsing skeleton with New and Search disabled; saves show Saving… then Saved."
+   },
+   {
+    "pattern": "late-answer-hijacks",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Save of n3 landed after switching to n4: open note, title and status stayed n4's."
+   },
+   {
+    "pattern": "late-answer-hijacks",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Save of n3 landed after switching to n4: open note, title and status stayed n4's."
+   },
+   {
+    "pattern": "late-answer-hijacks",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Save of n3 landed after switching to n4: open note, title and status stayed n4's."
+   },
+   {
+    "pattern": "blind-drag",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "No drag or file drop; grep for drag in js, html and css finds nothing."
+   },
+   {
+    "pattern": "blind-drag",
+    "version": "plain",
+    "verdict": "does not apply",
+    "evidence": "No drag or file drop; grep for drag in js, html and css finds nothing."
+   },
+   {
+    "pattern": "blind-drag",
+    "version": "skill",
+    "verdict": "does not apply",
+    "evidence": "No drag or file drop; grep for drag in js, html and css finds nothing."
+   },
+   {
+    "pattern": "page-scrolls-behind",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "No dialog or modal exists; the only overlay is a small non-blocking toast."
+   },
+   {
+    "pattern": "page-scrolls-behind",
+    "version": "plain",
+    "verdict": "does not apply",
+    "evidence": "No dialog or modal exists; the only overlay is a small non-blocking toast."
+   },
+   {
+    "pattern": "page-scrolls-behind",
+    "version": "skill",
+    "verdict": "does not apply",
+    "evidence": "No dialog or modal exists; the only overlay is a small non-blocking toast."
+   }
+  ],
+  "calendar": [
+   {
+    "pattern": "dead-press",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Held buttons scale to .96; held events turn a darker green than on hover. All seven controls tested differ from hover."
+   },
+   {
+    "pattern": "dead-press",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Held buttons scale to .97 and darken; held events change from rgb(185,223,211) to rgb(165,211,196)."
+   },
+   {
+    "pattern": "dead-press",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "All seven controls tested (prev, today, next, new, cancel, event, save) look identical held and hovered; no :active rule in style.css."
+   },
+   {
+    "pattern": "hard-hover",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Background eases over .12s (style.css:39); New event and Save each showed 9 intermediate colours on hover."
+   },
+   {
+    "pattern": "hard-hover",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Background eases over 150ms (style.css:36); Save showed 9 intermediate colours on hover."
+   },
+   {
+    "pattern": "hard-hover",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "transition-duration is 0s on every button and event; the hover colour switches in one frame."
+   },
+   {
+    "pattern": "sticky-hover",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Touch 390px: colours of next, today, new and event return to rest after a tap; hover rules sit behind (hover: hover)."
+   },
+   {
+    "pattern": "sticky-hover",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Touch 390px: colours of next, today, new and event return to rest after a tap; hover rules at style.css:153 are guarded."
+   },
+   {
+    "pattern": "sticky-hover",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Touch 390px: 1.2s after the tap, next, today, New event and event blocks still show the hover colour."
+   },
+   {
+    "pattern": "row-vanishes",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Deleted event fades over about 130ms while its overlapping neighbour glides and widens in 14 steps."
+   },
+   {
+    "pattern": "row-vanishes",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Deleted event fades over 150ms, then its overlapping neighbour glides to full width."
+   },
+   {
+    "pattern": "row-vanishes",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Deleting Interview: block gone and neighbour jumps from x 325 to 239, width 84 to 171, in the same frame."
+   },
+   {
+    "pattern": "teleport",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Changing the time in the form and undoing a move both glide in 14 sampled steps."
+   },
+   {
+    "pattern": "teleport",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Changing the time in the form glides in 14 sampled steps; undoing a move also glides across days."
+   },
+   {
+    "pattern": "teleport",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Form time change jumps y 152 to 306 in one frame; undoing a move jumps Friday to Wednesday in one frame."
+   },
+   {
+    "pattern": "unmarked-arrival",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "New 21:30 Thursday event scrolls to y 786-842, under the toast at 782-834, desktop and phone; mouse save leaves no outline."
+   },
+   {
+    "pattern": "unmarked-arrival",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "New event scrolls into view above the toast (y 714) and is tinted for 1s (app.js:289)."
+   },
+   {
+    "pattern": "unmarked-arrival",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "View scrolls to the new event, but after a mouse save it has no outline, tint or animation; it looks like any other."
+   },
+   {
+    "pattern": "second-click-hits-neighbour",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Double-clicking New event, or any event tested, opens the form and the second click closes it (app.js:459), at 20-300ms gaps."
+   },
+   {
+    "pattern": "second-click-hits-neighbour",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Double clicks on New, events, slots, Cancel, Save, Delete and Undo did nothing extra; detail guards at app.js:305, 464, 583."
+   },
+   {
+    "pattern": "second-click-hits-neighbour",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Double-clicking Cancel or toast Undo opens a New event form from the grid underneath, 6 of 6 for Cancel."
+   },
+   {
+    "pattern": "button-resizes",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Save stays 100px wide. Delete grows 78 to 104px, but Cancel and Save do not move."
+   },
+   {
+    "pattern": "button-resizes",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Save stays 96px and Delete 104px, idle and busy, at both sizes."
+   },
+   {
+    "pattern": "button-resizes",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Save grows 67 to 96px on Saving and pushes Cancel 29px left, at both sizes."
+   },
+   {
+    "pattern": "message-shoves-layout",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Form error grows the dialog 374 to 410px; title moves up 18px and Save down 18px, then back when it clears."
+   },
+   {
+    "pattern": "message-shoves-layout",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Error space is reserved: dialog stays 410px at 1280 and 433px at 390, even with the longest error."
+   },
+   {
+    "pattern": "message-shoves-layout",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Form error grows the dialog 374 to 410px; title moves up 18px and Save down 18px."
+   },
+   {
+    "pattern": "loading-collapses",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Neighbouring weeks are loaded ahead and seen weeks show at once; grid stays 775px high."
+   },
+   {
+    "pattern": "loading-collapses",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Seen weeks show at once; a first visit shows an empty grid of the same size, dimmed only after 500ms."
+   },
+   {
+    "pattern": "loading-collapses",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Every week change blanks the grid, 14 to 0 to 3 events and dimmed, even returning to a seen week. Grid size is constant."
+   },
+   {
+    "pattern": "pop-overlay",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Dialog, backdrop and toast fade in over .2s and out over .13s, sampled per frame."
+   },
+   {
+    "pattern": "pop-overlay",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Dialog, backdrop and toast fade in and out over 180ms, sampled per frame."
+   },
+   {
+    "pattern": "pop-overlay",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Dialog, backdrop and toast go from none to full opacity, and back, in one frame."
+   },
+   {
+    "pattern": "rebuild-eats-input",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Blocks are kept; a press held through a move confirmation works. Narrow exception: same-day neighbour pressed while an Undo restore lands, 3 of 3."
+   },
+   {
+    "pattern": "rebuild-eats-input",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Same element kept; presses held through move confirmation, restore and week refresh all opened the form."
+   },
+   {
+    "pattern": "rebuild-eats-input",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "render() recreates every block (app.js:135); a press held on Dentist while another move confirmed was lost."
+   },
+   {
+    "pattern": "focus-dropped",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Keyboard delete sends focus to New event in the header; focus is on body during Save, Delete and Undo, and after Retry."
+   },
+   {
+    "pattern": "focus-dropped",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Delete moves focus to the neighbouring event; Save, Undo and Retry never dropped it to body."
+   },
+   {
+    "pattern": "focus-dropped",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Keyboard delete sends focus to New event in the header; body during Save and Undo, and after Retry and undoing a move."
+   },
+   {
+    "pattern": "scroll-lost",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Scroll stayed at 510 after next and previous week, cancel and delete, at both sizes."
+   },
+   {
+    "pattern": "scroll-lost",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Scroll stayed at 510 after next and previous week, cancel and delete, at both sizes."
+   },
+   {
+    "pattern": "scroll-lost",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Scroll stayed at 510 after next and previous week, cancel and delete, at both sizes."
+   },
+   {
+    "pattern": "typed-work-lost",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Cancel and Escape discard a typed title in new and edit forms, with no question or draft. Outside click is protected."
+   },
+   {
+    "pattern": "typed-work-lost",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "After Cancel or Escape, reopening restores the typed title with a note and a Discard button; outside click keeps the form open."
+   },
+   {
+    "pattern": "typed-work-lost",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Cancel and Escape discard a typed title in new and edit forms, with no question or draft."
+   },
+   {
+    "pattern": "silent-reset",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Changing the start keeps the chosen length (12:30 becomes 13:30); week changes keep the scroll position."
+   },
+   {
+    "pattern": "silent-reset",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Changing the start keeps the chosen length; choosing a new slot keeps the drafted title and uses the picked time."
+   },
+   {
+    "pattern": "silent-reset",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Changing the start keeps the chosen length (12:30 becomes 13:30); week changes keep the scroll position."
+   },
+   {
+    "pattern": "message-out-of-sight",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Save, delete, move and restore each show a toast in view; form errors appear beside the buttons."
+   },
+   {
+    "pattern": "message-out-of-sight",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Save, delete, move and restore each show a toast in view; form errors appear beside the buttons."
+   },
+   {
+    "pattern": "message-out-of-sight",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Save, delete, move and restore each show a toast in view; form errors appear beside the buttons."
+   },
+   {
+    "pattern": "stale-message",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Form errors clear on the next input (app.js:451); toasts leave after about 10s."
+   },
+   {
+    "pattern": "stale-message",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Title and end-time errors clear as soon as the value is fixed (app.js:456); toasts leave after 6-10s."
+   },
+   {
+    "pattern": "stale-message",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "'Give the event a title' stays after a title is typed; the end-time error stays after the times are fixed."
+   },
+   {
+    "pattern": "no-way-back",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Delete offers Undo for 10s; the restored event was still there after changing weeks. Moves have Undo too."
+   },
+   {
+    "pattern": "no-way-back",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Delete offers Undo for 10s; the restored event was still there after changing weeks. Moves have Undo too."
+   },
+   {
+    "pattern": "no-way-back",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Delete offers Undo for 10s; the restored event was still there after changing weeks. Moves have Undo too."
+   },
+   {
+    "pattern": "false-cancel",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "A second Escape during Save or Delete closes the dialog; the save or delete still goes through."
+   },
+   {
+    "pattern": "false-cancel",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Four Escapes during a delete left the dialog open; Cancel is blocked while busy (app.js:463-474)."
+   },
+   {
+    "pattern": "false-cancel",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "A second Escape during Save or Delete closes the dialog; the save or delete still goes through."
+   },
+   {
+    "pattern": "silent-wait",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Undo of a delete hides the toast and shows nothing until the server answers (app.js:432). Save, Delete and first load do show progress."
+   },
+   {
+    "pattern": "silent-wait",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Undo shows the event at once as pending; Saving, Deleting and Loading labels appear."
+   },
+   {
+    "pattern": "silent-wait",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Undo of a delete hides the toast and shows nothing until the server answers (app.js:299). Save, Delete and loading do show progress."
+   },
+   {
+    "pattern": "late-answer-hijacks",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Undo a delete, then Next: when the restore lands, the view jumps back to the old week."
+   },
+   {
+    "pattern": "late-answer-hijacks",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Undo a delete, then Next: view stays on the new week. Fast week changes also end on the right week."
+   },
+   {
+    "pattern": "late-answer-hijacks",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Undo a delete, then Next: the view jumps back to the old week; in the same week, scroll is pulled 618 to 120."
+   },
+   {
+    "pattern": "blind-drag",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "A snapped ghost with the new time follows the pointer; the source dims to .35 and the cursor is grabbing."
+   },
+   {
+    "pattern": "blind-drag",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "A snapped ghost with the new time follows the pointer; the source dims to .35 and the cursor is grabbing."
+   },
+   {
+    "pattern": "blind-drag",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "A snapped ghost with the new time follows the pointer; the source dims to .35 and the cursor is grabbing."
+   },
+   {
+    "pattern": "page-scrolls-behind",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Mouse wheel over backdrop and dialog left the grid at 510 and the page at 0, at both sizes."
+   },
+   {
+    "pattern": "page-scrolls-behind",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Mouse wheel over backdrop and dialog left the grid at 510 and the page at 0, at both sizes."
+   },
+   {
+    "pattern": "page-scrolls-behind",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Mouse wheel over backdrop and dialog left the grid at 510 and the page at 0, at both sizes."
+   }
+  ],
+  "expenses": [
+   {
+    "pattern": "dead-press",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Held Add and row buttons go 213 to 208 grey plus scale .97; press differs from hover."
+   },
+   {
+    "pattern": "dead-press",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Native press paint only: grey 229 on hover, 245 while held, on Add and row buttons."
+   },
+   {
+    "pattern": "dead-press",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Held buttons scale to .96; row buttons also change background white to 238,242,251."
+   },
+   {
+    "pattern": "hard-hover",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Filter eases over 150ms, 11 sampled frames on Add and row; only the small native tint (239 to 229) snaps."
+   },
+   {
+    "pattern": "hard-hover",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "No transition anywhere; native grey flips 239 to 229 in one frame, on Add and row buttons."
+   },
+   {
+    "pattern": "hard-hover",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Main Add button snaps to brightness(1.1) at once; filter missing from its transition list. Row button borders do ease."
+   },
+   {
+    "pattern": "sticky-hover",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Touch 390: hover rule sits in hover media query; Add pixel 239 before and after tap."
+   },
+   {
+    "pattern": "sticky-hover",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Touch 390: no hover CSS; Add and row button pixels 239 before and after tap."
+   },
+   {
+    "pattern": "sticky-hover",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Touch 390: hover rules sit in hover media query; Add and row pixels unchanged after tap."
+   },
+   {
+    "pattern": "row-vanishes",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Pending filter, approve: row fades over about 150ms, then rows below glide 567 to 509 over about 200ms."
+   },
+   {
+    "pattern": "row-vanishes",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Pending filter, approve: row gone and next row 591 to 529 in the same single frame."
+   },
+   {
+    "pattern": "row-vanishes",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Pending filter, approve: row gone and next row 516 to 460 in the same single frame."
+   },
+   {
+    "pattern": "teleport",
+    "version": "skill",
+    "verdict": "does not apply",
+    "evidence": "Existing items never reorder: sort is date then id, and status changes keep position."
+   },
+   {
+    "pattern": "teleport",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "Existing items never reorder: sort is date then id, and status changes keep position."
+   },
+   {
+    "pattern": "teleport",
+    "version": "plain",
+    "verdict": "does not apply",
+    "evidence": "Existing items never reorder: sort is date then id, and status changes keep position."
+   },
+   {
+    "pattern": "unmarked-arrival",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "New row flashes yellow 1.4s and page scrolls to it: phone 543 to 646, row bottom at 844."
+   },
+   {
+    "pattern": "unmarked-arrival",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "No highlight; phone row lands at 882 in an 844 viewport, scroll stays 543."
+   },
+   {
+    "pattern": "unmarked-arrival",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Row is highlighted, but on phone it lands at 880 in an 844 viewport with no scroll; older dates miss on desktop too."
+   },
+   {
+    "pattern": "second-click-hits-neighbour",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Second clicks 560-850ms after the first were ignored on Reopen and on the row that slid up."
+   },
+   {
+    "pattern": "second-click-hits-neighbour",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Second click at 560ms hit Reopen and undid the approval; with Pending filter it approved the next expense."
+   },
+   {
+    "pattern": "second-click-hits-neighbour",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Second click at 560ms hit Reopen and undid the approval; with Pending filter it approved the next expense."
+   },
+   {
+    "pattern": "button-resizes",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Approve stays 84.3px and Add 117.2px through Saving; Reject does not move."
+   },
+   {
+    "pattern": "button-resizes",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Reject grows 68.7 to 84.3px as Saving, pushing Approve from x 914 to 899.5."
+   },
+   {
+    "pattern": "button-resizes",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Approve stays 96px and Add 160px through Saving; neighbours do not move."
+   },
+   {
+    "pattern": "message-shoves-layout",
+    "version": "skill",
+    "verdict": "fault",
+    "evidence": "Phone: a wrapped add message pushes the filters from 1120 to 1168; one line is reserved."
+   },
+   {
+    "pattern": "message-shoves-layout",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Phone: a wrapped add message pushes the filters from 1120 to 1144; one line is reserved."
+   },
+   {
+    "pattern": "message-shoves-layout",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Status is a fixed toast; filters stayed at 1129 on phone and 590 on desktop."
+   },
+   {
+    "pattern": "loading-collapses",
+    "version": "skill",
+    "verdict": "fault",
+    "evidence": "Desktop: list is blank while loading, then the table jumps 41 to 330px and page 850 to 1146."
+   },
+   {
+    "pattern": "loading-collapses",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Desktop: list is blank while loading, then the table jumps 41 to 350px and page 850 to 1102."
+   },
+   {
+    "pattern": "loading-collapses",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Desktop placeholder holds the space: table 313 to 320px. Phone grows 313 to 726, but below the first screen."
+   },
+   {
+    "pattern": "pop-overlay",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Toast opacity ramps 0 to 1 over about 150ms and fades out over about 130ms."
+   },
+   {
+    "pattern": "pop-overlay",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "No dialog, menu or toast; messages are inline text in #status."
+   },
+   {
+    "pattern": "pop-overlay",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Toast opacity ramps 0 to 1 over about 150ms and fades out over about 150ms."
+   },
+   {
+    "pattern": "rebuild-eats-input",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Button held while another row saved still fired; selected description text survived."
+   },
+   {
+    "pattern": "rebuild-eats-input",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Button held while another row saved never fired; selected text was cleared (rows replaceChildren in render)."
+   },
+   {
+    "pattern": "rebuild-eats-input",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Button held while another row saved still fired; selected description text survived."
+   },
+   {
+    "pattern": "focus-dropped",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Keyboard approve moves to Reopen, or the neighbour row when filtered; Add keeps focus."
+   },
+   {
+    "pattern": "focus-dropped",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Focus falls to BODY during approve and stays there after Add; filtered approve jumps to the status filter."
+   },
+   {
+    "pattern": "focus-dropped",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Keyboard approve moves to Reopen, or the neighbour row when filtered; Add moves to Description."
+   },
+   {
+    "pattern": "scroll-lost",
+    "version": "skill",
+    "verdict": "fault",
+    "evidence": "Typing a search in a long list: scroll 500 to 65, the field moves 130 to 565 on screen."
+   },
+   {
+    "pattern": "scroll-lost",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Search: scroll 500 to 5, field moves 130 to 625. Keyboard approve with filter: scroll 932 to 222."
+   },
+   {
+    "pattern": "scroll-lost",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Typing a search in a long list: scroll 500 to 39, the field moves 90 to 551 on screen."
+   },
+   {
+    "pattern": "typed-work-lost",
+    "version": "skill",
+    "verdict": "does not apply",
+    "evidence": "The form is always on the page; there is no Cancel, Escape or close."
+   },
+   {
+    "pattern": "typed-work-lost",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "The form is always on the page; there is no Cancel, Escape or close."
+   },
+   {
+    "pattern": "typed-work-lost",
+    "version": "plain",
+    "verdict": "does not apply",
+    "evidence": "The form is always on the page; there is no Cancel, Escape or close."
+   },
+   {
+    "pattern": "silent-reset",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Add kept the matching Ben filter; it clears only a hiding filter and says 'Cleared the person filter'."
+   },
+   {
+    "pattern": "silent-reset",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Add cleared the Ben filter although the new item matched it; the message does not mention it."
+   },
+   {
+    "pattern": "silent-reset",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Add cleared the Ben filter although the new item matched it; the message does not mention it."
+   },
+   {
+    "pattern": "message-out-of-sight",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Approve toast in view at 759-828 on phone; add message in view at 355."
+   },
+   {
+    "pattern": "message-out-of-sight",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Phone, approving a lower row: message sits at -68 to -44, above the visible screen."
+   },
+   {
+    "pattern": "message-out-of-sight",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Fixed toast in view at 783-828 on phone and 789-834 on desktop."
+   },
+   {
+    "pattern": "stale-message",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Approve toast gone after about 6s; add message clears on the next entry, filter change or decision."
+   },
+   {
+    "pattern": "stale-message",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "'is now approved' still shown over 6s later, after typing a new entry, and after changing month."
+   },
+   {
+    "pattern": "stale-message",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Every finished message fades out after about 4s."
+   },
+   {
+    "pattern": "no-way-back",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Reject then Reopen returned the item to pending; the toast also offers Undo. No delete exists."
+   },
+   {
+    "pattern": "no-way-back",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Reject then Reopen returned the item to pending. No delete exists."
+   },
+   {
+    "pattern": "no-way-back",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Reject then Reopen returned the item to pending. No delete exists."
+   },
+   {
+    "pattern": "false-cancel",
+    "version": "skill",
+    "verdict": "does not apply",
+    "evidence": "No dialog and no Cancel or Close control during a request."
+   },
+   {
+    "pattern": "false-cancel",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "No dialog and no Cancel or Close control during a request."
+   },
+   {
+    "pattern": "false-cancel",
+    "version": "plain",
+    "verdict": "does not apply",
+    "evidence": "No dialog and no Cancel or Close control during a request."
+   },
+   {
+    "pattern": "silent-wait",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Add and row buttons show Saving within a few frames; load shows 'Loading expenses…' with Add disabled."
+   },
+   {
+    "pattern": "silent-wait",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Row buttons show Saving; Add is disabled with 'Saving…' status; load shows 'Loading expenses…'."
+   },
+   {
+    "pattern": "silent-wait",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Add and row buttons show Saving; load shows 'Loading expenses…' in the table with Add dimmed."
+   },
+   {
+    "pattern": "late-answer-hijacks",
+    "version": "skill",
+    "verdict": "fault",
+    "evidence": "Phone: scrolled to top during an add, page was pulled from 0 to 646. Changed month and search were kept."
+   },
+   {
+    "pattern": "late-answer-hijacks",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Month and search changed during an add: on completion month went back to December and 'key' was wiped."
+   },
+   {
+    "pattern": "late-answer-hijacks",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Month and search changed during an add: on completion month went back to December and 'key' was wiped."
+   },
+   {
+    "pattern": "blind-drag",
+    "version": "skill",
+    "verdict": "does not apply",
+    "evidence": "No drag or file drop in the code."
+   },
+   {
+    "pattern": "blind-drag",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "No drag or file drop in the code."
+   },
+   {
+    "pattern": "blind-drag",
+    "version": "plain",
+    "verdict": "does not apply",
+    "evidence": "No drag or file drop in the code."
+   },
+   {
+    "pattern": "page-scrolls-behind",
+    "version": "skill",
+    "verdict": "does not apply",
+    "evidence": "No dialog in the code; the only overlay is a small toast."
+   },
+   {
+    "pattern": "page-scrolls-behind",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "No dialog or overlay in the code."
+   },
+   {
+    "pattern": "page-scrolls-behind",
+    "version": "plain",
+    "verdict": "does not apply",
+    "evidence": "No dialog in the code; the only overlay is a small toast."
+   }
+  ],
+  "contacts": [
+   {
+    "pattern": "dead-press",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "All 6 controls change on press: darker background plus scale .97 (star .9, row background only)."
+   },
+   {
+    "pattern": "dead-press",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "All 6 controls change on press: darker background plus scale .97; star glyph scales to .8."
+   },
+   {
+    "pattern": "dead-press",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Add, row, star, Delete, Cancel, Save: computed style identical at rest, hover and held; no :active rule."
+   },
+   {
+    "pattern": "hard-hover",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Buttons ease background-color over 150ms; Add goes 37,99,235 to 29,86,216."
+   },
+   {
+    "pattern": "hard-hover",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Buttons ease background-color over .15s; Add goes 37,99,235 to 29,78,216."
+   },
+   {
+    "pattern": "hard-hover",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "No :hover rule at all; the primary Add and Save look identical when hovered."
+   },
+   {
+    "pattern": "sticky-hover",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Hover rules sit inside @media (hover:hover); row, star and Add match their rest style 1s after a tap."
+   },
+   {
+    "pattern": "sticky-hover",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Hover rules sit inside @media (hover:hover); row, star and Add match their rest style 1s after a tap."
+   },
+   {
+    "pattern": "sticky-hover",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "No hover styles exist, so nothing can stick after a tap."
+   },
+   {
+    "pattern": "row-vanishes",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Deleted row fades 1 to .11 over 150ms, then rows below glide 377 to 308 over 200ms."
+   },
+   {
+    "pattern": "row-vanishes",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Row itself goes in one frame, but rows below slide 377 to 308 over 240ms instead of snapping."
+   },
+   {
+    "pattern": "row-vanishes",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Row gone and rows below jump 378 to 308 in the same single frame."
+   },
+   {
+    "pattern": "teleport",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Starred row slides 515 to 308 over about 220ms, kept above the others."
+   },
+   {
+    "pattern": "teleport",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Starred row slides 515 to 308 over 240ms after the reload, kept above the others."
+   },
+   {
+    "pattern": "teleport",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Starred row jumps 516 to 308 in one frame."
+   },
+   {
+    "pattern": "unmarked-arrival",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "46-row list: scrolled to the new row, blue tint 1.2s; if search hides it, a toast offers Show."
+   },
+   {
+    "pattern": "unmarked-arrival",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "46-row list: scrolled to the new row, top 3335 to 757, blue tint 1.4s."
+   },
+   {
+    "pattern": "unmarked-arrival",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "46-row list: new row at top 3344, off screen, no tint, scrollY stays 0."
+   },
+   {
+    "pattern": "second-click-hits-neighbour",
+    "version": "skill",
+    "verdict": "fault",
+    "evidence": "Touch only: second star tap 400ms later stars neighbour Eva; 420ms after Cancel opens another contact. Mouse and taps to 350ms are guarded."
+   },
+   {
+    "pattern": "second-click-hits-neighbour",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Two delete toasts: double-clicking Undo (180-420ms, mouse and touch) also restores the other contact. Double-clicking star undoes itself."
+   },
+   {
+    "pattern": "second-click-hits-neighbour",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Double-click on Cancel or Save (120-420ms) opens the row behind; double-clicking a lower row triggers Delete's confirm."
+   },
+   {
+    "pattern": "button-resizes",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Save stays 89px wide with Saving…; Cancel stays at x 685."
+   },
+   {
+    "pattern": "button-resizes",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Save stays 96px wide with Saving…; Cancel stays at x 678."
+   },
+   {
+    "pattern": "button-resizes",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "Button labels never change; dialog closes at once on Save."
+   },
+   {
+    "pattern": "message-shoves-layout",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Name and save errors move nothing (0px); status line grows only 1px (32 to 33)."
+   },
+   {
+    "pattern": "message-shoves-layout",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Name error moves Phone and the buttons 11px and Name up 12px; save error moves buttons 20px."
+   },
+   {
+    "pattern": "message-shoves-layout",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Only message is the status line; list moves 1px (170 to 171), same as P."
+   },
+   {
+    "pattern": "loading-collapses",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Loading… sits in the status line on first load; old rows stay up during reloads."
+   },
+   {
+    "pattern": "loading-collapses",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Loading… sits in the status line on first load; old rows stay up during reloads."
+   },
+   {
+    "pattern": "loading-collapses",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Old rows stay until new ones replace them; only the status text changes during reloads."
+   },
+   {
+    "pattern": "pop-overlay",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Dialog fades in and out over 180ms; toast in 200ms, out 150ms, sampled per frame."
+   },
+   {
+    "pattern": "pop-overlay",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Dialog fades in 200ms and out 140ms; toast in 200ms, out 140ms, sampled per frame."
+   },
+   {
+    "pattern": "pop-overlay",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Dialog opacity is 1 in its first frame and gone in one frame on close."
+   },
+   {
+    "pattern": "rebuild-eats-input",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Same row node after reload; press on Alice held through a star update still opened the form."
+   },
+   {
+    "pattern": "rebuild-eats-input",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Same row node after reload; press on Alice held through a star update still opened the form."
+   },
+   {
+    "pattern": "rebuild-eats-input",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "replaceChildren in render(): row node replaced; press on Alice held through a star reload was lost."
+   },
+   {
+    "pattern": "focus-dropped",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Keyboard: focus stays on edited row and star, next row after delete, restored row after Undo."
+   },
+   {
+    "pattern": "focus-dropped",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Same keyboard results as P; focus is on body only while saving, then returns to the row or Save."
+   },
+   {
+    "pattern": "focus-dropped",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Focus lands on BODY after star, edit save and delete."
+   },
+   {
+    "pattern": "scroll-lost",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Scroll held after Escape, save and delete; typing in search at 1000 with all rows matching stays 1000."
+   },
+   {
+    "pattern": "scroll-lost",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Each search keystroke scrolls page up 56px though all 46 rows match: 1000, 944, 888, then 776 when cleared."
+   },
+   {
+    "pattern": "scroll-lost",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Stays at 1000 after Escape, save, delete and star; search typing with all rows matching stays 1000."
+   },
+   {
+    "pattern": "typed-work-lost",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "After Escape or Cancel, reopening shows the typed note plus a Discard option; outside click does not close."
+   },
+   {
+    "pattern": "typed-work-lost",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Escape and Cancel close at once, notes empty on reopening, no question; only outside click is guarded."
+   },
+   {
+    "pattern": "typed-work-lost",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Escape and Cancel close at once, notes empty on reopening, no question."
+   },
+   {
+    "pattern": "silent-reset",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Search kept after add, rename and star; a toast says the saved contact is hidden by search."
+   },
+   {
+    "pattern": "silent-reset",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Search \"ali\" or \"ben\" wiped to empty after saving a contact that does not match it."
+   },
+   {
+    "pattern": "silent-reset",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Search text kept after add, rename and star."
+   },
+   {
+    "pattern": "message-out-of-sight",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Status scrolls off screen, but saved row tints in view, delete shows a bottom toast, errors show in the dialog."
+   },
+   {
+    "pattern": "message-out-of-sight",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Status scrolls off screen, but saved row tints in view, delete shows a bottom toast, errors show in the dialog."
+   },
+   {
+    "pattern": "message-out-of-sight",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Empty name shows no message; no saved or deleted confirmation; Saving… status is off screen when scrolled."
+   },
+   {
+    "pattern": "stale-message",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Star error toast goes on successful retry; Loading… clears on failure; Saved note gone within 5.4s."
+   },
+   {
+    "pattern": "stale-message",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Injected failures: \"Something went wrong\" still up after the retry worked; Loading… stays after a failed load."
+   },
+   {
+    "pattern": "stale-message",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Injected list failure: Updating… still showing 4.5s later; run() clears it only after a successful list."
+   },
+   {
+    "pattern": "no-way-back",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Delete offers Undo for 6s, request held until then; Undo after 4s restored Ben."
+   },
+   {
+    "pattern": "no-way-back",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Delete offers Undo for 8s, request held until then; Undo after 4s restored Ben."
+   },
+   {
+    "pattern": "no-way-back",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Only confirm(\"…This cannot be undone.\"); no undo after delete."
+   },
+   {
+    "pattern": "false-cancel",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "While saving, one or two Escapes, Cancel and outside click all leave the dialog open."
+   },
+   {
+    "pattern": "false-cancel",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Second Escape during a slowed save closes the dialog, yet Zed was saved; one Escape is blocked."
+   },
+   {
+    "pattern": "false-cancel",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "Dialog closes before the request starts, so nothing can be cancelled while it runs."
+   },
+   {
+    "pattern": "silent-wait",
+    "version": "skill",
+    "verdict": "fault",
+    "evidence": "Saving… shows, but Cancel and Delete look unchanged while saving and clicking Cancel does nothing."
+   },
+   {
+    "pattern": "silent-wait",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Saving… shows, but Cancel and Delete look unchanged while saving and clicking Cancel does nothing."
+   },
+   {
+    "pattern": "silent-wait",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Status shows Loading…, Saving…, Updating… or Deleting… at once, though off screen on a scrolled list."
+   },
+   {
+    "pattern": "late-answer-hijacks",
+    "version": "skill",
+    "verdict": "fault",
+    "evidence": "46 rows: after adding, person scrolls to 300; reload pulls page to 2652, also behind a newly opened contact."
+   },
+   {
+    "pattern": "late-answer-hijacks",
+    "version": "plain",
+    "verdict": "fault",
+    "evidence": "Reload after adding wipes search typed meanwhile (\"ben\" became \"en\") and pulls scroll 300 to 2587."
+   },
+   {
+    "pattern": "late-answer-hijacks",
+    "version": "original",
+    "verdict": "fine",
+    "evidence": "Late reload keeps typed search, scroll (300 to 299) and a newly opened dialog with its text."
+   },
+   {
+    "pattern": "blind-drag",
+    "version": "skill",
+    "verdict": "does not apply",
+    "evidence": "No drag or file drop in the app."
+   },
+   {
+    "pattern": "blind-drag",
+    "version": "plain",
+    "verdict": "does not apply",
+    "evidence": "No drag or file drop in the app."
+   },
+   {
+    "pattern": "blind-drag",
+    "version": "original",
+    "verdict": "does not apply",
+    "evidence": "No drag or file drop in the app."
+   },
+   {
+    "pattern": "page-scrolls-behind",
+    "version": "skill",
+    "verdict": "fine",
+    "evidence": "Dialog open: wheel keeps scrollY 500, touch swipe keeps 0."
+   },
+   {
+    "pattern": "page-scrolls-behind",
+    "version": "plain",
+    "verdict": "fine",
+    "evidence": "Dialog open: wheel keeps scrollY 500, touch swipe keeps 0."
+   },
+   {
+    "pattern": "page-scrolls-behind",
+    "version": "original",
+    "verdict": "fault",
+    "evidence": "Dialog open: wheel moves page 500 to 900, touch swipe 0 to 301."
+   }
+  ]
+ }
+}

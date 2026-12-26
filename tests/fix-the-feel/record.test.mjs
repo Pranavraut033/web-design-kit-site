@@ -1,0 +1,49 @@
+// Needs Chrome and playwright, like the script itself; skipped where they are missing.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const script = new URL('../../skills/fix-the-feel/scripts/record.mjs', import.meta.url).pathname;
+
+test('plays the steps and writes one strip per 16 frames', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'record-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'p.html'), '<body><script>onpointerdown=e=>{console.error("held at "+e.clientX);document.body.style.background="red"}</script>');
+  const run = spawnSync('node', [script, join(dir, 'p.html'), join(dir, 'out'), '[["move",0.25,0.5,200],["down"],["wait",1600],["up"]]'], { encoding: 'utf8' });
+  if (run.status === 3) return t.skip('playwright is not installed');
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /held at 320/);
+  assert.equal(readdirSync(join(dir, 'out')).length, 2);
+});
+
+test('a finger can drag an element found by its selector', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'record-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'p.html'), '<body style="height:3000px"><p id=a style="margin:1500px 0 0 100px;width:100px;height:50px;touch-action:none"><script>a.onpointerdown=e=>a.x=e.clientX;a.onpointerup=e=>console.error(e.pointerType,Math.round(a.x),Math.round(e.clientX))</script>');
+  const run = spawnSync('node', [script, join(dir, 'p.html'), join(dir, 'out'), '[["show","#a"],["move","#a",0],["down"],["by",80,0,200],["up"],["wait",100]]', '--touch'], { encoding: 'utf8' });
+  if (run.status === 3) return t.skip('playwright is not installed');
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /touch 158 238/);
+});
+
+test('a target outside the window stops with an error', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'record-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'p.html'), '<body><p id=a style="margin-top:2000px">x');
+  const run = spawnSync('node', [script, join(dir, 'p.html'), join(dir, 'out'), '[["click","#a"]]'], { encoding: 'utf8' });
+  if (run.status === 3) return t.skip('playwright is not installed');
+  assert.match(run.stderr, /outside the window/);
+});
+
+test('an unknown step stops with an error', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'record-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'p.html'), '<body>');
+  const run = spawnSync('node', [script, join(dir, 'p.html'), join(dir, 'out'), '[["jump"]]'], { encoding: 'utf8' });
+  if (run.status === 3) return t.skip('playwright is not installed');
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /unknown step: jump/);
+});
