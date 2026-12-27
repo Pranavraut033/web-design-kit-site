@@ -89,7 +89,7 @@ if (q) {
   q.addEventListener('keydown', e => {
     if (e.isComposing || e.keyCode === 229) return;     // Enter here confirms a word in an input method
     if (e.key === 'Escape' && q.value) { e.preventDefault(); clearSearch(); }
-    if (e.key === 'Enter' && q.value.trim()) { const first = document.querySelector('#gallery section:not([hidden]) .sheet:not([hidden]) .open'); if (first) first.focus(); }
+    if (e.key === 'Enter' && q.value.trim()) { const first = document.querySelector('#gallery section:not([hidden]) .sheet:not([hidden]) .open'); if (first) { first.focus({ preventScroll: true }); first.closest('.sheet').scrollIntoView({ behavior: 'instant' }); } }
   });
   // Cmd+K on Apple devices, Ctrl+K elsewhere, jumps to the search. The key hint is shown only where it is true.
   const apple = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform);
@@ -159,6 +159,14 @@ frames.forEach(f => f.addEventListener('load', () => {
   new f.contentWindow.ResizeObserver(() => fit(f)).observe(f.contentDocument.querySelector('main').firstElementChild);
 }));
 addEventListener('resize', () => frames.forEach(fit));
+// Used demos: the number plate turns bright, like the brass people keep touching. Kept in the page only, never stored.
+const tried = document.getElementById('tried'), used = new Set();
+if (tried) frames.forEach(f => f.addEventListener('load', () => ['pointerdown', 'keydown'].forEach(type => f.contentWindow.addEventListener(type, e => {
+  const sheet = f.closest('.sheet');
+  if (used.has(sheet) || e.key === 'Tab') return;
+  used.add(sheet); sheet.classList.add('used');
+  tried.querySelector('b').textContent = used.size;   // only the number: a line that appears here would push the demo away from the finger
+}, true))));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => frames.forEach(theme));
 // A demo is loaded only when its sheet is really on screen, so animations that play on open are seen.
 const seen = new IntersectionObserver(items => items.forEach(it => {
@@ -273,6 +281,140 @@ document.querySelectorAll('.word').forEach(w => {
   }
 });
 
+// The bench (home page): an over-centre switch like the old brass ones. You push and it holds back, and past halfway it takes
+// itself off you and snaps over. It turns the small app under it from generic to made with care. Both sides share the orders.
+const bench = document.getElementById('bench');
+if (bench) {
+  const SWING_DEG = 34, FLEX_DEG = 3;                // the throw to each side; how far the arm gives before it moves
+  const SNAP = 260, PULL = 420, DRAG = 9;            // spring to the nearer end; spring between finger and arm; friction (arm = -1 to 1, seconds)
+  const PULL_PX = 44, TAP_PX = 5;                    // finger travel for half a throw; less than this is a tap
+  const PUSH_S = 0.15, PUSH_TO = 1.3;                // a tap or a key pushes the arm this long, to just past the other end
+  const STEP_S = 1 / 240;
+  const SAVE_MS = 900, SAVED_MS = 1600, UNDO_MS = 6000, LEAVE_MS = 150, CLOSE_MS = 200, ROW = '52px';   // ROW: the height of .app li
+  const lever = document.getElementById('lever'), arm = document.getElementById('arm'), app = document.getElementById('app');
+  const say = document.getElementById('bench-say'), list = document.getElementById('app-list'), sum = document.getElementById('app-sum');
+  const save = document.getElementById('app-save'), add = document.getElementById('app-add'), done = document.getElementById('app-done');
+  const undo = document.getElementById('app-undo'), undoText = undo.querySelector('span'), undoButton = undo.querySelector('button');
+  const made = () => !bench.classList.contains('plain');
+  // The counts are from research/interaction-count-2026-12-26: nine apps, each fault checked on every app.
+  const tell = (text, count) => { say.replaceChildren(text, ...(count ? [' ', Object.assign(document.createElement('b'), { textContent: `${count} of 9 agent-built apps did this.` })] : [])); };
+
+  let at = 1, speed = 0, finger = 1, held = false, push = 0, pushed = 0, running = false, last = 0, left = 0, drag = null;
+  const draw = () => arm.setAttribute('transform', `rotate(${at * SWING_DEG + (held || push ? Math.max(-FLEX_DEG, Math.min(FLEX_DEG, (finger - at) * 4)) : 0)})`);
+  function throwTo(on) {
+    if (on === made()) return;
+    app.classList.add('cut'); bench.classList.toggle('plain', !on); app.offsetWidth; app.classList.remove('cut');   // like a lamp: everything changes at once
+    lever.setAttribute('aria-checked', on);
+    putBack.settle(); idle();
+    tell(on ? 'With the kit. Take an order off, or save. See how it feels.' : 'The generic way. Take an order off, or save. See how it feels.');
+    if (!calm.matches) app.animate({ translate: ['0 0', `${on ? 3 : -3}px 0`, '0 0'] }, 110);   // the knock of the switch
+  }
+  function step() {
+    if (push) {
+      pushed += STEP_S; finger = push * (-1 + (1 + PUSH_TO) * Math.min(1, pushed / PUSH_S));
+      if (at * push > 0.2) push = 0;                 // past halfway it goes by itself
+    }
+    speed += (SNAP * at + (held || push ? PULL * (finger - at) : 0) - DRAG * speed) * STEP_S;
+    at += speed * STEP_S;
+    if (Math.abs(at) >= 1) {
+      at = Math.sign(at); speed = Math.abs(speed) > 6 ? -speed * 0.12 : 0;   // a dead stop with one small knock
+      throwTo(at > 0);
+    }
+    return held || push || speed || Math.abs(at) < 1;
+  }
+  function tick(now) {
+    left += Math.min(0.05, (now - last) / 1000); last = now;
+    for (running = true; left >= STEP_S; left -= STEP_S) running = !!step();
+    draw();
+    if (running) requestAnimationFrame(tick);
+  }
+  const go = () => { if (!running) { running = true; last = performance.now(); left = 0; requestAnimationFrame(tick); } };
+  function flip(to) {
+    if (to === Math.sign(at) && !push) return;
+    if (calm.matches) { at = to; speed = 0; draw(); throwTo(to > 0); return; }
+    push = to; pushed = 0; go();
+  }
+  lever.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX, from: at, far: 0 }; lever.setPointerCapture(e.pointerId); finger = at; held = !calm.matches; push = 0; if (held) go(); });
+  lever.addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; drag.far = Math.max(drag.far, Math.abs(d)); finger = drag.from + d / PULL_PX; });
+  const letGo = e => { if (!drag) return; const tap = drag.far < TAP_PX, d = e.clientX - drag.x; drag = null; held = false;
+    if (e.type === 'pointerup' && tap) flip(-Math.sign(at)); else if (calm.matches && Math.abs(d) >= PULL_PX) flip(Math.sign(d)); };
+  lever.addEventListener('pointerup', letGo); lever.addEventListener('pointercancel', letGo);
+  lever.addEventListener('click', e => { if (!e.detail) flip(-Math.sign(at)); });                 // Enter, Space, a screen reader
+  lever.addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); const to = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (to) { e.preventDefault(); flip(to); } });
+  bench.querySelectorAll('[data-side]').forEach(s => s.addEventListener('click', () => flip(+s.dataset.side)));
+  draw();
+
+  // The orders. One more waits to be added, and it belongs in the middle of the list.
+  const orders = [...list.children], extra = orders[2].cloneNode(true);
+  extra.dataset.at = 2;
+  [['time', '10:00'], ['b', 'Seeded loaf'], ['i', 'Lev']].forEach(([tag, text]) => { extra.querySelector(tag).textContent = text; });
+  extra.querySelector('use').setAttribute('href', '#seeded');
+  extra.querySelector('button').setAttribute('aria-label', 'Remove seeded loaf, Lev');
+  orders.splice(2, 0, extra);
+  const here = li => li.isConnected && !li.inert;
+  const total = () => { sum.textContent = orders.filter(here).length; };
+  const place = li => list.insertBefore(li, orders.slice(orders.indexOf(li) + 1).find(o => o.isConnected) || null);
+  const open = (li, back) => { if (!calm.matches) li.animate([{ height: 0, opacity: 0 }, { height: ROW, opacity: 1 }], { duration: CLOSE_MS, easing: 'ease-out', direction: back ? 'reverse' : 'normal' }); };
+  const nextTo = li => (orders.slice(orders.indexOf(li)).find(here) || orders.findLast(here))?.querySelector('button') || add;
+
+  // One removed order can be put back. settle() makes the last removal final.
+  const putBack = { li: null, timer: 0, settle() { const had = undo.contains(document.activeElement); clearTimeout(this.timer); this.li = null; undo.hidden = true; if (had) add.focus({ preventScroll: true }); } };
+  let removedAt = 0;
+  list.addEventListener('click', e => {
+    const li = e.target.closest('button')?.closest('li');
+    if (!li || li.inert) return;
+    if (!made()) {
+      const to = nextTo(orders[orders.indexOf(li) + 1] || li);
+      li.remove(); total(); if (!e.detail && to.isConnected) to.focus({ preventScroll: true });   // the keyboard keeps its place on both sides
+      return tell('Gone. Hope that was the right one.', 8);
+    }
+    if (e.detail > 1 && e.timeStamp - removedAt < 300) return;   // the second half of a double click would take the next order too
+    removedAt = e.timeStamp;
+    li.inert = true; total();
+    nextTo(li).focus({ preventScroll: true });
+    undoText.textContent = 'Removed.'; undo.hidden = false; putBack.li = li;
+    clearTimeout(putBack.timer); putBack.timer = setTimeout(() => putBack.settle(), UNDO_MS);
+    if (calm.matches) li.remove();
+    else {
+      li.animate({ opacity: [1, 0] }, { duration: LEAVE_MS, fill: 'forwards' });
+      setTimeout(() => { if (li.inert) li.animate([{ height: ROW }, { height: 0 }], { duration: CLOSE_MS, easing: 'ease-out', fill: 'forwards' }); }, LEAVE_MS);
+      setTimeout(() => { if (!li.inert) return; li.getAnimations().forEach(a => a.cancel()); li.remove(); li.inert = false; }, LEAVE_MS + CLOSE_MS);   // cancel first: out of the page they cannot be found
+    }
+    if (calm.matches) li.inert = false;
+    tell('Wrong one? You have six seconds to change your mind.');
+  });
+  undoButton.addEventListener('click', () => {
+    const li = putBack.li; if (!li) return;
+    li.getAnimations().forEach(a => a.cancel()); li.inert = false;
+    if (!li.isConnected) { place(li); open(li); }
+    li.querySelector('button').focus({ preventScroll: true });
+    putBack.settle(); total();
+    tell('And it is back, like nothing happened.');
+  });
+  add.addEventListener('click', () => {
+    const li = orders.find(o => !o.isConnected && o !== putBack.li) || orders.find(o => !o.isConnected);
+    if (!li) return tell('That is everyone for Saturday.');
+    if (li === putBack.li) putBack.settle();
+    place(li); total(); li.classList.remove('new');
+    if (made()) { open(li); li.classList.add('new'); tell('There it is, right where it belongs.'); }
+    else tell('It is in there somewhere. Did you see where?', 5);
+  });
+
+  let saving = 0;
+  const idle = () => { clearTimeout(saving); save.dataset.state = 'idle'; save.removeAttribute('aria-busy'); done.hidden = true; };
+  save.addEventListener('click', () => {
+    if (save.dataset.state === 'busy') return;
+    const kit = made();
+    clearTimeout(saving); save.dataset.state = 'busy'; save.setAttribute('aria-busy', 'true');
+    tell('Saving\u2026');
+    saving = setTimeout(() => {
+      save.dataset.state = 'done'; save.removeAttribute('aria-busy');
+      if (kit) { tell('Saved. It tells you, then gets out of your way.'); saving = setTimeout(idle, SAVED_MS); }
+      else { done.hidden = false; tell('Saved, but it pushed your list down to say so. And it is still there.', 6); }
+    }, SAVE_MS);
+  });
+}
+
 // Easter eggs (home page only): used for real, some demos spill over onto the whole page, and a counter keeps score.
 // The count lives in this Set and nowhere else, as the privacy notice promises. The demos know nothing about it: the page
 // watches them from outside, so an egg stops working if its demo is reworded. tools/check_entries.py guards that wording.
@@ -364,7 +506,7 @@ if (eggBox) {
       awayLabel: 'Put it away',
       run(own, egg) {
         const bin = staying.get(egg) || stay(egg, 'bin', 'Throw the page in the bin again', drawing('<svg viewBox="0 0 80 100" aria-hidden="true"><path class="fur" d="M14 30h52l-6 66H20z"/><path class="line" d="M30 44l3 38M40 44v38M50 44l-3 38"/><path class="fur lid" d="M8 30v-8h22v-7h20v7h22v8z"/></svg>'), () => fire(egg, own));
-        const parts = [...document.querySelectorAll('.pegbar > .wrap, .finder .wrap, .hero > .wrap > *, .galleryhead, .eggs, #gallery .label, .sheet, #support, .foot')].filter(onScreen);
+        const parts = [...document.querySelectorAll('.pegbar > .wrap, .finder .wrap, .hero > .wrap > *, .compare > *, .install > .wrap > *, .galleryhead, .eggs, #tried, #gallery .label, .sheet, #support, .foot')].filter(onScreen);
         if (calm.matches) {
           const dims = parts.map(el => el.animate({ opacity: [1, 0.4, 1] }, 1200));
           return { ms: 1200, undo: () => dims.forEach(a => a.cancel()) };
@@ -624,3 +766,73 @@ if (eggBox) {
   score();
   eggBox.hidden = false;
 }
+
+// Live examples: whole pages in a frame, with a switch between them (the switch itself is CSS).
+// A page in a frame would catch the wheel of everybody who only scrolls past. So it scrolls only while it is in use or shown big.
+document.querySelectorAll('.stage').forEach(stage => {
+  const WIPE_MS = 280, GROW_MS = 260, EASE = 'cubic-bezier(0.2, 0, 0, 1)';
+  const slot = stage.parentElement, grow = stage.querySelector('.grow'), hint = stage.querySelector('.hint'), again = stage.querySelector('.again'), frames = [...stage.querySelectorAll('iframe')], sides = [...stage.querySelectorAll('.flip input')];
+  const big = () => stage.matches(':modal');
+  let inUse = false, closing = false, places = [], shown = sides.findIndex(s => s.checked);
+  const sync = () => {
+    stage.classList.toggle('in-use', inUse); hint.textContent = big() ? stage.ariaLabel : 'Live page. Click it to use it.';
+    grow.innerHTML = big() ? 'Back<span> to the page</span>' : '<span>Open bigger</span><b>Bigger</b>';
+    frames.forEach(f => { const page = f.contentDocument?.documentElement; if (page) { page.style.overflow = inUse || big() ? '' : 'hidden'; page.style.scrollbarWidth = big() ? '' : 'none'; } });
+    again.hidden = !away(frames[shown]);
+  };
+  // A link inside can lead away from the example; then the bar offers the way back to its start.
+  const start = f => new URL(f.getAttribute('src'), document.baseURI).pathname.replace(/index\.html$/, '');
+  const away = f => { const at = f.contentDocument?.location; return at ? at.href !== 'about:blank' && at.pathname.replace(/index\.html$/, '') !== start(f) : true; };
+  again.addEventListener('click', () => { frames[shown].contentWindow.location.replace(new URL(frames[shown].getAttribute('src'), document.baseURI).href); grow.focus({ preventScroll: true }); });
+  const use = on => { if (on !== inUse) { inUse = on; sync(); } };
+  const from = () => { const s = slot.getBoundingClientRect(); return `inset(${Math.max(0, s.top)}px ${Math.max(0, innerWidth - s.right)}px ${Math.max(0, innerHeight - s.bottom)}px ${Math.max(0, s.left)}px)`; };
+  const move = (a, b) => stage.animate({ clipPath: [a, b] }, { duration: calm.matches ? 0 : GROW_MS, easing: EASE });
+  function open() {
+    stage.removeAttribute('open'); stage.showModal();       // the same element, so the page inside keeps its state
+    move(from(), 'inset(0)'); sync(); grow.focus();
+  }
+  function close() {
+    if (closing) return;
+    closing = true; places = frames.map(f => f.contentWindow.scrollY);
+    move('inset(0)', from()).onfinish = () => { if (stage.matches(':modal')) stage.close(); };
+  }
+  stage.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  stage.addEventListener('close', () => {
+    stage.setAttribute('open', ''); closing = inUse = false; sync(); grow.focus({ preventScroll: true });
+    frames.forEach((f, i) => f.contentWindow.scrollTo({ top: places[i], behavior: 'instant' }));      // a page that was not drawn for a moment loses its place
+  });
+  grow.addEventListener('click', () => { if (!closing) big() ? close() : open(); });
+  sides.forEach((side, i) => side.addEventListener('change', () => {
+    if (!calm.matches) frames[i].animate({ clipPath: [i > shown ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)', 'inset(0)'] }, { duration: WIPE_MS, easing: EASE });
+    shown = i; sync();
+  }));
+  // On a middling screen the page is laid out as on a laptop and shown a little smaller, and on a small one as on a phone, so it keeps the look it was made with.
+  const view = stage.querySelector('.stage-view'), LAPTOP_PX = 1280, PHONE_PX = 390, SMALL_PX = 900;
+  new ResizeObserver(([{ contentRect: { width } }]) => { if (width) view.style.setProperty('--fit', Math.min(1, width / (width >= SMALL_PX ? LAPTOP_PX : PHONE_PX))); }).observe(view);
+  const ready = f => {
+    if (!f.contentDocument) return sync();                   // it went to another site
+    const page = f.contentWindow;
+    // A finger that only swipes past also fires pointerdown, so a touch counts from the finished tap.
+    page.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') use(true); }, true);
+    ['click', 'keydown'].forEach(t => page.addEventListener(t, () => use(true), true));
+    page.addEventListener('keydown', e => { if (e.key === 'Escape' && big() && !e.defaultPrevented && !page.document.querySelector('dialog[open]')) { e.preventDefault(); close(); } });
+    // The browser would scroll this page too when something inside jumps to a part of its own page. Scroll only the inside.
+    const gap = (el, name) => parseFloat(page.getComputedStyle(el)[name]) || 0;
+    const bring = part => page.scrollTo({ top: part.getBoundingClientRect().top + page.scrollY - gap(page.document.documentElement, 'scrollPaddingTop') - gap(part, 'scrollMarginTop') });
+    const native = page.Element.prototype.scrollIntoView;
+    page.Element.prototype.scrollIntoView = function (options) { if (big()) native.call(this, options); else bring(this); };
+    page.addEventListener('click', e => {
+      const link = e.target.closest?.('a[href*="#"]');
+      if (!link || e.defaultPrevented || link.target || link.href.split('#')[0] !== page.location.href.split('#')[0]) return;
+      const part = link.hash.length > 1 ? page.document.getElementById(decodeURIComponent(link.hash.slice(1))) : page.document.documentElement;
+      if (!part) return;
+      e.preventDefault();
+      bring(part); page.history.replaceState(null, '', link.hash || '#'); part.focus({ preventScroll: true });
+    });
+    sync();
+  };
+  frames.forEach(f => { f.addEventListener('load', () => ready(f)); if (f.contentDocument && f.contentDocument.URL !== 'about:blank' && f.contentDocument.readyState === 'complete') ready(f); });
+  stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') use(false); });
+  document.addEventListener('pointerdown', e => { if (!stage.contains(e.target)) use(false); });
+  grow.hidden = false; sync();
+});

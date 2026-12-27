@@ -21,12 +21,12 @@
 <meta property="og:description" content="Why coding agents make generic UI, what each skill in Web Design Kit does about it, and where the 219 UI interactions come from.">
 <link rel="icon" href="site/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/site.css?v=3596495369">
+<link rel="stylesheet" href="site/site.css?v=3596658554">
 <noscript><style>.sheet iframe { display: none; }</style></noscript>
-<script type="application/ld+json">{"@context": "https://schema.org", "inLanguage": "en", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pranav Raut", "url": "https://www.pranavraut.dev/", "sameAs": ["https://github.com/Pranavraut033"]}, "@type": "AboutPage", "name": "About Web Design Kit | Pranav Raut", "description": "Why coding agents make generic UI, what each skill in Web Design Kit does about it, and where the 219 UI interactions come from.", "url": "https://webdesignkit.pranavraut.dev/about"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "inLanguage": "en", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pranav Raut", "url": "https://www.pranavraut.dev/", "sameAs": ["https://github.com/Pranavraut033"]}, "@type": "AboutPage", "name": "About Web Design Kit | Pranav Raut", "description": "Why coding agents make generic UI, what each skill in Web Design Kit does about it, and where the 219 UI interactions come from.", "url": "https://webdesignkit.pranavraut.dev/about"}</script>
 </head>
 <body>
-<div class="pegbar">
+<div class="pegbar board">
   <div class="wrap">
     <div class="lead">
       <a class="brand" href="index.html" aria-label="Web Design Kit, home"><img src="site/favicon.svg" alt="" width="24" height="24"><span>Web Design Kit</span></a>
@@ -39,13 +39,13 @@
   </div>
 </div>
 <main id="about">
-<header class="wrap pagehead">
+<header class="wrap pagehead board">
   <h1>About Web Design Kit</h1>
   <dl class="facts">
     <div><dt>Interactions</dt><dd>219</dd></div>
     <div><dt>Groups</dt><dd>12</dd></div>
     <div><dt>With a source link</dt><dd>177</dd></div>
-    <div><dt>Updated</dt><dd>26 Dec 2026</dd></div>
+    <div><dt>Updated</dt><dd>27 Dec 2026</dd></div>
   </dl>
 </header>
 
@@ -56,12 +56,25 @@
 
 <section class="wrap read" aria-labelledby="read-h">
   <h2 class="label" id="read-h">How to read a sheet</h2>
-  <ol>
+  <div>
+  <div><ol>
     <li><b>Name and number.</b> Every interaction has one agreed name, so a designer and a developer can ask for the same thing.</li>
     <li><b>Where it comes from.</b> The coloured badge names who started it or who documents it, on that brand's own colour. "Common pattern" means nobody in particular did.</li>
     <li><b>Try it, then check the source.</b> The demo is live. The source link under it goes to the page that describes the interaction.</li>
   </ol>
   <p class="fine">Some demos in the gallery do more than they show. <a href="index.html#eggs">The home page</a> counts the ones you find.</p>
+  </div>
+      <article class="sheet" id="swipe-actions" data-q="swipe actions swipe to reveal, swipe to delete, trailing actions swiping a row to the left slides it aside and reveals archive and delete behind it. apple microsoft nielsen norman group apple official gestures" data-k="email, inbox, mail, remove, trash, hidden buttons, list item, messages, slide row, pin, quick actions, bin, tasks, slide to delete, to-do list, shopping cart, snooze, swipe left, chat, notification, row actions, mark as read, gesture">
+        <header><span class="no">065</span><h3>Swipe actions</h3><span class="badge">official</span></header>
+        <p>Swiping a row to the left slides it aside and reveals Archive and Delete behind it.</p>
+        <div class="demo"><iframe data-src="entries/swipe-actions/demo.html?v=1797887137" title="Swipe actions demo"></iframe></div>
+        <div class="from"><span class="tag"><span>Originally from</span><a style="--c:#000000;--ink:#fff" href="https://www.nngroup.com/articles/contextual-swipe/" target="_blank" rel="noopener noreferrer" aria-label="Originally from Apple, open the proof">Apple</a></span></div><div class="from"><span class="tag"><span>Documented by</span><b style="--c:#00A3EE;--ink:#111">Microsoft</b></span><span class="tag"><b>Nielsen Norman Group</b></span></div>
+        <details class="fit"><summary>Best for, not for</summary>
+          <dl><dt>Best for</dt><dd>For quick actions on items in a list, such as mail, messages or tasks, where people repeat them often.</dd><dt>Not for</dt><dd>As the only way to reach an action, because the gesture is hidden. Not inside something that already scrolls sideways.</dd></dl>
+        </details>
+        <footer><a class="open" href="entries/swipe-actions/demo.html" aria-label="Open demo: Swipe actions, on its own">Open demo</a><span class="src"><span>Source</span> <a href="https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:)" target="_blank" rel="noopener noreferrer">developer.apple.com</a> <a href="https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/swipe" target="_blank" rel="noopener noreferrer">learn.microsoft.com</a> <a href="https://www.nngroup.com/articles/contextual-swipe/" target="_blank" rel="noopener noreferrer">nngroup.com</a></span></footer>
+      </article>
+  </div>
 </section>
 
 <div class="wrap">
@@ -124,7 +137,7 @@
   </section>
 </div>
 </main>
-<footer class="wrap foot" id="foot" tabindex="-1"><span>© 2026 Pranav Raut</span><a href="how-it-was-built.html">How it was built</a><span>This page sets no cookies.</span><span>Company names belong to their owners. None of them, nor Awwwards, is connected to this site or endorses it.</span><span><a href="privacy.html">Privacy</a> <a href="imprint.html">Imprint</a></span></footer>
-<script src="site/site.js?v=3596495369"></script>
+<footer class="wrap foot" id="foot" tabindex="-1"><span>© 2026 Pranav Raut</span><a href="how-it-was-built.html">How it was built</a><a href="https://github.com/Pranavraut033/web-design-kit">Code on GitHub</a><span>This page sets no cookies.</span><span>Company names belong to their owners. None of them, nor Awwwards, is connected to this site or endorses it.</span><span><a href="privacy.html">Privacy</a> <a href="imprint.html">Imprint</a></span></footer>
+<script src="site/site.js?v=3596658554"></script>
 </body>
 </html>

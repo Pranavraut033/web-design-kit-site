@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagewell: three sketches</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1d2642;color:#f4efe6;font:17px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:24px 16px 80px}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.15}
+section{border-top:1px solid #ffffff33;padding:28px 0}
+.do{color:#ffc247;font-weight:700;margin:0 0 12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}dt{font-weight:700}dd{margin:0}
+iframe{width:100%;height:640px;border:0;border-radius:16px}
+.stage{background:#141a2e;border-radius:16px;padding:16px;text-align:center}
+svg{display:block;margin:auto;max-width:100%}
+button{font:inherit;min-height:48px;padding:0 20px;margin:4px;border-radius:99px;border:2px solid #ffc247;background:none;color:inherit;cursor:pointer}
+a{color:#ffc247}
+</style>
+</head>
+<body><main>
+<h1>Three ways to show a book club settling things</h1>
+<p>Each sketch is live: touch it, or use Tab and Enter. The clubs and votes in them are made up.</p>
+
+<section>
+<h2>A. The lamp goes on</h2>
+<p class="do">Tap a book, then a night.</p>
+<iframe src="../page/index.html#room" title="Sketch A: the room"></iframe>
+<dl>
+<dt>Seen where</dt><dd>The lamp goes on before anyone arrives; the June sun on the wall; the curtain; the candle that ducks when everyone talks at once.</dd>
+<dt>What it tells</dt><dd>Lamp: book and night are both settled. Candle: whether the vote is still tied. Window: what 7pm is like that month.</dd>
+<dt>Costs</dt><dd>Most. You would keep three sample books and dates current. It could annoy someone who only wants to read the page: it moves, so it has a stop button.</dd>
+<dt>Left out</dt><dd>Sound. Real sunset times.</dd>
+</dl>
+</section>
+
+<section>
+<h2>B. Enough for six</h2>
+<p class="do">Add the people who can come.</p>
+<div class="stage">
+<svg id="kettle" width="300" height="300" viewBox="0 0 300 300" role="img" aria-label="A kettle hanging from a spring, filling as people say yes">
+<path id="spring" fill="none" stroke="#c3cbe2" stroke-width="3"/>
+<g id="pot">
+<path d="M95 40C95 0 205 0 205 40" fill="none" stroke="#c3cbe2" stroke-width="7"/>
+<path d="M80 40H220L240 150H60Z" fill="#3d4f7c" stroke="#c3cbe2" stroke-width="3"/>
+<rect id="water" x="72" y="148" width="156" height="0" fill="#ffc247" opacity=".7"/>
+<path d="M232 100L280 55" stroke="#c3cbe2" stroke-width="12"/>
+<g id="steam" stroke="#f4efe6" stroke-width="3" fill="none"><path d="M281 48q-10-14 0-26t0-20"/></g>
+</g>
+</svg>
+<p id="ksay" role="status">Nobody yet for Thursday.</p>
+<button id="yes">Someone can come</button><button id="no">Someone can’t after all</button>
+</div>
+<dl>
+<dt>Seen where</dt><dd>Filling the kettle and knowing by the pull on the wrist when there’s enough for six; it goes quiet just before it boils.</dd>
+<dt>What it tells</dt><dd>How close a date is to everyone coming: weight, then quiet at five, then boiling at six.</dd>
+<dt>Costs</dt><dd>Middle. Says nothing about the book. The wait-then-boil gets old after a few goes.</dd>
+<dt>Left out</dt><dd>Sound, which is most of the memory. Choosing between dates.</dd>
+</dl>
+</section>
+
+<section>
+<h2>C. The candle knows</h2>
+<p class="do">Give votes to each book and watch the flame.</p>
+<div class="stage">
+<svg width="120" height="170" viewBox="0 0 30 90" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path id="flame" d="M15 6C22 18 22 30 15 32C8 30 8 18 15 6Z" fill="#ffc247" style="transform-origin:15px 32px"/><rect x="9" y="36" width="12" height="50" rx="2" fill="#efe6d2"/></svg>
+<p id="csay" role="status">Tied, nothing to nothing.</p>
+<button data-b="0">Vote Persuasion</button><button data-b="1">Vote Middlemarch</button><button id="clear">Start again</button>
+</div>
+<dl>
+<dt>Seen where</dt><dd>The flame ducks when they all talk at once and stands up in a silence.</dd>
+<dt>What it tells</dt><dd>Whether there is a winner. The count is written beside it.</dd>
+<dt>Costs</dt><dd>Least. Easy to miss, which is also why it would not annoy.</dd>
+<dt>Left out</dt><dd>Dates.</dd>
+</dl>
+</section>
+
+<section>
+<h2>What I would build</h2>
+<p><b>A</b>, with C inside it. It is the only one that shows both things the app settles, book and night, and its lamp says “it’s on” without a word of explanation. B is the better single object if the date is the hard part for real clubs. It is built in <a href="../page/index.html">the page</a>.</p>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let n=0,y=0,v=0,level=0,t=0,last=0,votes=[0,0];
+const kettle=()=>{$('#ksay').textContent=['Nobody yet for Thursday.','One. Barely wets the bottom.','Two can come.','Three. You feel it now.','Four. Getting loud.','Five. It has gone quiet…','Six. It boils: Thursday it is.'][n];};
+$('#yes').onclick=()=>{if(n<6){n++;v+=60;kettle()}};
+$('#no').onclick=()=>{if(n>0){n--;v-=60;kettle()}};
+const count=()=>{const[a,b]=votes;$('#csay').textContent=a===b?`Tied, ${a} each.`:`${a>b?'Persuasion':'Middlemarch'} is ahead, ${Math.max(a,b)} to ${Math.min(a,b)}.`};
+document.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{votes[e.dataset.b]++;count()});
+$('#clear').onclick=()=>{votes=[0,0];count()};
+function frame(now){
+  requestAnimationFrame(frame);
+  let dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
+  if(still){y=n*11;level=n;}else{v+=(-90*(y-n*11)-4*v)*dt;y+=v*dt;level+=(n-level)*Math.min(dt*3,1);}
+  const boil=!still&&n===6, loud=!still&&n>1&&n<5;
+  const jig=boil?Math.sin(t*40)*2.5:loud?Math.sin(t*31)*n*.25:0;
+  const top=60+y;
+  $('#pot').setAttribute('transform',`translate(${jig} ${top})`);
+  $('#spring').setAttribute('d','M150 0'+Array.from({length:8},(_,i)=>`L${150+(i%2?12:-12)} ${(i+1)*(top+10)/9}`).join('')+`L150 ${top+10}`);
+  const h=level*17;$('#water').setAttribute('y',148-h);$('#water').setAttribute('height',h);
+  $('#steam').style.opacity=boil?1:0;
+  const a=still?0:votes[0]===votes[1]?1:.1,d=a*(Math.sin(t*11)+Math.sin(t*17.3)+Math.sin(t*5.1))/3;
+  $('#flame').style.transform=`skewX(${d*28}deg) scaleY(${1-Math.abs(d)*.5})`;
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>

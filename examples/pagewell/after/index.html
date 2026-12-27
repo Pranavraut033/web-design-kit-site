@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagewell: pick your book club's next book and date</title>
+<meta name="description" content="Pagewell is a free app for book clubs. Pick the next book, vote on it and agree a date to meet.">
+<meta property="og:title" content="Pagewell: settle the book, set the night">
+<meta property="og:description" content="A free app for book clubs to pick, vote and agree a date.">
+<meta property="og:image" content="share.png">
+<meta name="theme-color" content="#1d2642">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = location.hash === '#room' ? 'js room-only' : 'js'</script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <span class="logo"><img src="favicon.svg" alt="" width="28" height="28">Pagewell</span>
+  <a class="btn small" href="start.html">Start a club</a>
+</header>
+
+<main>
+<section class="hero">
+  <div class="intro">
+    <h1>Settle the book.<br>Set the night.</h1>
+    <p class="lede">Pagewell is a free app for book clubs. Pick the next book, vote on it and agree a date to meet.</p>
+    <a class="btn" href="start.html">Start a club</a>
+    <p class="hint">Try it in the room: your vote is the one missing.</p>
+  </div>
+
+  <figure class="room" id="room">
+    <div class="scene" data-month="none">
+      <div class="window" aria-hidden="true">
+        <i class="sun"></i><i class="stars"></i><i class="roof"></i><i class="bar v"></i><i class="bar h"></i>
+      </div>
+      <svg class="curtain" viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H62C56 70 66 130 58 196C40 190 20 200 0 194Z"/></svg>
+      <div class="patch" aria-hidden="true"></div>
+      <div class="glow" aria-hidden="true"></div>
+
+      <button type="button" class="lamp" aria-label="Lamp: pull the chain">
+        <svg viewBox="0 0 80 150" aria-hidden="true">
+          <path class="shade" d="M18 8H62L76 58H4Z"/>
+          <path class="stem" d="M40 58V136M22 140H58"/>
+          <g class="chain"><path d="M56 58V100" /><circle cx="56" cy="104" r="4.5"/></g>
+        </svg>
+      </button>
+
+      <div class="books" role="group" aria-label="Vote for the next book">
+        <button type="button" class="book b1" aria-pressed="false" data-title="Persuasion" data-votes="2">
+          <span class="marks" aria-hidden="true"></span>
+          <span class="title">Persuasion</span><span class="author">Jane Austen</span>
+          <span class="count">2 votes</span>
+        </button>
+        <button type="button" class="book b2" aria-pressed="false" data-title="Middlemarch" data-votes="2">
+          <span class="marks" aria-hidden="true"></span>
+          <span class="title">Middle&shy;march</span><span class="author">George Eliot</span>
+          <span class="count">2 votes</span>
+        </button>
+        <button type="button" class="book b3" aria-pressed="false" data-title="The Moonstone" data-votes="1">
+          <span class="marks" aria-hidden="true"></span>
+          <span class="title">The Moonstone</span><span class="author">Wilkie Collins</span>
+          <span class="count">1 vote</span>
+        </button>
+      </div>
+
+      <div class="candle" aria-hidden="true">
+        <svg viewBox="0 0 30 90"><path class="flame" d="M15 6C22 18 22 30 15 32C8 30 8 18 15 6Z"/><rect x="9" y="36" width="12" height="50" rx="2"/><path d="M15 36V31" class="wick"/></svg>
+      </div>
+    </div>
+
+    <div class="mantel">
+      <p class="ask">Which night can you do?</p>
+      <div class="dates" role="group" aria-label="Choose a night">
+        <button type="button" aria-pressed="false" data-month="jan" data-long="Thursday 14 January"><b>14 Jan</b><span class="seats" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="count">3 of 6 can</span></button>
+        <button type="button" aria-pressed="false" data-month="mar" data-long="Thursday 11 March"><b>11 Mar</b><span class="seats" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="count">3 of 6 can</span></button>
+        <button type="button" aria-pressed="false" data-month="jun" data-long="Thursday 10 June"><b>10 Jun</b><span class="seats" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="count">3 of 6 can</span></button>
+      </div>
+      <p class="status" role="status">Persuasion and Middlemarch are tied. One vote to go.</p>
+      <noscript><p class="status">With JavaScript on, you can cast the last vote here.</p></noscript>
+    </div>
+    <figcaption>A drawing with a made-up club of six. <button type="button" class="still">Hold the room still</button></figcaption>
+  </figure>
+</section>
+
+<section class="steps" aria-labelledby="how">
+  <h2 id="how">From “what next?” to a date in the diary</h2>
+
+  <article class="step">
+    <div>
+      <h3>Put the books on the table</h3>
+      <p>Gather the titles people want to read next, so the choice is in one place and not scattered through a group chat.</p>
+    </div>
+    <ul class="fan" aria-label="Three books put forward">
+      <li class="b1">Persuasion</li><li class="b2">Middle&shy;march</li><li class="b3">The Moonstone</li>
+    </ul>
+  </article>
+
+  <article class="step">
+    <div>
+      <h3>Let everyone vote</h3>
+      <p>The club decides, so the loudest reader doesn’t have to. Everyone can see where the vote stands.</p>
+    </div>
+    <ul class="tally" aria-label="The vote so far">
+      <li class="b1"><span>Persuasion</span><i style="--n:2"></i><b>2</b></li>
+      <li class="b2"><span>Middlemarch</span><i style="--n:2"></i><b>2</b></li>
+      <li class="b3"><span>The Moonstone</span><i style="--n:1"></i><b>1</b></li>
+    </ul>
+  </article>
+
+  <article class="step">
+    <div>
+      <h3>Agree the night</h3>
+      <p>Offer some dates and see who can make each one. Then it’s settled, book and night together.</p>
+    </div>
+    <figure class="ring">
+      <div class="chairs" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <figcaption><b class="ring-date">14 January</b><span class="ring-count">3 of 6 chairs taken</span></figcaption>
+    </figure>
+  </article>
+</section>
+
+<section class="end">
+  <div class="card">
+    <p class="card-top">Next time</p>
+    <p class="card-book">Your book</p>
+    <p class="card-date">your night, 7pm</p>
+  </div>
+  <h2>Put the lamp on for the next one</h2>
+  <p>Start a club, then choose your first book together. Pagewell is free.</p>
+  <a class="btn" href="start.html">Start a club</a>
+</section>
+</main>
+
+<footer>Pagewell. A free app for book clubs.</footer>
+</body>
+</html>

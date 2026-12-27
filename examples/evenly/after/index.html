@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evenly: today</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23a9c6bf'/%3E%3Cpath d='M8 9l16 15M23 8L9 23' stroke='%2323282c' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <p><span class="brand">Evenly</span> <span class="kind">Habit tracker</span></p>
+  <span class="sample">Sample data</span>
+</header>
+
+<main class="sheet" id="sheet">
+  <div class="band"><span class="nail" aria-hidden="true"></span><span id="month"></span></div>
+
+  <div class="head">
+    <p class="num" id="daynum" aria-hidden="true"></p>
+    <div>
+      <h1 id="weekday"></h1>
+      <p class="togo" id="togo" role="status"></p>
+    </div>
+    <p class="how">Draw your mark in a square, or just tap it. Tap a marked square to rub it out.</p>
+  </div>
+
+  <div class="cols" aria-hidden="true">
+    <span>Today</span><span>Habit and streak</span><span class="days">Last 30 days, today on the right. Red dates are Sundays.<span class="axis"></span></span><span class="c">Of 30</span>
+  </div>
+  <ul class="habits" id="habits"></ul>
+
+  <section class="month" aria-labelledby="mh">
+    <div>
+      <h2 id="mh">The last 30 days</h2>
+      <p id="summary"></p>
+    </div>
+    <figure>
+      <svg id="totals" viewBox="0 0 600 62" role="img"></svg>
+      <span class="axis" aria-hidden="true"></span>
+      <figcaption>Marks per day, oldest first, today last. In each habit row the white line is its best streak.</figcaption>
+    </figure>
+  </section>
+
+  <footer>
+    <span id="saved">Marks are saved in this browser.</span>
+    <button type="button" class="link" id="reset">Start the sample again</button>
+  </footer>
+</main>
+
+<div class="toast" id="toast" hidden>
+  <span id="toasttext" role="status"></span>
+  <button type="button" id="undo">Undo</button>
+</div>
+<noscript><style>.sheet{display:none}</style><p class="nojs">Evenly needs JavaScript to show and save your marks.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>

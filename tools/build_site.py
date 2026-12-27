@@ -7,7 +7,7 @@ import re
 import shutil
 import sys
 from html import escape
-from build_index import LEGAL_PAGES, ROOT, SITE_NAME, SITE_URL, read_entry
+from build_index import LEGAL_PAGES, ROOT, SITE_NAME, SITE_URL, STAGES, read_entry
 
 DIST = ROOT / "dist"
 FILES = ["index.html", "about.html", "how-it-was-built.html", "site/site.css", "site/site.js", "site/favicon.svg", "site/share.png"]
@@ -57,6 +57,39 @@ def published(demo):
     return text.replace("</head>", about + ICON).replace("</body>", HOME)
 
 
+# The privacy notice says this site stores nothing in the browser, so an example page forgets everything when it is closed.
+FORGET = """<meta name="robots" content="noindex">
+<script>for (const s of ['localStorage', 'sessionStorage']) Object.defineProperty(window, s, { value: { getItem: () => null, setItem() { throw new Error('not stored') }, removeItem() {}, clear() {} } });</script>
+"""
+
+
+def example(page, key):
+    """An example page as it goes online: a banner with the way back when it is opened on its own, and no storage. The file itself is not changed."""
+    text, home = page.read_text(), "../" * len(page.relative_to(ROOT).parent.parts)
+    assert text.count("<head>") == 1 and len(re.findall(r"<body[^>]*>", text)) == 1, page
+    link = lambda href, name: f'<a href="{href}" style="color:inherit;padding:6px 0">{name}</a>'
+    sides = [f'<b aria-current="page" style="padding:6px 12px;border-radius:4px;background:#F0C25A;color:#1A1206">{name}</b>' if (ROOT / path) in (page, page.parent) else link(home + path, name)
+             for name, path in STAGES[key][1].items()]
+    banner = (f'<div id="wdk-banner" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;justify-content:center;padding:8px 16px;background:#174A7E;color:#fff;font:600 15px/1.6 system-ui,sans-serif">'
+              f'{link(home, "Back to " + SITE_NAME)}{"".join(sides)}<span style="font-weight:400">An example, kept as it was built.</span>{link(home + "privacy", "Privacy")}{link(home + "imprint", "Imprint")}</div>'
+              "<script>if (top !== self) document.getElementById('wdk-banner').remove()</script>")
+    text = re.sub(r"<body[^>]*>", lambda m: m.group(0) + "\n" + banner, text)
+    # The pages built without the kit ask Google for fonts. The published copy uses the same files from fonts/examples/.
+    text = re.sub(r'<link[^>]*fonts\.googleapis\.com/css[^>]*>', f'<link rel="stylesheet" href="{home}fonts/examples/{key}.css">', text)
+    text = re.sub(r'<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>\n?', "", text)
+    return text.replace("<head>", "<head>\n" + FORGET)
+
+
+def publish_example(path, key):
+    source = ROOT / path
+    for f in sorted(source.rglob("*")) if source.is_dir() else [source]:
+        if f.is_dir() or f.suffix == ".md" or f.name == ".DS_Store":
+            continue
+        out = DIST / f.relative_to(ROOT)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(example(f, key)) if f.suffix == ".html" else shutil.copy2(f, out)
+
+
 def problems():
     out = []
     if not SITE_URL:
@@ -70,7 +103,7 @@ def problems():
         if f.suffix not in {".html", ".css", ".js", ".txt", ".xml"} or "vendor" in f.parts:
             continue
         text = f.read_text()
-        for word in (r"\[NEEDS:", r"DRAFT: needs legal review", r"\{\{[A-Z_]+\}\}", r"localhost", r"ponytail", r"/Users/", r"/private/tmp"):
+        for word in (r"\[NEEDS:", r"DRAFT: needs legal review", r"\{\{[A-Z_]+\}\}", r"localhost", r"ponytail", r"/Users/", r"/private/tmp", r"fonts\.(googleapis|gstatic)\.com"):
             if re.search(word, text):
                 out.append(f"{f.relative_to(DIST)} contains {word}")
         if f.suffix == ".html":
@@ -94,6 +127,9 @@ def main():
     for demo in (ROOT / "entries").glob("*/demo.html"):
         (DIST / "entries" / demo.parent.name).mkdir(parents=True)
         (DIST / "entries" / demo.parent.name / "demo.html").write_text(published(demo))
+    for key, (_, sides) in STAGES.items():
+        for path in sides.values():
+            publish_example(path, key)
     (DIST / "_headers").write_text(HEADERS)
     # Google checks the exact .html address, which Pages would otherwise redirect.
     (DIST / "_redirects").write_text(f"/{GOOGLE}.html /{GOOGLE} 200\n")

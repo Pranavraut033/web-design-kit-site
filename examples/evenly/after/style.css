@@ -1,0 +1,112 @@
+/* Theme "Scullery wall": gloss wall paint, a calendar page, pencil graphite, the red that calendar printers use for Sundays. */
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{
+  color-scheme:light dark;
+  --wall:#a9c6bf; --wall-2:#98b8b1; --page:#f7faf9; --inset:#e9efee; --ink:#20262b; --muted:#515c64;
+  --line:#c9d5d3; --edge:#6f817f; --red:#ad2a1f; --on-red:#fff; --tide:#fff; --focus:#0a53a0; --shade:20 45 42;
+}
+@media (prefers-color-scheme:dark){:root{
+  --wall:#122422; --wall-2:#0d1c1a; --page:#1f2a2b; --inset:#2a3738; --ink:#e8eeec; --muted:#a9b8b6;
+  --line:#3a4a4b; --edge:#7d9291; --red:#a8332a; --on-red:#fff; --tide:#fff; --focus:#8cc2ff; --shade:0 0 0;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 15px/1.4 Archivo,"Helvetica Neue",Arial,sans-serif;color:var(--ink);
+  background:linear-gradient(168deg,var(--wall),var(--wall-2)) fixed var(--wall);min-height:100vh;padding:0 16px 96px}
+.bar,.sheet{max-width:1080px;margin-inline:auto}
+.bar{display:flex;justify-content:space-between;align-items:baseline;padding:18px 2px 26px}
+.brand{font-size:24px;font-weight:800;font-stretch:75%;letter-spacing:.01em}
+.kind{font-size:14px;color:var(--ink);margin-left:6px}
+.sample{font-size:13px;font-weight:600;border:1px solid var(--ink);border-radius:2px;padding:1px 8px}
+.sheet{background:var(--page);border-radius:3px;transform-origin:50% 0;
+  box-shadow:0 1px 0 var(--line),0 calc(10px + var(--lift,0px)) calc(24px + var(--lift,0px)*2) rgb(var(--shade)/.28)}
+.band{position:relative;background:var(--red);color:var(--on-red);text-align:center;padding:14px 16px 10px;border-radius:3px 3px 0 0;
+  font-size:20px;font-weight:700;font-stretch:75%}
+.nail{position:absolute;left:50%;top:-7px;width:13px;height:13px;margin-left:-6px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#dfe5e6,#4a5456 70%)}
+.head{display:flex;align-items:center;gap:20px;padding:14px 28px 18px}
+.num{font-size:112px;line-height:.86;font-weight:800;font-stretch:62%;font-variant-numeric:tabular-nums}
+h1{font-size:22px;font-weight:600;line-height:1.1}
+.togo{font-size:34px;line-height:1.1;font-weight:800;font-stretch:75%;margin-top:4px}
+.how{margin-left:auto;max-width:25ch;color:var(--muted);font-size:14px}
+
+.cols,.habits li{display:grid;grid-template-columns:72px 230px minmax(0,1fr) 46px;column-gap:20px;align-items:center;padding-inline:28px}
+.cols{font-size:13px;color:var(--muted);padding-bottom:6px;align-items:end}
+.c{text-align:right}
+.days .axis{margin-top:6px}
+.habits{list-style:none}
+.habits li{border-top:1px solid var(--line);padding-block:13px}
+
+.box{width:72px;height:72px;border:2px solid var(--edge);background:var(--page);border-radius:3px;color:var(--ink);
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative;
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M2 26l3-9L19 3l6 6L11 23z' fill='%23e0b23a' stroke='%23222' stroke-width='1.5'/%3E%3Cpath d='M2 26l3-9 6 6z' fill='%23f4dcb8' stroke='%23222'/%3E%3Cpath d='M2 26l1.3-4 2.7 2.7z' fill='%23222'/%3E%3C/svg%3E") 2 26,crosshair}
+@media (hover:hover){.box:hover{background:var(--inset)}}
+.box:active{transform:scale(.97);background:var(--inset)}
+.box svg{display:block;width:100%;height:100%;overflow:visible;position:relative;z-index:1;pointer-events:none}
+path.pencil{fill:none;stroke:currentColor;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round}
+path.fresh{stroke-dasharray:1 2;animation:draw .17s ease-out both}
+path.fresh+path.fresh{animation-delay:.16s}
+@keyframes draw{from{stroke-dashoffset:1.02}to{stroke-dashoffset:0}}
+
+.name{font-size:17px;font-weight:600;line-height:1.25}
+.run{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.run b{color:var(--ink);font-size:15px}
+/* the flour jar on its side: the level is the run now, the white tide line is the longest run */
+.jar{position:relative;height:12px;margin-top:7px;background:var(--inset);border:1px solid var(--edge);border-radius:2px}
+.jar i{position:absolute;inset:0 auto 0 0;background:var(--edge);transition:width .5s cubic-bezier(.2,0,0,1)}
+.jar u{position:absolute;top:-4px;bottom:-4px;width:5px;margin-left:-4px;background:var(--tide);border:1px solid var(--ink)}
+
+.strip{display:block;width:100%;height:auto;overflow:visible;color:var(--ink)}
+.strip path,.strip line{vector-effect:non-scaling-stroke;fill:none}
+.strip .m{stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.strip .week{stroke:var(--line);stroke-width:1}
+.strip .gap{fill:var(--line)}
+.strip .today{fill:var(--inset);stroke:var(--edge);stroke-width:1}
+.of{text-align:right;font-size:24px;font-weight:700;font-stretch:75%;font-variant-numeric:tabular-nums}
+.of span{display:none}
+
+.axis{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));font-size:11px;font-variant-numeric:tabular-nums;color:var(--red);font-weight:700}
+.axis span{justify-self:center;white-space:nowrap}
+@media (prefers-color-scheme:dark){.axis{color:#ff9a8c}}
+
+.month{display:grid;grid-template-columns:322px minmax(0,1fr) 46px;column-gap:20px;border-top:3px solid var(--ink);margin-inline:28px;padding-block:18px 14px}
+h2{font-size:17px;font-weight:700}
+#summary{color:var(--muted);margin-top:6px;max-width:32ch}
+#summary b{color:var(--ink)}
+figure svg{display:block;width:100%;height:auto;overflow:visible}
+#totals rect{fill:var(--edge)}
+#totals rect.full{fill:var(--ink)}
+#totals line{stroke:var(--line);vector-effect:non-scaling-stroke}
+figcaption{font-size:12px;color:var(--muted);margin-top:6px}
+
+footer{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:8px 28px;font-size:13px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.link{background:none;border:0;color:var(--ink);text-decoration:underline;min-height:44px}
+.box,.link,.toast button{transition:transform .12s ease-out,background-color .15s ease-out}
+.link:active,.toast button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.toast{position:fixed;left:50%;bottom:16px;translate:-50% 0;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 24px);
+  background:var(--ink);color:var(--page);border-radius:4px;padding:8px 8px 8px 16px;z-index:5;min-height:60px;animation:fade .18s ease-out}
+.toast.top{bottom:auto;top:12px}
+@keyframes fade{from{opacity:0}}
+.toast[hidden],.toast button[hidden]{display:none}
+.toast button{background:var(--page);color:var(--ink);border:0;border-radius:3px;min-height:44px;padding:0 16px;font-weight:700}
+.nojs{max-width:1080px;margin:16px auto}
+
+@media (max-width:760px){
+  body{padding-inline:10px}
+  .head{flex-wrap:wrap;gap:4px 14px;padding:10px 16px 14px}
+  .num{font-size:84px}
+  .togo{font-size:28px}
+  .how{margin:6px 0 0;max-width:none;flex-basis:100%}
+  .cols{display:block;padding-inline:16px}
+  .cols>span:not(.days){display:none}
+  .strip .m{stroke-width:1.5}
+  .habits li{grid-template-columns:72px minmax(0,1fr) auto;column-gap:14px;row-gap:12px;padding-inline:16px}
+  .strip{grid-column:1/-1;grid-row:2}
+  .of{grid-column:3;grid-row:1;align-self:start}
+  .of span{display:block;font-size:12px;font-weight:400;font-stretch:100%;color:var(--muted)}
+  .month{grid-template-columns:minmax(0,1fr);row-gap:14px;margin-inline:16px}
+  footer{padding-inline:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

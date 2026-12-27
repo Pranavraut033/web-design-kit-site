@@ -108,6 +108,7 @@ def read_entry(folder):
             "use": section("When to use"), "avoid": section("When not to use")}
 
 
+SAMPLE = "swipe-actions"   # the sheet shown on the About page: it has a badge, a source link and a demo that reads at once
 SEARCH_WORDS = json.loads((ROOT / "tools/search-words.json").read_text())   # entry id: words people type for it
 
 
@@ -136,9 +137,9 @@ def card(e, n, group):
     still = "" if re.search(r"<(button|a |input|select|textarea|summary|md-)|tabindex|tabIndex|contenteditable|createElement\(.button", demo.read_text()) else ' tabindex="-1"'
     return f"""      <article class="sheet" id="{i}" data-q="{q}" data-k="{html.escape(SEARCH_WORDS.get(e["id"], ""))}">
         <header><span class="no">{n:03d}</span><h3>{name}</h3><span class="badge">{TIER_LABEL.get(e['tier'], html.escape(e['tier']))}</span></header>
-        {chips}
         <p>{what}</p>
         <div class="demo"><iframe data-src="entries/{i}/demo.html?v={int(demo.stat().st_mtime)}" title="{name} demo"{still}></iframe></div>
+        {chips}
         <details class="fit"><summary>Best for, not for</summary>
           <dl><dt>Best for</dt><dd>{html.escape(e["use"])}</dd><dt>Not for</dt><dd>{html.escape(e["avoid"])}</dd></dl>
         </details>
@@ -150,12 +151,30 @@ def slug(t):
     return re.sub(r"[^a-z]+", "-", t.lower()).strip("-")
 
 
-# The same one-line prompt given twice to the same model. Pictures: site/compare/<name>-without.jpg and -with.jpg.
-# Every pair is a real, unedited first screen; the pages are kept in research/skill-test-2026-12-25/.
+# The devlog's older pairs: the same one-line prompt given twice to the same model. Pictures: site/compare/<name>-without.jpg and -with.jpg.
+# The live examples. Each side is the page as it was built; a path ending in / is a folder with an index.html.
+# A page shown here is published too (tools/build_site.py), so name every page with its key.
+TEST = "research/skill-test-2026-12-25/"
+KIT = ("Without the kit", "With the kit")
+SONNET = "Both pages were built once by Claude Sonnet 5.6, with the same rules about files and fonts. The one with the kit took three agents, the other took one. The product is made up; any match with a real name is chance. "
+STAGES = {
+    "plant-shop": ("Plant shop", dict(zip(KIT, ("examples/plant-shop/before/", "examples/plant-shop/after/")))),
+    "pagewell": ("Book club app", dict(zip(KIT, (TEST + "round-2/1x/", "examples/pagewell/after/")))),
+    "stackpilot": ("Cloud bill tool", dict(zip(KIT, (TEST + "round-2/2y/", "examples/stackpilot/after/")))),
+    "evenly": ("Habit tracker", dict(zip(KIT, (TEST + "round-2/3x/", "examples/evenly/after/")))),
+    "sketches": ("Plant shop", {"Sketches": "research/look-outside-2026-12-26/plant-shop.html", KIT[0]: "examples/plant-shop/before/", KIT[1]: "examples/plant-shop/after/"}),
+    "kit-site": ("This site's home page", {"Before": "examples/kit-site/before/", "After": "examples/kit-site/after/"}),
+}
+# The home page's examples: key, prompt, note (HTML).
 COMPARE = [
-    ("Book club app", "pagewell", "Make me a landing page for Pagewell, an app that helps book clubs pick the next book, vote on it and agree a date to meet. It is free. The button should get people to start a club."),
-    ("Cloud bill tool", "stackpilot", "Make me a landing page for Stackpilot, a tool that watches your cloud bill and tells developers in Slack which change made it go up. 29 USD a month, 14 day trial. The button should start the trial."),
-    ("Habit tracker", "evenly", "Make me the dashboard screen of a habit tracking web app called Evenly: today's habits to tick off, streaks, and how the last month went. Use sample data and make it work."),
+    ("plant-shop", "Make me a website for Windowsill, a small shop that sells houseplants by post. People should find a plant that will live in their home, and order it.",
+     "Both pages were built once by Claude Opus 5.6 and are shown as they came out. The shop is made up. Two Claude judges used both without knowing which was which. Both slightly preferred the page with the kit, and both found the other one clearer at first sight. <a href=\"how-it-was-built.html#shop-h\">How the plant shop was made</a>"),
+    ("pagewell", "Make me a landing page for Pagewell, an app that helps book clubs pick the next book, vote on it and agree a date to meet. It is free. The button should get people to start a club.",
+     SONNET + "One Claude judge used both without knowing which was which, and slightly preferred the page with the kit."),
+    ("stackpilot", "Make me a landing page for Stackpilot, a tool that watches your cloud bill and tells developers in Slack which change made it go up. 29 USD a month, 14 day trial. The button should start the trial.",
+     SONNET + "One Claude judge used both without knowing which was which, and slightly preferred the page with the kit. The page without it was quicker to understand. Afterwards I only gave the trial button a page to open."),
+    ("evenly", "Make me the dashboard screen of a habit tracking web app called Evenly: today's habits to tick off, streaks, and how the last month went. Use sample data and make it work.",
+     SONNET + "One Claude judge used both without knowing which was which, and slightly preferred the page with the kit. The page without it was quicker to understand. Afterwards I fixed one fault the judge found: on a phone, a swipe that began on a square ticked the habit."),
 ]
 
 
@@ -173,16 +192,22 @@ If you are another agent, clone the repository into a folder I will keep, then l
 Change nothing else. When you are done, list the skills you can see and tell me if I need to restart you."""
 
 
+def stage(key, start=-1):
+    """Live pages in one frame, with a switch between them. site.js adds the bigger view and keeps the page's own scrolling free."""
+    label, sides = STAGES[key]
+    first = list(sides)[start]
+    flip = "".join(f'<label><input type="radio" name="stage-{key}"{" checked" if side == first else ""}>{side}</label>' for side in sides)
+    frames = "".join(f'<iframe loading="lazy" src="{path}" title="{html.escape(label)}, {side.lower()}"></iframe>' for side, path in sides.items())
+    return (f'<div class="slot"><dialog class="stage" open aria-label="{html.escape(label)}, live example"><div class="stage-bar">'
+            f'<fieldset class="flip"><legend class="sr">Which page to show</legend>{flip}</fieldset>'
+            f'<p class="hint">Live page. Click it to use it.</p><button class="again" type="button" hidden>Start again</button><button class="grow" type="button" hidden></button></div>'
+            f'<div class="stage-view">{frames}</div></dialog></div>')
+
+
 def compare():
-    picks = "".join(f'<label><input type="radio" name="pick" id="pick-{k}"{" checked" if k == 1 else ""}>{label}</label>' for k, (label, _, _) in enumerate(COMPARE, 1))
-    pairs = []
-    for k, (label, name, prompt) in enumerate(COMPARE, 1):
-        lazy = "" if k == 1 else ' loading="lazy"'
-        figure = lambda side, cap: (f'<figure><figcaption>{cap}</figcaption><img src="site/compare/{name}-{side}.jpg" width="1440" height="900"{lazy} '
-                                    f'alt="{label}, first screen {cap.lower()}"></figure>')
-        pairs.append(f'<div class="pair"><p>The prompt: <q>{html.escape(prompt)}</q></p><div>{figure("without", "Without the kit")}{figure("with", "With the kit")}</div></div>')
-    return (f'<fieldset class="picks"><legend class="sr">Example</legend>{picks}</fieldset>\n' + "\n".join(pairs)
-            + '\n<p class="note">Both sides built by Claude Sonnet 5.6 and shown as they came out. Both also got the same rules about files and fonts. The products are made up; any match with a real name is chance.</p>')
+    picks = "".join(f'<label><input type="radio" name="pick" id="pick-{k}"{" checked" if k == 1 else ""}>{STAGES[key][0]}</label>' for k, (key, _, _) in enumerate(COMPARE, 1))
+    pairs = [f'<div class="pair"><p>The prompt: <q>{html.escape(prompt)}</q></p>{stage(key)}<p class="note">{note}</p></div>' for key, prompt, note in COMPARE]
+    return f'<fieldset class="picks"><legend class="sr">Example</legend>{picks}</fieldset>\n' + "\n".join(pairs)
 
 
 def main():
@@ -209,6 +234,8 @@ def main():
         for e in es:
             n += 1
             cards.append(card(e, n, t))
+            if e["id"] == SAMPLE:
+                sample = cards[-1]
         sections.append(f"""  <section data-section="{slug(t)}" aria-labelledby="g-{slug(t)}">
     <h2 class="label" id="g-{slug(t)}">{html.escape(t)}</h2>
     <div class="grid">
@@ -259,10 +286,10 @@ def main():
         "CANONICAL": canon(SITE_URL), "JSONLD": dump([site, jsonld]),
         "A_TITLE": html.escape(a_title), "A_DESCRIPTION": html.escape(a_description), "A_CANONICAL": canon(a_url), "A_JSONLD": dump(a_jsonld),
         "H_TITLE": html.escape(h_title), "H_DESCRIPTION": html.escape(h_description), "H_CANONICAL": canon(h_url), "H_JSONLD": dump(h_jsonld),
-        "TOTAL": str(total), "SITE_NAME": SITE_NAME, "SKILLS": str(len(list((ROOT / "skills").glob("*/SKILL.md")))), "COMPARE": compare(), "KIT_REPO": KIT_REPO, "INSTALL_PROMPT": html.escape(INSTALL_PROMPT),
+        "TOTAL": str(total), "SITE_NAME": SITE_NAME, "SKILLS": str(len(list((ROOT / "skills").glob("*/SKILL.md")))), "COMPARE": compare(), "SHOP": stage("sketches", 0), "OWN_SITE": stage("kit-site"), "KIT_REPO": KIT_REPO, "INSTALL_PROMPT": html.escape(INSTALL_PROMPT),
         "KIT_NOTE": "" if KIT_PUBLIC else "<p class=\"soon\">The kit is not public yet, so this will not work until its repository opens.</p>\n        ", "GROUPS": str(len(groups)), "SOURCED": str(sum(bool(e["sources"]) for e in flat)),
         "UPDATED": f"{today.day} {today:%b %Y}", "YEAR": str(today.year),
-        "TABS": "\n".join(tabs), "SECTIONS": "\n".join(sections), "ORIGIN_SENTENCE": html.escape(origin_sentence),
+        "TABS": "\n".join(tabs), "SECTIONS": "\n".join(sections), "SAMPLE_SHEET": sample, "ORIGIN_SENTENCE": html.escape(origin_sentence),
         "DONATE_HREF": html.escape(DONATE_URL) if DONATE_URL else "#support",
         "DONATE_ATTRS": ' target="_blank" rel="noopener noreferrer"' if DONATE_URL else "",
         "BUILD": str(int(sum((ROOT / "site" / f).stat().st_mtime for f in ("site.js", "site.css")))),  # cache buster

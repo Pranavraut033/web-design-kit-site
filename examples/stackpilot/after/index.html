@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stackpilot: see which change raised your cloud bill</title>
+<meta name="description" content="Stackpilot watches your cloud bill and tells developers in Slack which change made it go up. 29 USD a month, 14 day trial.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23e9ece4' stroke='%23161a18' stroke-width='2'/%3E%3Cpath d='M16 16 8 3a15 15 0 0 1 16 0z' fill='%23b3211a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<noscript><style>.window{display:none}.case{grid-template-columns:1fr}</style></noscript>
+</head>
+<body>
+<div class="sun" aria-hidden="true"></div>
+<header>
+  <span class="mark">Stackpilot</span>
+  <a class="mini" href="#meter" hidden><i aria-hidden="true"></i><span></span></a>
+  <a class="btn small" href="start.html">Start trial</a>
+</header>
+<main>
+<section class="hero">
+  <div class="pitch">
+    <h1>Your cloud bill went up. <em>This change did&nbsp;it.</em></h1>
+    <p class="lede">Stackpilot watches your cloud bill and tells developers in Slack which change made it go up.</p>
+    <a class="btn" href="start.html">Start 14-day trial</a>
+    <p class="terms">29&nbsp;USD a month. 14 day trial.</p>
+  </div>
+
+  <figure class="board" id="meter">
+    <div class="case">
+      <div class="window"><canvas width="600" height="190" role="img" aria-label="A meter disc that turns faster when the daily cost is higher"></canvas></div>
+      <div class="read">
+        <p class="unit">api service, USD a day</p>
+        <p class="drums" aria-hidden="true"><b>$</b><i><span>3</span></i><i><span>7</span></i></p>
+        <p class="sr" id="rate">37 dollars a day</p>
+        <p class="turn" hidden>one turn every <span id="turn">3.4</span> s</p>
+        <button type="button" id="stop" aria-pressed="false" hidden>Stop the wheel</button>
+      </div>
+    </div>
+
+    <div class="tape" hidden>
+      <p class="hint" id="hint">Drag the red line back through two weeks.</p>
+      <div class="days">
+        <ol aria-hidden="true"></ol>
+        <input type="range" id="day" min="0" max="13" value="13" step="1" aria-label="Day, in the last two weeks" aria-describedby="hint">
+      </div>
+      <div class="weeks" aria-hidden="true"><span>Last week</span><span>This week</span></div>
+    </div>
+
+    <div class="slack" aria-live="polite">
+      <p class="from"><b>Stackpilot</b> in Slack</p>
+      <p id="say"><strong>$26 a day more</strong> than last Sunday. It started after <mark>#418 Turn off response cache</mark>, merged Wednesday 14:05.</p>
+    </div>
+    <figcaption>Illustration with example figures. Not a screenshot.</figcaption>
+  </figure>
+</section>
+
+<section class="slip" aria-labelledby="h-slip">
+  <h2 id="h-slip">A total says how much. It doesn’t say <em>why</em>.</h2>
+  <div class="pair">
+    <div class="bill">
+      <p class="label">What a bill shows</p>
+      <p class="sum"><span>This week</span><b>$256</b></p>
+      <p class="sum was"><span>Last week</span><b>$115</b></p>
+    </div>
+    <div class="answer">
+      <p class="label">What Stackpilot adds</p>
+      <p class="pr">#418</p>
+      <p class="name">Turn off response cache</p>
+      <p>Merged Wednesday 14:05. Daily api spend went from about $19 to $47 that day.</p>
+    </div>
+  </div>
+  <p class="note">Same example as the meter above.</p>
+</section>
+
+<section class="book" aria-labelledby="h-book">
+  <h2 id="h-book">Put your finger on the same day last week.</h2>
+  <p>A quiet Saturday looks cheap next to a Friday. Next to last Saturday it is three times the price.</p>
+  <table>
+    <caption class="sr">Example daily api cost in USD, last week and this week</caption>
+    <thead><tr><th scope="col">Day</th><th scope="col">Last week</th><th scope="col">This week</th><th scope="col">Merged this week</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Mon</th><td>18</td><td>18</td><td>#415 Rename billing env vars</td></tr>
+      <tr><th scope="row">Tue</th><td>18</td><td>19</td><td></td></tr>
+      <tr class="jump"><th scope="row">Wed</th><td>19</td><td><span class="ring">47</span></td><td><mark>#418 Turn off response cache</mark></td></tr>
+      <tr><th scope="row">Thu</th><td>18</td><td>49</td><td></td></tr>
+      <tr><th scope="row">Fri</th><td>19</td><td>48</td><td>#421 Bump logging library</td></tr>
+      <tr><th scope="row">Sat</th><td>12</td><td>38</td><td></td></tr>
+      <tr><th scope="row">Sun</th><td>11</td><td>37</td><td></td></tr>
+    </tbody>
+    <tfoot><tr><th scope="row">Week</th><td>115</td><td>256</td><td></td></tr></tfoot>
+  </table>
+  <p class="note">Example figures. Three changes merged that week; one of them moved the meter.</p>
+</section>
+
+<section class="how" aria-labelledby="h-how">
+  <h2 id="h-how">Three jobs, so you don’t have to read the meter.</h2>
+  <ol>
+    <li><h3>It watches the bill</h3><p>It keeps an eye on what your cloud costs.</p></li>
+    <li><h3>It finds the change</h3><p>When the bill goes up, it works out which change made it.</p></li>
+    <li><h3>It tells you in Slack</h3><p>Where developers already are, with the change named.</p></li>
+  </ol>
+</section>
+
+<section class="price" aria-labelledby="h-price">
+  <h2 id="h-price"><span class="num">29</span> <span class="per">USD a month</span></h2>
+  <p>14 day trial. Try it on your own bill.</p>
+  <a class="btn" href="start.html">Start 14-day trial</a>
+</section>
+</main>
+<footer><p>Stackpilot</p></footer>
+<script src="app.js"></script>
+</body>
+</html>

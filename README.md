@@ -43,10 +43,14 @@ replaces your words. None of them will say a site is compliant, accessible or aw
 | `index.html` | The showcase page with every demo, built from the entries |
 | `skills/` | The eighteen skills, one folder each |
 | `tests/gdpr-audit/` | Tests and evals for the GDPR scanner |
-| `tests/fix-the-feel/` | Tests for the list recipe and the page recorder in `fix-the-feel` |
+| `tests/fix-the-feel/` | Tests for the list recipe, the page recorder and the finger rule in `fix-the-feel` |
 | `research/interaction-count-2026-12-26/` | The pages and counts behind `fix-the-feel` |
 | `research/look-outside-2026-12-26/` | Four pitch pages made with `look-outside`, to open and try, and what the tests did not show |
 | `research/master-list.md` | The wider list of 353 interactions and 17 principles, built or not, with a source where one was found |
+| `examples/` | Example pages shown live on the site: the plant shop with and without the kit, this site's home page before and after, and the book club, cloud bill and habit pages made with the kit |
+| `research/kit-again-2026-12-27/` | How those last three were made, the sketches, what the judges said and what was changed afterwards |
+| `research/plant-shop-2026-12-26/` | How that example was made, and what the judges said |
+| `research/site-rebuild-2026-12-26/` | The kit run on this site's own home page: the ideas, the judges' notes and the faults they found |
 | `site/`, `tools/` | The page template and the scripts that build and check everything |
 | `vendor/` | Google's Material Web library (Apache-2.0), used only by six Material demos |
 

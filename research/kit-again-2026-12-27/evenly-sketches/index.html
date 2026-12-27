@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evenly: three ideas to try</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 16px/1.5 Archivo,Arial,sans-serif;background:#a9c6bf;color:#20262b;padding:20px 12px 60px}
+main{max-width:860px;margin:auto}
+h1,h2{font-stretch:75%;line-height:1.1}h1{font-size:36px}h2{font-size:28px}
+section{margin-top:40px;background:#f7faf9;border-radius:3px;padding:20px;overflow:hidden}
+.do{font-weight:600;margin:4px 0 14px}
+dl{margin-top:14px;font-size:15px}dt{font-weight:700;display:inline}dd{display:inline}dl div{margin-top:4px}
+button{font:inherit;cursor:pointer;background:#f7faf9;border:2px solid #6f817f;border-radius:3px;min-height:44px;padding:4px 14px;color:inherit}
+:focus-visible{outline:3px solid #0a53a0;outline-offset:3px}
+.sq{width:76px;height:76px;padding:0;touch-action:none;flex:none}
+.sq svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.sq path,.mini path{fill:none;stroke:#20262b;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round}
+/* A */
+.room{position:relative;height:440px;overflow:hidden;background:#9dbab3;border-radius:2px}
+.light{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;filter:blur(7px)}
+.cal{position:absolute;left:50%;top:44px;width:min(320px,86%);translate:-50% 0;transform-origin:50% 0;background:#f7faf9;text-align:center}
+.cal b{display:block;background:#ad2a1f;color:#fff;padding:6px;font-stretch:75%;font-size:20px}
+.cal .sqs{display:grid;grid-template-columns:repeat(3,minmax(0,76px));gap:10px;justify-content:center;padding:14px}
+.door{position:absolute;right:-30px;top:0;bottom:0;width:70px;background:#5d4a3a;filter:blur(5px)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px}
+label{display:flex;gap:10px;align-items:center}input[type=range]{min-height:44px;width:200px}
+.sqs .sq{width:100%;height:auto;aspect-ratio:1}
+@media (max-width:600px){.door{width:44px}.cal{left:46%}}
+/* B */
+.bench{display:flex;gap:28px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.big{width:220px;height:220px}
+#pend{width:200px;height:300px;touch-action:none;cursor:grab;overflow:visible}
+.mini{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:14px}
+.mini svg{width:34px;height:34px;border:1px solid #c9d5d3;overflow:visible}
+/* C */
+.row{display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid #c9d5d3}
+.row>div{flex:1}
+.jar{position:relative;height:16px;background:#e9efee;border:1px solid #6f817f}
+.jar i{position:absolute;inset:0 auto 0 0;background:#6f817f;transition:width .5s cubic-bezier(.2,0,0,1)}
+.jar u{position:absolute;top:-5px;bottom:-5px;width:6px;margin-left:-5px;background:#fff;border:1px solid #20262b}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Evenly: three ideas to try</h1>
+<p>All three come from someone's memories of a paper calendar on a kitchen wall. All numbers here are examples.</p>
+
+<section aria-labelledby="a">
+  <h2 id="a">A. The back door</h2>
+  <p class="do">Mark a square, then open the back door. Move the hour to see the light go.</p>
+  <div class="room">
+    <div class="light" id="light"></div>
+    <div class="cal" id="cal"><b>Today</b><div class="sqs" id="asqs"></div></div>
+    <div class="door" aria-hidden="true"></div>
+  </div>
+  <div class="ctl">
+    <button type="button" id="door">Open the back door</button>
+    <label>Hour <input type="range" id="hour" min="6" max="23" step="0.25"></label><output id="hourout"></output>
+  </div>
+  <dl>
+    <div><dt>Seen where: </dt><dd>the winter sun on the wall by the calendar; the page lifting when the back door opens and tapping the wall twice.</dd></div>
+    <div><dt>What it tells: </dt><dd>how much of the day is left, from your own clock. The draft is only mood.</dd></div>
+    <div><dt>Costs: </dt><dd>the most work of the three. A scene behind a dashboard gets in the way of reading, and after a week the light is wallpaper.</dd></div>
+    <div><dt>Left out: </dt><dd>real sun times by place and season (this assumes a winter day, sun gone at 16:30), streaks, the month.</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="b">
+  <h2 id="b">B. Cross it in</h2>
+  <p class="do">Draw your mark in the square, quickly or slowly. Pull the pencil aside and let it go.</p>
+  <div class="bench">
+    <button type="button" class="sq big" id="bsq" aria-label="Today's square. Space draws a plain cross, again rubs it out"><svg viewBox="0 0 100 100"></svg></button>
+    <svg id="pend" viewBox="-100 0 200 300" tabindex="0" role="button" aria-label="Pencil on a string. Press Enter to push it">
+      <path id="arc" fill="none" stroke="#20262b" stroke-width="2" opacity=".07"/><circle cy="12" r="5" fill="#4a5456"/>
+      <g id="swing"><line y1="12" y2="200" stroke="#515c64" stroke-width="2"/><g id="pencil" transform="translate(0 198)">
+        <rect x="-8" width="16" height="66" fill="#e0b23a" stroke="#20262b"/><rect id="facet" x="-3" width="6" height="66" fill="#b98a1c"/><path d="M-8 66L0 88L8 66Z" fill="#f4dcb8" stroke="#20262b"/><path d="M-3 80L0 88L3 80Z" fill="#20262b"/></g></g>
+    </svg>
+  </div>
+  <div class="mini" id="mini" role="img" aria-label="The last twelve example days"></div>
+  <dl>
+    <div><dt>Seen where: </dt><dd>the flat hand under the hanging page, hurried strokes running into the next square, the pencil swinging and then slowly turning, the grey arc it leaves.</dd></div>
+    <div><dt>What it tells: </dt><dd>each day keeps the mark you really made, so a rushed day looks rushed. The pencil is only mood.</dd></div>
+    <div><dt>Costs: </dt><dd>middle. A stroke has to be saved for each day. Drawing is slower than tapping, so a tap must work too.</dd></div>
+    <div><dt>Left out: </dt><dd>saving, streaks, a mark that leans as the page gets low.</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="c">
+  <h2 id="c">C. The tide line</h2>
+  <p class="do">Mark a habit and watch its level. Then let a day go by without marking.</p>
+  <div id="rows"></div>
+  <div class="ctl"><button type="button" id="next">Go to the next day</button><output id="said" role="status"></output></div>
+  <dl>
+    <div><dt>Seen where: </dt><dd>the level in the flour jar with a white line above it.</dd></div>
+    <div><dt>What it tells: </dt><dd>the streak now against your best one. A broken streak empties the level but the line stays.</dd></div>
+    <div><dt>Costs: </dt><dd>the least. Nothing to keep up. It never gets in the way.</dd></div>
+    <div><dt>Left out: </dt><dd>the month, saving.</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="pick">
+  <h2 id="pick">What I would build, and have built</h2>
+  <p>B and C together on a calendar page: you draw or tap your mark, the same mark appears in the 30-day row, and each streak has its tide line.
+  From A, only the page lifting off the wall when the last square is marked. The sunlight and the hanging pencil stay out: a dashboard is read every day, and neither says anything about your habits.
+  <a href="../page/index.html">Open the dashboard</a>.</p>
+</section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const d = (p) => 'M' + p.map((q) => q.join(' ')).join('L');
+const CROSS = [[[24, 26], [50, 51], [77, 76]], [[76, 22], [49, 50], [25, 78]]];
+// run fn(dt) at a fixed step until it returns false
+function loop(fn) {
+  let last = performance.now();
+  const h = {};
+  h.id = requestAnimationFrame(function f(t) {
+    let dt = Math.min(.05, (t - last) / 1000), on = true; last = t;
+    for (; dt > 0 && on; dt -= 1 / 120) on = fn(1 / 120) !== false;
+    if (on) h.id = requestAnimationFrame(f);
+  });
+  return h;
+}
+// a square you can draw in or tap
+function square(btn, onMark) {
+  const svg = btn.querySelector('svg');
+  let strokes = [], pts = null, path = null, drew = false;
+  const show = () => { svg.innerHTML = strokes.map((s) => `<path d="${d(s)}"/>`).join(''); btn.setAttribute('aria-pressed', strokes.length > 0); onMark?.(strokes); };
+  const at = (e) => { const r = btn.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height].map((v) => Math.round(Math.max(-.2, Math.min(1.2, v)) * 100)); };
+  btn.addEventListener('pointerdown', (e) => { btn.setPointerCapture(e.pointerId); pts = [at(e)]; path = null; drew = false; });
+  btn.addEventListener('pointermove', (e) => {
+    if (!pts) return;
+    pts.push(at(e));
+    if (!path && Math.hypot(pts.at(-1)[0] - pts[0][0], pts.at(-1)[1] - pts[0][1]) < 10) return;
+    if (!path) { path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); svg.append(path); }
+    path.setAttribute('d', d(pts));
+  });
+  btn.addEventListener('pointerup', () => { if (path) { drew = true; strokes = [...strokes, pts].slice(-8); show(); } pts = null; });
+  btn.addEventListener('pointercancel', () => { pts = null; show(); });
+  btn.addEventListener('click', (e) => { if (drew && e.detail) { drew = false; return; } strokes = strokes.length ? [] : CROSS; show(); });
+  show();
+}
+
+// A: one light. The patch slides across the wall with the hour and the calendar's shadow falls away from it.
+['Walk', 'Read', 'Stretch', 'Water', 'Phone'].forEach((n) => {
+  const w = document.createElement('div');
+  w.innerHTML = `<button type="button" class="sq" aria-label="${n}"><svg viewBox="0 0 100 100"></svg></button><small>${n}</small>`;
+  $('asqs').append(w); square(w.firstChild);
+});
+function sun(h) {
+  const k = (h - 7.5) / 9, up = k > 0 && k < 1, x = 88 - k * 76, low = Math.abs(k - .5) * 2;
+  const warm = `rgba(255,${Math.round(244 - low * 80)},${Math.round(200 - low * 130)},.75)`;
+  $('light').style.background = warm;
+  $('light').style.clipPath = up ? `polygon(${x - 22}% ${10 + low * 25}%,${x + 6}% ${4 + low * 25}%,${x + 22}% 100%,${x - 6}% 100%)` : 'polygon(0 0,0 0,0 0)';
+  const room = document.querySelector('.room');
+  room.style.background = up ? '#9dbab3' : h >= 16 || h < 7 ? '#48625e' : '#7f9b95';
+  $('cal').style.boxShadow = up ? `${(.5 - k) * 40}px ${8 + low * 14}px 16px rgba(20,45,42,.4)` : '0 8px 20px rgba(0,0,0,.35)';
+  $('hourout').textContent = `${String(Math.floor(h)).padStart(2, '0')}:${String((h % 1) * 60).padStart(2, '0')}` + (up ? '' : ', no sun on this wall');
+}
+const nowH = Math.round((new Date().getHours() + new Date().getMinutes() / 60) * 4) / 4;
+const lit = nowH > 7.5 && nowH < 16.5;
+$('hour').value = lit ? nowH : 9; sun(+$('hour').value);
+if (!lit) $('hourout').textContent = '09:00, an example: no sun on the wall at this hour';
+$('hour').addEventListener('input', (e) => sun(+e.target.value));
+let flap;
+$('door').addEventListener('click', () => {
+  if (still) return;
+  cancelAnimationFrame(flap?.id);
+  let a = 0, v = 62, taps = 0;
+  flap = loop((dt) => {
+    v -= 150 * dt; a += v * dt;
+    if (a < 0) { a = 0; v = -v * .45; taps++; }
+    $('cal').style.transform = taps > 2 ? 'rotate(.7deg)' : `perspective(900px) rotateX(${a}deg)`;
+    return taps <= 2;
+  });
+});
+// it settles crooked: touch the page to set it straight
+$('cal').addEventListener('pointerdown', () => { if ($('cal').style.transform === 'rotate(0.7deg)') $('cal').style.transform = ''; });
+
+// B: a pendulum for the swing, a much weaker twist spring for the slow turn that outlasts it
+let th = 0, om = 0, tw = 0, tv = 0, run, held = false, trace = '';
+const draw = () => {
+  $('swing').setAttribute('transform', `rotate(${(-th * 180) / Math.PI} 0 12)`);
+  const c = Math.cos(tw);
+  $('facet').setAttribute('x', Math.sin(tw) * 6 - 3 * Math.abs(c));
+  $('facet').setAttribute('width', 1 + 5 * Math.abs(c));
+  $('arc').setAttribute('d', trace);
+};
+function let_go() {
+  cancelAnimationFrame(run?.id);
+  if (still) { th = 0; return draw(); }
+  tv += 3 + om * 2;
+  let n = 0;
+  run = loop((dt) => {
+    om += (-9 * Math.sin(th) - .45 * om) * dt; th += om * dt;
+    tv += (-.8 * tw - .22 * tv) * dt; tw += tv * dt;
+    if (n++ % 4 === 0 && Math.abs(om) > .08) {
+      trace += `${n === 1 || !trace ? 'M' : 'L'}${(268 * Math.sin(th)).toFixed(1)} ${(12 + 268 * Math.cos(th)).toFixed(1)}`;
+      if (trace.length > 6000) trace = trace.slice(trace.indexOf('M', 2000));
+    }
+    draw();
+    return Math.abs(om) + Math.abs(th) > .004 || Math.abs(tv) + Math.abs(tw) > .03;
+  });
+}
+const pend = $('pend');
+const aim = (e) => { const m = pend.getScreenCTM().inverse(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return Math.max(-1, Math.min(1, Math.atan2(p.x, p.y - 12))); };
+pend.addEventListener('pointerdown', (e) => { held = true; cancelAnimationFrame(run?.id); pend.setPointerCapture(e.pointerId); th = aim(e); om = 0; draw(); });
+pend.addEventListener('pointermove', (e) => { if (!held) return; const t = aim(e); om = (t - th) * 30; th = t; draw(); });
+pend.addEventListener('pointerup', () => { if (held) { held = false; let_go(); } });
+pend.addEventListener('pointercancel', () => { held = false; let_go(); });
+pend.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); om += 2.4; let_go(); } });
+draw();
+let marked = false;
+square($('bsq'), (s) => { if (s.length && !marked) { th = .5; om = 0; let_go(); } marked = s.length > 0; });
+$('mini').innerHTML = Array.from({ length: 12 }, (_, i) => {
+  if (i === 4 || i === 9) return '<svg viewBox="0 0 100 100"></svg>';
+  const rush = i % 5 === 2, j = (n) => ((i * 37 + n * 23) % 17) - 8;
+  const s = rush ? [[[10 + j(1), 30], [70, 80], [88, 20], [130, 8]]] : CROSS.map((l, a) => l.map(([x, y], b) => [x + j(a + b), y + j(a + b + 3)]));
+  return `<svg viewBox="0 0 100 100">${s.map((p) => `<path d="${d(p)}"/>`).join('')}</svg>`;
+}).join('');
+
+// C
+const H = [{ name: 'Walk round the block', run: 11, best: 23 }, { name: 'Water before coffee', run: 19, best: 19 }, { name: 'Stretch', run: 3, best: 9 }];
+$('rows').innerHTML = H.map((h) => `<div class="row"><button type="button" class="sq" aria-pressed="false" aria-label="${h.name}"><svg viewBox="0 0 100 100"></svg></button><div><p></p><span class="jar" style="display:block"><i></i><u></u></span></div></div>`).join('');
+const rows = [...$('rows').children];
+function paint() {
+  const scale = Math.max(...H.map((h) => Math.max(h.best, h.run + (h.on ? 1 : 0))));
+  H.forEach((h, i) => {
+    const r = rows[i], run = h.run + (h.on ? 1 : 0), best = Math.max(h.best, run);
+    r.querySelector('p').innerHTML = `<b>${h.name}</b>: ${run} ${run === 1 ? 'day' : 'days'}, best ${best}`;
+    r.querySelector('i').style.width = `${(run / scale) * 100}%`;
+    r.querySelector('u').style.left = `${(best / scale) * 100}%`;
+    r.querySelector('svg').innerHTML = h.on ? CROSS.map((s) => `<path d="${d(s)}"/>`).join('') : '';
+    r.querySelector('button').setAttribute('aria-pressed', !!h.on);
+  });
+}
+rows.forEach((r, i) => r.querySelector('button').addEventListener('click', () => { H[i].on = !H[i].on; $('said').textContent = ''; paint(); }));
+$('next').addEventListener('click', () => {
+  const missed = H.filter((h) => !h.on && h.run).map((h) => h.name);
+  H.forEach((h) => { h.run = h.on ? h.run + 1 : 0; h.best = Math.max(h.best, h.run); h.on = false; });
+  $('said').textContent = missed.length ? `A new day. Streak ended: ${missed.join(', ')}.` : 'A new day.';
+  paint();
+});
+paint();
+</script>
+</body>
+</html>

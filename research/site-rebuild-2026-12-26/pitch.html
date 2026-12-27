@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="../../site/favicon.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four ideas from an ironmonger's shop</title>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../fonts/bricolage-grotesque-latin.woff2") format("woff2"); font-weight: 200 800; }
+:root { --board: #174A7E; --deep: #0F3560; --brass: #F0C25A; --tarnish: #8A6426; --ink: #13202B; --paper: #FBFDFE; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #E6EFF4; color: var(--ink); font: 17px/1.5 "Bricolage Grotesque", system-ui, sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.intro { padding-block: 56px 24px; } h1 { font-size: clamp(36px, 6vw, 72px); line-height: 1; letter-spacing: -0.04em; margin: 0 0 16px; }
+h2 { font-size: clamp(28px, 4vw, 44px); line-height: 1; letter-spacing: -0.03em; margin: 56px 0 4px; } .do { margin: 0 0 16px; font-size: 20px; }
+dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 16px; max-width: 80ch; } dt { font-weight: 700; } dd { margin: 0; }
+.stage { position: relative; height: min(640px, 82vh); overflow: hidden; background: var(--board); color: #fff; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+button { font: inherit; cursor: pointer; }
+/* 1 lamp */
+#lamp { background: #0B2542; } #wall { position: absolute; inset: 0; }
+.tag { position: absolute; width: 128px; height: 60px; padding: 0 10px; border: 0; border-radius: 3px; background: #DCE8EF; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.1; transform-origin: 50% -14px; }
+.tag::before { content: ""; position: absolute; left: 50%; top: -16px; width: 10px; height: 14px; margin-left: -5px; border: 3px solid var(--brass); border-bottom: 0; border-radius: 6px 6px 0 0; }
+.shade { position: absolute; width: 128px; height: 60px; background: #04101E; opacity: .5; filter: blur(5px); transform-origin: 50% -14px; }
+#bulb { position: absolute; left: 50%; top: 0; width: 60px; margin-left: -30px; height: 230px; padding: 0; background: none; border: 0; transform-origin: 50% 0; cursor: grab; touch-action: pan-y; }
+#bulb::before { content: ""; position: absolute; left: 28px; top: 0; width: 4px; height: 180px; background: #2A1F18; }
+#bulb::after { content: ""; position: absolute; left: 10px; top: 176px; width: 40px; height: 50px; border-radius: 45% 45% 50% 50%; background: radial-gradient(circle at 50% 60%, #fff, #FFE2A0 55%, #F2B04A); box-shadow: 0 0 60px 20px #FFD98088; }
+/* 2 switch */
+#throw { display: grid; align-content: center; justify-items: center; gap: 20px; }
+.line { display: flex; align-items: center; gap: 24px; font-weight: 700; font-size: 20px; } .line span { width: 110px; } .line span:first-child { text-align: right; }
+#lever { width: 200px; height: 130px; border: 0; background: none; padding: 0; touch-action: pan-y; cursor: grab; } #lever svg { display: block; overflow: visible; }
+.app { width: min(420px, 88vw); min-height: 260px; padding: 20px; background: var(--paper); color: var(--ink); border-radius: 3px; }
+.app h3 { margin: 0 0 8px; font-size: 26px; letter-spacing: -0.02em; } .app div { display: flex; justify-content: space-between; align-items: center; height: 44px; border-top: 1px solid #C5D9E4; overflow: hidden; transition: height 200ms, opacity 150ms; }
+.app div.go { height: 0; opacity: 0; } .app button { border: 1px solid var(--ink); background: none; border-radius: 3px; padding: 4px 12px; transition: transform 120ms; } .app button:active { transform: scale(.94); }
+.app.plain { font-family: system-ui; text-align: center; border-radius: 20px; background: linear-gradient(#fff, #F3EEFF); box-shadow: 0 20px 50px #0006; } .app.plain div { transition: none; } .app.plain button { background: linear-gradient(90deg, #7C3AED, #DB2777); color: #fff; border: 0; border-radius: 99px; transition: none; transform: none; }
+/* 3 castor */
+#spin { display: grid; place-items: center; align-content: center; gap: 16px; } .wheels { display: flex; gap: clamp(24px, 10vw, 140px); } .wheel { border: 0; background: none; color: #fff; padding: 0; touch-action: pan-y; cursor: grab; font-weight: 700; } .wheel svg { display: block; width: clamp(130px, 24vw, 250px); height: auto; margin-bottom: 10px; }
+#land { font-size: clamp(22px, 3vw, 34px); font-weight: 700; margin: 0; min-height: 1.5em; }
+/* 4 worn */
+#worn { background: #E6EFF4; color: var(--ink); height: auto; padding: 40px 24px; } .plates { max-width: 1000px; margin: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.plate { display: flex; align-items: center; gap: 12px; padding: 14px; text-align: left; border: 1px solid #C5D9E4; border-radius: 4px; background: var(--paper); font-weight: 650; }
+.plate i { flex: none; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #A07A38, #6B4B1C 75%); position: relative; } .plate i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #FFF0BF, #F0C25A 45%, #B98527); opacity: var(--w, 0); transition: opacity 200ms; }
+</style>
+</head>
+<body>
+<div class="wrap intro">
+<h1>Four ideas from an ironmonger's shop</h1>
+<p>The kit's gallery is a wall of things to press, drag and hold. Without a screen, that is the sample board in an old hardware shop: handles, latches and switches screwed up so people can try them. An agent played someone who stood behind that counter for thirty-five years and only remembered, without being told about the product. These sketches take four of those memories. They are sketches: no real data, nothing saved, no sound.</p>
+<p><b>Built:</b> number 2, with number 4 as a quiet detail in the gallery.</p>
+</div>
+
+<div class="wrap"><h2>1. Someone left the yard door open</h2><p class="do">Pull the bulb sideways and let go. Press a tag to try it.</p></div>
+<div class="stage" id="lamp"><canvas id="wall"></canvas><button id="bulb" aria-label="Lamp. Press to push it"></button></div>
+<div class="wrap"><dl><dt>Seen where</dt><dd>The bulb over the key bench hangs on a cloth flex, and the shadows of the key blanks lean along the wall and lean back, never quite the same distance.</dd>
+<dt>What it tells</dt><dd>The tags you have tried hang crooked, like packets on a wall that people have been at.</dd>
+<dt>Costs</dt><dd>Most work. It has to be drawn for every screen size, and 219 tags do not fit. Annoys when somebody only wants to search.</dd>
+<dt>Left out</dt><dd>The hour of day, opening a tag's demo, a list of all tags.</dd></dl></div>
+
+<div class="wrap"><h2>2. It takes itself off you</h2><p class="do">Push the switch across, slowly. Then remove an order. Then throw it back.</p></div>
+<div class="stage" id="throw"><div class="line"><span>Generic</span><button id="lever" role="switch" aria-checked="true" aria-label="With the kit"></button><span>With the kit</span></div>
+<div class="app" id="app"><h3>Saturday's orders</h3></div></div>
+<div class="wrap"><dl><dt>Seen where</dt><dd>The old brass switches: you push and push and nothing happens, then past halfway it takes itself off you and snaps over. The cheap ones go over with your finger, with no moment in it.</dd>
+<dt>What it tells</dt><dd>What the kit changes. The same small app on both sides, and both work.</dd>
+<dt>Costs</dt><dd>Middle. The owner keeps one small sample app true to what the skills really teach. Annoys if it throws itself, so it never does.</dd>
+<dt>Left out</dt><dd>Saving and adding an order, the counted faults, the look of the finished page.</dd></dl></div>
+
+<div class="wrap"><h2>3. The good one goes on for a minute</h2><p class="do">Spin both wheels as hard as you like.</p></div>
+<div class="stage" id="spin"><div class="wheels"></div><p id="land" role="status"></p></div>
+<div class="wrap"><dl><dt>Seen where</dt><dd>Every child spins the castors, and so do their fathers. The good one whispers on and rocks back a quarter turn before it stops at its heavy spot. The cheap ones go round three times and stop wherever they are.</dd>
+<dt>What it tells</dt><dd>The good wheel stops on an interaction to try next.</dd>
+<dt>Costs</dt><dd>Middle. Annoys people who know what they want, so the search has to stay first.</dd>
+<dt>Left out</dt><dd>All 219 names, going to the sheet it lands on.</dd></dl></div>
+
+<div class="wrap"><h2>4. The ones people try never go brown</h2><p class="do">Press a few, some of them more than once.</p></div>
+<div class="stage" id="worn"><div class="plates"></div></div>
+<div class="wrap"><dl><dt>Seen where</dt><dd>The brass on the board goes brown from the edges in, but the ones people try never do. One lever is bright as a ring where the fingers rub.</dd>
+<dt>What it tells</dt><dd>Which ones you have already tried.</dd>
+<dt>Costs</dt><dd>Least. Kept in the page only, so it is gone after a reload. Hardly ever annoys.</dd>
+<dt>Left out</dt><dd>A count, and words for people who cannot see the brass.</dd></dl>
+<h2>Not drawn</h2>
+<ul><li>Nail scale: the pointer hangs and cannot decide, for a price or a form that is nearly complete.</li><li>Door closer: slows for the last hand's breadth, for closing a panel.</li><li>Counter dip: small things put down near it roll in, for dropping files.</li><li>Shop bell: a scrape before the ring, for a notice that is about to come.</li><li>Swollen drawer: needs a bump in November, for a first visit. Funny once.</li><li>Late cupboard latch: one click after closing time, for a page left alone.</li></ul>
+<p style="padding-bottom:56px">Used in desktop Chrome only. No real phone, Safari or Firefox.</p></div>
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = s => document.querySelector(s);
+const NAMES = ['Ripple', 'Hold to confirm', 'Jelly toggle', 'Wheel picker', 'Card flip', 'Swipe actions', 'Page curl', 'Rolling number', 'Magnetic button', 'Bottom sheet', 'Lanyard badge', 'Pull to refresh'];
+const STEP = 1 / 240;
+// Runs step(dt) at a fixed rate while it returns true and the stage is on screen.
+function loop(stage, step, draw) { let on = false, seen = false, last = 0, left = 0; const go = () => { if (!on && seen) { on = true; last = performance.now(); requestAnimationFrame(tick); } };
+  const tick = t => { left += Math.min(.05, (t - last) / 1000); last = t; let more = true; while (left >= STEP) { more = step(STEP); left -= STEP; } draw(); if (more && seen) requestAnimationFrame(tick); else on = false; };
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe(stage); draw(); return go; }
+
+{ // 1: a pendulum with a slow draught, and shadows thrown from where the bulb is
+  const stage = $('#lamp'), bulb = $('#bulb'), c = $('#wall'), g = c.getContext('2d'), tags = [], L = 200; let a = 0, v = 0, held = null, t = 0;
+  const cols = innerWidth < 700 ? 2 : 4, count = innerWidth < 700 ? 6 : 12;
+  NAMES.slice(0, count).forEach((n, i) => { const s = document.createElement('div'), b = document.createElement('button'); s.className = 'shade'; b.className = 'tag'; b.textContent = n; stage.insertBefore(s, bulb); stage.insertBefore(b, bulb); const o = { s, b, tilt: 0, i }; b.onclick = () => { o.tilt = (i % 2 ? 1 : -1) * (5 + i % 3 * 2); go(); }; tags.push(o); });
+  const place = () => { c.width = stage.clientWidth; c.height = stage.clientHeight; tags.forEach(o => { const x = (o.i % cols + .5) / cols * c.width - 64, y = (Math.floor(o.i / cols) + .5) / (count / cols) * (c.height - 60) + 20; Object.assign(o, { x, y }); o.b.style.left = o.s.style.left = x + 'px'; o.b.style.top = o.s.style.top = y + 'px'; }); };
+  const draw = () => { const bx = c.width / 2 - Math.sin(a) * L, by = Math.cos(a) * L; bulb.style.transform = `rotate(${a}rad)`;
+    const l = g.createRadialGradient(bx, by, 20, bx, by, Math.max(c.width, c.height) * .7); l.addColorStop(0, '#5A8FC0'); l.addColorStop(.35, '#2B639B'); l.addColorStop(1, '#0B2542'); g.fillStyle = l; g.fillRect(0, 0, c.width, c.height);
+    tags.forEach(o => { const dx = o.x + 64 - bx, dy = o.y + 30 - by, d = Math.hypot(dx, dy); o.b.style.transform = `rotate(${o.tilt}deg)`; o.s.style.transform = `translate(${dx * .09}px, ${dy * .06 + 8}px) rotate(${o.tilt}deg)`; o.b.style.filter = `brightness(${Math.max(.62, 1.1 - d / 1500)})`; }); };
+  const go = loop(stage, dt => { t += dt; if (!held) { const draught = calm ? 0 : .10 * Math.sin(t * .43) * Math.sin(t * .17 + 1); v += (-9 * Math.sin(a) - .28 * v + draught) * dt; a += v * dt; } return !calm || !!held; }, draw);
+  bulb.onpointerdown = e => { held = { x: e.clientX, a, last: a, at: e.timeStamp }; bulb.setPointerCapture(e.pointerId); go(); };
+  bulb.onpointermove = e => { if (!held) return; const n = Math.max(-1, Math.min(1, held.a - (e.clientX - held.x) / L)); v = (n - a) / Math.max(.008, (e.timeStamp - held.at) / 1000); held.at = e.timeStamp; a = n; if (calm) draw(); };
+  bulb.onpointerup = bulb.onpointercancel = () => { held = null; v = Math.max(-1.6, Math.min(1.6, v)); if (calm) { a = v = 0; draw(); } }; bulb.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!calm) v += 1.2; } };
+  addEventListener('resize', () => { place(); draw(); }); place(); draw();
+}
+{ // 2: an over-centre switch. The spring pushes to the nearer end; the finger pulls through a second spring.
+  const stage = $('#throw'), b = $('#lever'), app = $('#app'); let u = 1, v = 0, want = 1, k = 0, made = true, drag = null, push = 0, dir = 0;
+  b.innerHTML = '<svg width="200" height="130" viewBox="-100 -100 200 130"><rect x="-46" y="-14" width="92" height="36" rx="18" fill="#6B4B1C"/><rect x="-24" y="-4" width="48" height="12" rx="6" fill="#0A1C30"/><g id="arm"><rect x="-8" y="-66" width="16" height="68" rx="7" fill="#C6953A"/><circle cy="-72" r="20" fill="#F0C25A"/><circle cx="-6" cy="-79" r="7" fill="#FFF0BF"/></g></svg>';
+  const arm = b.querySelector('#arm'); for (const n of ['Ana, 2 rye loaves', 'Jonas, 6 rolls', 'Mira, plum cake']) { const d = document.createElement('div'), x = document.createElement('button'); d.append(n, x); x.textContent = 'Remove'; x.onclick = () => { if (!made) d.remove(); else { d.className = 'go'; d.inert = true; setTimeout(() => d.remove(), 220); } }; app.append(d); }
+  const set = on => { if (on === made) return; made = on; b.setAttribute('aria-checked', on); app.classList.toggle('plain', !on); if (!calm) app.animate({ translate: ['0 0', `${on ? 4 : -4}px 0`, '0 0'] }, 110); };
+  const go = loop(stage, dt => { if (dir) { push += dt; want = -dir + dir * Math.min(1, push / .15) * 2.3; if (u * dir > .2) { dir = 0; k = 0; } } v += (260 * u + (k ? k * (want - u) : 0) - 9 * v) * dt; u += v * dt; if (Math.abs(u) >= 1) { u = Math.sign(u); v = Math.abs(v) > 6 ? -v * .12 : 0; set(u > 0); } return k || dir || Math.abs(u) < 1 || v; }, () => arm.setAttribute('transform', `rotate(${u * 34 + (k ? Math.max(-3, Math.min(3, (want - u) * 4)) : 0)})`));
+  const flip = () => { if (calm) { u = -u; set(u > 0); go(); return; } dir = made ? -1 : 1; push = 0; k = 420; go(); };
+  b.onpointerdown = e => { drag = { x: e.clientX, u, moved: 0 }; b.setPointerCapture(e.pointerId); want = u; k = 420; go(); };
+  b.onpointermove = e => { if (!drag) return; const d = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(d)); want = drag.u + d / 44; };
+  b.onpointerup = b.onpointercancel = e => { if (!drag) return; const tap = drag.moved < 5 && e.type === 'pointerup'; drag = null; k = 0; if (tap) flip(); }; b.onclick = e => { if (!e.detail) flip(); };
+}
+{ // 3: air slows both; rubbing stops them. The good wheel also has a heavy spot.
+  const stage = $('#spin'); [['Cheap', 14, 1.2, 0], ['Good', .5, .10, 3.2]].forEach(([name, rub, air, heavy]) => { const b = document.createElement('button'); b.className = 'wheel'; let a = 0, v = 0, held = null;
+    b.innerHTML = `<svg viewBox="-60 -60 120 120"><circle r="58" fill="#0A1C30"/><g><circle r="48" fill="none" stroke="#33465A" stroke-width="16"/>${[0, 1, 2, 3, 4, 5].map(i => `<rect x="-4" y="-42" width="8" height="30" rx="3" transform="rotate(${i * 60})" fill="${heavy ? '#F0C25A' : '#8C99A5'}"/>`).join('')}<circle cy="48" r="5" fill="#F05A4F"/><circle r="13" fill="${heavy ? '#C6953A' : '#6B7885'}"/></g></svg>${name}`;
+    $('.wheels').append(b); const w = b.querySelector('g');
+    const go = loop(stage, dt => { if (held) return true; const pull = heavy ? -heavy * Math.sin(a) : 0; const was = v; v += (pull - air * v) * dt; const r = rub * dt; if (Math.abs(v) <= r && Math.abs(pull) <= rub + .2) { if (was) { v = 0; if (heavy) $('#land').textContent = 'Try next: ' + NAMES[Math.floor(Math.random() * NAMES.length)]; } return false; } v -= Math.sign(v) * Math.min(Math.abs(v), r); a += v * dt; return true; }, () => w.setAttribute('transform', `rotate(${a * 57.3})`));
+    const ang = e => { const r = b.querySelector('svg').getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
+    b.onpointerdown = e => { held = { p: ang(e), at: e.timeStamp, moved: 0 }; v = 0; b.setPointerCapture(e.pointerId); go(); };
+    b.onpointermove = e => { if (!held) return; const p = ang(e); let d = p - held.p; d = Math.atan2(Math.sin(d), Math.cos(d)); a += d; held.moved += Math.abs(d); v = .6 * v + .4 * d / Math.max(.008, (e.timeStamp - held.at) / 1000); held.p = p; held.at = e.timeStamp; };
+    const kick = () => { v = calm ? 0 : 22; if (calm && heavy) $('#land').textContent = 'Try next: ' + NAMES[Math.floor(Math.random() * NAMES.length)]; go(); };
+    b.onpointerup = b.onpointercancel = () => { if (!held) return; const tap = held.moved < .05; held = null; v = Math.max(-34, Math.min(34, v)); if (tap) kick(); go(); }; b.onclick = e => { if (!e.detail) kick(); }; });
+}
+NAMES.forEach(n => { const b = document.createElement('button'), i = document.createElement('i'); let w = 0; b.className = 'plate'; b.append(i, n); b.onclick = () => { w = Math.min(1, w + .45); i.style.setProperty('--w', w); }; $('.plates').append(b); });
+</script>
+</body>
+</html>

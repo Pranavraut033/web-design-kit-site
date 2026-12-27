@@ -1,0 +1,112 @@
+{
+ "counted": {
+  "P": "examples/plant-shop/before",
+  "Q": "examples/plant-shop/after",
+  "verdicts": [
+   {
+    "prefer": "Q",
+    "margin": "slightly",
+    "why": "P is faster for my dim flat: three clicks on the first screen leave cast-iron, ZZ and snake plant. Q's opening ignores light, so I had to scroll and filter again, reaching the same three. But Q speaks to a forgetter: I watched plants faint and die, and each card gives real limits (\"Faints on day 45, dead by day 90\"). My days carried into the list, removal has Undo, and the confirmation says when to water. P's basket has a visibly broken Remove button and no undo. P's plant details, pot colours and posting day are better. For speed alone, P wins.",
+    "clearer": "P",
+    "more_generic": "P",
+    "remember": "Q: holding \"Hold to forget\" while the fern browns and the lily collapses, then the watering can arrives and the lily gets up; \"fainted is not dead\". P: the window turning from pink sunrise to grey-blue when I chose North, and shrinking when I chose \"Across the room\", with the plants swapping.",
+    "faults_P": [
+     "The Remove button in the box is visibly broken: add any plant and open Your box. The word 'Remove' spills out of a small square outline; on hover it becomes a dark square reading 'Rem'. Seen at 1280x800 and 390x844.",
+     "No undo after removing: add ZZ and snake plant, open the box, press Remove on ZZ. It vanishes with no message and no way back except finding it in the list again.",
+     "Answers are forgotten on reload: choose North, Across the room, Every few weeks, then reload. It returns to East, On the sill, Once a week, although the box contents are kept.",
+     "At 1280x800 the first screen cuts off the main button 'See the 10 plants that fit' and the pots and plant names on the sill.",
+     "List cards do not show light, watering interval or pet safety; you must open each plant to see them.",
+     "The 'added' message overlaps the bottom edge of the neighbouring Add to box buttons at 1280x800 after pressing 'See the plants that fit' and adding one."
+    ],
+    "faults_Q": [
+     "The opening tool only asks about watering, not light. For a dim flat, after setting 20 days it offers 6 plants including aloe and rubber plant; you must scroll down and press 'Not much' to get the right 3.",
+     "A quick click on the big yellow 'Hold to forget' button does nothing lasting: it stays at 0 days, 'Just watered', with no hint beyond the text above.",
+     "Holding is slow for a real forgetter: 5 seconds gives about 14 days. The slider below is quicker.",
+     "On a 390x844 phone the hold button sits under the picture and the result sentence and link to matching plants fall at or below the bottom edge, so the outcome text is cut off while holding.",
+     "After adding a plant the only visible feedback is a brief 'Added' on the button and the count in the header; there is no direct link to the parcel. By keyboard it took 16 Shift+Tabs to get back to Parcel from the third suitable plant's area.",
+     "No plant detail view: no size in cm, pot choice or posting day anywhere in the card or order."
+    ]
+   },
+   {
+    "prefer": "Q",
+    "margin": "slightly",
+    "why": "Q has one idea only a plant shop could own: hold a button, watch your neglect kill the fern, then see what survives. That number carries into the filters. The drawing is richer, prices and Add sit on the first screen, and removal has undo. P is the better adviser: direction, distance, watering and pets, never an empty answer, plus plant details, pot colours, misfit warnings and a posting day. Someone shopping seriously may be served better by P. But its flat illustration feels familiar, its plants and main button are cut off at 1280x800, and its box has a visibly broken Remove button.",
+    "clearer": "P",
+    "more_generic": "P",
+    "remember": "P: the whole page changing colour, sky and sill plants when I switched the window from east to south to north. Q: holding the yellow button while the fern browned and the peace lily collapsed, then the watering can coming in and the lily getting up again.",
+    "faults_P": [
+     "Box drawer: the 'Remove' label spills out of its 44px square button, so the border cuts through the word. Add any plant and open Your box; seen at 1280x800 and 390x844.",
+     "No undo after removing. Add a Spider plant with a Cobalt pot, open the box, press Remove: the box is simply empty and the plant and pot colour must be chosen again.",
+     "At 1280x800 the first screen cuts off the main button 'See the 10 plants that fit', and the pots and plant names on the sill are below the fold. With South chosen, the small succulents barely show.",
+     "The described spot is lost on reload while the box is kept. Choose South, add a plant, reload: the box shows 1 but South is no longer selected.",
+     "The minus button is disabled at 1, so the only way to take a plant out is the broken-looking Remove button.",
+     "On a phone the window question starts at about y=640 and the result button is well below the first screen, so the answers and the sill are not all visible together."
+    ],
+    "faults_Q": [
+     "Picture and label disagree at 7 days. Hold the button (or Space) for about 3 seconds and let go at 7 days: the text and tag say the peace lily is 'standing' while it is drawn collapsed over its pot.",
+     "Dead end for a common home: with watering at 9 days, choose 'Hours of sun' and 'Cat or dog at home'. It says none of the twelve suits, and every plant falls under 'These would not suit you'.",
+     "The first screen only asks about forgetting to water. Light and pets, which decide whether a plant lives, are asked only in the next section, so the hero can praise a plant that is wrong for the room.",
+     "'Hold to forget' is not obvious. A normal click only changes the text beside it to 'Keep holding'.",
+     "No plant detail view: clicking through is not offered, and cards give no size or pot choice. The card and one-line description are all you get before ordering.",
+     "Adding gives only a brief 'Added' on the button and a count in the header, with no direct link to the parcel at that moment."
+    ]
+   }
+  ]
+ },
+ "not_counted": {
+  "A": "examples/plant-shop/after",
+  "B": "research/plant-shop-2026-12-26/first-try-without-the-kit.html",
+  "verdicts": [
+   {
+    "prefer": "A",
+    "margin": "slightly",
+    "why": "B should win for me: light, watering and pets sit on one screen, and two clicks gave me a snake plant. But the first thing I grabbed, the arrowed distance handle, did not move by mouse or finger; only the pot itself drags. B's full list also ignores forgetting and never mentions water. A is about my actual fault: hold, watch plants die, see what stands. The days carry into a list that filters by dim light too and says why the rest fail. A undoes a removal. A asks about light only after a scroll, so B is quicker if you skip its handle.",
+    "clearer": "A",
+    "more_generic": "tie",
+    "remember": "A: holding a button while days pass, the fern going brown and the peace lily collapsing, then the watering can coming in and the lily getting up again; 'find one that can survive you'. B: a pot in a room whose plant changes as it moves away from the window, the sun patch vanishing for a north window, and the empty pot with 'Nothing we sell will live there'.",
+    "faults_A": [
+     "Light is not asked on the first screen. For a dim flat you must follow the link or scroll to the list and press 'Not much'; until then the sill judges plants on watering only.",
+     "A quick click on 'Hold to forget' does nothing: an 80 ms press left it at 0 days, with no extra hint.",
+     "Holding again starts from zero instead of continuing: after 14 days, a second 1-second hold gave 2 days. Overshooting or stopping early means starting over or using the slider.",
+     "Holding is slow for a very forgetful person: 5 seconds reached 14 days and a 9-second hold reached 38. The slider is quicker.",
+     "At 390x844 the sentence with the result and the 'See the N that would last' link fall below the first screen, so after letting go you must scroll to find the next step.",
+     "After placing the order there is no undo or cancel, only 'Back to the shop', and the parcel is empty. The confirmation lists watering days but no prices, total or posting day."
+    ],
+    "faults_B": [
+     "The distance handle with the two arrows cannot be dragged at 1280x800 or 390x844. Press on '1.6 m' and pull right: it stays at 1.6 m, by mouse and by touch, and with a mouse the ruler labels get selected as text. Only dragging in the picture above, for example on the pot, works.",
+     "Clicking or tapping the ruler marks does nothing: tapping '4 m' on the phone or pressing on '3 m' on desktop left the pot at 1.6 m.",
+     "The full list ignores 'I forget to water'. With it ticked, no plant is marked or moved, and no card mentions watering; you must open each plant to find out.",
+     "The list always runs sunniest first. With a north window at 3 m, the first eight plants all say 'Spot is too dark' and the only match, the cast-iron plant, is the very last one.",
+     "The 'Dim corners' shelf says 'Two to four metres in, or beside a north window', yet at 3 m from a north window three of its four plants say 'Spot is too dark'.",
+     "Removing a plant from the parcel with minus deletes the row at once with no undo; you have to close the parcel and find the plant again.",
+     "Your spot is forgotten on reload: the distance was back at the default 1.6 m, although the parcel was kept.",
+     "After placing the order there is no undo or cancel, only 'Back to the plants', and the parcel is empty."
+    ]
+   },
+   {
+    "prefer": "A",
+    "margin": "slightly",
+    "why": "A sells a feeling and an answer together: hold the button, watch the fern die and the lily faint and recover, then see the plants that would last your number of days. The drawing is richer, the filters explain every refusal, and removal has an undo. B's idea is arguably more useful: where the pot stands picks the plant, instantly, with size, light and posting day. But its most obvious handle, the arrowed distance tag, is dead to mouse and finger, and that is the page's central gesture. With that fixed, it would be too close to call.",
+    "clearer": "A",
+    "more_generic": "B",
+    "remember": "A: holding a yellow button while a windowsill of plants wilts, then the watering can comes in and the peace lily gets up again; the line \"Find one that can survive you\". B: sliding a pot away from the window and seeing it turn into a different plant at each distance.",
+    "faults_A": [
+     "At 390x844 the sentence explaining the result sits at the bottom edge of the first screen. Hold the button to day 4 or later and only its first line shows; the link to the matching plants is below the fold.",
+     "The hero models watering only. Light and pets, which also decide whether a plant lives in your home, appear only after you scroll to the filters.",
+     "The hero slider stops at 30 days while the catalogue slider goes to 45, so the snake plant never changes in the hero although its card says it faints on day 60.",
+     "No plant height or pot size appears on the cards, and there is no detail view, so a buyer cannot tell whether the €32 rubber plant fits the sill.",
+     "The parcel offers no choice of posting day or arrival date. The page only says posting is Monday to Wednesday.",
+     "The phone page is long: about 7,280 px at 390 wide, against about 5,470 px for B."
+    ],
+    "faults_B": [
+     "The dark distance tag with left and right arrows looks like the handle but does nothing. At 1280x800, press on '1.6 m' at about (520,538) and drag right: the pot stays put and the ruler labels get selected as text. Clicking either arrow also does nothing. A touch drag on the tag at 390x844 fails too. Only the pot and the room above it respond.",
+     "Clicking the ruler itself, for example on '3 m', does not move the pot.",
+     "Removing a plant from the parcel has no undo. Press minus on a single plant and the line vanishes; you have to find it again in the shop.",
+     "The Add to parcel button moves while you drag. When the watering note wraps to two lines (Boston fern, prayer plant), the buttons drop by several pixels and then jump back.",
+     "Pressing Add on a catalogue card leaves the button unchanged. The confirmation is a small plant flying to the header and the count going up.",
+     "At 'On the sill' the pot is drawn on the floor line in front of the window, not on the sill."
+    ]
+   }
+  ]
+ }
+}

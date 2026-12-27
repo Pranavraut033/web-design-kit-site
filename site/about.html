@@ -17,7 +17,7 @@
 <script type="application/ld+json">{{A_JSONLD}}</script>
 </head>
 <body>
-<div class="pegbar">
+<div class="pegbar board">
   <div class="wrap">
     <div class="lead">
       <a class="brand" href="index.html" aria-label="{{SITE_NAME}}, home"><img src="site/favicon.svg" alt="" width="24" height="24"><span>{{SITE_NAME}}</span></a>
@@ -30,7 +30,7 @@
   </div>
 </div>
 <main id="about">
-<header class="wrap pagehead">
+<header class="wrap pagehead board">
   <h1>About {{SITE_NAME}}</h1>
   <dl class="facts">
     <div><dt>Interactions</dt><dd>{{TOTAL}}</dd></div>
@@ -47,12 +47,16 @@
 
 <section class="wrap read" aria-labelledby="read-h">
   <h2 class="label" id="read-h">How to read a sheet</h2>
-  <ol>
+  <div>
+  <div><ol>
     <li><b>Name and number.</b> Every interaction has one agreed name, so a designer and a developer can ask for the same thing.</li>
     <li><b>Where it comes from.</b> The coloured badge names who started it or who documents it, on that brand's own colour. "Common pattern" means nobody in particular did.</li>
     <li><b>Try it, then check the source.</b> The demo is live. The source link under it goes to the page that describes the interaction.</li>
   </ol>
   <p class="fine">Some demos in the gallery do more than they show. <a href="index.html#eggs">The home page</a> counts the ones you find.</p>
+  </div>
+{{SAMPLE_SHEET}}
+  </div>
 </section>
 
 <div class="wrap">
@@ -115,7 +119,7 @@
   </section>
 </div>
 </main>
-<footer class="wrap foot" id="foot" tabindex="-1"><span>© {{YEAR}} {{AUTHOR}}</span><a href="how-it-was-built.html">How it was built</a><span>This page sets no cookies.</span><span>Company names belong to their owners. None of them, nor Awwwards, is connected to this site or endorses it.</span>{{LEGAL_LINKS}}</footer>
+<footer class="wrap foot" id="foot" tabindex="-1"><span>© {{YEAR}} {{AUTHOR}}</span><a href="how-it-was-built.html">How it was built</a><a href="https://github.com/{{KIT_REPO}}">Code on GitHub</a><span>This page sets no cookies.</span><span>Company names belong to their owners. None of them, nor Awwwards, is connected to this site or endorses it.</span>{{LEGAL_LINKS}}</footer>
 <script src="site/site.js?v={{BUILD}}"></script>
 </body>
 </html>

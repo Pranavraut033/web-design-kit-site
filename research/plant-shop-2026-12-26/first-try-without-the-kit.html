@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windowsill: houseplants by post, picked for your window</title>
+<meta name="description" content="Slide a pot along the shelf, see which houseplants will live at that distance from your window, and have one posted to you.">
+<meta name="theme-color" content="#12233F">
+<style>
+:root{
+  --ink:#12233F; --wall:#A9C4DC; --paper:#F5F8FC; --red:#C2301A; --sun:#FFE08A; --edge:#D5E0EB;
+  --card:#CFA06C; --card-dark:#A87B49; --card-in:#7E5930;
+  --slab:"Rockwell Nova",Rockwell,"Roboto Slab","Sitka Heading",Cambria,Georgia,serif;
+  --text:"Avenir Next",Avenir,"Segoe UI",Roboto,"Noto Sans",system-ui,sans-serif;
+  --out:cubic-bezier(.2,.8,.25,1);
+  --side:clamp(18px,4.5vw,72px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px;scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
+html:has(dialog[open]){overflow:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.5 var(--text);-webkit-font-smoothing:antialiased}
+main{overflow-x:clip}
+h1,h2,h3,p,dl,dd,ul,fieldset{margin:0;padding:0}
+ul{list-style:none} p,dd{text-wrap:pretty} fieldset{border:0;min-width:0}
+h1,h2,h3{font-family:var(--slab);font-weight:700;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(33px,4vw,60px);letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.2vw,42px);letter-spacing:-.015em}
+h3{font-size:20px;line-height:1.2}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+svg{display:block;overflow:visible}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 20px;border:2px solid var(--red);border-radius:6px;background:var(--red);color:#fff;font-weight:700;transition:background .15s,color .15s,scale .15s var(--out)}
+.btn.line{background:transparent;border-color:var(--ink);color:var(--ink)}
+.btn:active{scale:.96}
+@media(hover:hover){.btn:hover{background:#9F2411;border-color:#9F2411}.btn.line:hover{background:var(--ink);border-color:var(--ink);color:#fff}}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:28px;height:64px;padding:0 var(--side);background:var(--ink);color:#fff}
+header :focus-visible{outline-color:var(--sun)}
+.name{font:700 24px/1 var(--slab);letter-spacing:-.01em;text-decoration:none;padding:15px 0 9px;margin-right:auto}
+header nav{display:flex;gap:26px}
+header nav a{padding:11px 0;text-decoration:none;box-shadow:inset 0 -2px transparent;transition:box-shadow .15s}
+@media(hover:hover){header nav a:hover{box-shadow:inset 0 -2px var(--sun)}}
+#open{min-height:44px;padding:6px 8px 6px 16px;border:0;border-radius:6px;background:#fff;color:var(--ink);font-weight:700;display:flex;align-items:center;gap:10px}
+#open b{min-width:30px;height:30px;padding:0 8px;border-radius:4px;background:var(--sun);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+
+/* ---------- the room ---------- */
+.room{--s:4.2px;--pad:4vw;--thumb:112px;background:var(--paper)}
+.wall{position:relative;height:clamp(440px,56vh,600px);background:var(--wall);overflow:hidden;isolation:isolate}
+.wall>*{position:absolute}
+.leftwall{left:0;top:0;height:100%;width:25%;z-index:-2}
+.sky{fill:var(--sky);transition:fill .5s}
+.disc{transition:transform .7s var(--out),opacity .4s,stroke .5s;stroke:var(--disc);stroke-width:58px;stroke-linecap:round;transform:translate(var(--dx),var(--dy));opacity:var(--beam)}
+.patch{z-index:-3;left:25%;top:0;display:grid;grid-template:repeat(3,1fr)/repeat(2,1fr);gap:15px 12px;width:var(--pw);height:300px;transform-origin:0 0;
+  transform:translate(var(--px),var(--py)) skewY(var(--skew));opacity:var(--beam);transition:transform .7s var(--out),width .7s var(--out),opacity .4s;filter:blur(1.2px)}
+.patch i{background:var(--light);transition:background .5s}
+.gloom{inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent 30%,#12233F 135%);opacity:var(--gloom);transition:opacity .5s}
+.room[data-face=N]{--sky:#C9D6E2;--beam:0;--light:#FFF6D0;--disc:#fff;--dx:70px;--dy:70px;--skew:22deg;--px:20px;--py:20px;--pw:250px;--gloom:.58}
+.room[data-face=E]{--sky:#FBD9C9;--beam:.86;--light:#FFE6CF;--disc:#FFF6E4;--dx:92px;--dy:236px;--skew:9deg;--px:6vw;--py:228px;--pw:34vw;--gloom:.46}
+.room[data-face=S]{--sky:#7DB9E8;--beam:.95;--light:#FFF0B8;--disc:#FFF1B0;--dx:120px;--dy:92px;--skew:27deg;--px:1.6vw;--py:22px;--pw:16.5vw;--gloom:.42}
+.room[data-face=W]{--sky:#F9B67C;--beam:.9;--light:#FFD49A;--disc:#FFE9B0;--dx:58px;--dy:256px;--skew:7deg;--px:9vw;--py:238px;--pw:39vw;--gloom:.46}
+.pitch{left:45%;right:var(--side);top:clamp(24px,4.4vh,60px)}
+.pitch h1{max-width:15em}
+.pitch p{margin-top:12px;max-width:31em;font-size:18px;line-height:1.45}
+.stage{left:var(--pad);right:var(--pad);bottom:0;height:300px}
+.ledge{left:0;right:0;bottom:0;height:26px;background:#F4F8FC;z-index:-1;clip-path:polygon(25% 0,100% 0,100% 100%,9% 100%)}
+#range{position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:pointer;touch-action:pan-y;outline:0;-webkit-tap-highlight-color:transparent}
+#range::-webkit-slider-runnable-track{height:100%;background:none}
+#range::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:100%;background:transparent;border:0;cursor:grab}
+#range::-moz-range-track{height:100%;background:none}
+#range::-moz-range-thumb{width:var(--thumb);height:300px;background:transparent;border:0;cursor:grab}
+#range:active::-webkit-slider-thumb{cursor:grabbing}
+.pot{position:absolute;left:calc(var(--thumb)/2);bottom:9px;width:0;pointer-events:none;will-change:transform}
+.pot .art{position:absolute;bottom:0;left:0;translate:-50% 0}
+.pot .art::before{content:"";position:absolute;z-index:-1;bottom:-3px;left:50%;height:11px;width:calc(var(--s)*15);margin-left:calc(var(--s)*-5.5);background:#12233F;opacity:.2;border-radius:50%;filter:blur(3px)}
+.shelf{position:relative;z-index:2;height:54px;background:#fff;box-shadow:inset 0 -3px var(--edge),0 10px 18px -8px #12233f55}
+.shelf ol{position:absolute;left:calc(var(--pad) + var(--thumb)/2);right:calc(var(--pad) + var(--thumb)/2);top:0;margin:0;padding:0;list-style:none;font-size:15px}
+.shelf li{position:absolute;left:calc(var(--n)*25%);translate:-50% 0;padding-top:16px;white-space:nowrap}
+.shelf li::before{content:"";position:absolute;left:50%;top:0;height:11px;width:2px;margin-left:-1px;background:var(--ink)}
+.tag{position:absolute;left:calc(var(--pad) + var(--thumb)/2);top:5px;width:0;pointer-events:none;will-change:transform}
+.tag span{position:absolute;left:0;translate:-50% 0;height:42px;padding:0 12px;border-radius:6px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:10px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag span::before,.tag span::after{content:"";width:8px;height:8px;border:solid var(--sun);border-width:0 0 3px 3px;rotate:45deg;flex:none}
+.tag span::after{rotate:225deg}
+.room:has(#range:focus-visible) .tag span{outline:3px solid var(--red);outline-offset:3px}
+
+.desk{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,14fr);gap:clamp(28px,4.4vw,72px);padding:22px var(--side) 34px}
+.faces legend,.also h3{font:700 17px/1.3 var(--text);margin-bottom:10px}
+.faces div{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}
+.faces label{position:relative;padding:8px 4px 9px;text-align:center;line-height:1.25;cursor:pointer;transition:background .15s}
+.faces label+label{border-left:2px solid var(--ink)}
+.faces label b{display:block}
+.faces label small{font-size:15px}
+.faces input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.faces label:has(:checked){background:var(--sun)}
+.faces label:has(:focus-visible){outline:3px solid var(--red);outline-offset:-3px}
+@media(hover:hover){.faces label:hover:not(:has(:checked)){background:#E9F0F7}}
+.habits{display:flex;flex-wrap:wrap;gap:2px 26px;margin-top:12px}
+.habits label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.habits input{width:22px;height:22px;margin:0;accent-color:var(--ink)}
+.answer{min-height:222px;display:flex;flex-direction:column;align-items:flex-start}
+.answer .where{font-weight:700}
+.answer h2{margin:2px 0 6px;font-size:clamp(26px,2.3vw,34px)}
+.answer .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;width:100%}
+.also{min-width:0;width:268px}
+.also ul{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.also button{width:100%;height:74px;padding:4px 6px;border:0;border-radius:6px;background:#E4ECF4;display:grid;grid-template-columns:40px 1fr;align-items:center;gap:6px;text-align:left;font-size:15px;line-height:1.15;font-weight:600;transition:background .15s}
+.also svg{max-width:40px;max-height:60px;width:auto;height:60px;margin:auto}
+@media(hover:hover){.also button:hover{background:var(--sun)}}
+
+/* ---------- the three shelves ---------- */
+.intro{padding:clamp(40px,6vw,76px) var(--side) 30px;display:flex;flex-wrap:wrap;gap:14px 60px;align-items:end;justify-content:space-between}
+.intro p{max-width:34em}
+.band{--s:5px;padding:26px var(--side) 34px;background:var(--b)}
+.band h3.where{font-size:24px}
+.band>p{max-width:40em}
+.plants{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 calc(var(--side)*-1);padding:0 calc(var(--side) - 14px)}
+.plant{display:grid;grid-template-rows:auto auto 1fr auto;position:relative}
+.look{display:flex;align-items:flex-end;justify-content:center;height:calc(var(--s)*var(--tall) + 24px);padding:0 0 5px;border:0;background:none;box-shadow:inset 0 -12px #fff}
+.plant::before{content:"";position:absolute;left:0;right:0;top:calc(var(--s)*var(--tall) + 24px);height:5px;background:#12233F;opacity:.24}
+.plants::before,.plants::after{content:none}
+.plant>h4{margin:20px 14px 0;font:700 20px/1.2 var(--slab)}
+.plant>h4 button{padding:0;border:0;background:none;font:inherit;text-align:left;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:transparent;transition:text-decoration-color .15s}
+@media(hover:hover){.plant:hover>h4 button{text-decoration-color:currentColor}}
+.plant ul{margin:6px 14px 14px;font-size:16px;line-height:1.45}
+.fit{display:flex;gap:8px;font-weight:700}
+.fit::before{content:"";flex:none;width:11px;height:11px;margin-top:6px;border:2px solid var(--ink);border-radius:50%}
+.fit.ok::before{background:var(--ink)}
+.buy{margin:0 14px;display:flex;align-items:center;gap:14px;font-weight:700}
+.buy .price{font:700 24px/1 var(--slab);padding-top:5px}
+@media(hover:hover){.look:hover .leaves{animation:sway .7s var(--out)}}
+@keyframes sway{25%{transform:rotate(-2.6deg)}60%{transform:rotate(1.5deg)}}
+.grow .leaves{animation:grow .36s var(--out)}
+@keyframes grow{from{transform:scale(.8,.62)}}
+
+/* ---------- posting ---------- */
+.post{background:#fff;padding:clamp(48px,7vw,96px) var(--side);display:grid;grid-template-columns:minmax(260px,5fr) 7fr;gap:clamp(32px,7vw,110px);align-items:center}
+.post .cut{width:100%;max-width:430px;margin:auto}
+.post dl{margin-top:26px;display:grid;gap:20px}
+.post dt{font:700 20px/1.3 var(--slab)}
+.post dd{max-width:36em}
+footer{background:var(--ink);color:#fff;padding:34px var(--side) 40px}
+footer p{max-width:46em}
+footer p+p{margin-top:10px}
+
+/* ---------- dialogs ---------- */
+dialog{padding:0;border:0;color:var(--ink);background:var(--paper);overscroll-behavior:contain;transition:opacity .22s,transform .32s var(--out),overlay .32s allow-discrete,display .32s allow-discrete}
+dialog::backdrop{background:#12233fa6;opacity:0;transition:opacity .25s,overlay .32s allow-discrete,display .32s allow-discrete}
+dialog[open]::backdrop{opacity:1}
+@starting-style{dialog[open]::backdrop{opacity:0}}
+.close{position:absolute;top:12px;right:12px;z-index:3;width:46px;height:46px;border:0;border-radius:6px;background:#fff;display:grid;place-items:center}
+.close svg{width:18px;height:18px}
+@media(hover:hover){.close:hover{background:var(--sun)}}
+#detail{width:min(900px,calc(100vw - 28px));max-height:calc(100dvh - 28px);border-radius:10px;overflow:auto;opacity:0;transform:translateY(18px)}
+#detail[open]{opacity:1;transform:none}
+@starting-style{#detail[open]{opacity:0;transform:translateY(18px)}}
+.two{display:grid;grid-template-columns:5fr 6fr;min-height:500px}
+.pic{display:flex;align-items:flex-end;justify-content:center;padding:40px 20px 0;background:linear-gradient(#fff,#fff) bottom/100% 26px no-repeat var(--b)}
+.pic svg{width:100%;height:auto;max-height:430px;margin-bottom:9px}
+.info{padding:34px 34px 30px}
+.info h2{padding-right:44px;font-size:34px}
+.info i{display:block;margin:4px 0 12px}
+.info dl{margin:18px 0 22px;display:grid;grid-template-columns:auto 1fr;gap:9px 18px}
+.info dt{font-weight:700}
+.meter{position:relative;height:16px;margin:7px 0 4px;border-radius:3px;background:linear-gradient(90deg,#3D5879,#A9C4DC 45%,#FFE08A 80%,#FFF3C4)}
+.meter b{position:absolute;top:-4px;bottom:-4px;border:3px solid var(--ink);border-radius:5px}
+.meter u{position:absolute;top:-9px;width:0;height:0;margin-left:-8px;border:8px solid transparent;border-top:11px solid var(--red);border-bottom:0}
+.meter+p{display:flex;justify-content:space-between;font-size:15px}
+.info .fit{margin-top:4px}
+
+#parcel{position:fixed;inset:0 0 0 auto;width:min(460px,100vw);max-width:none;height:100dvh;max-height:none;margin:0;transform:translateX(100%);overflow:auto}
+#parcel[open]{transform:none}
+@starting-style{#parcel[open]{transform:translateX(100%)}}
+#parcel>div{min-height:100%;display:flex;flex-direction:column}
+#parcel h2{position:relative;z-index:1;padding:20px 70px 0 24px;font-size:30px;background:var(--wall)}
+.box{--s:2.25px;margin-top:-26px;position:relative;height:214px;flex:none;background:linear-gradient(var(--paper),var(--paper)) bottom/100% 22px no-repeat var(--wall);overflow:hidden}
+.box>*{position:absolute}
+.in{left:50%;bottom:14px;width:290px;height:190px;margin-left:-145px;overflow:hidden}
+.in svg{position:absolute;bottom:62px;translate:-50% 0;transition:transform .5s cubic-bezier(.5,0,.7,.4)}
+.in svg.new{animation:drop .5s var(--out) backwards}
+@keyframes drop{from{transform:translateY(-190px)}}
+.front{left:50%;bottom:14px;width:300px;height:96px;margin-left:-150px;background:var(--card);border-bottom:4px solid var(--card-dark)}
+.flap{bottom:106px;width:150px;height:8px;background:var(--card-dark);transition:transform .45s .35s var(--out)}
+.flap.l{left:calc(50% - 150px);transform-origin:0 100%;transform:rotate(-128deg)}
+.flap.r{right:calc(50% - 150px);transform-origin:100% 100%;transform:rotate(128deg)}
+.tape{left:50%;bottom:70px;width:44px;height:45px;margin-left:-22px;background:#E9D9BC;opacity:.95;transform-origin:50% 0;transform:scaleY(0);transition:transform .25s .8s var(--out)}
+.label{left:50%;bottom:24px;margin-left:26px;width:118px;white-space:nowrap;padding:6px 8px 7px;background:#fff;font-size:12px;line-height:1.3;font-weight:700;opacity:0;transform:scale(1.5) rotate(5deg);transition:transform .22s 1.05s var(--out),opacity .1s 1.05s}
+.label::before{content:"";display:block;height:6px;margin:-6px -8px 5px;background:repeating-linear-gradient(115deg,var(--red) 0 9px,#fff 9px 14px,#23539B 14px 23px,#fff 23px 28px)}
+.box.shut .in svg{transform:translateY(200px)}
+.box.shut .flap{transform:rotate(0)}
+.box.shut .tape{transform:none}
+.box.shut .label{opacity:1;transform:rotate(-2deg)}
+.fill{flex:1;padding:18px 24px 20px}
+.fill p+p,.fill p+.btn,.fill .btn+.btn{margin-top:12px}
+.lines li{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid #C3D1DF}
+.lines b{line-height:1.25}
+.lines .sum,.totals dd{font-variant-numeric:tabular-nums;font-weight:700;min-width:62px;text-align:right}
+.lines .warn{grid-column:1/-1;font-size:15px}
+.step{display:flex;align-items:center;border:2px solid var(--ink);border-radius:6px;background:#fff}
+.step button{width:42px;height:42px;border:0;background:none;font:700 22px/1 var(--text)}
+@media(hover:hover){.step button:hover{background:var(--sun)}}
+.step [aria-disabled]{opacity:.35;cursor:default}
+.step output{min-width:24px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.days{margin-top:20px}
+.days legend{font-weight:700;margin-bottom:8px}
+.days div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.days label{position:relative;padding:9px 4px;border:2px solid var(--ink);border-radius:6px;background:#fff;text-align:center;line-height:1.25;cursor:pointer}
+.days label b{display:block}
+.days input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.days label:has(:checked){background:var(--sun)}
+.days label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.days p{margin-top:8px;font-size:15px}
+.till{position:sticky;bottom:0;padding:12px 24px 18px;background:#fff;box-shadow:0 -2px var(--edge)}
+.totals{display:grid;grid-template-columns:1fr auto;gap:2px 14px}
+.totals .all{font:700 23px/1.4 var(--slab)}
+.till .btn{width:100%;margin-top:10px;min-height:52px;font-size:18px}
+.till p{margin-top:8px;font-size:15px;line-height:1.4}
+.fly{position:fixed;z-index:60;pointer-events:none;left:0;top:0}
+
+@media(max-width:1080px){
+  .row{grid-template-columns:1fr}.also{width:auto}
+  .plants{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plant{margin-top:22px}
+}
+@media(max-width:760px){
+  header{gap:14px;height:58px} header nav{display:none}
+  .room{--s:3.9px;--pad:2px;--thumb:92px}
+  .wall{height:auto;padding:0 var(--side);display:flex;flex-direction:column}
+  .wall>.pitch,.wall>.stage{position:relative;left:auto;right:auto;top:auto;bottom:auto}
+  .wall>.stage{margin:0 calc(var(--side)*-1 + var(--pad));height:232px;touch-action:pan-y}
+  .wall>.pitch{margin:0 calc(var(--side)*-1);padding:20px var(--side) 18px;background:var(--paper)}
+  .pitch p{font-size:17px;margin-top:8px}
+  .habits{gap:0 14px;justify-content:space-between;font-size:16px}.habits label{gap:7px}
+  .leftwall{top:auto;bottom:0;height:252px;width:34%}
+  .disc{stroke-width:34px}
+  .ledge{clip-path:polygon(34% 0,100% 0,100% 100%,12% 100%)}
+  .patch{left:34%;top:auto;bottom:-12px;height:215px;gap:10px 8px}
+  .room[data-face]{--py:0px}
+  .room[data-face=S]{--px:14px;--pw:120px;--skew:20deg}
+  .room[data-face=E]{--px:36px;--pw:150px}
+  .room[data-face=W]{--px:56px;--pw:170px}
+  .desk{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:20px}
+  .answer{min-height:404px}
+  .faces label small{font-size:14px}
+  .band{--s:3.25px;padding-top:22px}
+  .plants{padding:0 6px}
+  .plant>h4,.plant ul,.buy{margin-left:12px;margin-right:10px}
+  .plant>h4{font-size:18px}
+  .plant ul{font-size:15px}
+  .buy{gap:10px;justify-content:space-between}.buy .btn{padding:9px 14px}
+  .post{grid-template-columns:1fr}.post .cut{max-width:300px;order:2}
+  .two{grid-template-columns:1fr;min-height:0}
+  .pic{padding-top:26px}.pic svg{height:205px}
+  .info{padding:22px 20px 22px}.info h2{font-size:29px;padding:0}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after,::backdrop{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="name" href="#top">Windowsill</a>
+  <nav aria-label="Page"><a href="#plants">All twelve plants</a><a href="#post">How they travel</a></nav>
+  <button id="open" type="button">Parcel <b id="count">0</b></button>
+</header>
+
+<main id="top">
+<noscript><p style="padding:20px">This page needs JavaScript to draw the plants and fill a parcel.</p></noscript>
+
+<section class="room" data-face="S" aria-labelledby="h1">
+  <div class="wall">
+    <div class="patch" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="gloom"></div>
+    <svg class="leftwall" viewBox="0 0 300 500" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#8FAECB" d="M0 0H300V474L110 500H0Z"/>
+      <path fill="#7898B7" d="M300 0V474L294 475V0Z"/>
+      <path fill="#fff" d="M-20 6 232 58V424L-20 470Z"/>
+      <path fill="#D5E0EB" d="M232 58 246 54V430L232 424Z"/>
+      <clipPath id="glass"><path d="M-20 34 214 78V404L-20 442Z"/></clipPath>
+      <g clip-path="url(#glass)">
+        <path class="sky" d="M-20 0H260V500H-20Z"/>
+        <path class="disc" d="M0 0h.01" vector-effect="non-scaling-stroke"/>
+        <path fill="#5F8C7A" d="M-20 352Q20 318 62 346 92 306 138 340 170 322 230 350V500H-20Z"/>
+        <path fill="#44705F" d="M-20 400Q40 366 96 388 150 360 230 384V500H-20Z"/>
+      </g>
+      <path fill="#fff" d="M112 50 126 53V440L112 442ZM-20 168 214 186V196L-20 180ZM-20 304 214 294V304L-20 318Z"/>
+      <path fill="#fff" d="M-20 446 240 402 252 420-20 474Z"/>
+    </svg>
+    <div class="ledge"></div>
+    <div class="pitch">
+      <h1 id="h1">Slide the pot to where you want a plant</h1>
+      <p>Windowsill sends houseplants by post. Light fades with every step from the glass, so the pot fills with what will live at that spot.</p>
+    </div>
+    <div class="stage">
+      <div class="pot" id="pot"><div class="art" id="art"></div></div>
+      <input id="range" type="range" min="0" max="4" step="0.05" value="1.55" aria-label="Distance from the window">
+    </div>
+  </div>
+  <div class="shelf">
+    <ol aria-hidden="true"><li style="--n:0">On the sill</li><li style="--n:1">1 m</li><li style="--n:2">2 m</li><li style="--n:3">3 m</li><li style="--n:4">4 m</li></ol>
+    <div class="tag" id="tag" aria-hidden="true"><span></span></div>
+  </div>
+  <div class="desk">
+    <form id="ask">
+      <fieldset class="faces"><legend>Which way does your window face?</legend>
+        <div>
+          <label><input type="radio" name="face" value="N"><b>North</b><small>no sun</small></label>
+          <label><input type="radio" name="face" value="E"><b>East</b><small>mornings</small></label>
+          <label><input type="radio" name="face" value="S" checked><b>South</b><small>midday</small></label>
+          <label><input type="radio" name="face" value="W"><b>West</b><small>evenings</small></label>
+        </div>
+      </fieldset>
+      <div class="habits">
+        <label><input type="checkbox" name="forget"> I forget to water</label>
+        <label><input type="checkbox" name="pets"> My pet chews things</label>
+      </div>
+    </form>
+    <div class="answer" id="answer"></div>
+  </div>
+</section>
+
+<section id="plants" aria-labelledby="h2p">
+  <div class="intro">
+    <h2 id="h2p">All twelve, sunniest first</h2>
+    <p>Every plant is drawn to the same scale, pot included, at the size it leaves us. <span id="spot"></span> <a href="#top">Move the pot</a></p>
+  </div>
+  <div id="bands"></div>
+</section>
+
+<section class="post" id="post" aria-labelledby="h2t">
+  <svg class="cut" viewBox="-215 -640 430 670" role="img" aria-label="A posting box cut open: the plant stands upright, its pot held by a card collar, with crumpled paper around it.">
+    <path fill="#E4ECF4" d="M-215 0H215V30H-215Z"/>
+    <path fill="#7E5930" d="M-172-600H172V0H-172Z"/>
+    <path fill="#EBD3B2" d="M-158-586H158V-14H-158Z"/>
+    <g id="cutplant" transform="translate(0 -34)"></g>
+    <path fill="#CFA06C" d="M-158-128H-62L-58-108H-158ZM158-128H62L58-108H158Z"/>
+    <g fill="#fff" stroke="#C3D1DF" stroke-width="3" stroke-linejoin="round"><path d="M-156-16-150-66-122-52-104-88-84-58-62-74-52-16ZM156-16 150-60 128-50 110-92 88-56 66-78 52-16Z"/><path fill="none" d="M-134-22-122-52-96-28-84-58M134-22 128-50 98-26 88-56"/></g>
+    <path fill="#CFA06C" d="M-186-612H186V-598H-186Z"/>
+    <path fill="#E9D9BC" d="M-34-617H34V-605H-34Z"/>
+    <g fill="#EBD3B2"><path d="M-172-520h14v26h-14ZM-172-470h14v26h-14ZM158-520h14v26h-14ZM158-470h14v26h-14Z"/></g>
+  </svg>
+  <div>
+    <h2 id="h2t">Upright, damp and in the dark for one night</h2>
+    <dl>
+      <div><dt>The day before</dt><dd>We water the plant and let it drain, so the soil travels damp and the box stays dry.</dd></div>
+      <div><dt>In the box</dt><dd>A card collar grips the pot and keeps the soil in. Paper fills the gaps, and slots near the top let air through.</dd></div>
+      <div><dt>The morning it lands</dt><dd>Open it that day. Stand the plant at its spot but out of direct sun for two days, and water it only if the soil feels dry.</dd></div>
+      <div><dt>The first fortnight</dt><dd>It may drop a leaf or two while it gets used to your light. Leave it in its pot until spring.</dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Windowsill is an invented shop. The plants are real species; the prices, sizes and postage are made up, and orders go nowhere.</p>
+  <p>The light at your spot is a rule of thumb for the northern hemisphere, for a window with open sky outside. Trees, blinds and tall neighbours take some of it away.</p>
+</footer>
+
+<dialog id="detail" aria-labelledby="dname"></dialog>
+<dialog id="parcel" aria-labelledby="ptitle"><div></div></dialog>
+<div class="sr" role="status" id="say"></div>
+
+<script>
+'use strict';
+const $ = (q, el = document) => el.querySelector(q);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- drawing: 1 unit = 1 mm, pot stands on 0,0, up is negative ---------- */
+let seed = 1;
+const rnd = (a, b) => { seed = seed * 16807 % 2147483647; return a + (b - a) * (seed / 2147483647); };
+const rad = d => d * Math.PI / 180, f = n => n.toFixed(1);
+const poly = p => 'M' + p.map(q => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z';
+const line = p => 'M' + p.map(q => f(q[0]) + ' ' + f(q[1])).join('L');
+const shape = (d, fill) => `<path fill="${fill}" d="${d}"/>`;
+const stroke = (d, c, w) => `<path fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
+// a curve whose heading turns steadily from a0 to a1 (0 is up, 90 is right)
+function curve(x, y, a0, a1, len, n = 14) {
+  const p = [[x, y, a0]];
+  for (let i = 1; i <= n; i++) { const a = a0 + (a1 - a0) * (i - .5) / n; x += Math.sin(rad(a)) * len / n; y -= Math.cos(rad(a)) * len / n; p.push([x, y, a0 + (a1 - a0) * i / n]); }
+  return p;
+}
+const side = ([x, y, a], w) => [x + Math.cos(rad(a)) * w, y + Math.sin(rad(a)) * w];
+const oval = k => t => Math.sin(Math.PI * t ** k);
+// a leaf in two tones, split along its middle
+function blade(mid, width, prof, light, dark) {
+  const n = mid.length - 1, w = mid.map((_, i) => width / 2 * Math.max(0, prof(i / n)));
+  const l = mid.map((m, i) => side(m, -w[i])), r = mid.map((m, i) => side(m, w[i])), c = [...mid].reverse();
+  return shape(poly([...l, ...r.slice().reverse()]), light) + shape(poly([...r, ...c]), dark);
+}
+const sliver = (x, y, a, len, w) => { const p = curve(x, y, a, a, len, 2), l = side(p[1], -w), r = side(p[1], w); return `M${f(x)} ${f(y)}Q${f(l[0])} ${f(l[1])} ${f(p[2][0])} ${f(p[2][1])}Q${f(r[0])} ${f(r[1])} ${f(x)} ${f(y)}Z`; };
+function frond(x, y, a0, a1, len, pairs, leaf, w, open, fill, stem) {
+  const mid = curve(x, y, a0, a1, len, pairs); let d = '';
+  mid.forEach((m, i) => { const t = i / pairs; if (t < .16) return; const L = leaf * Math.sin(Math.PI * (t * .8 + .16)) ** .8, o = open * (1 - t * .45);
+    d += sliver(m[0], m[1], m[2] - o, L, w) + sliver(m[0], m[1], m[2] + o, L, w); });
+  return stroke(line(mid), stem, 3) + shape(d, fill);
+}
+const spread = (n, a, b) => Array.from({ length: n }, (_, i) => n < 2 ? (a + b) / 2 : a + (b - a) * i / (n - 1));
+const backFirst = a => a.sort((p, q) => Math.abs(q) - Math.abs(p));
+
+const draw = {
+  cactus() {
+    const ball = (cx, cy, rx, ry) => {
+      let s = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#4F9A6B"/>`, spines = '';
+      s += shape(`M${cx} ${cy - ry}A${rx} ${ry} 0 0 1 ${cx} ${cy + ry}A${rx * .45} ${ry} 0 0 0 ${cx} ${cy - ry}Z`, '#3C8159');
+      for (const k of [-.92, -.68, -.36, 0, .36, .68, .92]) for (const t of spread(7, -.82, .82)) {
+        const x = cx + rx * k * Math.sqrt(1 - t * t), y = cy + ry * t; spines += `M${f(x - 5)} ${f(y - 4)}l5 4l5-4M${f(x)} ${f(y - 6)}v6`; }
+      s += stroke(spines, '#F4F1DC', 1.5);
+      for (const a of spread(6, -62, 62)) { const x = cx + Math.sin(rad(a)) * rx * .62, y = cy - ry * .86 - Math.cos(rad(a)) * 5;
+        for (const b of [-50, -17, 17, 50]) s += shape(sliver(x, y, b, 14, 6), b % 50 ? '#F0588C' : '#D93B74'); }
+      return s;
+    };
+    return ball(-36, -118, 27, 26) + ball(37, -115, 24, 22) + ball(2, -138, 36, 46);
+  },
+  echeveria() {
+    let s = '';
+    [[84, 10, 0], [66, 9, 20], [48, 7, 8], [31, 6, 30], [16, 4, 10]].forEach(([L, n, off], ring) => {
+      const as = spread(n + 1, off, 360 + off).slice(0, -1).sort((a, b) => Math.cos(rad(b)) - Math.cos(rad(a)));
+      for (const a of as) { const dx = Math.sin(rad(a)), dy = -Math.cos(rad(a)) * .66, len = L * Math.hypot(dx, dy), h = Math.atan2(dx, -dy) * 180 / Math.PI;
+        const mid = curve(dx * 3, -132 - ring * 4 + dy * 3, h, h, len, 16), w = L * .6 + 4, pr = t => t > .97 ? 0 : Math.sin(Math.PI * t ** 1.5) ** .6 * (t > .5 ? 1 : .55 + t * .9);
+        s += blade(mid, w, pr, ['#5E9A92', '#79B3A6', '#96CAB9', '#B2DDCB', '#CFEFDD'][ring], ['#4A837C', '#639E93', '#7FB8A7', '#9CCDBA', '#B9E2CE'][ring]);
+        s += shape(sliver(mid[13][0], mid[13][1], h, len * .24, 4.5), '#E2688C'); }
+    });
+    return s;
+  },
+  aloe() {
+    let s = '';
+    for (const a of backFirst(spread(11, -66, 66)).concat(-13, 15, 1)) {
+      const len = 192 - Math.abs(a) * .75 + rnd(-10, 8), mid = curve(a * .42, -92, a * .55, a * 1.05, len, 16), pr = t => (1 - t) ** .75;
+      s += blade(mid, 34, pr, '#6DB08A', '#4B8F6D'); let teeth = '';
+      mid.forEach((m, i) => { if (i < 2 || i > 14) return; const w = 17 * pr(i / 16); for (const k of [-1, 1]) { const p = side(m, k * w); teeth += sliver(p[0], p[1], m[2] + k * 55, 7, 2); } });
+      s += shape(teeth, '#DDEFCB');
+      for (let i = 2; i < 11; i += 2) { const m = side(mid[i], rnd(-7, 7)); s += `<ellipse cx="${f(m[0])}" cy="${f(m[1])}" rx="2" ry="4" fill="#CFE8CF"/>`; }
+    }
+    return s;
+  },
+  hearts() {
+    let s = '';
+    const heart = (x, y, a, z) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${f(z)})"><path fill="#5F9C80" d="M0 0C-4-8-14-7-13 3-12 11-4 15 0 21 4 15 12 11 13 3 14-7 4-8 0 0Z"/><path fill="none" stroke="#D5E8D6" stroke-width="2" d="M-8 2Q-6 9 0 13 6 9 8 2"/></g>`;
+    for (const x0 of [-64, -44, -22, 2, 24, 46, 66]) {
+      const drop = rnd(150, 262), out = x0 * .3 + rnd(-8, 8), p = [];
+      for (let i = 0; i <= 12; i++) { const t = i / 12; p.push([x0 + out * Math.min(1, t * 3) + Math.sin(t * 9 + x0) * 5, -340 - Math.sin(Math.min(1, t * 4) * Math.PI) * 14 + drop * t]); }
+      s += stroke(line(p), '#A2566B', 2);
+      p.forEach((q, i) => { if (i) s += heart(q[0] - 9, q[1], 32, .92 - i * .025) + heart(q[0] + 9, q[1], -32, .92 - i * .025); });
+    }
+    for (let i = 0; i < 16; i++) s += heart(rnd(-52, 52), rnd(-362, -344), rnd(-60, 60), 1);
+    return s;
+  },
+  spider() {
+    let s = '';
+    const strap = (x, y, a0, a1, L, w) => { const m = curve(x, y, a0, a1, L, 16); return blade(m, w, t => (1 - t) ** .5 * (.55 + t * .6), '#5DA653', '#43893F') + blade(m, w * .36, t => (1 - t) ** .5 * (.55 + t * .6), '#F3F3CF', '#E4E7B4'); };
+    for (const k of [-1, 1]) { const m = curve(k * 20, -100, k * 40, k * 168, 215, 16), e = m[16]; s += stroke(line(m), '#C9C987', 3); for (const a of spread(7, 95, 265)) s += strap(e[0], e[1], a, a + (180 - a) * .3, 42, 7); }
+    for (const a of backFirst(spread(23, -74, 74))) s += strap(a * .3, -98, a * .8 + rnd(-6, 6), a * 2 + Math.sign(a) * 24, rnd(185, 232), 15);
+    return s;
+  },
+  pilea() {
+    let s = stroke('M0-98Q4-130 0-158', '#8A6A4A', 9); const leaves = [];
+    [[-96, -140, 24], [98, -148, 25], [-80, -188, 26], [84, -196, 26], [-48, -228, 25], [46, -232, 26], [-4, -240, 24], [-62, -118, 22], [64, -114, 23], [-28, -192, 24], [30, -186, 25], [-54, -156, 25], [56, -154, 25], [4, -152, 24], [-24, -124, 22], [28, -122, 21]].forEach(([x, y, r]) => {
+      s += stroke(`M0 ${f(-112 - (-y - 110) * .32)}Q${f(x * .45)} ${f(y - 4)} ${x} ${y}`, '#A9C46B', 3.4); leaves.push([x, y, r]); });
+    for (const [x, y, r] of leaves) { const t = x * .12; s += `<g transform="translate(${x} ${y}) rotate(${f(t)})"><ellipse rx="${r}" ry="${r * .92}" fill="#4FA564"/><path fill="#3A8B50" d="M0 ${-r * .92}A${r} ${r * .92} 0 0 1 0 ${r * .92}Z"/><circle cy="-4" r="3.4" fill="#E9F3C3"/></g>`; }
+    return s;
+  },
+  monstera() {
+    let s = '';
+    const leaf = (x0, a0, a1, L, ang, z) => {
+      const st = curve(x0, -98, a0, a1, L, 12), b = st[12], n = 30, mid = curve(b[0], b[1], ang, ang + (ang > 0 ? 14 : -14), z, n);
+      const pr = t => Math.sin(Math.PI * (.12 + .88 * t) ** .82) ** .85, edge = (i, k, d) => { const m = mid[Math.min(n, Math.max(0, i))], w = z * .47 * pr(i / n) * d, p = side(m, k * w), lift = z * (.2 * d * pr(i / n) - .3 * (1 - i / n) ** 4);
+        return [p[0] + Math.sin(rad(m[2])) * lift, p[1] - Math.cos(rad(m[2])) * lift]; };
+      const half = k => { const out = []; for (let i = 0; i <= n; i++) { if ([7, 12, 17, 22].includes(i)) out.push(edge(i - .0, k, 1), edge(i + 1, k, .34), edge(i + 1, k, .97)); else out.push(edge(i, k, 1)); } return out; };
+      const spine = [...mid].reverse(); let v = '';
+      for (const i of [4, 9, 14, 19]) for (const k of [-1, 1]) { const e = edge(i, k, .8); v += `M${f(mid[i][0])} ${f(mid[i][1])}L${f(e[0])} ${f(e[1])}`; }
+      return stroke(line(st), '#6E9E4E', 6) + shape(poly([...half(-1), ...spine]), '#3F8F5B') + shape(poly([...half(1), ...spine]), '#2D7548') + stroke(v, '#6DB07F', 1.6) + stroke(line(mid), '#8CC48F', 3);
+    };
+    return leaf(-8, -34, -66, 170, -112, 150) + leaf(8, 34, 62, 176, 108, 156) + leaf(-4, -16, -30, 236, -58, 158) + leaf(4, 14, 26, 232, 52, 160) + leaf(0, 2, 6, 210, 8, 186) + leaf(4, 26, 34, 92, 78, 118) + leaf(-4, -24, -30, 98, -70, 122);
+  },
+  fern() {
+    let s = '';
+    for (const a of backFirst(spread(23, -80, 80))) s += frond(a * .4, -98, a * .72 + rnd(-5, 5), a * 1.75 + rnd(-6, 6), 268 - Math.abs(a) * .5 + rnd(-24, 10), 22, 27, 4.6, 74, rnd(0, 1) > .5 ? '#5BAA55' : '#43904A', '#7DA04C');
+    return s;
+  },
+  prayer() {
+    let s = '';
+    for (const [x, a0, a1, L, ang, z] of [[-30, -60, -84, 84, -104, 92], [30, 60, 84, 84, 104, 92], [-20, -46, -60, 104, -72, 96], [20, 46, 58, 106, 70, 98], [-10, -22, -36, 100, -38, 98], [10, 22, 34, 104, 34, 100], [0, 0, 2, 92, 2, 98], [-16, -50, -70, 48, -86, 84], [16, 50, 70, 48, 88, 84], [4, 8, 14, 38, 22, 82], [-6, -12, -20, 34, -34, 78]]) {
+      const st = curve(x, -98, a0, a1, L * .8, 8), b = st[8], mid = curve(b[0], b[1], ang, ang * 1.12, z * .86, 18), pr = t => Math.sin(Math.PI * t ** .92) ** .62; let blot = '', veins = '';
+      s += stroke(line(st), '#7FA65A', 3) + blade(mid, z * .5, pr, '#8CC27A', '#76B069');
+      for (const i of [3, 6, 9, 12]) for (const k of [-1, 1]) { const m = mid[i], e = side(mid[i + 3], k * z * .21 * pr((i + 3) / 18)); blot += sliver(...side(mid[i + 1], k * 3).slice(0, 2), m[2] + k * 50, z * .2, 6); veins += `M${f(m[0])} ${f(m[1])}L${f(e[0])} ${f(e[1])}`; }
+      s += shape(blot, '#275F43') + stroke(veins, '#D2475F', 1.4) + stroke(line(mid), '#D2475F', 2.4);
+    }
+    return s;
+  },
+  palm() {
+    let s = '';
+    for (const [x, a0, a1, L, z] of [[-14, -20, -96, 330, 98], [14, 20, 94, 330, 98], [-8, -34, -112, 285, 84], [8, 36, 112, 275, 84], [-6, -9, -58, 410, 100], [6, 10, 54, 404, 100], [0, 1, 12, 440, 96]])
+      s += frond(x, -98, a0, a1, L, 17, z, 7.5, 58, rnd(0, 1) > .5 ? '#4C9A5B' : '#37834C', '#8DAF5D');
+    return s;
+  },
+  snake() {
+    let s = '';
+    for (const [x, a0, a1, L, w] of [[-34, -13, -20, 268, 32], [36, 12, 22, 254, 32], [-14, -5, -9, 334, 36], [16, 5, 11, 318, 36], [2, 1, -2, 350, 38], [-28, -8, -18, 176, 32], [28, 9, 17, 188, 32], [4, -2, 6, 232, 36]]) {
+      const m = curve(x, -98, a0, a1, L, 22), pr = t => (.62 + .42 * Math.sin(Math.PI * t * .85)) * Math.sqrt(Math.max(0, 1 - t ** 5)), inner = t => pr(t) * .74; let bands = '';
+      s += blade(m, w, pr, '#E8D978', '#D3C05C') + blade(m, w, inner, '#4D9068', '#397A56');
+      for (let i = 1; i < 21; i++) { const h = w / 2 * inner(i / 22) - 1.5, l = side(m[i], -h), c = side(m[i], rnd(-4, 4)), r = side(m[i], h), j = rnd(-4, 4); bands += `M${f(l[0])} ${f(l[1] + j)}L${f(c[0])} ${f(c[1] - 5)}L${f(r[0])} ${f(r[1] - j)}`; }
+      s += stroke(bands, '#1F5A40', 2.6);
+    }
+    return s;
+  },
+  aspidistra() {
+    let s = '';
+    for (const a of backFirst(spread(9, -62, 62)).concat(-20, 9, 27)) {
+      const L = 380 - Math.abs(a) * 1.5 + rnd(-34, 8), m = curve(a * .6, -98, a * .42, a * 1.12 + Math.sign(a) * 8, L, 24), pr = t => t < .24 ? .1 : Math.max(.1 * (1 - t), Math.sin(Math.PI * ((t - .24) / .76) ** .78));
+      const [light, dark] = [['#3B8058', '#2A6846'], ['#4B9468', '#35775A'], ['#327350', '#235C3E']][s.length % 3];
+      s += blade(m, 60, pr, light, dark); for (const k of [-.5, .5]) s += stroke(line(m.map((q, i) => side(q, 33 * k * pr(i / 24))).slice(7, 23)), k < 0 ? '#5C9D74' : '#3F8159', 1.3);
+      s += stroke(line(m.slice(6)), '#79B287', 1.8);
+    }
+    return s;
+  },
+};
+
+/* ---------- the stock ---------- */
+// light runs 0 to 100, where 100 is a south-facing sill at midday; ideal is where the plant grows best
+const stock = [
+  { id: 'cactus', name: 'Pincushion cactus', latin: 'Mammillaria', price: 8, cm: 19, w: 14, pot: ['#F6F2E6', '#DCD5C2'], light: [58, 100], ideal: 98, dry: 1, safe: 1, water: 'Every three weeks, and hardly at all in winter', pets: 'Not poisonous, but the spines hurt', about: 'A cluster of round stems that pushes out a ring of pink flowers after a cool, dry winter. It wants the sunniest place you have.' },
+  { id: 'echeveria', name: 'Echeveria', latin: 'Echeveria elegans', price: 9, cm: 18, w: 16, pot: ['#2F62A8', '#234C86'], light: [54, 100], ideal: 80, dry: 1, safe: 1, water: 'Every two weeks, when the soil is dry right through', pets: 'Safe for cats and dogs', about: 'A tight rosette that blushes at the tips in strong sun. Water the soil and keep the leaves dry.' },
+  { id: 'aloe', name: 'Aloe vera', latin: 'Aloe vera', price: 12, cm: 28, w: 32, pot: ['#E9A93A', '#C98A20'], light: [44, 94], ideal: 67, dry: 1, safe: 0, water: 'Every two to three weeks', pets: 'Poisonous to cats and dogs', about: 'Thick, toothed leaves that store their own water. It makes small plants at its base, which you can pot up and give away.' },
+  { id: 'hearts', name: 'String of hearts', latin: 'Ceropegia woodii', price: 16, cm: 36, w: 20, size: 'Trails 25 cm. The wooden block is ours', pot: ['#F2B8C6', '#DB96A8'], lift: 230, light: [36, 76], ideal: 54, dry: 1, safe: 1, water: 'Every two weeks, when the leaves feel soft', pets: 'Safe for cats and dogs', about: 'Thin strands of patterned, heart-shaped leaves. Put it somewhere high and let it fall.' },
+  { id: 'spider', name: 'Spider plant', latin: 'Chlorophytum comosum', price: 10, cm: 30, w: 38, pot: ['#D9472B', '#B23319'], light: [18, 70], ideal: 46, dry: 1, safe: 1, water: 'Once a week in summer. It copes if you miss one', pets: 'Safe for cats and dogs, who do like to chew it', about: 'Arching, striped leaves, with baby plants on long stalks. Stand a baby in water and it will root in about ten days.' },
+  { id: 'pilea', name: 'Chinese money plant', latin: 'Pilea peperomioides', price: 14, cm: 27, w: 26, pot: ['#F6F2E6', '#DCD5C2'], light: [26, 60], ideal: 40, dry: 0, safe: 1, water: 'Once a week', pets: 'Safe for cats and dogs', about: 'Round leaves on thin stalks, all turning to face the window. Give the pot a quarter turn each week to keep it even.' },
+  { id: 'monstera', name: 'Swiss cheese plant', latin: 'Monstera deliciosa', price: 32, cm: 51, w: 50, pot: ['#2F62A8', '#234C86'], light: [20, 60], ideal: 33, dry: 0, safe: 0, water: 'Once a week', pets: 'Poisonous to cats and dogs', about: 'It arrives with its first split leaves, and each new one is larger. Allow it a metre of width in a few years.' },
+  { id: 'fern', name: 'Boston fern', latin: 'Nephrolepis exaltata', price: 15, cm: 36, w: 46, pot: ['#E9A93A', '#C98A20'], light: [18, 46], ideal: 26, dry: 0, safe: 1, water: 'Twice a week. It must not dry out', pets: 'Safe for cats and dogs', about: 'A full, soft fern for a bathroom or kitchen, where the air is damp. It drops its leaflets if the soil goes dry.' },
+  { id: 'prayer', name: 'Prayer plant', latin: 'Maranta leuconeura', price: 13, cm: 27, w: 34, pot: ['#2F62A8', '#234C86'], light: [13, 40], ideal: 21, dry: 0, safe: 1, water: 'Twice a week in summer, once in winter', pets: 'Safe for cats and dogs', about: 'Red-veined leaves that lie flat by day and fold upwards every evening. Direct sun bleaches the pattern.' },
+  { id: 'palm', name: 'Parlour palm', latin: 'Chamaedorea elegans', price: 24, cm: 55, w: 46, pot: ['#F6F2E6', '#DCD5C2'], light: [10, 42], ideal: 16.5, dry: 0, safe: 1, water: 'Once a week', pets: 'Safe for cats and dogs', about: 'A slow, light palm that has lived in dim front rooms since Victorian times. It rarely outgrows its corner.' },
+  { id: 'snake', name: 'Snake plant', latin: 'Dracaena trifasciata', price: 19, cm: 45, w: 26, pot: ['#D9472B', '#B23319'], light: [8, 90], ideal: 12.5, dry: 1, safe: 0, water: 'Once a month', pets: 'Poisonous to cats and dogs', about: 'Stiff, banded leaves that put up with nearly any light. Too much water is the usual way to lose one.' },
+  { id: 'aspidistra', name: 'Cast-iron plant', latin: 'Aspidistra elatior', price: 28, cm: 46, w: 50, pot: ['#F2B8C6', '#DB96A8'], light: [7, 36], ideal: 8.5, dry: 1, safe: 1, water: 'Every two weeks', pets: 'Safe for cats and dogs', about: 'Broad, dark leaves for a hall or a north-facing room. It grows slowly and forgives a missed watering.' },
+];
+const bands = [['Sunny sills', 'Within a metre of a south or west window. These want sun on their leaves.', '#FFE49B'], ['Bright rooms', 'A step back from the glass: plenty of daylight, little direct sun.', '#C3D9EA'], ['Dim corners', 'Two to four metres in, or beside a north window.', '#8FADCB']];
+stock.forEach((p, i) => { p.band = Math.floor(i / 4); seed = 77 + i * 991; p.leaves = draw[p.id](); });
+const by = id => stock.find(p => p.id === id);
+
+function art(p) {
+  const y = -(p.lift || 0), W = p.w * 10, H = p.cm * 10;
+  const pot = `<g transform="translate(0 ${y})"><path fill="var(--pot,${p.pot[0]})" d="M-60-84H60L46 0H-46Z"/><path fill="var(--potd,${p.pot[1]})" d="M14-84H60L46 0H20Z"/><path fill="var(--pot,${p.pot[0]})" d="M-66-106H66V-80H-66Z"/><path fill="var(--potd,${p.pot[1]})" d="M16-106H66V-80H17Z"/></g>`;
+  const stand = p.lift ? `<path fill="#C79A62" d="M-58-${p.lift}H58V0H-58Z"/><path fill="#A87B49" d="M20-${p.lift}H58V0H20Z"/>` : '';
+  const g = `<g transform="translate(0 ${y - 95})"><g class="lean"><g class="leaves"><g transform="translate(0 ${95 - y})">${p.leaves}</g></g></g></g>`; // everything bends and grows from the soil
+  return `<svg viewBox="${-W / 2} ${-H} ${W} ${H}" style="width:calc(var(--s)*${p.w});height:calc(var(--s)*${p.cm})" aria-hidden="true">${stand}${p.lift ? pot + g : g + pot}</svg>`;
+}
+
+/* ---------- light, and who can live in it ---------- */
+const glass = { N: 45, E: 72, S: 100, W: 82 }, facing = { N: 'north', E: 'east', S: 'south', W: 'west' };
+const home = { face: 'S', d: 1.55, forget: false, pets: false };
+const lightAt = (face, d) => glass[face] / (1 + (d / 1.2) ** 1.7);
+const here = () => lightAt(home.face, home.d);
+const word = l => l >= 60 ? 'Direct sun' : l >= 36 ? 'Bright light' : l >= 17 ? 'Medium light' : l >= 7 ? 'Low light' : 'Too dark';
+const metres = d => d < .1 ? 'on the sill' : d < 1 ? Math.round(d * 100) + ' cm' : d.toFixed(1) + ' m';
+const away = d => d < .1 ? 'on the sill' : metres(d) + ' from the glass';
+function fit(p) {
+  const l = here();
+  if (l > p.light[1]) return [0, 'Spot is too sunny'];
+  if (l < p.light[0]) return [0, 'Spot is too dark'];
+  if (home.pets && !p.safe) return [0, 'Not with your pet'];
+  if (home.forget && !p.dry) return [0, 'Wants more water'];
+  return [1, 'Suits your spot'];
+}
+const fitLine = p => { const [ok, t] = fit(p); return `<span class="fit${ok ? ' ok' : ''}">${t}</span>`; };
+const money = n => '£' + (Number.isInteger(n) ? n : n.toFixed(2));
+
+/* ---------- the room ---------- */
+const room = $('.room'), range = $('#range'), pot = $('#pot'), artBox = $('#art'), tag = $('#tag'), answer = $('#answer');
+let pick = null, shown = null, drawn = '';
+
+function answerFor() {
+  const l = here(), fits = stock.filter(p => fit(p)[0]).sort((a, b) => Math.abs(Math.log(l / a.ideal)) - Math.abs(Math.log(l / b.ideal)));
+  const best = fits.includes(pick) ? pick : fits[0], others = fits.filter(p => p !== best).slice(0, 4);
+  const w = word(l), key = [w, best?.id, ...others.map(p => p.id)].join();
+  tag.firstElementChild.textContent = metres(home.d);
+  range.setAttribute('aria-valuetext', `${away(home.d)}, ${w.toLowerCase()}, ${best ? best.name : 'nothing will live here'}`);
+  if (best !== shown) {
+    shown = best;
+    artBox.innerHTML = best ? art(best) : art({ ...stock[0], leaves: '<ellipse cy="-105" rx="58" ry="5" fill="#5A3D28"/>', cm: 11 });
+    leaf = $('.lean', artBox);
+    artBox.classList.remove('grow'); void artBox.offsetWidth; artBox.classList.add('grow');
+  }
+  if (key === drawn) return;
+  drawn = key;
+  answer.innerHTML = best ? `<div class="row"><div>
+      <p class="where">${w} here, good for a</p><h2>${best.name}</h2>
+      <p>${money(best.price)}, posted in its pot. Water ${best.water.toLowerCase().replace('. it ', '. It ')}.</p>
+      <div class="acts"><button class="btn" type="button" data-add="${best.id}">Add to parcel</button><button class="btn line" type="button" data-more="${best.id}">Read more</button></div>
+    </div>${others.length ? `<div class="also"><h3>Also happy there</h3><ul>${others.map(p => `<li><button type="button" data-pick="${p.id}">${art(p)}<span>${p.name}</span></button></li>`).join('')}</ul></div>` : ''}</div>`
+    : `<p class="where">Too dark here</p><h2>Nothing we sell will live there</h2><p>Plants this far from a ${facing[home.face]} window fade away in a few months.</p><div class="acts"><button class="btn" type="button" data-closer>Move it closer</button></div>`;
+}
+let later;
+function changed() {
+  answerFor();
+  clearTimeout(later);
+  later = setTimeout(() => { // the shelves further down follow once the pot rests
+    $('#spot').textContent = `Your spot is ${home.d < .1 ? 'on the sill of' : metres(home.d) + ' from'} a ${facing[home.face]} window.`;
+    for (const el of document.querySelectorAll('[data-fit]')) el.innerHTML = fitLine(by(el.dataset.fit));
+  }, 160);
+}
+
+// the pot follows the slider; the leaves lag behind it on a spring
+let leaf, x = 0, goal = 0, glide = false, lean = 0, leanV = 0, last = 0, raf = 0;
+const goalX = () => home.d / 4 * (range.clientWidth - parseFloat(getComputedStyle(room).getPropertyValue('--thumb')));
+function put() { pot.style.transform = tag.style.transform = `translateX(${x}px)`; if (leaf) leaf.style.transform = Math.abs(lean) > .05 ? `rotate(${lean}deg)` : ''; }
+function tick(now) {
+  const dt = Math.min(.032, (now - last) / 1000 || .016), from = x; last = now;
+  x = glide ? x + (goal - x) * (1 - Math.exp(-dt * 13)) : goal;
+  if (Math.abs(goal - x) < .4) { x = goal; glide = false; }
+  const pull = Math.max(-15, Math.min(15, -(x - from) / dt * .016));
+  leanV += ((pull - lean) * 210 - leanV * 13) * dt; lean += leanV * dt;
+  put();
+  if (x !== goal || Math.abs(lean) > .05 || Math.abs(leanV) > .5) raf = requestAnimationFrame(tick);
+  else { lean = leanV = 0; raf = 0; put(); }
+}
+function move() {
+  goal = goalX();
+  if (calm.matches) { x = goal; return put(); }
+  if (Math.abs(goal - x) > 60) glide = true;
+  if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+}
+function setDistance(d) { home.d = d; pick = null; range.value = d; changed(); move(); }
+range.addEventListener('input', () => setDistance(+range.value));
+// a finger that lands on the shelf to scroll the page must not move the pot
+let held;
+range.addEventListener('pointerdown', () => held = home.d);
+range.addEventListener('pointercancel', () => setDistance(held));
+new ResizeObserver(() => { x = goal = goalX(); put(); }).observe(range);
+$('#ask').addEventListener('submit', e => e.preventDefault());
+$('#ask').addEventListener('change', e => {
+  const t = e.target; home[t.name] = t.type === 'radio' ? t.value : t.checked;
+  room.dataset.face = home.face; pick = null; changed();
+  say(shown ? `${word(here())}. ${shown.name} fits.` : 'Too dark. Nothing we sell will live there.');
+});
+
+/* ---------- the shelves ---------- */
+$('#bands').innerHTML = bands.map(([title, text, colour], b) => `<div class="band" style="--b:${colour};--tall:${Math.max(...stock.filter(p => p.band === b).map(p => p.cm))}"><h3 class="where">${title}</h3><p>${text}</p><div class="plants">${stock.filter(p => p.band === b).map(p => `
+  <article class="plant"><button class="look" type="button" tabindex="-1" aria-hidden="true" data-more="${p.id}">${art(p)}</button>
+  <h4><button type="button" data-more="${p.id}">${p.name}</button></h4>
+  <ul><li data-fit="${p.id}"></li><li>${p.lift ? 'Trails 25 cm' : p.cm + ' cm tall'}</li><li>${p.safe ? 'Safe' : 'Poisonous'} for pets</li></ul>
+  <div class="buy"><span class="price">${money(p.price)}</span><button class="btn" type="button" data-add="${p.id}" aria-label="Add ${p.name} to parcel">Add</button></div></article>`).join('')}</div></div>`).join('');
+{ const p = by('snake'); $('#cutplant').innerHTML = art(p).replace('<svg ', `<svg x="${-p.w * 5}" y="${-p.cm * 10}" width="${p.w * 10}" height="${p.cm * 10}" `).replace(/style="[^"]*"/, ''); }
+
+/* ---------- one plant ---------- */
+const detail = $('#detail'), parcel = $('#parcel'), cross = '<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 2 16 16M16 2 2 16"/></svg>';
+const scale = l => Math.log(l / 5) / Math.log(20) * 100; // 5 to 100 on a log scale, the way eyes and leaves meet it
+function more(p) {
+  const [a, b] = p.light.map(scale), at = Math.max(1, Math.min(99, scale(here())));
+  detail.innerHTML = `<button class="close" type="button" data-close aria-label="Close">${cross}</button><div class="two"><div class="pic" style="--b:${bands[p.band][2]}">${art(p)}</div><div class="info">
+    <h2 id="dname">${p.name}</h2><i lang="la">${p.latin}</i><p>${p.about}</p>
+    <dl><dt>Light</dt><dd><div class="meter"><b style="left:${a}%;right:${100 - b}%"></b><u style="left:${at}%"></u></div><p><span>Dim</span><span>Full sun</span></p>${fitLine(p)}<span class="sr">Your spot has ${word(here()).toLowerCase()}.</span></dd>
+    <dt>Water</dt><dd>${p.water}</dd><dt>Pets</dt><dd>${p.pets}</dd><dt>Size</dt><dd>${p.size || `${p.cm} cm tall and ${p.w} cm wide, in a 12 cm pot`}</dd></dl>
+    <div class="buy" style="margin:0"><span class="price">${money(p.price)}</span><button class="btn" type="button" data-add="${p.id}" autofocus>Add to parcel</button></div></div></div>`;
+  detail.showModal(); detail.scrollTop = 0;
+}
+
+/* ---------- the parcel ---------- */
+const POSTAGE = 4.95, PER_BOX = 6, MOST = 9;
+let cart = {}, day = 0, done = false;
+try { for (const [id, n] of Object.entries(JSON.parse(localStorage.windowsill || '{}'))) if (by(id) && n > 0 && n <= MOST) cart[id] = Math.floor(n); } catch { /* start empty */ }
+const items = () => Object.entries(cart).map(([id, n]) => [by(id), n]);
+const pots = () => items().reduce((s, [, n]) => s + n, 0);
+const boxes = () => Math.ceil(pots() / PER_BOX);
+const goods = () => items().reduce((s, [p, n]) => s + p.price * n, 0);
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'box' ? 'es' : 's'}`;
+const voice = $('#say'); // moves into the open dialog, since the page behind one is silent
+const say = t => { ($('dialog[open]') || document.body).append(voice); voice.textContent = ''; setTimeout(() => voice.textContent = t, 60); };
+const dayName = (d, o) => d.toLocaleDateString('en-GB', o);
+function postingDays() { const out = [], d = new Date(); while (out.length < 3) { d.setDate(d.getDate() + 1); if (d.getDay() > 0 && d.getDay() < 5) out.push(new Date(d)); } return out; }
+
+function count() {
+  const n = pots(); $('#count').textContent = n; $('#open').setAttribute('aria-label', `Parcel, ${plural(n, 'plant')}`);
+  try { localStorage.windowsill = JSON.stringify(cart); } catch { /* private window: the parcel lasts until the tab closes */ }
+}
+function boxed(fresh) {
+  const all = items().flatMap(([p, n]) => Array(n).fill(p)).slice(0, PER_BOX).sort((a, b) => b.cm - a.cm), n = all.length;
+  const order = all.map((_, i) => i).sort((a, b) => Math.abs(a - (n - 1) / 2) - Math.abs(b - (n - 1) / 2)); // tallest in the middle
+  let marked = false;
+  $('.in', parcel).innerHTML = all.map((p, i) => { const drop = p.id === fresh && !marked && (marked = true); return art(p).replace('<svg ', `<svg ${drop ? 'class="new" ' : ''}`).replace('style="', `style="left:${n < 2 ? 50 : 17 + 66 * order[i] / (n - 1)}%;`); }).join('');
+}
+function openParcel() {
+  done = false; const days = postingDays(); day = 0;
+  parcel.firstElementChild.innerHTML = `<button class="close" type="button" data-close aria-label="Close parcel">${cross}</button><h2 id="ptitle" tabindex="-1">Your parcel</h2>
+    <div class="box" aria-hidden="true"><div class="in"></div><div class="flap l"></div><div class="flap r"></div><div class="front"></div><div class="tape"></div><div class="label">LIVE PLANTS<br>This way up</div></div>
+    <div class="fill"><ul class="lines"></ul><fieldset class="days"><legend>Which day should we post it?</legend><div>${days.map((d, i) => `<label><input type="radio" name="day" value="${i}"${i ? '' : ' checked'}><b>${dayName(d, { weekday: 'long' })}</b>${dayName(d, { day: 'numeric', month: 'short' })}</label>`).join('')}</div><p>It arrives the next day. We post Monday to Thursday, so nothing spends a weekend in a depot.</p></fieldset></div>
+    <div class="till"></div>`;
+  parcel.days = days;
+  lines(); parcel.showModal(); parcel.scrollTop = 0;
+}
+function lines(fresh) {
+  boxed(fresh);
+  const n = pots(), post = boxes() * POSTAGE;
+  if (!n) {
+    $('.fill', parcel).innerHTML = `<p><b>The box is empty.</b></p><p>Slide the pot to a spot in your room and we will show you what lives there.</p><button class="btn" type="button" data-find>Find a plant</button>`;
+    $('.till', parcel).hidden = true; $('.till', parcel).style.padding = 0; return;
+  }
+  $('.lines', parcel).innerHTML = items().map(([p, q]) => { const [ok, why] = fit(p); return `<li><b>${p.name}</b><span class="step"><button type="button" data-less="${p.id}" aria-label="${q > 1 ? 'One fewer' : 'Remove'} ${p.name}">&minus;</button><output>${q}</output><button type="button" data-plus="${p.id}" aria-label="One more ${p.name}"${q >= MOST ? ' aria-disabled="true"' : ''}>+</button></span><span class="sum">${money(p.price * q)}</span>${ok ? '' : `<span class="warn">${why}</span>`}</li>`; }).join('');
+  $('.till', parcel).innerHTML = `<dl class="totals"><dt>${plural(n, 'plant')}</dt><dd>${money(goods())}</dd><dt>Postage, ${plural(boxes(), 'box')}</dt><dd>${money(post)}</dd><dt class="all">Total</dt><dd class="all">${money(goods() + post)}</dd></dl>
+    <button class="btn" type="button" data-place>Place order</button><p>A demonstration: nothing is sent or charged.</p>`;
+}
+function change(id, by) {
+  cart[id] = Math.min(MOST, (cart[id] || 0) + by); if (cart[id] < 1) delete cart[id]; count();
+}
+function step(id, by) {
+  if (by > 0 && cart[id] >= MOST) return say(`${MOST} is the most of one plant we can post.`);
+  change(id, by); lines(by > 0 ? id : null);
+  say(`${plural(pots(), 'plant')}, ${money(goods() + boxes() * POSTAGE)} with postage`);
+  const again = $(`[data-${by > 0 ? 'plus' : 'less'}="${id}"]`, parcel) || $('[data-less],[data-find]', parcel); again?.focus();
+}
+function place() {
+  const d = parcel.days[day], next = new Date(d); next.setDate(d.getDate() + 1);
+  const long = { weekday: 'long', day: 'numeric', month: 'long' };
+  $('#ptitle').textContent = 'Packed';
+  $('.box', parcel).classList.add('shut');
+  $('.label', parcel).innerHTML = `LIVE PLANTS<br>Post ${dayName(d, { weekday: 'short', day: 'numeric', month: 'short' })}`;
+  $('.fill', parcel).innerHTML = `<p>${boxes() > 1 ? `In ${plural(boxes(), 'box')}. ` : ''}Posted on ${dayName(d, long)}, with you on ${dayName(next, { weekday: 'long' })}.</p>
+    <ul class="lines">${items().map(([p, q]) => `<li><b>${q > 1 ? q + ' × ' : ''}${p.name}</b><span></span><span class="sum">${money(p.price * q)}</span></li>`).join('')}<li><b>Postage</b><span></span><span class="sum">${money(boxes() * POSTAGE)}</span></li><li><b>Total</b><span></span><span class="sum">${money(goods() + boxes() * POSTAGE)}</span></li></ul>
+    <p style="margin-top:16px">Or it would be, if the shop were real. This was a demonstration: no order was sent and nothing was charged.</p><button class="btn" type="button" data-close>Back to the plants</button>`;
+  $('.till', parcel).remove();
+  cart = {}; done = true; count(); parcel.scrollTo({ top: 0 }); $('#ptitle').focus({ preventScroll: true });
+}
+
+/* ---------- a plant flies to the parcel ---------- */
+function fly(p, from) {
+  const to = $('#open').getBoundingClientRect();
+  if (calm.matches || !from?.width) return;
+  const el = document.createElement('div'), h = from.height, k = Math.min(1, 34 / h);
+  el.className = 'fly'; el.innerHTML = `<div>${art(p)}</div>`;
+  const svg = $('svg', el); svg.style.width = from.width + 'px'; svg.style.height = h + 'px';
+  document.body.append(el);
+  const o = { duration: 520, fill: 'forwards' }, x1 = to.right - 24 - from.width / 2, y1 = to.top + to.height / 2 - h / 2;
+  el.animate([{ transform: `translateX(${from.left}px)` }, { transform: `translateX(${x1}px)` }], { ...o, easing: 'cubic-bezier(.45,0,.7,1)' });
+  el.firstChild.animate([{ transform: `translateY(${from.top}px) scale(1)` }, { transform: `translateY(${y1}px) scale(${k})` }], { ...o, easing: 'cubic-bezier(.2,.7,.4,1)' }).finished.then(() => {
+    el.remove(); $('#count').animate([{ scale: 1 }, { scale: 1.45 }, { scale: 1 }], { duration: 260, easing: 'ease-out' }); });
+}
+function add(p, btn) {
+  if ((cart[p.id] || 0) >= MOST) return say(`${MOST} is the most of one plant we can post.`);
+  const near = btn.closest('dialog,.plant')?.querySelector('svg:not(.close svg)') || $('svg', artBox), from = near.getBoundingClientRect();
+  if (detail.open) detail.close();
+  change(p.id, 1); fly(p, from);
+  say(`${p.name} added. ${plural(pots(), 'plant')} in your parcel.`);
+}
+
+/* ---------- clicks ---------- */
+document.addEventListener('click', e => {
+  if (e.target === detail || e.target === parcel) return e.target.close(); // the backdrop
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.add) add(by(d.add), b);
+  else if (d.more) more(by(d.more));
+  else if (d.pick) { pick = by(d.pick); answerFor(); $('[data-add]', answer).focus({ preventScroll: true }); say(`${pick.name} in the pot.`); }
+  else if ('closer' in d) { let to = home.d; while (lightAt(home.face, to) < 8.5 || !stock.some(p => (home.d = to, fit(p)[0]))) to = +(to - .05).toFixed(2); setDistance(to); range.focus({ preventScroll: true }); }
+  else if (d.less) step(d.less, -1);
+  else if (d.plus) step(d.plus, 1);
+  else if ('place' in d) place();
+  else if ('find' in d) { parcel.close(); $('#top').scrollIntoView(); range.focus({ preventScroll: true }); }
+  else if ('close' in d) b.closest('dialog').close();
+  else if (b.id === 'open') openParcel();
+});
+parcel.addEventListener('change', e => { if (e.target.name === 'day') day = +e.target.value; });
+
+for (const r of $('#ask').elements) if (r.name === 'face') r.checked = r.value === 'S'; else if (r.type === 'checkbox') r.checked = false; // a reload starts from the same room
+range.value = home.d; changed(); x = goal = goalX(); put(); count();
+</script>
+</body>
+</html>
