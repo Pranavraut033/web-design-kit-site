@@ -71,6 +71,8 @@ pages sharing parts.
 - Scrolling keeps its normal distance and direction. Pinned sections are short and never trap
   the keyboard.
 - Nothing is available only on hover. Everything works by keyboard with a visible focus ring.
+- Never use the browser's own video controls. Draw the buttons on the page: play and pause, sound
+  only if there is sound, and Bigger only if needed, opening on the same page (see `site-media`).
 - Looping video is muted, has `playsinline`, does not start for reduced-motion visitors, and
   is decoration only. No sound without a
   click.

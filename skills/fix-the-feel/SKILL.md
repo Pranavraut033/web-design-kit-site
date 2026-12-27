@@ -35,7 +35,8 @@ If a screen already behaves well, change nothing and say so.
 
 1. **Use it before reading it.** Run the app and do each main task as a person would: press and hold, press
    twice quickly, add, edit, delete, move, cancel half way, go back, act while something is saving. Do it once
-   at desktop size and once at phone size with touch. Without a browser, read the code for each pattern and
+   at desktop size and once at phone size with touch. On the phone, also try to scroll with the finger starting on
+   each thing that can be dragged, drawn on or swiped (see *The finger that only wanted to scroll*). Without a browser, read the code for each pattern and
    say that the review is source-only.
 2. **List only what you saw or measured.** A screenshot misses motion, so record the page and read the frames:
    `node scripts/record.mjs <url> <folder> '<steps>'` plays your steps in Chrome and lays the frames out as strips
@@ -127,6 +128,32 @@ a spinner where the icon was. Ignore further presses while busy, and drop the ho
 .swap[aria-busy="false"] > :last-child, .swap[aria-busy="true"] > :first-child { visibility: hidden; }
 ```
 **Demo:** `spinner-in-button`
+
+### The finger that only wanted to scroll
+
+Not counted: found when this skill was run on a habit page with squares you can draw in, and missed it.
+**Watch for:** `touch-action: none`, or a touch handler that calls `preventDefault`, on something that sits in a scrolling page.
+A swipe up that starts on it does its action, such as ticking a habit, and the page stays put.
+**Do:** let the first movement decide, once. Mostly up or down belongs to the page and must do nothing else. Sideways or slanted
+belongs to the control. A tap works as before. When the browser takes the finger, `pointercancel` comes: undo what was begun.
+**Before:** `.pad { touch-action: none }`
+**After:**
+```js
+pad.style.touchAction = 'pan-y';
+let start = null, mine;
+pad.addEventListener('pointerdown', e => { start = e; mine = undefined; });
+pad.addEventListener('touchmove', e => {
+  if (!start || !e.cancelable) return;
+  const { clientX: x, clientY: y } = e.touches[0];
+  mine ??= Math.abs(y - start.clientY) < 2 * Math.abs(x - start.clientX);
+  if (mine) e.preventDefault();
+}, { passive: false });
+pad.addEventListener('pointerup', () => { if (mine) finishStroke(); start = null; });
+pad.addEventListener('pointercancel', () => { start = null; dropStroke(); });
+```
+**Test:** swipe up, swipe down, stroke sideways, stroke at 45 degrees, tap. The first two scroll and change nothing. For the recorder:
+`--touch --size 390x700` and `[["show",".pad"],["move",".pad",100],["down"],["by",0,-200,200],["up"],["wait",500]]`.
+**Keep:** `none` where the page cannot scroll, or on a small handle whose only job is to be dragged up and down.
 
 ## B. Things that jump
 
@@ -318,6 +345,7 @@ fail on purpose.
 - No animation stands between a person and their next action. Nothing over 300 ms on things used all day.
 - Movement has a `prefers-reduced-motion` version: a short fade or nothing.
 - Holding, double-clicking and pressing Enter each do one thing, and two presses on purpose do two.
+- At phone width, a swipe up that starts on any control scrolls the page and changes nothing.
 - At phone width, the fix did not make the page wider, push a label off screen or add an empty band.
 - Nothing bounces, glows or slides that did not need explaining. The aim is that nobody notices the work.
 

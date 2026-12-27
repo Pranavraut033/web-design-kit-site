@@ -63,7 +63,7 @@ in `references/commands.md`. Keep originals outside the published folder and wri
 | Photo, screenshot | AVIF or WebP plus a fallback, at layout sizes; `width` and `height` set |
 | Hero image | Same, **not** lazy, `fetchpriority="high"` |
 | Below the first screen | Same, `loading="lazy"` |
-| Looping hero video | Short, silent WebM and MP4, poster image; `loop muted playsinline`, no `autoplay`; script starts it unless reduced motion; pause button |
+| Looping hero video | Short, silent WebM and MP4, poster image; `loop muted playsinline`, no `autoplay`; script starts it unless reduced motion; own buttons, never `controls` |
 | Scroll-scrubbed sequence | Numbered WebP frames at one size, plus a still for reduced motion |
 | Cut-out, moving or still | WebP or PNG with alpha; video with alpha needs two files |
 | WebGL hero model | Compressed GLB, plus a still shown before it loads and if it cannot |
@@ -72,9 +72,21 @@ in `references/commands.md`. Keep originals outside the published folder and wri
 | Favicons | PNG icon, `favicon.ico`, touch icon, manifest icons |
 | UI sounds | Very short files, MP3 or Opus |
 
-Any looping video that starts by itself needs a visible pause control, however short the clip,
-because the motion runs past 5 seconds (WCAG 2.2.2). Set a weight limit for
-video, sequences and models with the owner, then report real sizes against it.
+**No native video controls.** Never put `controls` on a `<video>`: the browser's grey bar looks
+different everywhere and belongs to no brand. Draw the buttons on the page, in the site's own style
+(`references/commands.md` has a tested set):
+- **Play and pause, always.** A video that starts by itself needs it however short the clip,
+  because the motion runs past 5 seconds (WCAG 2.2.2).
+- **Sound on and off, only if the file has sound.** It starts muted. No sound track, no button.
+- **Bigger, only if the detail is hard to see at its size.** It opens in a dialog on the same page,
+  with a visible Close button and Escape. Never a new page or tab with no way back.
+- **A film people sit and watch** (a talk, a tutorial) also needs a seek bar, and captions if anyone
+  speaks.
+
+Every button has a text name, works by keyboard and is at least 44px high. To show a web page rather
+than a film of it, use the page itself in an `<iframe>`, with the same Bigger button.
+
+Set a weight limit for video, sequences and models with the owner, then report real sizes against it.
 
 ### 5. Sound
 Add sound only if the owner asked for it or agreed to it. It never plays before a click, there is a
@@ -93,9 +105,11 @@ When `marketing-website` runs this, it is its step 4: after the words, before th
 
 ### 8. Check the files, then the page
 **Files, always:** dimensions, size, no audio track in the video, no location or camera data (the
-metadata check in `references/commands.md`), and alpha on a scratch page.
+metadata check in `references/commands.md`), and alpha on a scratch page. A film whose sound was agreed
+keeps its audio track.
 
-**Page, when one exists:** open it at desktop and phone width. Check that each file loads from the
+**Page, when one exists:** open it at desktop and phone width. Search the source for `controls` on a
+video. Press every video button, by mouse and keyboard, and come back from the bigger view. Check that each file loads from the
 site itself, nothing jumps, reduced motion shows stills, no sound plays on load, and the tab icon
 appears. Test alpha video in each target browser. Say which browsers you did not try.
 

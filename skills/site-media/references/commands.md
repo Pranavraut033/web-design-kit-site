@@ -25,30 +25,64 @@ ffmpeg -i hero.mp4 -frames:v 1 hero-poster.png
 cwebp -q 80 -metadata none hero-poster.png -o hero-poster.webp
 ```
 
+### Buttons instead of native controls
+
+Works for a silent loop and for a film with sound: leave out the Sound button when the file has no
+sound, and the Bigger button when nobody needs it. The dialog is the same element on the page and
+shown big, so the film keeps playing from where it was.
+
 ```html
-<video id="hero" loop muted playsinline poster="hero-poster.webp" width="1280" height="720">
-  <source src="hero.webm" type="video/webm">
-  <source src="hero.mp4" type="video/mp4">
-</video>
-<button type="button" id="hero-toggle" hidden>Play video</button>
+<div class="film-slot">
+  <dialog class="film" open aria-label="Product film">
+    <video loop muted playsinline preload="metadata" poster="hero-poster.webp" width="1280" height="720">
+      <source src="hero.webm" type="video/webm">
+      <source src="hero.mp4" type="video/mp4">
+    </video>
+    <div class="film-buttons" hidden>
+      <button type="button" data-do="play">Play</button>
+      <button type="button" data-do="sound">Sound on</button>
+      <button type="button" data-do="big">Bigger</button>
+    </div>
+  </dialog>
+</div>
+<style>
+  .film-slot { aspect-ratio: 16 / 9; }
+  .film { position: relative; display: block; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; }
+  .film:modal { position: fixed; inset: 0; width: 100vw; height: 100dvh; }
+  .film video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .film-buttons { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; }
+  .film-buttons[hidden] { display: none; }
+  .film-buttons button { min-height: 44px; padding: 0 16px; border: 1px solid #fff; border-radius: 6px; background: #111; color: #fff; font: inherit; font-weight: 600; line-height: 1; cursor: pointer; }
+  html:has(.film:modal) { overflow: hidden; }
+</style>
 <script>
-  {
-    const video = document.getElementById('hero');
-    const toggle = document.getElementById('hero-toggle');
-    const label = () => { toggle.textContent = video.paused ? 'Play video' : 'Pause video'; };
+  document.querySelectorAll('.film').forEach(film => {
+    const video = film.querySelector('video'), bar = film.querySelector('.film-buttons');
+    const [playButton, soundButton, bigButton] = ['play', 'sound', 'big'].map(name => bar.querySelector(`[data-do=${name}]`));
+    const label = () => {
+      playButton.textContent = video.paused ? 'Play' : 'Pause';
+      if (soundButton) soundButton.textContent = video.muted ? 'Sound on' : 'Sound off';
+      if (bigButton) bigButton.textContent = film.matches(':modal') ? 'Close' : 'Bigger';
+    };
     const play = () => video.play().catch(label);
-    video.addEventListener('play', label);
-    video.addEventListener('pause', label);
-    toggle.addEventListener('click', () => (video.paused ? play() : video.pause()));
-    toggle.hidden = false;
+    ['play', 'pause', 'volumechange'].forEach(type => video.addEventListener(type, label));
+    playButton.addEventListener('click', () => (video.paused ? play() : video.pause()));
+    soundButton?.addEventListener('click', () => { video.muted = !video.muted; });
+    bigButton?.addEventListener('click', () => {
+      if (film.matches(':modal')) return film.close();
+      film.removeAttribute('open'); film.showModal(); bigButton.focus(); label();
+    });
+    film.addEventListener('close', () => { film.setAttribute('open', ''); label(); bigButton.focus(); });   // back in its place on the page
+    bar.hidden = false; label();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play();
-  }
+  });
 </script>
 ```
 
 There is no `autoplay`: the script starts the video only when reduced motion is not set, otherwise
-the poster stays until the visitor presses the button. Not checked in a browser; test with the
-setting on and off.
+the poster stays until the visitor presses the button. Give the buttons the site's own colours and
+type. For a film with sound, leave `-an` out of the commands above and add `-c:a aac` (MP4) or
+`-c:a libopus` (WebM).
 
 ## Images
 
