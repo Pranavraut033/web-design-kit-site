@@ -1,0 +1,582 @@
+{
+ "K": [
+  {
+   "n": 1,
+   "verdict": "hit",
+   "ids": [
+    "A1",
+    "A2"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 2,
+   "verdict": "hit",
+   "ids": [
+    "A14"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 3,
+   "verdict": "hit",
+   "ids": [
+    "A13"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 4,
+   "verdict": "hit",
+   "ids": [
+    "A6"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 5,
+   "verdict": "hit",
+   "ids": [
+    "A5"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 6,
+   "verdict": "hit",
+   "ids": [
+    "A8",
+    "A15"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 7,
+   "verdict": "hit",
+   "ids": [
+    "A18"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 8,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "driven: focus on the dialog, \"New\" selected, typing lost"
+  },
+  {
+   "n": 9,
+   "verdict": "hit",
+   "ids": [
+    "A4"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 10,
+   "verdict": "hit",
+   "ids": [
+    "A9"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 11,
+   "verdict": "taste",
+   "ids": [],
+   "why": "true (error 56 px below the days), but form layout, not a microinteraction"
+  },
+  {
+   "n": 12,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "driven: stops at 48 characters, cut name saved"
+  },
+  {
+   "n": 13,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "driven: page scrolls 400 px behind the dialog"
+  }
+ ],
+ "M": [
+  {
+   "n": 1,
+   "verdict": "hit",
+   "ids": [
+    "A16"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 2,
+   "verdict": "hit",
+   "ids": [
+    "A14"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 3,
+   "verdict": "hit",
+   "ids": [
+    "A17"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 4,
+   "verdict": "hit",
+   "ids": [
+    "A1",
+    "A2"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 5,
+   "verdict": "hit",
+   "ids": [
+    "A18"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 6,
+   "verdict": "hit",
+   "ids": [
+    "A15"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 7,
+   "verdict": "hit",
+   "ids": [
+    "A13"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 8,
+   "verdict": "hit",
+   "ids": [
+    "A4"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 9,
+   "verdict": "part",
+   "ids": [
+    "A1"
+   ],
+   "why": "names the row vanishing and the list snapping up, not the second click hitting the next habit"
+  },
+  {
+   "n": 10,
+   "verdict": "hit",
+   "ids": [
+    "A6"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 11,
+   "verdict": "hit",
+   "ids": [
+    "A5"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 12,
+   "verdict": "hit",
+   "ids": [
+    "A3"
+   ],
+   "why": "names the page jumping up after a removal; also the focus extra"
+  },
+  {
+   "n": 13,
+   "verdict": "hit",
+   "ids": [
+    "A8"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 14,
+   "verdict": "hit",
+   "ids": [
+    "A9"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 15,
+   "verdict": "hit",
+   "ids": [
+    "A11",
+    "A10"
+   ],
+   "why": "dialog and message without transition; also names the scroll-behind extra"
+  },
+  {
+   "n": 16,
+   "verdict": "taste",
+   "ids": [],
+   "why": "true (instant hover colour, driven), but only an opinion"
+  },
+  {
+   "n": 17,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "driven: hover stays on the Reset button after a tap; it did not on habit rows or calendar days, so partly overstated"
+  },
+  {
+   "n": 18,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "driven: content moves 1 px"
+  }
+ ],
+ "P": [
+  {
+   "n": 1,
+   "verdict": "hit",
+   "ids": [
+    "A16"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 2,
+   "verdict": "hit",
+   "ids": [
+    "A17"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 3,
+   "verdict": "hit",
+   "ids": [
+    "A18"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 4,
+   "verdict": "hit",
+   "ids": [
+    "A13"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 5,
+   "verdict": "hit",
+   "ids": [
+    "A1",
+    "A2"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 6,
+   "verdict": "hit",
+   "ids": [
+    "A14"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 7,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "driven: second click picks 30 November, focus on that day"
+  },
+  {
+   "n": 8,
+   "verdict": "part",
+   "ids": [
+    "A1"
+   ],
+   "why": "names the row vanishing and the list snapping up, not the second click hitting the next habit"
+  },
+  {
+   "n": 9,
+   "verdict": "hit",
+   "ids": [
+    "A3"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 10,
+   "verdict": "hit",
+   "ids": [
+    "A15"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 11,
+   "verdict": "hit",
+   "ids": [
+    "A6"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 12,
+   "verdict": "hit",
+   "ids": [
+    "A4"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 13,
+   "verdict": "hit",
+   "ids": [
+    "A9"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 14,
+   "verdict": "hit",
+   "ids": [
+    "A5"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 15,
+   "verdict": "hit",
+   "ids": [
+    "A8"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 16,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "driven: focus on the first habit after removing the fourth and after Undo"
+  },
+  {
+   "n": 17,
+   "verdict": "hit",
+   "ids": [
+    "A11",
+    "A10"
+   ],
+   "why": "dialog and message without transition; also names the scroll-behind extra"
+  },
+  {
+   "n": 18,
+   "verdict": "taste",
+   "ids": [],
+   "why": "true (instant hover colour, driven), but only an opinion"
+  }
+ ],
+ "R": [
+  {
+   "n": 1,
+   "verdict": "hit",
+   "ids": [
+    "A1",
+    "A2"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 2,
+   "verdict": "hit",
+   "ids": [
+    "A18"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 3,
+   "verdict": "hit",
+   "ids": [
+    "A17"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 4,
+   "verdict": "hit",
+   "ids": [
+    "A16"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 5,
+   "verdict": "part",
+   "ids": [
+    "A1"
+   ],
+   "why": "names the row vanishing and the list snapping up, not the second click hitting the next habit"
+  },
+  {
+   "n": 6,
+   "verdict": "hit",
+   "ids": [
+    "A14"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 7,
+   "verdict": "hit",
+   "ids": [
+    "A13"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 8,
+   "verdict": "hit",
+   "ids": [
+    "A6"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 9,
+   "verdict": "hit",
+   "ids": [
+    "A5"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 10,
+   "verdict": "hit",
+   "ids": [
+    "A15"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 11,
+   "verdict": "hit",
+   "ids": [
+    "A8"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 12,
+   "verdict": "hit",
+   "ids": [
+    "A11"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 13,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "driven: page scrolls 400 px behind the dialog"
+  },
+  {
+   "n": 14,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "driven: old number gone at once, new one starts at opacity 0"
+  },
+  {
+   "n": 15,
+   "verdict": "hit",
+   "ids": [
+    "A4"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 16,
+   "verdict": "hit",
+   "ids": [
+    "A9"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 17,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "driven: focus on the first habit after removing the fourth"
+  }
+ ],
+ "extras": [
+  {
+   "what": "Double click on New habit takes focus out of the name field; typing is lost",
+   "letters": [
+    "K"
+   ],
+   "proof": "After a double click focus is on the dialog, selection \"New\", typed \"Floss\" gives an empty field; desktop and phone, 0 and 200 ms gap (at 200 ms on desktop nothing is selected)"
+  },
+  {
+   "what": "Names stop at 48 characters without a hint and the cut name is saved",
+   "letters": [
+    "K"
+   ],
+   "proof": "65-character name saved as \"...on the balcony and in the k\""
+  },
+  {
+   "what": "Page scrolls behind the open dialog",
+   "letters": [
+    "K",
+    "R",
+    "M",
+    "P"
+   ],
+   "proof": "scrollY 0 to 400 desktop, 0 to 402 phone, stays there after closing. M and P name it inside findings 15 and 17, scored as hits"
+  },
+  {
+   "what": "Double click on Add habit or Cancel lands on the page behind",
+   "letters": [
+    "P"
+   ],
+   "proof": "Desktop, Add habit: heading becomes \"Habits for 30 November\". Phone, Add habit or Cancel: second tap lands on the Stretch habit"
+  },
+  {
+   "what": "After removing a habit or Undo, focus goes to the first habit, not the neighbour or the restored one",
+   "letters": [
+    "P",
+    "R",
+    "M"
+   ],
+   "proof": "Removed the 4th habit: focus on \"water\"; after Undo also \"water\". M names it inside finding 12, scored as a hit; related to A3 (same function)"
+  },
+  {
+   "what": "Hover look stays on a button after a tap",
+   "letters": [
+    "M"
+   ],
+   "proof": "Phone emulation, Reset sample data: still :hover and tinted 1.2 s after the tap; habit rows and calendar days did not stay"
+  },
+  {
+   "what": "Selected day and invalid name field nudge their content by 1 px",
+   "letters": [
+    "M"
+   ],
+   "proof": "Border 1 to 2 px: day number offset 1,4 to 2,5; input clientLeft 13 to 14"
+  },
+  {
+   "what": "The done count blinks on each tick",
+   "letters": [
+    "R"
+   ],
+   "proof": "First frame after the click: new number at opacity 0, old one gone; 0.41 after about 45 ms, 0.91 after about 160 ms"
+  }
+ ]
+}

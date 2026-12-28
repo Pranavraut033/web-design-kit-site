@@ -1,0 +1,133 @@
+{
+ "findings": [
+  {
+   "n": 1,
+   "where": "Today list, tick boxes",
+   "now": "Ticking or unticking one habit makes every box that is already ticked shrink and pop again, so the whole column twitches. It also happens on page load and when a habit is added. The box you pressed does not stand out.",
+   "change": "Play the pop only on the box that was just ticked, about 0.8 to 1 in 180 ms. No pop on load, on add or on untick. Keep the existing rows in place instead of redrawing the list.",
+   "evidence": "Recorded at 20 frames a second: 'Drink water' and 'Read 20 pages' shrink and overshoot when 'Walk' is ticked and again when it is unticked. The untouched first box measured a size change of 313 px/s right after the click.",
+   "sure": "measured"
+  },
+  {
+   "n": 2,
+   "where": "Last 30 days, line under the calendar",
+   "now": "Selecting a day blanks the line at once, and the new text stays almost invisible for about 0.7 s, readable only after 0.9 to 1 s. Every further day blanks it again; tapping four days about 0.3 s apart shows nothing readable until the last one has faded in.",
+   "change": "Swap the text at once, or fade it in over 120 to 150 ms with ease-out and no delay, starting from the old text rather than from blank.",
+   "evidence": "Phone recording at 14 frames a second: tap at 0.36 s, faint at 0.93 s, full at 1.36 s. Same on desktop.",
+   "sure": "seen"
+  },
+  {
+   "n": 3,
+   "where": "Add button, second click",
+   "now": "The new row slides in where the Add button was. A second click about 300 ms after the first lands on the new habit and ticks it as done today, giving it a streak of 1.",
+   "change": "Ignore clicks on the new row for about 400 ms after an add, or swallow the second click of a double click that began on Add.",
+   "evidence": "Recorded with 300 ms between clicks at 1280x800: 'Water' ends ticked, '1 in a row', check-ins 113. With gaps of 130 and 200 ms it stayed unticked.",
+   "sure": "seen"
+  },
+  {
+   "n": 4,
+   "where": "Today list, new habit sliding in",
+   "now": "The row opens smoothly but slows down to a stop while its second line is still cut off, then the field, button and everything below jump about 27 px in one frame.",
+   "change": "Animate to the row's real height (for example grid rows 0fr to 1fr, or the measured height) in about 200 ms ease-out, with no leftover to snap at the end.",
+   "evidence": "Add button tracked in two runs, desktop and 390 wide: speed change of about 1646 px/s in one frame, roughly 0.43 s after submitting. Frames show the row clipped just before.",
+   "sure": "measured"
+  },
+  {
+   "n": 5,
+   "where": "Calendar, selected day",
+   "now": "After a click or tap the chosen day looks like all the others. Only today has an outline, so today looks like the selected one while the text describes another day.",
+   "change": "Give the selected day its own lasting mark, clearly different from today's outline, applied in the same frame as the click.",
+   "evidence": "Clicked 12 at desktop size and tapped 11 and 20 on the phone: no change on the tile in any frame.",
+   "sure": "seen"
+  },
+  {
+   "n": 6,
+   "where": "All controls: Add, Reset, habit rows, calendar days",
+   "now": "Nothing answers the mouse on hover, and nothing changes while the button is held down. The only reaction comes after release.",
+   "change": "Hover: background tint over 150 ms, only on devices that hover. Pressed: scale 0.97 on buttons and days, a background tint on rows, within 100 ms.",
+   "evidence": "Hovered Reset, Add and a row for 300 to 400 ms, and held Add, a row and a day for 250 to 300 ms: frames identical. Holding Add and a row by finger for 400 to 500 ms also showed nothing.",
+   "sure": "seen"
+  },
+  {
+   "n": 7,
+   "where": "Streaks table",
+   "now": "Ticking a habit re-sorts the table in one frame. Rows swap places and the number that went up is now in another row, with no sign of what moved.",
+   "change": "Slide the rows to their new places in 200 to 250 ms and tint the changed number for about 1 s.",
+   "evidence": "Ticking 'Walk' takes it from fifth to third between two frames; unticking throws it back the same way.",
+   "sure": "seen"
+  },
+  {
+   "n": 8,
+   "where": "Adding a habit at 1280x800",
+   "now": "The field starts at the bottom edge of the window. After one add it is pushed below the edge, so the caret is out of sight although it still has focus. The page only scrolls when the next letter is typed, in one jump.",
+   "change": "After the row has opened, bring the field into view with a smooth scroll and about 16 px of space below it.",
+   "evidence": "Recorded: field gone from view after Enter, page jumps about 40 px on the first letters of the second habit.",
+   "sure": "seen"
+  },
+  {
+   "n": 9,
+   "where": "Adding a habit, right column on desktop",
+   "now": "While the left list opens over about 0.4 s, the Streaks table gains its row in one frame and the calendar card drops about 43 px.",
+   "change": "Open the new Streaks row with the same 200 ms movement as the Today row.",
+   "evidence": "Frames before and after submitting on desktop.",
+   "sure": "seen"
+  },
+  {
+   "n": 10,
+   "where": "Calendar card height",
+   "now": "The hint is one line and a day's text is two or three, so the card grows and shrinks in one frame when a day is picked or the filter changes.",
+   "change": "Reserve three lines for this text at phone width and at the desktop column width.",
+   "evidence": "Card bottom moves in the frame of the click on both sizes, and moves back up when the filter is set to one habit.",
+   "sure": "seen"
+  },
+  {
+   "n": 11,
+   "where": "Add field with only spaces",
+   "now": "Pressing Enter does nothing at all: no habit, no message, and the spaces stay so the field looks empty without its hint.",
+   "change": "Trim the text first and show the same 'fill in' answer as for an empty field.",
+   "evidence": "Typed three spaces and pressed Enter: nothing changed for 0.7 s, while an empty field shows a message.",
+   "sure": "seen"
+  },
+  {
+   "n": 12,
+   "where": "Added habits",
+   "now": "A habit added by mistake cannot be removed. No remove control or Undo appears after adding or on hover.",
+   "change": "Offer 'Added Floss. Undo' for about 6 s, and a remove control on habits people added.",
+   "evidence": "No such control in any recording at either size, with the pointer resting on the new row.",
+   "sure": "seen"
+  }
+ ],
+ "leave_alone": [
+  {
+   "where": "Habit rows",
+   "why": "The whole row can be pressed, not only the box, and a click on the name works."
+  },
+  {
+   "where": "Swiping on the list",
+   "why": "A finger swipe that starts on a row scrolls the page and ticks nothing."
+  },
+  {
+   "where": "Keyboard",
+   "why": "Clear focus ring on every control tried; focus stays on the box after ticking with Space, and in the field after adding, so several habits can be entered in a row."
+  },
+  {
+   "where": "Totals and day text",
+   "why": "Count, progress bars, percentages, today's tile and an open day's text all update together at once. The filter change is instant too, which is right."
+  },
+  {
+   "where": "Reduced motion",
+   "why": "With reduced motion on, the boxes do not pop and the day text appears at once."
+  },
+  {
+   "where": "Unticking",
+   "why": "A wrong tick is undone by pressing again, so no Undo message is needed there."
+  }
+ ],
+ "not_checked": [
+  "Reset: pressing it froze the page for about 0.45 s and changed nothing, which fits a browser confirm box that the recording dismisses. What it does after confirming was not seen.",
+  "Whether ticks and added habits survive a reload",
+  "The open list of the habit filter",
+  "Real phone hardware and on-screen keyboard",
+  "Very long habit names and many habits"
+ ]
+}

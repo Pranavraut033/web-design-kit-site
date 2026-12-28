@@ -1,0 +1,148 @@
+{
+ "findings": [
+  {
+   "n": 1,
+   "where": "start.html, after pressing any Start 14-day trial button",
+   "now": "The new page is empty green for about 0.8 s, then everything fades up over another 0.5 s. It looks like a failed load. The Back button is already clickable while it cannot be seen.",
+   "change": "Remove the .8s delay on .plain > *. Show the text at once, or fade it in within 150 to 200 ms from the first frame.",
+   "evidence": "Per-frame opacity: 0 until 859 ms after navigation, 0.9 at 1126 ms, full at 1293 ms. The Back button was hit-testable at 41 ms with opacity 0.",
+   "sure": "measured"
+  },
+  {
+   "n": 2,
+   "where": "Chart, while dragging it or the slider",
+   "now": "The dark pen line stays under the pointer but the red bill line trails far behind and arrives about half a second later. Dragging back, the red line sticks out past the pen. The chart feels loose, not held.",
+   "change": "No transition on .trace clip-path while dragging or using the slider: line and pen move in the same frame. If wheel steps need smoothing, ease one shared value so both move together.",
+   "evidence": "Fast drag from 30% to 90%: when the pen reached 90% the line was at about 47%, and it caught up about 450 ms later. Same lag when the slider is dragged, and on a 400 px wheel step (pen 65%, line 45%).",
+   "sure": "measured"
+  },
+  {
+   "n": 3,
+   "where": "Going back from start.html, and reloading",
+   "now": "The visitor who pressed the lower trial button and goes back lands at the very top of the page, not at the price. A reload also throws them to the top.",
+   "change": "Remove history.scrollRestoration = 'manual' so the browser restores the place. Set the pinned height before the restore happens and update the chart from the restored position. The Back to Stackpilot button should use the history when the visitor came from index.html.",
+   "evidence": "Left at scroll 2933, browser Back returned to 0; reload from 2000 returned to 0. A browser that keeps the whole page in memory may hide this on Back.",
+   "sure": "measured"
+  },
+  {
+   "n": 4,
+   "where": "Chart on a phone, swiping up to scroll the page",
+   "now": "A finger that only wants to scroll and happens to start on the chart moves the pen to the finger at once, so the story skips ahead. After about 40 px of scrolling it snaps back.",
+   "change": "Do not act on touch pointerdown. Wait for the first 6 to 8 px: mostly vertical leaves the chart alone, mostly sideways starts the drag. A tap can still set the day on release. Restore the old day on pointercancel.",
+   "evidence": "390x844 touch, vertical 150 px swipe: Day 16 became Day 26 on contact, then Day 17 when the page had scrolled 45 px.",
+   "sure": "measured"
+  },
+  {
+   "n": 5,
+   "where": "Chart, scrolling on after choosing a day",
+   "now": "The day the visitor picked is thrown away by a small scroll: the pen leaps to wherever the scroll position says.",
+   "change": "Continue from the picked day: keep the offset and blend it to the scroll value over the next 300 to 400 px, or keep the picked day until the section is left. Never change more than the scroll itself would.",
+   "evidence": "Dragged to Day 10, one 100 px wheel step jumped to Day 22 in one frame. With the slider: Day 7 held for 30 px, then Day 21 after 60 px.",
+   "sure": "measured"
+  },
+  {
+   "n": 6,
+   "where": "'Drag the chart' hint",
+   "now": "The hint never goes away. It stays on the chart after the visitor has dragged it, and covers the bottom right corner where the pen ends up.",
+   "change": "Add .hint[hidden] { display: none } (its display:flex beats the hidden attribute). Fade it out over about 150 ms at the first drag, and also when the slider is used.",
+   "evidence": "After a drag the hint had the hidden attribute but display was still flex and it was 139 px wide; it is visible in every frame after the drag. Using the slider does not even set the attribute.",
+   "sure": "measured"
+  },
+  {
+   "n": 7,
+   "where": "Trial button in the price box",
+   "now": "This one button does nothing when pressed, while the two other trial buttons shrink. It also grows on hover with a small bounce, which the others do not.",
+   "change": "Drop the hover scale(1.02), or add .plan .btn:active { transform: scale(.96) } after it, so all three behave the same.",
+   "evidence": "Held for 500 ms: no value changed, scale stayed 1.02. Header and hero buttons went to 0.96 in about 145 ms.",
+   "sure": "measured"
+  },
+  {
+   "n": 8,
+   "where": "Slider under the chart, keyboard focus",
+   "now": "Tabbing to the slider shows no sign that it is selected.",
+   "change": "Remove outline:none, or draw the page's own ring on :focus-visible: 3px solid, 3px offset, on the thumb or the track.",
+   "evidence": "Focused by keyboard: focus-visible matched, outline none, no shadow. Pictures of the slider focused and not focused were identical.",
+   "sure": "measured"
+  },
+  {
+   "n": 9,
+   "where": "Slider under the chart, arrow keys",
+   "now": "An arrow key moves so little that it seems broken. It takes about ten presses to change the day by one.",
+   "change": "One day per arrow press (keep fine steps for the pointer), about 5 days for Page Up and Page Down.",
+   "evidence": "From 13.8, twelve presses reached 12.7 and the label changed only from Day 14 to Day 13. One press is about 4 px on a 1212 px chart.",
+   "sure": "measured"
+  },
+  {
+   "n": 10,
+   "where": "Chart, mouse pointer",
+   "now": "The chart can be dragged but the pointer stays the ordinary arrow, before and during the drag. The slider below does change it.",
+   "change": "cursor: ew-resize (or grab) on .paper, and the same or grabbing while held.",
+   "evidence": "Computed cursor on the chart is auto; no rule for the held state changes it.",
+   "sure": "measured"
+  },
+  {
+   "n": 11,
+   "where": "Slack message card, moving back before day 22",
+   "now": "The card slides in softly but disappears in a single frame, so moving back and forth around day 22 makes it blink.",
+   "change": "Add visibility to the transition, delayed until the 200 ms fade is over when leaving and immediate when arriving.",
+   "evidence": "Moving back from Day 27 to Day 10: visibility was hidden in the first changed frame while opacity was still 0.93.",
+   "sure": "measured"
+  },
+  {
+   "n": 12,
+   "where": "Story headline and text when the step changes",
+   "now": "Old and new text fade through each other in the same place, so for a moment two sentences are printed on top of each other and neither can be read.",
+   "change": "Let the old text leave first in about 100 ms, then bring the new one in over 150 to 200 ms.",
+   "evidence": "Opacity 0.42 and 0.58 at the same moment; the overlapping words are visible in the recorded frames.",
+   "sure": "seen"
+  },
+  {
+   "n": 13,
+   "where": "Trial buttons on a phone",
+   "now": "After a tap the button stays red as if still pressed, until something else is tapped. It shows when the new page is slow or the visitor returns to a kept page.",
+   "change": "Put the hover rules inside @media (hover: hover) and keep the :active style for touch.",
+   "evidence": "Touch emulation with navigation held back: 900 ms after the tap the button still matched :hover and was red.",
+   "sure": "measured"
+  },
+  {
+   "n": 14,
+   "where": "Logo in the header",
+   "now": "Pressing the logo at the top of the page makes the page jump down and hides the header, including the logo just pressed.",
+   "change": "Point the logo to the top of the page (index.html or #top). Keep #main for the skip link.",
+   "evidence": "From scroll 0, one click moved the page to 78 in one step.",
+   "sure": "measured"
+  }
+ ],
+ "leave_alone": [
+  {
+   "where": "Header and hero trial buttons",
+   "why": "Colour eases in about 150 ms, the press shrinks to 0.96 and springs back. Good as they are."
+  },
+  {
+   "where": "Pinned story with reduced motion",
+   "why": "No pinning and no movement; the full chart is shown at once at Day 30."
+  },
+  {
+   "where": "End of the scroll story",
+   "why": "The chart finishes before the section lets go, which gives time to read the answer."
+  },
+  {
+   "where": "Dragging the chart sideways on a phone",
+   "why": "Follows the finger and the page does not scroll."
+  },
+  {
+   "where": "Pen getting thicker while held",
+   "why": "A clear sign that it is held; instant is right."
+  },
+  {
+   "where": "Double click on a trial button",
+   "why": "Ends on start.html every time; the second click hits nothing else."
+  }
+ ],
+ "not_checked": [
+  "A real phone, Safari and Firefox",
+  "Slow network and late fonts",
+  "Browser Back when the browser keeps the page in memory",
+  "Mac trackpad momentum"
+ ]
+}

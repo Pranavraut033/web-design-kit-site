@@ -66,3 +66,15 @@ test('--track tells a smooth element from a jumping one, also inside a frame', (
   assert.ok(change['#b'] > 200, `the jump was missed: ${change['#b']}`);
   assert.ok(change['#a'] < change['#b'] / 3, `the smooth one looks jerky: ${change['#a']} against ${change['#b']}`);
 });
+
+test('read prints value, focus and scroll; dblclick is a real double click; a failing step keeps the strips', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'record-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'p.html'), '<body style="height:3000px"><input id=q value=0><button id=b onclick="if(event.detail===2)q.value=\'twice\'">Go</button>');
+  const run = spawnSync('node', [script, join(dir, 'p.html'), join(dir, 'out'), '[["dblclick","#b"],["read","#q"],["wait",200],["dance"]]'], { encoding: 'utf8' });
+  if (run.status === 3) return t.skip('playwright is not installed');
+  assert.match(run.stdout, /read #q: value "twice", at \d+,\d+ size \d+x\d+, focus on button "Go", page scrolled 0/);
+  assert.match(run.stderr, /unknown step: dance/);
+  assert.notEqual(run.status, 0);
+  assert.equal(readdirSync(join(dir, 'out')).length, 1);
+});

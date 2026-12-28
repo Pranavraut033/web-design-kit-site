@@ -1,0 +1,144 @@
+{
+ "findings": [
+  {
+   "n": 1,
+   "where": "Second page (start.html), after pressing any Start 14-day trial button",
+   "now": "The new page opens empty: heading, text and the Back button all stay invisible for 0.8 s, then fade and rise for another 0.5 s. It reads as a page that failed to load, and the only button is invisible meanwhile.",
+   "change": "Remove the 0.8 s delay. Show the content at once, or use a rise of at most 200 ms with no delay.",
+   "evidence": "style.css 100-101: .plain>* animation rise .5s ... .8s both, from opacity 0",
+   "sure": "read in code"
+  },
+  {
+   "n": 2,
+   "where": "Scroll story, second message 'Then the line steps up.'",
+   "now": "The middle message is current for only about 176 px of scrolling at 1280x800 (about 186 px at 390x844), while the first holds for about 77% of a screen height and the last for about 121%. One flick or two wheel notches passes it before its two sentences can be read.",
+   "change": "Give each message a similar stretch, at least 60% of a screen height. Map scroll to the day in pieces so the pen slows down or rests between day 19 and 22.",
+   "evidence": "app.js 27 and 35-37: message 2 covers rounded days 19-21, scroll share 0.35 to 0.45 of a 220vh travel (story height 320vh)",
+   "sure": "read in code"
+  },
+  {
+   "n": 3,
+   "where": "Chart, while dragging it, moving the slider or scrolling",
+   "now": "The black pen jumps to the new place at once but the red line follows with a 450 ms ease that restarts on every move. The line trails behind the pen that should be drawing it, and labels can appear before the line has reached them.",
+   "change": "Remove the clip-path transition so line and pen move in the same frame. If scrolling needs smoothing, smooth the one day value that drives both.",
+   "evidence": "style.css 51 has transition:clip-path .45s; .pen (55) uses the same --p with no transition",
+   "sure": "read in code"
+  },
+  {
+   "n": 4,
+   "where": "Going back from the second page, or reloading",
+   "now": "The place on the page is lost: Back or a reload puts the visitor at the top, although the lowest trial button is far below the long story. The 'Back to Stackpilot' link also always opens the top.",
+   "change": "Remove history.scrollRestoration='manual' so the browser restores the position. Let the Back link use history.back() when the visitor came from index.html, with the plain link as fallback.",
+   "evidence": "app.js 15 sets manual and nothing saves or restores the position; start.html 17 links to index.html. A browser that keeps the whole page in memory may hide this on Back",
+   "sure": "read in code"
+  },
+  {
+   "n": 5,
+   "where": "Chart, 'Drag the chart' hint",
+   "now": "The hint never leaves. The script hides it on the first press, but it stays over the corner of the chart, still telling people to do what they have just done.",
+   "change": "Add .hint[hidden]{display:none}, or fade it over 150 ms on the first real drag and then remove it.",
+   "evidence": "app.js 62 sets hint.hidden=true; style.css 57 .hint{display:flex} overrides the hidden attribute. Only .scrub has a [hidden] rule (74)",
+   "sure": "read in code"
+  },
+  {
+   "n": 6,
+   "where": "Phone: swiping up or down with the finger starting on the chart",
+   "now": "The chart reacts before it knows the finger only wants to scroll: pen, day, message and Slack card jump to the finger's position on touch, then jump back to the scroll position after 40 px of scrolling. The chart fills much of the screen, so this is easy to trigger.",
+   "change": "On touch, wait for the first 6-8 px of movement: mostly sideways starts the drag, mostly vertical changes nothing. A tap can set the day on release. On pointercancel restore the previous day.",
+   "evidence": "app.js 58-64 calls toDay on pointerdown; touch-action:pan-y (style.css 48) then gives the vertical swipe to the page; no pointercancel restore; lines 70-73 snap back",
+   "sure": "read in code"
+  },
+  {
+   "n": 7,
+   "where": "Chart or slider, scrolling on after choosing a day",
+   "now": "The chosen day is thrown away. Once the page has moved 40 px, pen, number, message and card leap in one step to whatever day the scroll position stands for, for example from day 30 back to day 8.",
+   "change": "Do not leap: keep the chosen day until scrolling catches up with it, or glide the shared day value back over about 250 ms.",
+   "evidence": "app.js 69-74: past 40 px manual becomes false and fromScroll() overwrites the day directly",
+   "sure": "read in code"
+  },
+  {
+   "n": 8,
+   "where": "Trial button in the price box",
+   "now": "It does not give when pressed, unlike the other two trial buttons. It grows to 102% on hover and stays at 102% while held, so the press has no movement of its own.",
+   "change": "Remove the hover growth, leaving the colour change, so the shared press to 0.96 works here too.",
+   "evidence": "style.css 92 .plan .btn:hover{transform:scale(1.02)} is more specific than .btn:active{transform:scale(.96)} (27)",
+   "sure": "read in code"
+  },
+  {
+   "n": 9,
+   "where": "Day slider, arrow keys",
+   "now": "One arrow press moves a tenth of a day. The pen barely moves and the readout usually stays the same, so it takes ten presses to go one day and the control seems stuck.",
+   "change": "Make an arrow key move 1 day; keep fine steps for pointer dragging only, or use step=1 throughout.",
+   "evidence": "index.html: range min 1, max 30, step 0.1; app.js 18 and 22 show the rounded day",
+   "sure": "read in code"
+  },
+  {
+   "n": 10,
+   "where": "Day slider, keyboard focus",
+   "now": "Tabbing to the slider shows no focus ring, while links and buttons get a clear red one. The keyboard user loses track of where they are.",
+   "change": "Remove outline:none from the slider, or add .scrub input:focus-visible{outline:3px solid var(--pen);outline-offset:3px}.",
+   "evidence": "style.css 73 outline:none is more specific than the general :focus-visible rule (16), and there is no replacement",
+   "sure": "read in code"
+  },
+  {
+   "n": 11,
+   "where": "Stackpilot logo in the header",
+   "now": "Clicking the logo at the top of the page makes it jump down by the height of the header, about 78 px, so the logo leaves from under the pointer. The logo also has no hover or press response.",
+   "change": "Point it to the top of the page (href=\"#\" or index.html). Add a light 150 ms hover response and a pressed state.",
+   "evidence": "index.html 19: href=#main, and main begins below the non-sticky header; style.css 19-20 has only a focus style",
+   "sure": "read in code"
+  },
+  {
+   "n": 12,
+   "where": "Slack card on the chart when moving back before day 22",
+   "now": "The card arrives with a fade and a small rise but disappears in one frame, so dragging back and forth across day 22 makes it blink out.",
+   "change": "Let visibility wait for the fade: add visibility .2s to the transition so it goes out over about 150-200 ms.",
+   "evidence": "style.css 67-68: .off sets visibility:hidden, but only opacity and transform are in the transition",
+   "sure": "read in code"
+  },
+  {
+   "n": 13,
+   "where": "Chart with a mouse",
+   "now": "The pointer stays a normal arrow over the draggable chart and while dragging, though the slider below shows a sideways-resize pointer. Only the small corner hint says it can be dragged.",
+   "change": "Set cursor:ew-resize on the chart, including while held.",
+   "evidence": "style.css 48 .paper and 56 .paper.held set no cursor; .scrub input (73) does",
+   "sure": "read in code"
+  },
+  {
+   "n": 14,
+   "where": "Scroll story, change from one message to the next",
+   "now": "Old and new messages fade at the same time in the same spot, so for up to 250 ms two different headings and paragraphs lie on top of each other half visible.",
+   "change": "Fade the old one out in about 100 ms, then bring the new one in over 180 ms after a 100 ms delay.",
+   "evidence": "style.css 80-81: all beats share grid-area 1/1 and fade both ways with no delay; app.js 28-29 swaps them together",
+   "sure": "read in code"
+  }
+ ],
+ "leave_alone": [
+  {
+   "where": "Header and hero trial buttons",
+   "why": "Colour eases in 150 ms, press shrinks to 0.96 in 120 ms and springs back in 300 ms."
+  },
+  {
+   "where": "Rest at the end of the scroll story",
+   "why": "The chart finishes at about 73% of the scroll, leaving time to read the answer. This is deliberate and useful."
+  },
+  {
+   "where": "Reduced motion and low windows",
+   "why": "The story is not pinned, all messages show in a normal list, the finished chart is shown and a chosen day is kept."
+  },
+  {
+   "where": "Dragging the chart past its edge",
+   "why": "The pointer is captured and the day is limited to 1-30, so the drag continues; the pen thickens while held."
+  },
+  {
+   "where": "Vertical scrolling from the chart on a phone",
+   "why": "The page can still scroll from there; keep touch-action:pan-y when fixing the jump."
+  }
+ ],
+ "not_checked": [
+  "Real frame rate and smoothness",
+  "Real phones, including browser bars that change the window height near the 620 px limit",
+  "Late font loading and any text shift it causes",
+  "Whether a given browser keeps the first page in memory on Back"
+ ]
+}

@@ -1,0 +1,185 @@
+{
+ "findings": [
+  {
+   "n": 1,
+   "where": "Habit rows, delete (x)",
+   "now": "A quick double press on x removes two habits: the next row jumps under the pointer and the second click hits it. Undo then restores only the last one; the first is gone for good.",
+   "change": "Ignore a second press within about 300 ms of a removal, keep the leaving row in place until it has faded, and let Undo restore every removal still inside the message's time (\"Removed 2 habits. Undo\").",
+   "evidence": "Two clicks about 80 ms apart at 1280x800: 6 habits became 4. Undo brought back Walk for 30 minutes but not Read 20 pages. Two taps 120 ms apart at 390x844 also removed two.",
+   "sure": "seen"
+  },
+  {
+   "n": 2,
+   "where": "Tick in the habit checkbox",
+   "now": "The box turns green at once, but the tick mark draws very slowly: a dot for the first quarter second, half a tick at 0.6 s, complete only after about 0.9 to 1 s. The commonest action on the page feels laggy.",
+   "change": "Draw the tick in 150 to 200 ms, ease-out, no delay.",
+   "evidence": "Released at 1.11 s; a dot at 1.38 s, a small hook at 1.75 s, full tick at about 2.0 to 2.1 s. Same with mouse and touch.",
+   "sure": "seen"
+  },
+  {
+   "n": 3,
+   "where": "Undo message at the bottom",
+   "now": "It flickers on arrival: fully visible at once, gone after about 0.15 s, then fades and slides in again.",
+   "change": "Start it hidden and play one entrance: opacity 0 to 1 and 8px up in about 180 ms, no delay with the end state showing first.",
+   "evidence": "24 pictures a second at 390 wide: solid from 0.38 to 0.50 s, absent at 0.54 s, faint at 0.58 s, solid again by 0.71 s. Also seen at 1280 wide.",
+   "sure": "seen"
+  },
+  {
+   "n": 4,
+   "where": "Spirit level bubble",
+   "now": "The bubble, the main feedback of the page, jumps to its new place in one step when a habit is ticked, unticked or removed or another day is chosen. It never glides, so the level idea is lost.",
+   "change": "Slide it with transform over 350 to 450 ms ease-out, at most a very small overshoot; continue from its current place when ticks come quickly. No slide with reduced motion.",
+   "evidence": "Tracked on every frame: one speed change of 2892 px/s, about 48 px within one 16.7 ms frame, and no other movement.",
+   "sure": "measured"
+  },
+  {
+   "n": 5,
+   "where": "Habit list, delete and Undo",
+   "now": "The removed row vanishes in one frame and everything below, including the Streaks card, snaps up. Undo snaps it back in the same way.",
+   "change": "Fade the row for about 150 ms, then close the gap in about 200 ms; reverse it on Undo. Shorter or none with reduced motion.",
+   "evidence": "Consecutive pictures about 40 ms apart show the full list and then the closed list with nothing between; same for Undo.",
+   "sure": "seen"
+  },
+  {
+   "n": 6,
+   "where": "Reset sample data",
+   "now": "One press replaces all data at once, with no question, no Undo and no message. On screen only a few numbers change, so a mis-press wipes own ticks and habits almost unnoticed.",
+   "change": "Reset at once but show \"Sample data restored. Undo\" for about 6 s with the old data kept, or ask first.",
+   "evidence": "After ticking Read 20 pages (streak 11), one press put it back to 10; nothing else appeared in the following 1.2 s.",
+   "sure": "seen"
+  },
+  {
+   "n": 7,
+   "where": "Keyboard focus on habit checkboxes",
+   "now": "Tab and arrow keys reach the checkboxes but nothing shows which one has focus. Every other control has a clear blue ring.",
+   "change": "Show the same 2px ring around the box or row on :focus-visible.",
+   "evidence": "Second Tab from the top showed no ring anywhere; the third showed one on that row's x. ArrowDown then Space ticked row 2 with no mark on it before or after.",
+   "sure": "seen"
+  },
+  {
+   "n": 8,
+   "where": "New habit dialog, Escape",
+   "now": "Escape closes the dialog and throws the typed name away without a word; reopening gives an empty form.",
+   "change": "Keep the text as a draft after Escape and restore it on reopening. Cancel may still clear it.",
+   "evidence": "Typed Call mum, Escape, reopened: empty name field.",
+   "sure": "seen"
+  },
+  {
+   "n": 9,
+   "where": "New habit dialog, error text",
+   "now": "\"Give the habit a name\" and the red field edge stay while a name is being typed and after it is complete. \"Pick at least one day\" stays in the same way after a day is chosen.",
+   "change": "Clear the message (and the red edge) on the first input or day press that solves it; keep the reserved line.",
+   "evidence": "Submitted empty, typed Call mum: the message was still there 300 ms after the last letter. Saved with no days, then chose Mon: that message was still there 500 ms later.",
+   "sure": "seen"
+  },
+  {
+   "n": 10,
+   "where": "New habit and Add habit buttons",
+   "now": "The two main buttons do not react while pressed: they lift slightly on hover and stay there. The press shrink only appears if the pointer is dragged off while held. Reset sample data does shrink.",
+   "change": "Let the pressed state win over hover: scale about 0.97 in 100 to 120 ms on every button.",
+   "evidence": "Size tracked per frame: no change at mouse down on either button, a change only when the held pointer left; Reset sample data changed size right at mouse down.",
+   "sure": "measured"
+  },
+  {
+   "n": 11,
+   "where": "Day cells, day chips and row x",
+   "now": "Holding these down looks the same as hovering, so the press gives no answer until release.",
+   "change": "Add a pressed state: darker background or scale 0.96, about 100 ms.",
+   "evidence": "Held for 250 to 400 ms on day 17, the Tue chip and a row's x: no visible change from hover.",
+   "sure": "seen"
+  },
+  {
+   "n": 12,
+   "where": "New habit dialog, opening and closing",
+   "now": "Dialog and dark backdrop appear and disappear in one frame.",
+   "change": "Fade with an 8px rise, about 180 ms in and 150 ms out; a plain fade with reduced motion.",
+   "evidence": "20 pictures a second: no dialog at 0.40 s, complete dialog and backdrop at 0.45 s, no stage between.",
+   "sure": "seen"
+  },
+  {
+   "n": 13,
+   "where": "Page behind the New habit dialog",
+   "now": "The page still scrolls behind the open dialog, so you come back to a different place.",
+   "change": "Hold the page still while the dialog is open (overflow hidden on the root, with scrollbar space kept).",
+   "evidence": "Wheel over the open dialog moved the page behind it by about 400 px.",
+   "sure": "seen"
+  },
+  {
+   "n": 14,
+   "where": "Count in the Today panel",
+   "now": "On each tick the number disappears completely, then the new one slides in, leaving \"of 6 done\" alone for a moment; it blinks when several habits are ticked quickly.",
+   "change": "Keep the old number visible until the new one overlaps it, or change it at once with a short 120 ms nudge.",
+   "evidence": "Pictures right after a tick show an empty space where the number belongs, then a faint 3 or 4; repeated in several runs.",
+   "sure": "seen"
+  },
+  {
+   "n": 15,
+   "where": "Adding a habit",
+   "now": "The new row is simply there at the end of the list, with nothing marking it and the list growing in one step.",
+   "change": "Fade it in over about 200 ms and tint it for about 1 s; scroll it into view if it is off screen.",
+   "evidence": "Dialog open in one picture, finished seven-row list in the next, unchanged for 1.5 s, at both sizes.",
+   "sure": "seen"
+  },
+  {
+   "n": 16,
+   "where": "Choosing a day in the calendar",
+   "now": "The Back to today button makes the card heading taller, so the whole habit list jumps down when leaving today (about 12 px on desktop, about 45 px on the phone) and back up on return.",
+   "change": "Reserve the heading's height for the button, and on the phone put the button on the heading's line.",
+   "evidence": "First row before and after choosing 5 December at 1280 wide, and 17 December at 390 wide.",
+   "sure": "seen"
+  },
+  {
+   "n": 17,
+   "where": "Keyboard, after deleting a habit",
+   "now": "Focus goes to the first row instead of staying near the removed one, so you must find your place again.",
+   "change": "Focus the same control in the next row, or the previous one if it was last.",
+   "evidence": "Deleted the third row by keyboard; the next Tab landed on the x of the first row.",
+   "sure": "seen"
+  }
+ ],
+ "leave_alone": [
+  {
+   "where": "Undo message timing",
+   "why": "Stays about 6 s, and waits while the pointer is on it (still there after more than 6.5 s). Undo puts the habit back in its old place."
+  },
+  {
+   "where": "Choosing a day on the phone",
+   "why": "The page scrolls smoothly up to that day's list, so the result is not left off screen."
+  },
+  {
+   "where": "Error line in the dialog",
+   "why": "Its space is reserved: the dialog does not move when the message appears."
+  },
+  {
+   "where": "Habit row",
+   "why": "The whole row ticks, the box shrinks a little while pressed, and a swipe starting on a row scrolls without ticking."
+  },
+  {
+   "where": "Click outside the dialog",
+   "why": "Does not close it, so typed text survives."
+  },
+  {
+   "where": "Keyboard ticking and calendar",
+   "why": "Arrow keys move between habits and between days, and focus stays on the row after ticking and returns to New habit after the dialog."
+  },
+  {
+   "where": "Reduced motion",
+   "why": "With the setting on, tick and number change at once."
+  },
+  {
+   "where": "Fast tick and untick",
+   "why": "Two quick presses count as two, which is right for a checkbox."
+  },
+  {
+   "where": "Adding a habit while viewing a past day",
+   "why": "The page returns to today, where the new habit is visible."
+  }
+ ],
+ "not_checked": [
+  "A real phone, other browsers, screen readers",
+  "Hover staying lit after a tap on a real touch device",
+  "Reload and saved data",
+  "Empty list after deleting every habit",
+  "Very long habit names"
+ ]
+}

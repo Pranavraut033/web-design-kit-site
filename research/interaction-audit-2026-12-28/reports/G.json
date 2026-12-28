@@ -1,0 +1,138 @@
+{
+ "findings": [
+  {
+   "n": 1,
+   "where": "Trial buttons to start.html, desktop",
+   "now": "After pressing Start 14-day trial the screen is an empty green page for about 0.8 s. Only then does the text fade in and rise, readable about 1 s after release. It feels like a broken or slow page.",
+   "change": "Show the start page's text in the first painted frame: remove the delay before its entrance. If an entrance stays, start it at 0 ms and keep it to 150-200 ms, with the text never fully invisible.",
+   "evidence": "Released at 1.16 s; every frame empty from 1.25 to 2.00 s; faint text at 2.08 s, full at about 2.4 s. Opening start.html directly also starts empty for more than 0.5 s. With reduced motion the text is there at once.",
+   "sure": "seen"
+  },
+  {
+   "n": 2,
+   "where": "Chart, scrolling after dragging it (mouse and touch)",
+   "now": "The day you dragged to is thrown away by the next small scroll. The marker leaps back to the day that belongs to the scroll position, the Slack card vanishes and the headline changes back.",
+   "change": "After a drag or slider change, let scrolling continue from the chosen day: keep the offset between chosen day and scroll day and blend it out over the rest of the section, or move the scroll position to match the chosen day on release. A 60 px scroll should move the marker by about a day, never 11.",
+   "evidence": "Dragged to day 24, let go, scrolled 60 px: day 13 on the next frames, line running back for about 0.4 s. On the phone a swipe took day 24 to 14-16.",
+   "sure": "seen"
+  },
+  {
+   "n": 3,
+   "where": "Chart on the phone, swiping up to scroll",
+   "now": "A vertical swipe that begins on the chart first counts as a drag. The marker jumps under the finger, card and red flag flash up, then the scroll takes over and it all runs back. The chart fills most of the screen, so this is where people swipe.",
+   "change": "On touch, do nothing on finger down. Wait for about 8 px of movement: mostly vertical goes to the page and never changes the day, mostly sideways starts the drag. Treat a touch without movement as a tap on release.",
+   "evidence": "390x844, swipe up starting at the right side of the chart: day 13, 28, 14, 15 within about 0.4 s, with the Slack card and headline fading in and out.",
+   "sure": "seen"
+  },
+  {
+   "n": 4,
+   "where": "Chart line while dragging, using the slider or scrolling",
+   "now": "The marker and day number follow the hand, but the red line and its fill trail far behind and need about 0.4-0.5 s to catch up. The red flag and Slack card announce the rise before the line has risen.",
+   "change": "Draw the line to the marker in the same frame while the hand is on it: no transition during drag, slider input or scroll. Keep a glide of 200 ms at most for a tap or Home/End. Show flag and card only when the drawn line reaches them.",
+   "evidence": "Drag to day 24: the marker is there at 3.40 s, the line still near day 18, joined at about 3.8 s. The same gap shows on slider drag, phone drag and scroll. With reduced motion the line stays on the marker.",
+   "sure": "seen"
+  },
+  {
+   "n": 5,
+   "where": "Chart slider, keyboard focus",
+   "now": "Tabbing to the slider shows nothing: no ring on the thumb or track, although all the buttons have a clear red ring. A keyboard user cannot tell where they are.",
+   "change": "Give the slider the same focus-visible ring as the buttons: 2 px red with a 2-3 px gap, round the thumb or the whole track.",
+   "evidence": "Fifth Tab scrolled the chart into view and End/Home then moved it, so it had focus; no frame shows any mark on it.",
+   "sure": "seen"
+  },
+  {
+   "n": 6,
+   "where": "Chart slider, arrow keys",
+   "now": "An arrow press moves the marker by a hair and the day number does not change, so the key seems dead. Crossing the month would take a very large number of presses.",
+   "change": "Make one arrow press one whole day, Page Up/Down about 5 days; keep Home and End.",
+   "evidence": "Two ArrowRight presses from day 14 moved the marker only a pixel or two each and it still said Day 14. End went to day 30 and Home to day 1.",
+   "sure": "seen"
+  },
+  {
+   "n": 7,
+   "where": "Back to Stackpilot, opening of the main page",
+   "now": "As the main page opens, three headlines are printed on top of each other and the finished chart line is visible, then shrinks back to the start. It lasts about 0.2 s and looks like a glitch.",
+   "change": "Paint the starting state first: only the first headline visible and the line at its starting day in the HTML/CSS, with transitions switched off until the first position has been set.",
+   "evidence": "1280x800, two separate returns: overlapping headlines and full line in the first frame, still fading and shrinking 80 ms later, clean after about 170-250 ms.",
+   "sure": "seen"
+  },
+  {
+   "n": 8,
+   "where": "Chart headline when the story step changes",
+   "now": "Old and new headline and paragraph cross-fade in the same place, so for a moment two sentences lie over each other and neither can be read. Moving back and forth over a step repeats it.",
+   "change": "Fade the old text out first in about 80-100 ms, then the new one in over 120-150 ms, or switch at once while dragging.",
+   "evidence": "Overlapping text in frames of mouse drag, slider drag, phone tap and scroll; visible for roughly 0.2 s each time.",
+   "sure": "seen"
+  },
+  {
+   "n": 9,
+   "where": "Back to Stackpilot after using the lower trial button",
+   "now": "The way back always lands at the top of the main page. Someone who came from the price box has lost their place and must scroll through the whole chart section again.",
+   "change": "Return to where the person was: go back in history when they came from the main page, or link to the price section when that button was used.",
+   "evidence": "Pressed the trial button in the price box, then Back to Stackpilot: hero at the top, and still there 1.7 s later.",
+   "sure": "seen"
+  },
+  {
+   "n": 10,
+   "where": "Logo in the header",
+   "now": "Pressing the logo at the top of the page jerks the page down by about 80 px in one step, and the header with the logo and trial button disappears. A logo is expected to go to the top.",
+   "change": "Point it at the very top of the page (scroll position 0). Already at the top, it should do nothing.",
+   "evidence": "1280x800 and 700x500, clicked at the top: next frame the page is shifted and the header is out of view.",
+   "sure": "seen"
+  },
+  {
+   "n": 11,
+   "where": "Main page, first load",
+   "now": "The first paint uses a different, wider-setting typeface, then swaps. The hero goes from three lines to two and everything below jumps up about 100 px; on the phone the text moves too.",
+   "change": "Preload the headline and text fonts and give the fallback matching size-adjust and ascent values, so line breaks and heights stay the same.",
+   "evidence": "First frame against the frame at 0.5 s at 1280x800 and 390x844; also caught as a single 50 ms frame after Back to Stackpilot. Not in every run, so it depends on how fast the fonts arrive.",
+   "sure": "seen"
+  },
+  {
+   "n": 12,
+   "where": "Drag the chart label",
+   "now": "The hint stays after the chart has been dragged, for the rest of the visit. On the phone it covers the lower right of the chart, where the marker, flag line and fill pass behind it.",
+   "change": "Fade it out in about 150 ms on the first successful drag or slider use and keep it away for that visit.",
+   "evidence": "Still there after every completed drag with mouse and touch; on the phone at day 20-24 it lies over the marker line.",
+   "sure": "seen"
+  }
+ ],
+ "leave_alone": [
+  {
+   "where": "Trial and Back buttons with a mouse",
+   "why": "Hover eases to red, and holding gives a brighter red and a slight shrink. Neighbours do not move."
+  },
+  {
+   "where": "Marker during a drag",
+   "why": "It sits exactly under the pointer or finger and gets thicker while held, a clear sign of grabbing."
+  },
+  {
+   "where": "Tap on the chart or slider track",
+   "why": "Goes straight to that day; useful, keep it."
+  },
+  {
+   "where": "Sideways or slanted drag on the phone",
+   "why": "Moves the day and the page stays put."
+  },
+  {
+   "where": "Focus on links and buttons",
+   "why": "Clear red ring with a gap, and a skip link that appears on the first Tab."
+  },
+  {
+   "where": "Reduced motion",
+   "why": "Headlines are listed one under the other, the line follows the marker directly, dragging still works and the start page appears at once."
+  },
+  {
+   "where": "Chart held in place while scrolling",
+   "why": "The page keeps responding and the day advances with the scroll; the section lets go cleanly at day 30."
+  }
+ ],
+ "not_checked": [
+  "Pressed look of buttons under a finger: a test page showed that the recording cannot show it reliably",
+  "Mouse cursor shapes",
+  "The browser's own Back button",
+  "A real phone, momentum scrolling, Safari or Firefox",
+  "Slow network",
+  "Screen reader output"
+ ]
+}

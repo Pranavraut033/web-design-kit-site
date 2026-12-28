@@ -1,0 +1,149 @@
+{
+ "findings": [
+  {
+   "n": 1,
+   "where": "Delete (x) on a habit row, double click",
+   "now": "The next row slides under the pointer, so a fast second click deletes it too. The message and Undo cover only the last habit; the first one is lost.",
+   "change": "Ignore a second delete press within 300 ms of the last one, and keep the leaving row in place until it has faded (about 150 ms). Let the message collect removals ('Removed 2 habits. Undo') or keep a stack so Undo and Cmd/Ctrl+Z step back through all of them.",
+   "evidence": "One double click took the list from 5 habits to 3, with a message naming only 'Walk for 30 minutes'. After three removals Undo brought back one; a further Cmd+Z brought back nothing.",
+   "sure": "seen"
+  },
+  {
+   "n": 2,
+   "where": "Reset sample data (footer)",
+   "now": "One press wipes the visitor's own ticks and habits at once. No question, no message, no Undo, and Cmd+Z does nothing.",
+   "change": "Reset at once, then show the existing message bar with 'Sample data restored. Undo' for at least 6 s, keeping the previous data until it leaves. Make Cmd/Ctrl+Z work for it too.",
+   "evidence": "Ticked a habit, pressed Reset: the tick was gone 300 ms later and nothing was said, then or 1.2 s later. After removing a habit and resetting, Cmd+Z changed nothing.",
+   "sure": "seen"
+  },
+  {
+   "n": 3,
+   "where": "Habit tick boxes, keyboard",
+   "now": "Tabbing or arrowing onto a habit's tick shows no focus mark at all, so a keyboard user cannot see which habit Space will tick. Every other control tried shows a clear ring.",
+   "change": "Give the tick (or its row) the same 2-3 px focus ring as the x buttons and calendar days, on :focus-visible.",
+   "evidence": "Second Tab from the top and then Arrow Down: nothing marked on the page. The next Tab put a ring on the x of the second row, so focus had been on that row's tick.",
+   "sure": "seen"
+  },
+  {
+   "n": 4,
+   "where": "New habit dialog, Escape",
+   "now": "Escape closes the form and throws away the typed name without a word; reopening gives an empty form.",
+   "change": "Keep name and days as a draft when closed with Escape and restore them on reopening. Clear only after Add or Cancel.",
+   "evidence": "Typed 'Meditate', pressed Escape, reopened: the name was empty.",
+   "sure": "seen"
+  },
+  {
+   "n": 5,
+   "where": "New habit dialog, error messages",
+   "now": "The error stays after it has been fixed: 'Give the habit a name' and the red border remain beside a filled name, and 'Pick at least one day' remains with Monday selected.",
+   "change": "Re-check on input and on each day toggle, and clear the message and red border as soon as that field is valid.",
+   "evidence": "Seen for both errors: typed a name after the empty error, and selected Mon after the no-day error.",
+   "sure": "seen"
+  },
+  {
+   "n": 6,
+   "where": "New habit, Add habit, remove (x), calendar days, weekday buttons, Undo",
+   "now": "Holding these down looks exactly like hovering. The main buttons feel dead, while Cancel, Reset, Back to today and the tick box do shrink when pressed.",
+   "change": "Give them the pressed state the other buttons already have: scale about 0.97 in 100-120 ms for buttons, day tiles and weekday buttons; a darker background for the x.",
+   "evidence": "Hovered and held states compared for each control: no difference. The same comparison on Cancel, Reset, Back to today and the tick box showed a change.",
+   "sure": "seen"
+  },
+  {
+   "n": 7,
+   "where": "Ticking a habit",
+   "now": "The box turns green at once but the check mark crawls in: barely a dot after 0.3 s, half drawn after 0.5 s, still short after 0.7 s. The main action of the page feels slow, above all when ticking several.",
+   "change": "Draw the check in about 150-200 ms, starting with no delay.",
+   "evidence": "Looked about 0.3, 0.5, 0.7 and 0.85 s after a click; the mark was complete only in the last. Timing is approximate.",
+   "sure": "seen"
+  },
+  {
+   "n": 8,
+   "where": "New habit button, double click",
+   "now": "The second click takes focus out of the Name field and selects the word 'New' in the dialog title. What is typed next goes nowhere.",
+   "change": "Ignore the second click of a double click (about 300 ms after opening), or put focus back in Name when a click lands on the backdrop or on empty dialog space.",
+   "evidence": "Double-clicked the button and typed 'Abc': the field stayed empty, the ring was around the whole dialog and the title word was highlighted. Repeated twice.",
+   "sure": "seen"
+  },
+  {
+   "n": 9,
+   "where": "Adding a habit",
+   "now": "The new habit goes to the bottom of the list with no highlight or message. With a longer list on a phone it is off screen, so nothing seems to have been added except the count.",
+   "change": "Scroll the new row into view (nearest edge) and tint it for about 1 s.",
+   "evidence": "At 390x844 the ninth habit ('Journal') was below the screen, with no scroll and no message 0.3 s and 1.2 s later. At 1280x800 the new row had no mark either.",
+   "sure": "seen"
+  },
+  {
+   "n": 10,
+   "where": "Choosing a past day / Back to today",
+   "now": "The heading row grows when 'Back to today' appears, so the list jumps down: about 12 px on desktop and about 45 px on a phone, where the button wraps to its own line. Scrolled down on desktop, the calendar itself moves about 20 px under the pointer.",
+   "change": "Reserve the button's height in the heading row all the time, and keep heading and button on one line on the phone.",
+   "evidence": "Compared the first row's position on today and on 15 December, the phone heading on 1 December, and the calendar before and after clicking 22 December while scrolled. Distances are estimates.",
+   "sure": "seen"
+  },
+  {
+   "n": 11,
+   "where": "New habit dialog, name errors",
+   "now": "Name errors ('Give the habit a name', 'You already have a habit with this name') appear under the weekday buttons, away from the field they are about.",
+   "change": "Put name errors directly under the Name field in a reserved line; keep only the day error under the days.",
+   "evidence": "Seen with an empty name and with 'Read 20 pages' entered again.",
+   "sure": "seen"
+  },
+  {
+   "n": 12,
+   "where": "New habit dialog, long names",
+   "now": "Typing stops dead at about 45 characters with no hint, and the cut name is saved ('...and in the kitch').",
+   "change": "Allow about 80 characters, or show a counter near the limit and say when it is reached.",
+   "evidence": "Typed 'Water the plants on the balcony and in the kitchen'; field, list row and removal message all ended at 'kitch'.",
+   "sure": "seen"
+  },
+  {
+   "n": 13,
+   "where": "Page behind the New habit dialog",
+   "now": "The page scrolls behind the open dialog, so the visitor closes it somewhere else.",
+   "change": "Lock page scrolling while the dialog is open and use scrollbar-gutter: stable so nothing shifts sideways.",
+   "evidence": "Scrolled with the dialog open at both sizes: the page moved, the dialog stayed.",
+   "sure": "seen"
+  }
+ ],
+ "leave_alone": [
+  {
+   "where": "Undo after removing one habit",
+   "why": "Puts it back in its old place, keeps ticks made in between, works with Cmd+Z, and the message waits while pointed at or focused."
+  },
+  {
+   "where": "Tapping a calendar day on a phone",
+   "why": "The page moves up to that day's habits, so the result is in view."
+  },
+  {
+   "where": "Error space in the dialog",
+   "why": "The line is reserved, even for a two-line message; dialog and buttons do not move."
+  },
+  {
+   "where": "Cancel in the dialog",
+   "why": "Discards the text and the next form opens clean, as Cancel should."
+  },
+  {
+   "where": "Adding a habit not due today",
+   "why": "A message says it first shows on its next scheduled day, and offers Undo."
+  },
+  {
+   "where": "Calendar by keyboard",
+   "why": "Arrow keys move a clear ring and Enter opens the day, with focus kept there."
+  },
+  {
+   "where": "Habit rows on touch",
+   "why": "No hover colour stayed behind after a tap."
+  },
+  {
+   "where": "Removing the last habit",
+   "why": "A proper empty state with an Add a habit button."
+  }
+ ],
+ "not_checked": [
+  "Movement in the first 0.3 s: how rows leave, how the dialog and message appear, how hover colours change",
+  "A real phone, real finger scrolling and swipes",
+  "Reload and saved data",
+  "Reduced motion",
+  "Other browsers"
+ ]
+}

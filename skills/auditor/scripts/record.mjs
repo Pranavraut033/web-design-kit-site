@@ -2,10 +2,11 @@
 // Use a page, record every frame, and lay the frames out as strips to read. A single screenshot misses motion.
 //   node record.mjs <url or file.html> <out folder> ['<steps as JSON>' | steps.json] [--size 1280x800] [--fps 10] [--touch] [--reduced] [--track "css"]
 // Steps run in order:
-//   ["wait",ms] ["show","css"] ["move",x,y,ms] ["move","css",ms] ["by",dx,dy,ms] ["down"] ["up"] ["click",x,y] ["click","css"]
+//   ["wait",ms] ["show","css"] ["move",x,y,ms] ["move","css",ms] ["by",dx,dy,ms] ["down"] ["up"] ["click",x,y] ["click","css"] ["dblclick","css"]
 //   ["press","Tab"] ["type","text"] ["scroll",dy,ms] ["note","label"]
+//   ["read","css"]  prints the value, place and size of that element, what has the focus, and how far the page is scrolled
 // x and y are pixels, or fractions of the window when between 0 and 1. "css" means the middle of that element; "show"
-// scrolls it to the middle first. With --touch, down, move and up are a finger. Writes strip-01.jpg ... with the time on
+// scrolls it to the middle first. With --touch, down, move and up are a finger; the page is still a narrow desktop page, not a real phone. "show" scrolls by itself and can hide a page that jumps: use "scroll" to check that. Writes strip-01.jpg ... with the time on
 // each frame, and prints when each step began. Movements of a pixel or two do not show in a strip: use a smaller --size. Needs Chrome and playwright (the project's own, or the copy gdpr-audit keeps).
 // A selector is looked for in the page first, then in its frames.
 // --track "css" also measures that element on every animation frame: how long frames took, and the three largest changes of
@@ -95,7 +96,8 @@ try {
     return list;
   }, track);
   const begin = Date.now();
-  for (const [name, a, b, c] of steps) {
+  let failed;
+  for (const [name, a, b, c] of steps) try {
     notes.push([Date.now(), name === 'note' ? a : [name, a, b].filter((v) => v !== undefined).join(' ')]);
     if (name === 'wait') await page.waitForTimeout(a);
     else if (name === 'show') await (await find(a)).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -106,17 +108,25 @@ try {
     else if (name === 'click') {
       [x, y] = await place(a, b);
       await (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+    } else if (name === 'dblclick') {
+      [x, y] = await place(a, b);
+      if (hasTouch) { await page.touchscreen.tap(x, y); await page.waitForTimeout(120); await page.touchscreen.tap(x, y); } else await page.mouse.dblclick(x, y);
+    } else if (name === 'read') {
+      console.log(`read ${a}:`, await (await find(a)).evaluate((e) => {
+        const r = e.getBoundingClientRect(), on = document.activeElement, words = (n) => (n.innerText || n.getAttribute('aria-label') || n.name || n.id || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+        return `${'value' in e && e.value !== '' ? `value "${e.value}"` : `text "${words(e)}"`}${'checked' in e && e.checked ? ' checked' : ''}, at ${Math.round(r.x)},${Math.round(r.y)} size ${Math.round(r.width)}x${Math.round(r.height)}, focus on ${on && on !== document.body ? `${on.tagName.toLowerCase()} "${words(on)}"` : 'nothing'}, page scrolled ${Math.round(scrollY)}`;
+      }));
     } else if (name === 'press') await page.keyboard.press(a);
     else if (name === 'type') await page.keyboard.type(a, { delay: 40 });
     else if (name === 'scroll') {
       const parts = Math.max(1, Math.round((b ?? 400) / 16));
       for (let i = 0; i < parts; i++) { await page.mouse.wheel(0, a / parts); await page.waitForTimeout(16); }
     } else if (name !== 'note') throw new Error(`unknown step: ${name}`);
-  }
+  } catch (error) { failed = error; break; } // keep the strips of the steps that worked
   const end = Date.now();
   const measured = (await samples?.jsonValue())?.filter(({ at }) => at >= begin && at <= end);
   await cdp.send('Page.stopScreencast');
-  if (!frames.length) throw new Error('no frames were recorded');
+  if (!frames.length) throw failed ?? new Error('no frames were recorded');
 
   // Chrome sends a frame only when something changes, so each moment shows the last frame before it.
   const shots = [];
@@ -129,12 +139,12 @@ try {
   const cols = width > height ? 4 : 8, perSheet = cols * (width > height ? 4 : 2);
   const sheet = await browser.newPage({ viewport: { width: 1920, height: 100 } });
   for (let i = 0; i * perSheet < shots.length; i++) {
-    await sheet.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(${cols},1fr);gap:3px;background:#f0f}figure{margin:0;position:relative}img{width:100%;display:block}figcaption{position:absolute;left:0;top:0;font:15px monospace;background:#000;color:#ff0;padding:1px 5px}</style>`);
+    await sheet.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(${cols},1fr);gap:3px;background:#f0f}figure{margin:0;position:relative}img{width:100%;display:block}figcaption{font:15px monospace;background:#000;color:#ff0;padding:1px 5px}</style>`);
     await sheet.evaluate((list) => {
       for (const { data, label } of list) {
         const figure = document.createElement('figure'), img = new Image(), caption = document.createElement('figcaption');
         img.src = 'data:image/jpeg;base64,' + data; caption.textContent = label;
-        figure.append(img, caption); document.body.append(figure);
+        figure.append(caption, img); document.body.append(figure);
       }
       return Promise.all([...document.images].map((img) => img.decode()));
     }, shots.slice(i * perSheet, (i + 1) * perSheet));
@@ -161,4 +171,5 @@ try {
     }
   }
   console.log(`${frames.length} frames recorded, ${Math.ceil(shots.length / perSheet)} strips in ${out}`);
+  if (failed) throw failed;
 } finally { await browser.close(); }

@@ -1,0 +1,141 @@
+{
+ "findings": [
+  {
+   "n": 1,
+   "where": "Last 30 days, text under the calendar after picking a day",
+   "now": "The answer to the press comes in very slowly: about 0.3 s after the click the text is almost invisible, about 0.6 s after it is still pale grey, and it is readable only at about 0.9 s. Every further day starts from invisible again, so going through days means waiting each time.",
+   "change": "Show the new text at once, or fade it for at most 120-150 ms with no delay. When switching between days, swap the text without starting from zero opacity.",
+   "evidence": "Pictures taken in sequence after the click at 1280x800 and at 390x844; same on the second and third day picked. Times are approximate.",
+   "sure": "seen"
+  },
+  {
+   "n": 2,
+   "where": "Last 30 days, day squares",
+   "now": "The picked day is not marked. After pressing 9 the only ring is still on 28 (today), so the calendar looks as if 28 were selected while the text speaks of 9 December.",
+   "change": "Give the picked day its own selected mark (for example a 2-3 px ring in the accent colour, aria-pressed=true), clearly different from the mark for today, eased in about 120 ms.",
+   "evidence": "Days 9, 11 and 29 picked with mouse and touch; the squares look the same before and after.",
+   "sure": "seen"
+  },
+  {
+   "n": 3,
+   "where": "Today list, tick boxes",
+   "now": "Ticking or unticking one habit makes the check marks of all the other finished habits move again too, so the eye is pulled to rows nobody touched.",
+   "change": "Animate only the box that was pressed. Keep the other rows' elements in place and update them instead of rebuilding the list, or add the animation class only to the changed row.",
+   "evidence": "Shortly after ticking 'No phone after 10pm', and again after ticking 'Walk for 30 minutes', the marks of 'Drink water' and 'Read 20 pages' sit about 1 px off their resting place together with the new one, then settle. Seen in two separate runs.",
+   "sure": "seen"
+  },
+  {
+   "n": 4,
+   "where": "All controls: Add, Reset, tick boxes and rows, day squares",
+   "now": "Nothing gives while pressed. Holding the mouse button down looks exactly like not touching the control.",
+   "change": "Pressed state in the shared styles: buttons, boxes and day squares scale to about 0.96-0.97 in 100-120 ms, habit rows get a light background. The action still fires on release.",
+   "evidence": "Pictures with the button held for 0.3 s are identical to those before the press, for all four kinds of control.",
+   "sure": "seen"
+  },
+  {
+   "n": 5,
+   "where": "Add a daily habit, text field",
+   "now": "The field shows no focus: neither border nor ring changes when it is clicked or reached with the keyboard, although Reset, Add, the boxes, the filter and the days all get a clear blue ring.",
+   "change": "Give the field the same 2-3 px blue focus ring as the other controls, or an accent border plus ring, eased in about 120 ms.",
+   "evidence": "Field focused by click and by Shift+Tab, compared with the ring on Add and on the filter.",
+   "sure": "seen"
+  },
+  {
+   "n": 6,
+   "where": "Add button, double click",
+   "now": "The first click adds the habit, the second submits the now empty field, so a successful add is answered with 'Please fill in this field.' on top of the new row.",
+   "change": "Ignore the second click of a double click (event.detail > 1) or any submit within about 300 ms of a successful add.",
+   "evidence": "Typed 'Water', double-clicked Add: one habit added, browser warning bubble over it.",
+   "sure": "seen"
+  },
+  {
+   "n": 7,
+   "where": "Adding a habit",
+   "now": "There is no way back: a habit added by mistake or with a typo cannot be removed or renamed, and no Undo is offered.",
+   "change": "After adding, offer 'Added Water. Undo' for about 6 s, and give each own habit a remove action with Undo that puts it back in its place.",
+   "evidence": "No such control on the new row, neither at rest nor with the pointer on it, at both sizes.",
+   "sure": "seen"
+  },
+  {
+   "n": 8,
+   "where": "All controls with a mouse: Add, Reset, tick boxes and rows, day squares",
+   "now": "No hover response, so nothing shows that rows and day squares can be pressed.",
+   "change": "Ease a light background or border change in over about 150 ms, inside @media (hover: hover).",
+   "evidence": "Pictures with the pointer resting on each are identical to those without it. The pointer shape does not show in them.",
+   "sure": "seen"
+  },
+  {
+   "n": 9,
+   "where": "Adding a habit, the form below the list",
+   "now": "The new row pushes the form down and out of view: at 1280x800 the field and Add are completely below the edge, on the phone the form is cut in half. Someone entering several habits loses the field they are in until they type.",
+   "change": "After the row has opened, scroll just enough to keep the whole form in view (block: 'nearest', smooth), or put the form above the list.",
+   "evidence": "Pictures before and after adding a seventh habit from the top of the page, at both sizes; focus stays in the field, and the page only scrolls back once typing starts.",
+   "sure": "seen"
+  },
+  {
+   "n": 10,
+   "where": "Adding a name made only of spaces",
+   "now": "Pressing Enter does nothing at all: no habit, no message, and the field looks empty but without its hint.",
+   "change": "Treat it like an empty field: show 'Enter a name.' in the line under the field where the duplicate message appears, and clear the spaces.",
+   "evidence": "Typed three spaces and Enter, looked one second later.",
+   "sure": "seen"
+  },
+  {
+   "n": 11,
+   "where": "Add a daily habit, long names",
+   "now": "Typing silently stops at 40 characters, and the rest of the name is lost without a word.",
+   "change": "Show a short note in the message line when the limit is reached ('40 characters at most'), or a counter from about 30 characters.",
+   "evidence": "A long sentence typed in and added came out cut after 40 characters, with no message.",
+   "sure": "seen"
+  },
+  {
+   "n": 12,
+   "where": "Last 30 days, habit filter",
+   "now": "Adding a habit with a long name makes the filter wider, so it drops to a line of its own below the heading and pushes the figures and calendar down.",
+   "change": "Give the filter a fixed width (it is about 200 px now) and cut long names with an ellipsis.",
+   "evidence": "At 1280x800, after adding a 40 character name the filter moved from beside the heading to below it.",
+   "sure": "seen"
+  },
+  {
+   "n": 13,
+   "where": "Last 30 days, text under the calendar",
+   "now": "The line grows from one row to three when a day is picked and shrinks again for one habit, so the card and the page end change height at once each time.",
+   "change": "Reserve the height of about three lines (min-height around 60 px).",
+   "evidence": "Card height before and after picking a day, at both sizes; after filtering to one habit, at 1280x800.",
+   "sure": "seen"
+  }
+ ],
+ "leave_alone": [
+  {
+   "where": "Duplicate habit name",
+   "why": "The message stands in space already kept for it, right below the field, the typed name stays, and it goes away on the next keystroke."
+  },
+  {
+   "where": "Ticking a habit",
+   "why": "The whole row can be pressed, not just the box; header, progress, streaks and calendar all follow. It can be undone by pressing again, so no message is needed."
+  },
+  {
+   "where": "Keyboard on the tick boxes",
+   "why": "Focus stays on the box after Space and Tab goes on to the next row."
+  },
+  {
+   "where": "Picked day after other changes",
+   "why": "The text for the picked day stays and is updated when a habit is ticked or the filter changes."
+  },
+  {
+   "where": "Filter",
+   "why": "Stays as chosen when a habit is added or ticked."
+  },
+  {
+   "where": "New habit row",
+   "why": "It opens instead of popping in, and focus stays in the field for the next one. Keep that."
+  }
+ ],
+ "not_checked": [
+  "Reset: pressing it changed nothing and showed nothing in the pictures. It may ask with a browser dialog, which could not be seen or answered, so neither the question nor the result was checked.",
+  "The Streaks table changes its order when a tick changes a streak; whether rows slide or jump there was not visible.",
+  "Anything shorter than about 0.3 s: how ticks, progress and calendar colours move.",
+  "Scrolling by a finger swipe, sticky hover on a real phone, on-screen keyboard.",
+  "Reduced motion, reload, screen reader, other browsers."
+ ]
+}

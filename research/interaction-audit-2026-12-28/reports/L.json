@@ -1,0 +1,138 @@
+{
+ "findings": [
+  {
+   "n": 1,
+   "where": "Last 30 days, line under the calendar after pressing a day",
+   "now": "The old text disappears at once and the new text stays practically invisible for over half a second, then rushes in at the end. It feels as if the press did nothing. Every day pressed repeats the wait.",
+   "change": "Show the text at once, or fade it in over 120-150 ms with ease-out, starting from about 0.4 opacity. Drop the 900 ms cubic-bezier(.8,0,1,.4) curve.",
+   "evidence": "Opacity per frame after the click: 0.01 at 150 ms, 0.05 at 370 ms, 0.18 at 630 ms, 0.49 at 830 ms, 1 at 900 ms. Same with touch at 390x844.",
+   "sure": "measured"
+  },
+  {
+   "n": 2,
+   "where": "Today list, adding a habit",
+   "now": "The new row grows smoothly to about 48 px, then snaps to its full 75.5 px in one frame. The field and Add button below jump down 28 px at the end.",
+   "change": "Animate to the real height (grid-template-rows 0fr to 1fr, or a measured height) over about 200 ms, so there is no leftover step. The keyframe's max-height of 48px is lower than the row.",
+   "evidence": "Row height per frame: 47.8 then 75.5 px; Add button top 287.9 then 315.6 px in the same frame. Same jump at phone size.",
+   "sure": "measured"
+  },
+  {
+   "n": 3,
+   "where": "Today list, ticking one habit",
+   "now": "Every habit already ticked shrinks and pops again along with the one just pressed, so it is unclear which one changed.",
+   "change": "Play the tick pop only on the box that was pressed. Keep the existing rows and update them instead of rebuilding the list on each change.",
+   "evidence": "After ticking the third habit, all three ticked boxes went to scale 0.72 and back over 280 ms in the same frames, with mouse and touch.",
+   "sure": "measured"
+  },
+  {
+   "n": 4,
+   "where": "Add button, pressed twice quickly",
+   "now": "The new row pushes the form down, so the second press lands on the new habit and ticks it as done today, with a 1-day streak. On touch even a very quick double tap does it.",
+   "change": "Ignore a second press within about 300-400 ms of a successful add, including when it lands on the new row, or keep the button from moving under the pointer during that time.",
+   "evidence": "Touch: second tap about 230 ms after the first hit the new row and left it ticked, in 3 of 3 tries. Mouse: at about 370 ms it ticked the row; at about 170 and 210 ms it did not.",
+   "sure": "measured"
+  },
+  {
+   "n": 5,
+   "where": "Calendar, the chosen day",
+   "now": "After a mouse click or tap the chosen day looks like every other day. Only today has a ring, so today seems selected while the text describes another date.",
+   "change": "Give the chosen day its own lasting mark, such as a 3 px accent ring with a 2 px gap, distinct from today's ring.",
+   "evidence": "The pressed day had aria-pressed true but the same outline, shadow and border as its neighbour; the picture with 11 December chosen shows a ring only on 28.",
+   "sure": "seen"
+  },
+  {
+   "n": 6,
+   "where": "Add a daily habit field, focus",
+   "now": "Clicking or tabbing into the field changes nothing around it. Only the thin caret shows where you are, while the button beside it gets a clear ring.",
+   "change": "Remove the outline:none on the field and use the same 3 px accent ring as the other controls, or an accent border plus ring.",
+   "evidence": "Focused by click and by Shift+Tab: outline none, no shadow, border colour unchanged. The Add button gets a 3 px outline.",
+   "sure": "measured"
+  },
+  {
+   "n": 7,
+   "where": "Add form, same duplicate name sent again",
+   "now": "The form shakes on the first refusal only. Try a duplicate again and nothing moves, with the same message shown, so the second press seems ignored.",
+   "change": "Restart the shake on each refusal: remove the refused class when the animation ends (or before adding it again).",
+   "evidence": "First refusal moved the form sideways frame by frame; the second, after refilling the field, stayed at 0 px for the whole 500 ms.",
+   "sure": "measured"
+  },
+  {
+   "n": 8,
+   "where": "Reset, Add, habit rows and calendar days",
+   "now": "Nothing reacts while held down, and with a mouse nothing reacts to pointing except the cursor.",
+   "change": "Add a pressed state: scale 0.97 over about 120 ms on buttons and days, a background tint on habit rows. Add a 150 ms hover tint only for devices that hover.",
+   "evidence": "Pictures at rest and held for 250 ms were identical for Reset, Add, a habit row and a calendar day; the styles have no hover or active rule.",
+   "sure": "measured"
+  },
+  {
+   "n": 9,
+   "where": "Streaks table when a habit is ticked",
+   "now": "Rows swap places in one frame as the streak changes, so the habit you were following is suddenly on another line.",
+   "change": "Slide moved rows to their new places in 200-250 ms, keeping one row element per habit.",
+   "evidence": "Ticking Walk for 30 minutes moved it from fifth to third with no frames between; ticking Strength training swapped it back above.",
+   "sure": "measured"
+  },
+  {
+   "n": 10,
+   "where": "Progress bar at the top when a habit is ticked",
+   "now": "The next segment switches colour in one frame, although a 250 ms colour fade is set for it. The segments are replaced each time, so the fade never runs.",
+   "change": "Keep the segments and toggle their on state, so the existing 250 ms fade plays.",
+   "evidence": "Segment colour went from grey to full blue between two consecutive frames, with mouse and touch.",
+   "sure": "measured"
+  },
+  {
+   "n": 11,
+   "where": "Added habits",
+   "now": "A habit added by mistake or with a typo cannot be removed, renamed or undone. The only way back is Reset, which also wipes all other ticks and habits.",
+   "change": "Offer Undo for about 6 seconds after adding, and a remove action on the row with the same Undo.",
+   "evidence": "A new row contains only its checkbox and label; the only other control that affects it is Reset.",
+   "sure": "seen"
+  },
+  {
+   "n": 12,
+   "where": "Add form with only spaces",
+   "now": "Pressing Add does nothing: no message, no shake, no new row.",
+   "change": "Treat it as empty: show 'Enter a habit name' in the line reserved below the field and keep focus in the field.",
+   "evidence": "With three spaces in the field, the list count and the message line stayed unchanged and the field counted as valid.",
+   "sure": "measured"
+  }
+ ],
+ "leave_alone": [
+  {
+   "where": "Duplicate-name message",
+   "why": "It sits in a reserved line, so nothing moves, and it clears on the next keystroke."
+  },
+  {
+   "where": "Filter menu focus",
+   "why": "The outline is off but a clear 3 px accent ring replaces it."
+  },
+  {
+   "where": "Keyboard use of habits and calendar days",
+   "why": "Focus and its ring stay on the same item after Space or Enter, although the content is redrawn. Enter in the add field keeps focus there for the next habit."
+  },
+  {
+   "where": "Reset confirmation",
+   "why": "It replaces all ticks and added habits with no way back, so asking first is right."
+  },
+  {
+   "where": "Ticking a habit",
+   "why": "The tick shows at once and another press reverses it; the page does not scroll."
+  },
+  {
+   "where": "Swiping from a habit row or calendar day on the phone",
+   "why": "The page scrolls and nothing is ticked or selected."
+  },
+  {
+   "where": "Reduced motion",
+   "why": "The styles turn off all animation for people who ask for that (read in code, not run)."
+  }
+ ],
+ "not_checked": [
+  "A real phone and its on-screen keyboard",
+  "Browsers other than Chrome",
+  "Dark mode",
+  "Reduced motion in use",
+  "The change of day at midnight",
+  "Storage that is full or blocked"
+ ]
+}

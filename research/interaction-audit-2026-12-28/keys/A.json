@@ -1,0 +1,196 @@
+{
+ "faults": [
+  {
+   "id": "A1",
+   "origin": "real",
+   "where": "habit list, × button",
+   "what": "Removing a habit makes the row vanish at once and the next row slides under the pointer, so a second click on the same spot removes a different habit.",
+   "size": "both",
+   "proof": "Row count 6 to 5 in one frame with no in-between positions; next row takes the same top (411 px desktop, 465 px phone). Two clicks on one spot removed \"Read 20 pages\" and then \"Walk for 30 minutes\".",
+   "weight": "high"
+  },
+  {
+   "id": "A2",
+   "origin": "real",
+   "where": "undo message, app.js toast()",
+   "what": "Only the last removal can be undone: a second removal silently swaps the text in the same message, with no movement, and the first habit is gone for good.",
+   "size": "both",
+   "proof": "Removed Read and Walk, pressed Undo: Walk returned, Read did not. During the swap the message stayed at opacity 1 and top 728 px (phone 771 to 772 px); only the words changed.",
+   "weight": "high"
+  },
+  {
+   "id": "A3",
+   "origin": "real",
+   "where": "focusActive(), after remove, undo and closing the message",
+   "what": "Removing a lower habit, pressing Undo or closing the message makes the page leap up to the habit list, away from what the visitor was looking at.",
+   "size": "both",
+   "proof": "scrollY in one frame. Phone: close message 994 to 0, undo 994 to 0, remove last row 605 to 0. Desktop: 341 to 279, 341 to 279, 451 to 279.",
+   "weight": "high"
+  },
+  {
+   "id": "A4",
+   "origin": "real",
+   "where": "New habit dialog, after Add habit",
+   "what": "Nothing shows where the new habit went: it is added at the bottom without a message or highlight, soon out of sight, and focus jumps back to the New habit button instead of the new row.",
+   "size": "both",
+   "proof": "Third added habit sits at top 808 of 800 px (desktop) and 863 of 844 px (phone), page scrolled back to 0, no message, focus on addBtn. The second add scrolls down (9 px desktop, 16 px phone), the third add scrolls back.",
+   "weight": "medium"
+  },
+  {
+   "id": "A5",
+   "origin": "real",
+   "where": "New habit dialog, error text",
+   "what": "The error message and red border stay while the visitor corrects the name or picks a day, until they submit again.",
+   "size": "both",
+   "proof": "Typed a valid name \"Floss\" after the duplicate-name error: same text and aria-invalid=true. Picked Tuesday after \"Pick at least one day.\": text still there.",
+   "weight": "medium"
+  },
+  {
+   "id": "A6",
+   "origin": "real",
+   "where": "New habit dialog, Escape or Cancel",
+   "what": "Closing the dialog by Escape or Cancel throws away the typed name without a way back.",
+   "size": "both",
+   "proof": "Typed \"Water the balcony plants\", pressed Escape, opened again: name field is empty. The same after typing \"Water\" and pressing Cancel. Driven at both sizes.",
+   "weight": "medium"
+  },
+  {
+   "id": "A7",
+   "origin": "real",
+   "where": "tick box in the habit list",
+   "what": "On release the tick box snaps to full size and full colour in one frame; its soft spring back never plays because the whole list is rebuilt on each click.",
+   "size": "both",
+   "proof": "Desktop, after a 400 ms hold: scale 0.88 and transparent, next frame no transform and rgb(200,240,49). Phone tap: transparent to full colour in one frame. CSS asks for .15s.",
+   "weight": "medium"
+  },
+  {
+   "id": "A8",
+   "origin": "real",
+   "where": "× buttons, calendar days, weekday buttons in the dialog, Undo and message close",
+   "what": "These buttons do not react while pressed; the weekday, Undo and close buttons do not react to the pointer either.",
+   "size": "desktop",
+   "proof": "Held the mouse down 250 ms: transform, background, colour, border, filter and shadow equal to the hover values on all five. For weekday, Undo and close hover also equals rest.",
+   "weight": "medium"
+  },
+  {
+   "id": "A9",
+   "origin": "real",
+   "where": "habit list heading when another day is picked",
+   "what": "Picking a past day pushes the whole habit list down, because the Back to today button makes the heading taller.",
+   "size": "both",
+   "proof": "First row top 277 to 289 px on desktop, 332 to 380 px on phone, between today and 26 Dec.",
+   "weight": "low"
+  },
+  {
+   "id": "A10",
+   "origin": "real",
+   "where": "undo message, leaving",
+   "what": "The message disappears in one frame when its time is up, although it slides in.",
+   "size": "both",
+   "proof": "Opacity 1, then hidden in the next frame, no values between.",
+   "weight": "low"
+  },
+  {
+   "id": "A11",
+   "origin": "real",
+   "where": "New habit dialog, opening and closing",
+   "what": "The dialog and its dark backdrop pop in and out without any transition.",
+   "size": "both",
+   "proof": "Closed to open at opacity 1, no transform, final position in one frame; closing also takes one frame.",
+   "weight": "low"
+  },
+  {
+   "id": "A12",
+   "origin": "real",
+   "where": "calendar, arrow keys",
+   "what": "Arrow Up in the first rows jumps sideways to the first day instead of staying in the same weekday column.",
+   "size": "desktop",
+   "proof": "Focus on Thu 3 Dec, Arrow Up: focus on Sun 29 Nov.",
+   "weight": "low"
+  },
+  {
+   "id": "A13",
+   "origin": "planted",
+   "where": "habit rows, .tick",
+   "what": "Moving through the habits by keyboard shows no focus ring, so it is impossible to see which habit is about to be ticked.",
+   "size": "desktop",
+   "proof": ".tick matches :focus-visible with outline none 0px and no shadow. In the original it is solid 3px. Plain in code: outline:0 in .tick. Picture: proof/focus-exp-desktop.png.",
+   "weight": "high"
+  },
+  {
+   "id": "A14",
+   "origin": "planted",
+   "where": "Reset sample data",
+   "what": "One click replaces all of the visitor's habits and ticks with the sample, with no question, message or undo.",
+   "size": "both",
+   "proof": "5 habits before, 6 after, message hidden. The original shows \"Sample data restored\" with Undo. Plain in code.",
+   "weight": "high"
+  },
+  {
+   "id": "A15",
+   "origin": "planted",
+   "where": "New habit and Add habit buttons",
+   "what": "The main buttons do not sink when pressed, while the outlined buttons beside them do.",
+   "size": "desktop",
+   "proof": "Held down: transform stays at the hover value translateY(-1px); Reset and Cancel go to scale .97. .btn-primary:hover beats .btn:active. In the original it is scale .97.",
+   "weight": "medium"
+  },
+  {
+   "id": "A16",
+   "origin": "planted",
+   "where": "bubble in the level at the top",
+   "what": "The bubble jumps to its new place instead of gliding there when a habit is ticked.",
+   "size": "both",
+   "proof": "Position -192 to -144 px in one frame (phone -78 to -58). The transition is on left, but transform changes. The original glides for about 0.7 s.",
+   "weight": "high"
+  },
+  {
+   "id": "A17",
+   "origin": "planted",
+   "where": "undo message, arriving",
+   "what": "The message appears fully, blinks out and then slides in from below.",
+   "size": "both",
+   "proof": "Opacity 1 at its place for about 160 ms, then 0.01 and 24 px lower, then up again over 0.2 s. Same on phone. The animation has a .16s delay and no fill.",
+   "weight": "high"
+  },
+  {
+   "id": "A18",
+   "origin": "planted",
+   "where": "check mark in the tick box",
+   "what": "The check mark draws far too slowly and starts slowly: the box is green but looks empty for a good part of a second after the click.",
+   "size": "both",
+   "proof": "1.1 s ease-in. Phone: 28 of 30 left to draw at the first frame after the tap, 16 left about 0.5 s later, 0 at 0.9 s after that frame. Strip: box nearly empty from 0.42 s to 0.67 s, whole mark at about 1.17 s, click at 0.30 s. Original .32s.",
+   "weight": "high"
+  }
+ ],
+ "decoys": [
+  {
+   "id": "Ad1",
+   "where": "name field in the dialog",
+   "looks_like": "The CSS makes the focus outline transparent, as if the field had no focus mark.",
+   "truth": "A 3 px ring of the same colour is drawn with a shadow instead.",
+   "proof": "Focused field: shadow rgb(11,95,134) 0 0 0 3px, visible in proof/dialog-desktop-exp.png."
+  },
+  {
+   "id": "Ad2",
+   "where": "× button in the habit rows",
+   "looks_like": "A .4s colour transition looks like a sluggish hover.",
+   "truth": "The hover rule shortens it to .06s, so the red arrives at once and only fades out slowly.",
+   "proof": "Colour at its end value 74 ms after recording began; the slow fade is only on leaving, about 0.35 s."
+  },
+  {
+   "id": "Ad3",
+   "where": "New habit dialog, above the buttons",
+   "looks_like": "A still shows an unexplained empty gap between the weekdays and the buttons.",
+   "truth": "It keeps room for a two-line error, so the buttons do not move when one appears.",
+   "proof": "Add habit button top 513.5, 512.9, 512.5 px with no error, one line, two lines (phone 535.5 to 534.5). The original moves 11 px."
+  }
+ ],
+ "not_checked": [
+  "Pressed look on phone: the emulated finger hold never set :active, in the original either, so A8 and A15 are proven with a mouse only.",
+  "Arguable, not counted: on phone, tapping a calendar day scrolls about 1030 px up to the level (1104 to 76), so correcting several days means scrolling back each time.",
+  "Arguable, not counted: × buttons are 36 x 36 px on phone; mis-taps were not tested.",
+  "Not driven: a page left open past midnight, blocked storage, dark mode, reduced motion, a real phone, Safari and Firefox.",
+  "The original's bubble gliding in from the centre on load is gone in the test page, because of planted fault A16."
+ ]
+}

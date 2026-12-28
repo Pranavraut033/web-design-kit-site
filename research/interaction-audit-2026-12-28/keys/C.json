@@ -1,0 +1,211 @@
+{
+ "faults": [
+  {
+   "id": "C1",
+   "origin": "real",
+   "where": "app.js pointerdown on .paper",
+   "what": "Starting a normal upward swipe with the finger on the chart makes the chart jump to the day under the finger, headline and Slack card included, then jump back a moment later.",
+   "size": "phone",
+   "proof": "Swipe at story day 26: day 26 -> 5.9 within 20 ms of touch, page not yet moved; stays 5.9 until 40 px scrolled, then 26.7 in one frame (fin-phone.txt SWIPE, fin-pswipe.png).",
+   "weight": "high"
+  },
+  {
+   "id": "C2",
+   "origin": "real",
+   "where": "app.js scroll listener, manual flag",
+   "what": "After dragging the chart (or slider) to a day, the next scroll throws that day away and the chart snaps to another day in one step.",
+   "size": "both",
+   "proof": "Dragged to day 5.4, one 100 px wheel notch -> day 21.7 (fin-misc.txt SNAP). Small scrolls do nothing for 40 px first, then snap: also seen in the phone swipe.",
+   "weight": "medium"
+  },
+  {
+   "id": "C3",
+   "origin": "real",
+   "where": ".pinned .beat transition, all three in one grid cell",
+   "what": "When the story moves on, the old and new headline fade through each other on the same spot, so for a moment both are unreadable.",
+   "size": "both",
+   "proof": "Opacities 0.56/0.44 and 0.42/0.58 in the same cell mid-change, about 200 ms overlap (fin-story.txt FADE, fin-cross0-2.png).",
+   "weight": "medium"
+  },
+  {
+   "id": "C4",
+   "origin": "real",
+   "where": "app.js show(): beat 2 only for days 19-21",
+   "what": "The second message, 'Then the line steps up', is on for a very short stretch of scrolling, so an ordinary scroll skips past it unread.",
+   "size": "both",
+   "proof": "Scroll distance per message at 1280x800: 616 / 176 / 976 px; three wheel notches from day 18.3 show message 2 for 100 ms (fin-story.txt BEAT, FLICK).",
+   "weight": "medium"
+  },
+  {
+   "id": "C5",
+   "origin": "real",
+   "where": ".alert.off visibility:hidden, visibility not in the transition",
+   "what": "The Slack card fades in, but when you go back it is cut off in one frame instead of fading out.",
+   "size": "both",
+   "proof": "First frame after the change: visibility hidden while opacity is still 1.00; opacity then runs to 0 unseen over 200 ms (fin-story.txt ALERT).",
+   "weight": "medium"
+  },
+  {
+   "id": "C6",
+   "origin": "real",
+   "where": "app.js show(): marks compare the rounded day",
+   "what": "Change labels and the red marker line appear before the pen has reached their day.",
+   "size": "both",
+   "proof": "Day 18.6: marker fully visible at x 786, pen at 768; day 11.6: 494 against 475 (fin-story.txt MARK, fin-mark.png).",
+   "weight": "low"
+  },
+  {
+   "id": "C7",
+   "origin": "real",
+   "where": ".brand href=#main, header is above #main",
+   "what": "Clicking the logo at the top of the page makes the page jump down and the header, logo included, disappear.",
+   "size": "both",
+   "proof": "scrollY 0 -> 78 in one frame; header bottom at 0 (fin-misc.txt BRAND). Driven on desktop; same markup on phone.",
+   "weight": "medium"
+  },
+  {
+   "id": "C8",
+   "origin": "real",
+   "where": "#day step=0.1",
+   "what": "Arrow keys on the day slider hardly move it: ten presses for one day, and most presses leave the day label unchanged.",
+   "size": "desktop",
+   "proof": "10 x ArrowRight: 13.8 -> 14.8, label Day 14 -> Day 15 (fin-misc.txt ARROWS).",
+   "weight": "medium"
+  },
+  {
+   "id": "C9",
+   "origin": "real",
+   "where": "start.html 'Back to Stackpilot' href=index.html",
+   "what": "The Back to Stackpilot button drops you at the top of the page, not where you left it.",
+   "size": "both",
+   "proof": "Left from the price section at scrollY about 2900, arrived at 0 with the story back at day 8 (fin-nav.txt BACKLINK). Cause is the plain link, separate from browser Back.",
+   "weight": "medium"
+  },
+  {
+   "id": "C10",
+   "origin": "real",
+   "where": ".btn:active scale(.96) on the link itself",
+   "what": "Pressing a trial button right at its edge shrinks it away from the pointer and the click is lost.",
+   "size": "desktop",
+   "proof": "Press 2 px inside the left edge of the 230 px hero button, 150 ms hold: no navigation; 4 px inside: navigates (fin-misc.txt EDGE).",
+   "weight": "low"
+  },
+  {
+   "id": "C11",
+   "origin": "real",
+   "where": "Google Fonts display=swap, no matched fallback",
+   "what": "On a slow connection the first screen is set in another font, then the headline changes and everything below jumps up.",
+   "size": "desktop",
+   "proof": "Font files delayed 900 ms: story top moves 543.6 -> 437.8 px in one frame when they arrive, layout shift 0.08 (fin-nav.txt FONT).",
+   "weight": "medium"
+  },
+  {
+   "id": "C12",
+   "origin": "real",
+   "where": ".paper has no cursor",
+   "what": "The mouse pointer stays an ordinary arrow over the chart, though the chart can be dragged; the slider below does change it.",
+   "size": "desktop",
+   "proof": "Computed cursor auto on .paper, ew-resize on the slider (fin-misc.txt SNAP).",
+   "weight": "low"
+  },
+  {
+   "id": "C13",
+   "origin": "real",
+   "where": "pen position against slider thumb",
+   "what": "At the ends of the month the slider knob and the pen it controls do not line up.",
+   "size": "both",
+   "proof": "Day 1: pen edge at 34 px, knob centre at 56 px; day 30: 1246 against 1224 (knob centre computed from a 16 px knob; fin-misc.txt PEN/THUMB, fin-home.png).",
+   "weight": "low"
+  },
+  {
+   "id": "C14",
+   "origin": "planted",
+   "kind": "plain in the code",
+   "where": "style.css .scrub input outline:none",
+   "what": "Tabbing to the day slider shows no focus mark at all, while everything else on the page has one.",
+   "size": "desktop",
+   "proof": "Slider focused and :focus-visible: outline none, no shadow; original: solid (fin-/orig-misc.txt FOCUS, fin-/orig-sliderfocus.png).",
+   "weight": "medium"
+  },
+  {
+   "id": "C15",
+   "origin": "planted",
+   "kind": "plain in the code",
+   "where": "app.js history.scrollRestoration='manual'",
+   "what": "Pressing the browser's Back from the trial page puts you at the top of the page instead of where you were.",
+   "size": "both",
+   "proof": "Desktop left at 2933, returned to 0; original returned to 2933. Phone 1775 -> 0 (fin-/orig-nav.txt BACK, phone2.txt).",
+   "weight": "high"
+  },
+  {
+   "id": "C16",
+   "origin": "planted",
+   "kind": "looks right, result wrong",
+   "where": "style.css .plan .btn:hover beats .btn:active",
+   "what": "The trial button in the price box does not react when pressed; the other two shrink.",
+   "size": "desktop",
+   "proof": "Hovered scale 1.02, held scale 1.02; other buttons held 0.96; original price button held 0.96 (fin-/orig-misc.txt PRESS).",
+   "weight": "medium"
+  },
+  {
+   "id": "C17",
+   "origin": "planted",
+   "kind": "looks right, result wrong",
+   "where": "style.css .hint display:flex beats the hidden attribute",
+   "what": "The 'Drag the chart' hint never goes away, even after you have dragged the chart.",
+   "size": "both",
+   "proof": "After a drag: hidden=true, display flex, 139 px wide, still on screen (fin-story.txt HINT, fin-afterdrag.png, fin-pafter.png).",
+   "weight": "medium"
+  },
+  {
+   "id": "C18",
+   "origin": "planted",
+   "kind": "over time",
+   "where": "style.css .trace transition:clip-path .45s",
+   "what": "The red line trails far behind the pen while you drag or scroll and only catches up after you stop.",
+   "size": "both",
+   "proof": "Gap between pen and end of line up to 224-281 px on a desktop drag, 64 px on phone; original 0.5 px (fin-/orig-story.txt LAG, phone2.txt, fin-lag.png).",
+   "weight": "high"
+  },
+  {
+   "id": "C19",
+   "origin": "planted",
+   "kind": "over time",
+   "where": "style.css .plain>* animation delay .8s",
+   "what": "After clicking a trial button the next page stays an empty green screen for most of a second before anything appears.",
+   "size": "both",
+   "proof": "Heading and button opacity 0 for 805-811 ms after first frame, full after about 1.25 s; original visible at first frame (fin-/orig-nav.txt START, fin-start400.png). Driven at desktop size; no size-dependent rule.",
+   "weight": "high"
+  }
+ ],
+ "decoys": [
+  {
+   "id": "Cd1",
+   "where": "app.js show(): beats lose .on and get it back on every scroll event",
+   "looks_like": "The headline fade restarts, flickers or never finishes while scrolling.",
+   "truth": "Removal and re-adding happen before the browser recalculates style, so the fade runs through once.",
+   "proof": "24 scroll events during the fade: opacity rises steadily 0.05 -> 1.00 in about 215 ms with no step back (fin-story.txt FADE)."
+  },
+  {
+   "id": "Cd2",
+   "where": "style.css .brand:focus-visible outline:none",
+   "looks_like": "Keyboard focus on the logo is invisible.",
+   "truth": "A clear red ring is drawn with a box shadow instead.",
+   "proof": "Tab to logo: shadow 3 px paper + 6 px red, visible in fin-brandfocus.png."
+  },
+  {
+   "id": "Cd3",
+   "where": "app.js/.paper.held: class added on pointerdown, no pointerup or pointercancel handler",
+   "looks_like": "The thick pen and the drag stick after letting go outside the chart or when the phone takes over to scroll.",
+   "truth": "lostpointercapture covers both cases.",
+   "proof": "Released outside the chart: class gone, pen 6 -> 2 px, day unchanged on later mouse moves (fin-story.txt HELD). Phone: held is gone once the page starts to scroll (fin-phone.txt SWIPE)."
+  }
+ ],
+ "not_checked": [
+  "Pressed look of the price button by finger: a synthetic touch hold did not trigger :active on the original either, so C16 is claimed for desktop only.",
+  "Buttons stay red after a tap on the phone (proven only with navigation blocked), so a visitor would rarely see it; not counted as a fault.",
+  "Original page, phone only: browser Back from scrollY 1775 landed at 3593. Cause not found; in the test page C15 replaces this behaviour.",
+  "The last 469 px of the pinned story change nothing; a code comment says this is meant, so not counted.",
+  "Only headless Chrome with emulated phone; no real phone, no Safari, no address bar resizing, no web server (page opened as a file)."
+ ]
+}

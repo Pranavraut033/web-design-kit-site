@@ -1,0 +1,159 @@
+{
+ "faults": [
+  {
+   "id": "B1",
+   "origin": "real",
+   "where": "Every button, calendar day, habit row, checkbox, filter (styles.css has no :hover or :active rule)",
+   "what": "Nothing answers when you point at it or hold it down; a tick, Add, Reset or a calendar day looks dead until you let go.",
+   "size": "both",
+   "proof": "All computed styles identical at rest, after 300 ms hover and after 200 ms held, for Add, Reset, a calendar day, a habit row and a checkbox (filter: hover only). Measured with a mouse at 1280x800; the same CSS applies on the phone, touch press itself not sampled.",
+   "weight": "high"
+  },
+  {
+   "id": "B2",
+   "origin": "real",
+   "where": "#meter bars, render() in app.js",
+   "what": "The progress bar at the top snaps from grey to blue on a tick although a .25s fade is written for it, because every bar is thrown away and rebuilt.",
+   "size": "both",
+   "proof": "Third bar sampled every frame: rgb(217,222,233) then rgb(49,70,200) in the next frame, no value in between, at both sizes.",
+   "weight": "medium"
+  },
+  {
+   "id": "B3",
+   "origin": "real",
+   "where": "#streaks table, sorted again in render()",
+   "what": "Ticking a habit makes rows of the Streaks table swap places in one frame, so you lose the row you were looking at.",
+   "size": "both",
+   "proof": "Ticking 'Walk for 30 minutes': its row goes from y=446 to y=404 in one frame (two ticks into the run, desktop) while Strength goes 404 to 446. On the phone the same swap (1080 to 1038) happens below the screen, so it is mostly seen on desktop.",
+   "weight": "medium"
+  },
+  {
+   "id": "B4",
+   "origin": "real",
+   "where": "#add button and #habits list",
+   "what": "Adding a habit pushes the Add button down and puts the new row under the pointer, so a second click on the same spot ticks the habit you just created.",
+   "size": "both",
+   "proof": "Button centre moves 75 px (754.7 to 830.2). Finished page: second click 450 ms later leaves 'Floss' ticked, '1 in a row' (phone: already at 250 ms). At 250 ms on desktop and 150 ms or less on both it does not, because the row is still growing. Original page: ticked at every gap from 0 to 450 ms.",
+   "weight": "medium"
+  },
+  {
+   "id": "B5",
+   "origin": "real",
+   "where": "#add form, 'if (!name) return'",
+   "what": "Pressing Add with only spaces typed does nothing at all and gives no reason.",
+   "size": "both",
+   "proof": "Value '   ' then Add: still 6 rows, field still '   ', message area empty.",
+   "weight": "low"
+  },
+  {
+   "id": "B6",
+   "origin": "real",
+   "where": "Habit rows",
+   "what": "A habit added by mistake or with a typo cannot be removed, renamed or undone; the only way out is to reset everything.",
+   "size": "both",
+   "proof": "After adding 'Floss' the only buttons outside the calendar are Reset and Add, and no 'undo' text is on the page.",
+   "weight": "high"
+  },
+  {
+   "id": "B7",
+   "origin": "real",
+   "where": "#reset in the header",
+   "what": "Reset wipes all ticks and added habits after a plain browser question, with no undo and no message that it happened.",
+   "size": "both",
+   "proof": "Added 'Floss', accepted the dialog: 6 rows, 'Floss' gone from localStorage, no 'undo' text on the page.",
+   "weight": "medium"
+  },
+  {
+   "id": "B8",
+   "origin": "real",
+   "where": "Day rollover, visibilitychange only",
+   "what": "If the page stays open in view past midnight it still shows yesterday, and a tick is saved to yesterday.",
+   "size": "both",
+   "proof": "Clock set to 28 Dec 23:59 and run 2 minutes: clock says Tue 29 Dec 00:01, heading says Monday 28 December, new tick saved under 2026-12-28.",
+   "weight": "low"
+  },
+  {
+   "id": "B9",
+   "origin": "planted",
+   "where": "#name:focus in styles.css",
+   "what": "The 'Add a daily habit' field shows no focus mark, so a keyboard user cannot see they have landed on it except for the thin caret.",
+   "size": "both",
+   "proof": "Focused by Tab: outline none, shadow none, border rgb(217,222,233), the same as unfocused. The original has a 3px blue outline.",
+   "weight": "medium"
+  },
+  {
+   "id": "B10",
+   "origin": "planted",
+   "where": "#cal day buttons, no style for aria-pressed=true",
+   "what": "After you pick a day in the calendar nothing marks it, so you cannot see which day the text below is about.",
+   "size": "both",
+   "proof": "Picked day has aria-pressed=true but outline none and shadow none, exactly like the day beside it, both straight after the click and after clicking elsewhere. A focus ring shows only when a day is chosen by keyboard. The original has a 3px blue outline.",
+   "weight": "high"
+  },
+  {
+   "id": "B11",
+   "origin": "planted",
+   "where": ".habit input:checked animation 'tick', restarted by render()",
+   "what": "Ticking one habit makes every already ticked box shrink and bounce too, as if they had all been pressed.",
+   "size": "both",
+   "proof": "Ticking box 3: boxes 1, 2 and 3 all go .72, 1.14, 1 together over about 280 ms, frame by frame, at both sizes. Boxes also bounce on page load by the same rule (not sampled).",
+   "weight": "high"
+  },
+  {
+   "id": "B12",
+   "origin": "planted",
+   "where": "#add.refused, class added and never removed",
+   "what": "Adding a name that is already on the list shakes the form only the first time; pressing Add again gives no reaction at all.",
+   "size": "both",
+   "proof": "First try: form moves -7 to +5.9 px. Second and third try: 0 px in every frame and the message is unchanged. After editing the text and trying again the message returns but there is still no shake.",
+   "weight": "medium"
+  },
+  {
+   "id": "B13",
+   "origin": "planted",
+   "where": "#detail.show, animation 'reveal'",
+   "what": "After you pick a day, the text below stays blank for over half a second and then appears in a rush at the end.",
+   "size": "both",
+   "proof": "Opacity after the click, desktop: .1 at 554 ms, .25 at 754 ms, .55 at 905 ms, 1 at 971 ms. Phone: .1 at 508 ms, 1 at 924 ms.",
+   "weight": "high"
+  },
+  {
+   "id": "B14",
+   "origin": "planted",
+   "where": "New row, .fresh animation 'arrive'",
+   "what": "A newly added habit slides open smoothly, then jolts at the end: the row jumps to full height and pushes the form down.",
+   "size": "both",
+   "proof": "Row height eases 0 to 48 px over about 400 ms, then 48 to 75 px in one step; the form jumps 784 to 812 px (phone 792 to 820).",
+   "weight": "medium"
+  }
+ ],
+ "decoys": [
+  {
+   "id": "Bd1",
+   "where": "#filter:focus-visible",
+   "looks_like": "The focus outline is switched off on the habit filter (outline: 0).",
+   "truth": "A ring drawn as a shadow replaces it and is clearly visible.",
+   "proof": "Reached by Tab: box-shadow 2px card colour plus 5px rgb(49,70,200)."
+  },
+  {
+   "id": "Bd2",
+   "where": "#taken under the add form",
+   "looks_like": "An empty strip under the add form, like a leftover or a spacing mistake.",
+   "truth": "It holds room for the 'already on your list' message so nothing moves when it appears.",
+   "proof": "Strip 21 px before and after; Today card 617 px in every frame (phone 605 px) while the message appears."
+  },
+  {
+   "id": "Bd3",
+   "where": "#reset in the header",
+   "looks_like": "A small button, 62x34 px, too small for a finger.",
+   "truth": "An invisible ::after makes the area that reacts about 46 px tall, and it covers no other control.",
+   "proof": "elementFromPoint 6 px above and 1 px below the drawn button returns reset; a phone tap 5 px above it opens the Reset question. In the original those points miss."
+  }
+ ],
+ "not_checked": [
+  "Real phone hardware, on-screen keyboard and Safari",
+  "Look of a held press by finger (press measured with a mouse only)",
+  "Late font loading",
+  "Dark mode and reduced motion"
+ ]
+}

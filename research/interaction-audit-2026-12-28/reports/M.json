@@ -1,0 +1,188 @@
+{
+ "findings": [
+  {
+   "n": 1,
+   "where": "Level bar at the top, the bubble",
+   "now": "Ticking a habit or picking a day makes the bubble jump to its new place in one frame. The 0.7 s glide written for it never plays.",
+   "change": "Transition the property that really changes: transition: transform .7s cubic-bezier(.34,1.4,.5,1) instead of left. The slight overshoot suits a spirit level.",
+   "evidence": "styles.css:51 transitions left; app.js:101 only sets style.transform",
+   "sure": "read in code"
+  },
+  {
+   "n": 2,
+   "where": "Footer, Reset sample data",
+   "now": "One press wipes every habit and tick, with no question, no Undo and no message. It also discards an Undo that was still on offer. The rebuilt list is far above the footer, so the press can look as if it did nothing.",
+   "change": "Keep the old state and show the existing toast: 'Sample data restored. Undo' for 6 s, with Undo putting the old state and selected day back.",
+   "evidence": "app.js:301-304 replaces state and saves at once, after hideToast()",
+   "sure": "read in code"
+  },
+  {
+   "n": 3,
+   "where": "Message at the bottom after removing a habit (also after adding one not due today)",
+   "now": "The message appears at full strength in its final place for about 160 ms, then disappears, drops 24 px and rises in again. It reads as a flicker.",
+   "change": "Remove the .16s delay: animation: rise .22s cubic-bezier(.2,0,0,1). If a delay is wanted, add fill mode backwards.",
+   "evidence": "styles.css:134 has a .16s delay and no fill mode; the from-state in line 138 is opacity 0, 24 px down",
+   "sure": "read in code"
+  },
+  {
+   "n": 4,
+   "where": "Habit list, x button pressed twice quickly",
+   "now": "The next row moves up under the pointer at once, so the second click removes that habit too. Only the second removal can be undone, because the message holds one Undo; the first habit and its place in the list are lost.",
+   "change": "Ignore a second remove press within about 300 ms of the last one, and keep the leaving row in place until it has faded. Let Undo cover removals made while the message is still up.",
+   "evidence": "app.js:230-234 has no repeat guard and redraws at once; app.js:203 overwrites the previous undo",
+   "sure": "read in code"
+  },
+  {
+   "n": 5,
+   "where": "Habit list, ticking a habit",
+   "now": "The tick mark draws for 1.1 s and starts slowly, so the box is filled while the mark crawls in behind the click. Ticking another habit meanwhile makes the unfinished mark snap to complete.",
+   "change": "Draw it in 180-220 ms with ease-out.",
+   "evidence": "styles.css:72 draw 1.1s ease-in; app.js:115 rebuilds all rows on each tick",
+   "sure": "read in code"
+  },
+  {
+   "n": 6,
+   "where": "New habit and Add a habit buttons, pressed",
+   "now": "With the mouse the main buttons do not shrink when pressed: they stay lifted by 1 px as in hover. The outline buttons do shrink.",
+   "change": "Make the press win: put .btn:active after the hover rule or use .btn-primary:active{transform:scale(.97)}. Drop the 1 px lift; the brightness change is enough.",
+   "evidence": "styles.css:34 and 36 have equal specificity and both set transform; the later hover rule wins",
+   "sure": "read in code"
+  },
+  {
+   "n": 7,
+   "where": "Habit list by keyboard",
+   "now": "Moving through the habits with Tab or the arrow keys shows no focus mark on the row, so you cannot tell which habit Space will tick. The x buttons and calendar days do show one.",
+   "change": "Remove outline:0 from .tick, or add .tick:focus-visible{outline:3px solid var(--ring);outline-offset:-3px}.",
+   "evidence": "styles.css:63 outline:0 comes after the equally specific :focus-visible rule on line 24; no other focus style for .tick",
+   "sure": "read in code"
+  },
+  {
+   "n": 8,
+   "where": "After adding a habit that is due today",
+   "now": "The new row appears at the end of the list with nothing to mark it. Focus goes to it, then is pulled back to the New habit button at the top as the dialog finishes closing. On a phone or with a long list the new row can stay out of view.",
+   "change": "On a successful add, do not return focus to the opener: focus the new row after the close event. Scroll it into view with block: nearest and tint it for about 1 s.",
+   "evidence": "app.js:296-297 calls dialog.close() then focusActive(); the close event arrives later and app.js:285 focuses the opener",
+   "sure": "read in code"
+  },
+  {
+   "n": 9,
+   "where": "Habit list, removing a habit or undoing it",
+   "now": "The row is gone in one frame and everything below snaps up by a row, 64 px or more. Undo makes it pop back just as abruptly, unmarked.",
+   "change": "Fade the row for 150 ms, then close the gap in 200 ms. On Undo open the gap the same way and tint the returned row for about 1 s.",
+   "evidence": "app.js:233 and 211 call render(); app.js:115 replaceChildren with no movement",
+   "sure": "read in code"
+  },
+  {
+   "n": 10,
+   "where": "New habit dialog, closing it with Escape",
+   "now": "A typed name and chosen days are thrown away. Opening the dialog again starts empty.",
+   "change": "Keep name and days as a draft when closed with Escape and restore them on reopening. Clear the draft after Add habit or Cancel.",
+   "evidence": "app.js:277-279 resets the form on every open; nothing stores the values",
+   "sure": "read in code"
+  },
+  {
+   "n": 11,
+   "where": "New habit dialog, error text",
+   "now": "'Give the habit a name' and the red field stay while a name is being typed, and 'Pick at least one day' stays after a day is picked. They only go at the next Add habit.",
+   "change": "Recheck on input and on each day press, and clear the message and red border as soon as that problem is solved.",
+   "evidence": "app.js:292-293 is the only place that updates the error after opening; no input listener, and app.js:272 leaves it alone",
+   "sure": "read in code"
+  },
+  {
+   "n": 12,
+   "where": "Habit list, focus after removing",
+   "now": "After removing a habit further down, focus jumps to the first habit rather than its neighbour. If the first row is scrolled out of view, the page jumps up to it.",
+   "change": "Focus the row that took its place, or the previous one if it was last, with preventScroll, then scroll only if that row is out of view.",
+   "evidence": "app.js:114 falls back to due[0] when the active row is gone; app.js:217 calls focus() without preventScroll",
+   "sure": "read in code"
+  },
+  {
+   "n": 13,
+   "where": "x on habit rows, calendar days, day buttons in the dialog, Undo and x in the message",
+   "now": "Holding these down looks the same as hovering or resting. They give no sign of the press.",
+   "change": "Add a pressed state: scale(.96) over 120 ms for the small buttons, a darker background for calendar days.",
+   "evidence": "styles.css has :active only for .btn and .tick .box",
+   "sure": "read in code"
+  },
+  {
+   "n": 14,
+   "where": "Picking another day in the calendar",
+   "now": "The Back to today button appears in the list heading and makes it taller, so the whole habit list drops about 12 px, and springs back on return.",
+   "change": "Reserve the height: .today .panel-head{min-height:44px}, or keep the button's space with visibility:hidden.",
+   "evidence": "styles.css:58 min-height 32px against 44px for .btn on line 33; app.js:140 toggles hidden",
+   "sure": "read in code"
+  },
+  {
+   "n": 15,
+   "where": "New habit dialog and its dark backdrop; the message when it leaves",
+   "now": "The dialog and backdrop appear and disappear in one frame, and the page behind can still be scrolled. The message also vanishes in one frame.",
+   "change": "Fade the dialog and backdrop with an 8 px rise, 180 ms in and 150 ms out, and lock page scrolling while open. Fade the message out in 150 ms.",
+   "evidence": "styles.css:119-120 has no transition or scroll lock; app.js:210 sets hidden directly",
+   "sure": "read in code"
+  },
+  {
+   "n": 16,
+   "where": "Hover on habit rows and calendar days",
+   "now": "The row background and the box and day borders switch in one frame, while the buttons beside them ease.",
+   "change": "Add transition: background-color 150ms ease-out to .tick, and border-color 150ms to .box and .day.",
+   "evidence": "styles.css:63-66 and 106-107: these changes have no transition",
+   "sure": "read in code"
+  },
+  {
+   "n": 17,
+   "where": "Touch, after tapping a button, habit row or calendar day",
+   "now": "Hover looks are not limited to a mouse, so the tint, lift or dark border can stay on after the finger has gone. On a calendar day it resembles a selection.",
+   "change": "Put all :hover rules inside @media (hover:hover).",
+   "evidence": "styles.css:36, 38, 64, 65, 81, 107 are outside any hover media query",
+   "sure": "read in code"
+  },
+  {
+   "n": 18,
+   "where": "Selecting a calendar day; an invalid name field",
+   "now": "The border grows from 1 to 2 px, nudging the day number and bar, or the typed text, by 1 px.",
+   "change": "Keep the border at 1 px and add the extra line with box-shadow: inset 0 0 0 1px in the same colour.",
+   "evidence": "styles.css:113 and 124 against the 1px borders on 106 and 122",
+   "sure": "read in code"
+  }
+ ],
+ "leave_alone": [
+  {
+   "where": "Removing a habit",
+   "why": "No confirmation is needed: it offers Undo for 6 s, restores the old position, pauses while pointed at, and Cmd/Ctrl+Z works."
+  },
+  {
+   "where": "x on a habit row, hover colour",
+   "why": "Quick in (60 ms) and slower out (400 ms) looks odd in numbers, but responds at once and fades quietly."
+  },
+  {
+   "where": "Done count rolling up or down",
+   "why": "300 ms, follows the direction of the change and does not hold up the next press."
+  },
+  {
+   "where": "Tick box shrinking to 0.88 while held",
+   "why": "A clear press on the part that matters; the wide row rightly stays still."
+  },
+  {
+   "where": "Error line in the dialog",
+   "why": "Its 46 px are reserved, so a message does not push the buttons."
+  },
+  {
+   "where": "Tapping a day on a phone",
+   "why": "The page scrolls up to the day's summary and list. Without that the result would be off screen. It respects reduced motion."
+  },
+  {
+   "where": "Ticking by keyboard",
+   "why": "The tick appears without the drawing animation and focus stays on the same habit."
+  },
+  {
+   "where": "Reduced motion",
+   "why": "Transitions, the tick drawing and the message's rise are switched off or replaced by a short fade."
+  }
+ ],
+ "not_checked": [
+  "Nothing was watched running: timing, pixel shifts and sticky hover are derived, not measured",
+  "Real phone, Safari and Firefox",
+  "Whether the list heading wraps to two lines at 390 px when Back to today appears",
+  "Behaviour when browser storage is blocked"
+ ]
+}

@@ -37,3 +37,15 @@ test('--open reaches a dialog', (t) => {
   assert.match(run.stdout, /held down:[\s\S]*"Inside"/, run.stderr);
   assert.match(run.stdout, /"Open".*covered/);
 });
+
+test('presses a hidden radio button through its label, and sees a look that sits on the row', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'press-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'a.html'), `<style>.sr{position:absolute;width:1px;height:1px}label{display:block;padding:20px}li:hover{background:#eee}li:active{background:#ccc}</style>
+    <input class=sr type=radio id=r name=k><label for=r>Cake</label><ul><li><button class=row>Row</button></li></ul>`);
+  const run = spawnSync('node', [script, join(dir, 'a.html')], { encoding: 'utf8' });
+  if (run.status === 3) return t.skip('playwright is not installed');
+  const list = run.stdout.split('held down:')[1]?.split('\n\n')[0] ?? '';
+  assert.match(list, /label "Cake"/, run.stderr);
+  assert.doesNotMatch(list, /Row/);
+});

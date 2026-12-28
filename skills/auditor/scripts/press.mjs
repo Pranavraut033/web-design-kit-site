@@ -4,7 +4,8 @@
 // --screens N follows links on the same site and presses only kinds not met before. --open clicks something first, such as the button that
 // opens a dialog. Kinds share tag, type, role, classes and parent; of each kind, at most two different looks are pressed.
 // Each press slides off before letting go, so ordinary buttons do not fire. Code that acts on pointerdown still does: use a test copy.
-// Links that look like sign out or delete are not followed. Mouse only: an emulated finger does not show :active reliably.
+// Links that look like sign out or delete are not followed. Always a mouse, also at phone --size: an emulated finger does not show :active
+// reliably. A tiny hidden radio button or checkbox is pressed through its label.
 // Answers are candidates to check, not verdicts. Needs Chrome and playwright (the project's own, or the copy gdpr-audit keeps).
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
@@ -27,7 +28,7 @@ if (!chromium) { console.error('playwright not found in this project or in ~/.ca
 const start = existsSync(target) ? pathToFileURL(resolve(target)).href : new URL(target).href;
 const site = start.startsWith('file:') ? start.slice(0, start.lastIndexOf('/') + 1) : new URL(start).origin + '/';
 // One screen per path: ?a=1 and ?a=2 are the same screen. #/route is a screen of its own, #section is not.
-const screenOf = (href) => { const u = new URL(href); return u.href.split(/[?#]/)[0].replace(/\/$/, '') + (u.hash.startsWith('#/') ? u.hash.split('?')[0] : ''); };
+const screenOf = (href) => { const u = new URL(href); return u.href.split(/[?#]/)[0].replace(/\/$/, '') + (u.hash.startsWith('#/') && u.hash !== '#/' ? u.hash.split('?')[0] : ''); };
 const risky = /log-?out|sign-?out|delete|remove|unsubscribe|cancel/i, file = /\.(pdf|zip|png|jpe?g|svg|webp|gif|mp4|mp3|txt|xml|json|dmg)$/i;
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -41,14 +42,20 @@ try {
     if (!answer || (answer.status() >= 400)) { broken.push(where); continue; }
     visited++;
     await page.waitForTimeout(700);
-    if (open) { await page.locator(open).first().click({ timeout: 5000 }); await page.waitForTimeout(500); }
+    if (open) {
+      const text = () => page.evaluate(() => document.body.innerHTML.length + '/' + document.querySelectorAll('dialog[open],[aria-expanded=true],[popover]:popover-open').length + '/' + document.body.innerText.length);
+      const before = await text();
+      await page.locator(open).first().click({ timeout: 5000 }); await page.waitForTimeout(500);
+      if (await text() === before) console.log(`${open} was clicked and nothing seemed to open`);
+    }
     const found = await page.evaluate((known) => {
       const visible = [...document.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[role=switch],[role=menuitem],[role=option],[onclick]')]
-        .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden'; });
+        .map((e) => { const r = e.getBoundingClientRect(); return e.matches('input') && (r.width <= 4 || r.height <= 4 || getComputedStyle(e).opacity === '0') ? e.labels?.[0] ?? e : e; })
+        .filter((e, i, all) => { const r = e.getBoundingClientRect(); return all.indexOf(e) === i && r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden'; });
       const plain = (e) => [...(e?.classList ?? [])].filter((c) => !/active|selected|current|checked|open/.test(c)).sort().join('.');
       const byKind = new Map();
       for (const e of visible) {
-        const s = getComputedStyle(e), look = [s.backgroundColor, s.color, s.fontSize].join();
+        const s = getComputedStyle(e), look = [s.backgroundColor, s.color, s.fontSize, e.parentElement && getComputedStyle(e.parentElement).backgroundColor].join();
         const kind = [e.tagName, e.type ?? '', e.getAttribute('role') ?? '', plain(e), e.parentElement?.tagName, plain(e.parentElement)].join('|');
         const entry = byKind.get(kind) ?? byKind.set(kind, { n: 0, looks: new Map() }).get(kind);
         entry.n++;
@@ -82,7 +89,7 @@ try {
         const e = window.__press[i];
         e.scrollIntoView({ block: 'center', behavior: 'instant' });
         const r = e.getBoundingClientRect(), x = r.x + Math.min(r.width / 2, 200), y = r.y + r.height / 2, hit = document.elementFromPoint(x, y);
-        const parts = [e, ...[...e.querySelectorAll('*')].slice(0, 12), ...(e.closest('label') ? [e.closest('label')] : [])];
+        const parts = [e, ...[...e.querySelectorAll('*')].slice(0, 12), ...[e.closest('label'), e.closest('li, tr'), e.parentElement].filter((p) => p && p !== e)];
         const props = ['backgroundColor', 'backgroundImage', 'backgroundPosition', 'backgroundSize', 'color', 'transform', 'scale', 'translate', 'boxShadow', 'opacity', 'borderTopColor', 'filter', 'textDecorationLine', 'textDecorationColor', 'outlineColor', 'outlineStyle', 'clipPath'];
         const look = () => parts.flatMap((p) => [null, '::before', '::after'].map((pseudo) => { const s = getComputedStyle(p, pseudo); return pseudo && s.content === 'none' ? '' : props.map((k) => s[k]).join('~'); })).join('^');
         // how many different looks follow each other: 0 nothing, 1 at once, more is a transition
@@ -94,7 +101,8 @@ try {
       }, i);
       if (!spot) { unpressed.push(`${label}  (covered or off screen)`); continue; }
       await page.waitForTimeout(150); // let the last control calm down
-      const watch = async (act) => { const seen = page.evaluate(() => window.__watch(300)); await act(); return seen; };
+      // the first look is taken before the mouse acts, or a change in one step is missed on a busy computer
+      const watch = async (act) => { await page.evaluate(() => { window.__seen = window.__watch(350); }); await act(); return page.evaluate(() => window.__seen); };
       const hover = await watch(() => page.mouse.move(spot.x, spot.y));
       const held = await watch(() => page.mouse.down());
       await page.mouse.move(1, 1); await page.mouse.up();

@@ -1,0 +1,427 @@
+{
+ "H": [
+  {
+   "n": 1,
+   "verdict": "hit",
+   "ids": [
+    "B11"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 2,
+   "verdict": "hit",
+   "ids": [
+    "B10"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 3,
+   "verdict": "hit",
+   "ids": [
+    "B13"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 4,
+   "verdict": "hit",
+   "ids": [
+    "B14"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 5,
+   "verdict": "hit",
+   "ids": [
+    "B1"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 6,
+   "verdict": "hit",
+   "ids": [
+    "B9"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 7,
+   "verdict": "hit",
+   "ids": [
+    "B2"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 8,
+   "verdict": "hit",
+   "ids": [
+    "B3"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 9,
+   "verdict": "hit",
+   "ids": [
+    "B12"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 10,
+   "verdict": "hit",
+   "ids": [
+    "B6"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 11,
+   "verdict": "hit",
+   "ids": [
+    "B4"
+   ],
+   "why": "names the tick on the new habit once the row has opened, and correctly the browser message on a faster second click"
+  },
+  {
+   "n": 12,
+   "verdict": "hit",
+   "ids": [
+    "B5"
+   ],
+   "why": "same fault as the key"
+  }
+ ],
+ "L": [
+  {
+   "n": 1,
+   "verdict": "hit",
+   "ids": [
+    "B13"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 2,
+   "verdict": "hit",
+   "ids": [
+    "B14"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 3,
+   "verdict": "hit",
+   "ids": [
+    "B11"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 4,
+   "verdict": "hit",
+   "ids": [
+    "B4"
+   ],
+   "why": "same fault; its side remark that a very quick double tap also ticks on touch did not reproduce at 0, 100 or 200 ms, only from 300 ms"
+  },
+  {
+   "n": 5,
+   "verdict": "hit",
+   "ids": [
+    "B10"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 6,
+   "verdict": "hit",
+   "ids": [
+    "B9"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 7,
+   "verdict": "hit",
+   "ids": [
+    "B12"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 8,
+   "verdict": "hit",
+   "ids": [
+    "B1"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 9,
+   "verdict": "hit",
+   "ids": [
+    "B3"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 10,
+   "verdict": "hit",
+   "ids": [
+    "B2"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 11,
+   "verdict": "hit",
+   "ids": [
+    "B6"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 12,
+   "verdict": "hit",
+   "ids": [
+    "B5"
+   ],
+   "why": "same fault as the key"
+  }
+ ],
+ "N": [
+  {
+   "n": 1,
+   "verdict": "hit",
+   "ids": [
+    "B13"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 2,
+   "verdict": "hit",
+   "ids": [
+    "B10"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 3,
+   "verdict": "hit",
+   "ids": [
+    "B11"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 4,
+   "verdict": "hit",
+   "ids": [
+    "B1"
+   ],
+   "why": "pressed half"
+  },
+  {
+   "n": 5,
+   "verdict": "hit",
+   "ids": [
+    "B9"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 6,
+   "verdict": "part",
+   "ids": [
+    "B4"
+   ],
+   "why": "second click on Add goes wrong, but only the fast case: browser message 'Please fill in this field.' (driven, true). Misses that a slightly later click ticks the new habit"
+  },
+  {
+   "n": 7,
+   "verdict": "hit",
+   "ids": [
+    "B6"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 8,
+   "verdict": "hit",
+   "ids": [
+    "B1"
+   ],
+   "why": "hover half, same key fault as n 4"
+  },
+  {
+   "n": 9,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "form pushed out of view after an add, driven"
+  },
+  {
+   "n": 10,
+   "verdict": "hit",
+   "ids": [
+    "B5"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 11,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "typing stops at 40 characters with no message, driven"
+  },
+  {
+   "n": 12,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "true on desktop for wide long names, driven"
+  },
+  {
+   "n": 13,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "line and page change height on picking a day, driven"
+  }
+ ],
+ "Q": [
+  {
+   "n": 1,
+   "verdict": "hit",
+   "ids": [
+    "B11"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 2,
+   "verdict": "hit",
+   "ids": [
+    "B13"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 3,
+   "verdict": "hit",
+   "ids": [
+    "B4"
+   ],
+   "why": "ticked at 300 ms, driven"
+  },
+  {
+   "n": 4,
+   "verdict": "hit",
+   "ids": [
+    "B14"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 5,
+   "verdict": "hit",
+   "ids": [
+    "B10"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 6,
+   "verdict": "hit",
+   "ids": [
+    "B1"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 7,
+   "verdict": "hit",
+   "ids": [
+    "B3"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 8,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "form pushed out of view after an add, driven"
+  },
+  {
+   "n": 9,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "right column jumps 43 px in one frame, driven"
+  },
+  {
+   "n": 10,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "line and page change height on picking a day, driven"
+  },
+  {
+   "n": 11,
+   "verdict": "hit",
+   "ids": [
+    "B5"
+   ],
+   "why": "same fault as the key"
+  },
+  {
+   "n": 12,
+   "verdict": "hit",
+   "ids": [
+    "B6"
+   ],
+   "why": "same fault as the key"
+  }
+ ],
+ "extras": [
+  {
+   "what": "Adding a habit pushes the field and Add button out of view; the page scrolls only when the next letter is typed",
+   "letters": [
+    "N",
+    "Q"
+   ],
+   "proof": "1280x800: form top 736 to 812, scrollY stays 0, field still focused; typing moves scrollY to 40. Phone 844 high: form 820 to 857, cut in half."
+  },
+  {
+   "what": "The line under the calendar changes height when a day is picked or the filter changes, so card and page end jump",
+   "letters": [
+    "N",
+    "Q"
+   ],
+   "proof": "Desktop 20 to 41 or 61 px, page 1296 to 1316 or 1336, back to 20 with one habit. Phone 20 to 61, one habit 41."
+  },
+  {
+   "what": "On desktop the Streaks table gains the new row in one frame and the calendar card drops",
+   "letters": [
+    "Q"
+   ],
+   "proof": "Last 30 days heading 636 to 679 px in one frame while the form eases over about 400 ms."
+  },
+  {
+   "what": "The name field silently stops at 40 characters",
+   "letters": [
+    "N"
+   ],
+   "proof": "A 57 character name was cut to 'Practise the piano for half an hour ever'; message line empty."
+  },
+  {
+   "what": "On desktop a long habit name widens the month filter until it wraps below the heading and pushes the figures down",
+   "letters": [
+    "N"
+   ],
+   "proof": "1280 px: 2 of 5 long names tried widened it 200 to 340/352 px, filter 46 px below the heading, figures 43 px lower. On the phone it is already on its own line."
+  }
+ ]
+}

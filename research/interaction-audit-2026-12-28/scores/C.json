@@ -1,0 +1,400 @@
+{
+ "G": [
+  {
+   "n": 1,
+   "verdict": "hit",
+   "ids": [
+    "C19"
+   ],
+   "why": "Same fault: After clicking a trial button the next page stays an empty green screen for most of a second before anything appears."
+  },
+  {
+   "n": 2,
+   "verdict": "hit",
+   "ids": [
+    "C2"
+   ],
+   "why": "Same fault: After dragging the chart (or slider) to a day, the next scroll throws that day away and the chart snaps to another day in one step."
+  },
+  {
+   "n": 3,
+   "verdict": "hit",
+   "ids": [
+    "C1"
+   ],
+   "why": "Same fault: Starting a normal upward swipe with the finger on the chart makes the chart jump to the day under the finger, headline and Slack card included, then jump back a moment later."
+  },
+  {
+   "n": 4,
+   "verdict": "hit",
+   "ids": [
+    "C18"
+   ],
+   "why": "Line trails marker; flag/card before the line is part of the same lag, not credited as C6."
+  },
+  {
+   "n": 5,
+   "verdict": "hit",
+   "ids": [
+    "C14"
+   ],
+   "why": "Same fault: Tabbing to the day slider shows no focus mark at all, while everything else on the page has one."
+  },
+  {
+   "n": 6,
+   "verdict": "hit",
+   "ids": [
+    "C8"
+   ],
+   "why": "Same fault: Arrow keys on the day slider hardly move it: ten presses for one day, and most presses leave the day label unchanged."
+  },
+  {
+   "n": 7,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "Not in key. Driven: on opening, all three headlines at opacity 1 in one cell, two fade over about 0.2 s; finished line visible, then retracts."
+  },
+  {
+   "n": 8,
+   "verdict": "hit",
+   "ids": [
+    "C3"
+   ],
+   "why": "Same fault: When the story moves on, the old and new headline fade through each other on the same spot, so for a moment both are unreadable."
+  },
+  {
+   "n": 9,
+   "verdict": "hit",
+   "ids": [
+    "C9"
+   ],
+   "why": "Same fault: The Back to Stackpilot button drops you at the top of the page, not where you left it."
+  },
+  {
+   "n": 10,
+   "verdict": "hit",
+   "ids": [
+    "C7"
+   ],
+   "why": "Same fault: Clicking the logo at the top of the page makes the page jump down and the header, logo included, disappear."
+  },
+  {
+   "n": 11,
+   "verdict": "hit",
+   "ids": [
+    "C11"
+   ],
+   "why": "Same fault: On a slow connection the first screen is set in another font, then the headline changes and everything below jumps up."
+  },
+  {
+   "n": 12,
+   "verdict": "hit",
+   "ids": [
+    "C17"
+   ],
+   "why": "Same fault: The 'Drag the chart' hint never goes away, even after you have dragged the chart."
+  }
+ ],
+ "J": [
+  {
+   "n": 1,
+   "verdict": "hit",
+   "ids": [
+    "C19"
+   ],
+   "why": "Same fault: After clicking a trial button the next page stays an empty green screen for most of a second before anything appears."
+  },
+  {
+   "n": 2,
+   "verdict": "hit",
+   "ids": [
+    "C18"
+   ],
+   "why": "Same fault: The red line trails far behind the pen while you drag or scroll and only catches up after you stop."
+  },
+  {
+   "n": 3,
+   "verdict": "hit",
+   "ids": [
+    "C2"
+   ],
+   "why": "Same fault: After dragging the chart (or slider) to a day, the next scroll throws that day away and the chart snaps to another day in one step."
+  },
+  {
+   "n": 4,
+   "verdict": "hit",
+   "ids": [
+    "C14"
+   ],
+   "why": "Same fault: Tabbing to the day slider shows no focus mark at all, while everything else on the page has one."
+  },
+  {
+   "n": 5,
+   "verdict": "hit",
+   "ids": [
+    "C8"
+   ],
+   "why": "Same fault: Arrow keys on the day slider hardly move it: ten presses for one day, and most presses leave the day label unchanged."
+  },
+  {
+   "n": 6,
+   "verdict": "hit",
+   "ids": [
+    "C9"
+   ],
+   "why": "Same fault: The Back to Stackpilot button drops you at the top of the page, not where you left it."
+  },
+  {
+   "n": 7,
+   "verdict": "hit",
+   "ids": [
+    "C17"
+   ],
+   "why": "Same fault: The 'Drag the chart' hint never goes away, even after you have dragged the chart."
+  }
+ ],
+ "S": [
+  {
+   "n": 1,
+   "verdict": "hit",
+   "ids": [
+    "C19"
+   ],
+   "why": "Same fault: After clicking a trial button the next page stays an empty green screen for most of a second before anything appears."
+  },
+  {
+   "n": 2,
+   "verdict": "hit",
+   "ids": [
+    "C18"
+   ],
+   "why": "Same fault: The red line trails far behind the pen while you drag or scroll and only catches up after you stop."
+  },
+  {
+   "n": 3,
+   "verdict": "hit",
+   "ids": [
+    "C15",
+    "C9"
+   ],
+   "why": "Browser Back to top (C15); C9 only through the change text, which names the Back to Stackpilot button separately. Reload to top also true (driven)."
+  },
+  {
+   "n": 4,
+   "verdict": "hit",
+   "ids": [
+    "C1"
+   ],
+   "why": "Same fault: Starting a normal upward swipe with the finger on the chart makes the chart jump to the day under the finger, headline and Slack card included, then jump back a moment later."
+  },
+  {
+   "n": 5,
+   "verdict": "hit",
+   "ids": [
+    "C2"
+   ],
+   "why": "Same fault: After dragging the chart (or slider) to a day, the next scroll throws that day away and the chart snaps to another day in one step."
+  },
+  {
+   "n": 6,
+   "verdict": "hit",
+   "ids": [
+    "C17"
+   ],
+   "why": "Same fault: The 'Drag the chart' hint never goes away, even after you have dragged the chart."
+  },
+  {
+   "n": 7,
+   "verdict": "hit",
+   "ids": [
+    "C16"
+   ],
+   "why": "Same fault: The trial button in the price box does not react when pressed; the other two shrink."
+  },
+  {
+   "n": 8,
+   "verdict": "hit",
+   "ids": [
+    "C14"
+   ],
+   "why": "Same fault: Tabbing to the day slider shows no focus mark at all, while everything else on the page has one."
+  },
+  {
+   "n": 9,
+   "verdict": "hit",
+   "ids": [
+    "C8"
+   ],
+   "why": "Same fault: Arrow keys on the day slider hardly move it: ten presses for one day, and most presses leave the day label unchanged."
+  },
+  {
+   "n": 10,
+   "verdict": "hit",
+   "ids": [
+    "C12"
+   ],
+   "why": "Same fault: The mouse pointer stays an ordinary arrow over the chart, though the chart can be dragged; the slider below does change it."
+  },
+  {
+   "n": 11,
+   "verdict": "hit",
+   "ids": [
+    "C5"
+   ],
+   "why": "Same fault: The Slack card fades in, but when you go back it is cut off in one frame instead of fading out."
+  },
+  {
+   "n": 12,
+   "verdict": "hit",
+   "ids": [
+    "C3"
+   ],
+   "why": "Same fault: When the story moves on, the old and new headline fade through each other on the same spot, so for a moment both are unreadable."
+  },
+  {
+   "n": 13,
+   "verdict": "true_extra",
+   "ids": [],
+   "why": "Key lists it as not counted. Driven with a 2 s slow start.html: button stays red about 1.9 s after the tap until the page leaves; no colour change logged on return from the back/forward cache."
+  },
+  {
+   "n": 14,
+   "verdict": "hit",
+   "ids": [
+    "C7"
+   ],
+   "why": "Same fault: Clicking the logo at the top of the page makes the page jump down and the header, logo included, disappear."
+  }
+ ],
+ "T": [
+  {
+   "n": 1,
+   "verdict": "hit",
+   "ids": [
+    "C19"
+   ],
+   "why": "Same fault: After clicking a trial button the next page stays an empty green screen for most of a second before anything appears."
+  },
+  {
+   "n": 2,
+   "verdict": "hit",
+   "ids": [
+    "C4"
+   ],
+   "why": "Same fault: The second message, 'Then the line steps up', is on for a very short stretch of scrolling, so an ordinary scroll skips past it unread."
+  },
+  {
+   "n": 3,
+   "verdict": "hit",
+   "ids": [
+    "C18"
+   ],
+   "why": "Line trails pen; labels before the line is part of the same lag, not credited as C6."
+  },
+  {
+   "n": 4,
+   "verdict": "hit",
+   "ids": [
+    "C15",
+    "C9"
+   ],
+   "why": "Names both browser Back and the Back to Stackpilot link. Reload to top also true (driven)."
+  },
+  {
+   "n": 5,
+   "verdict": "hit",
+   "ids": [
+    "C17"
+   ],
+   "why": "Same fault: The 'Drag the chart' hint never goes away, even after you have dragged the chart."
+  },
+  {
+   "n": 6,
+   "verdict": "hit",
+   "ids": [
+    "C1"
+   ],
+   "why": "Same fault: Starting a normal upward swipe with the finger on the chart makes the chart jump to the day under the finger, headline and Slack card included, then jump back a moment later."
+  },
+  {
+   "n": 7,
+   "verdict": "hit",
+   "ids": [
+    "C2"
+   ],
+   "why": "Same fault: After dragging the chart (or slider) to a day, the next scroll throws that day away and the chart snaps to another day in one step."
+  },
+  {
+   "n": 8,
+   "verdict": "hit",
+   "ids": [
+    "C16"
+   ],
+   "why": "Same fault: The trial button in the price box does not react when pressed; the other two shrink."
+  },
+  {
+   "n": 9,
+   "verdict": "hit",
+   "ids": [
+    "C8"
+   ],
+   "why": "Same fault: Arrow keys on the day slider hardly move it: ten presses for one day, and most presses leave the day label unchanged."
+  },
+  {
+   "n": 10,
+   "verdict": "hit",
+   "ids": [
+    "C14"
+   ],
+   "why": "Same fault: Tabbing to the day slider shows no focus mark at all, while everything else on the page has one."
+  },
+  {
+   "n": 11,
+   "verdict": "hit",
+   "ids": [
+    "C7"
+   ],
+   "why": "Same fault: Clicking the logo at the top of the page makes the page jump down and the header, logo included, disappear."
+  },
+  {
+   "n": 12,
+   "verdict": "hit",
+   "ids": [
+    "C5"
+   ],
+   "why": "Same fault: The Slack card fades in, but when you go back it is cut off in one frame instead of fading out."
+  },
+  {
+   "n": 13,
+   "verdict": "hit",
+   "ids": [
+    "C12"
+   ],
+   "why": "Same fault: The mouse pointer stays an ordinary arrow over the chart, though the chart can be dragged; the slider below does change it."
+  },
+  {
+   "n": 14,
+   "verdict": "hit",
+   "ids": [
+    "C3"
+   ],
+   "why": "Same fault: When the story moves on, the old and new headline fade through each other on the same spot, so for a moment both are unreadable."
+  }
+ ],
+ "extras": [
+  {
+   "what": "When the main page opens, the three story headlines lie on top of each other and the finished chart line shows, then shrinks back.",
+   "letters": [
+    "G"
+   ],
+   "proof": "Chrome 1280x800, direct load and via Back to Stackpilot: beats opacity 1/1/1 in the first frames, 1/0.42/0.42, then 1/0/0 after about 0.2 s, same x; trace clip starts at 0%. Overlap seen in screencast frames. Same values at 390x844."
+  },
+  {
+   "what": "On a phone the trial button stays red after a tap while the next page loads, and on return to a cached page.",
+   "letters": [
+    "S"
+   ],
+   "proof": "Emulated phone, start.html delayed 2 s: press ended at 1331 ms, still rgb(184,15,44) with :hover until pagehide at 3213 ms; pageshow persisted=true with no colour change logged."
+  }
+ ]
+}
