@@ -48,7 +48,9 @@ Deploy methods that install or download a CLI, or connect a repository, are each
   `--force` with their yes, which keeps it on Pages. Run wrangler from an empty folder with no
   `wrangler.json`, `.jsonc` or `.toml` in any folder above it (it searches upwards), and give the full
   path of the build folder, `--project-name` and `--branch`. A `workers.dev` address in the output
-  means a Worker went live: tell the owner at once.
+  means a Worker went live: tell the owner at once, unless Workers was the plan.
+  **Astro with server code:** its Cloudflare adapter no longer supports Pages, only Workers. This section fits a
+  static Astro build. https://docs.astro.build/en/guides/integrations-guide/cloudflare/
   With Git integration, pushes deploy automatically.
   https://developers.cloudflare.com/pages/configuration/git-integration/
 - Headers: `_headers` file in the output folder; up to 100 rules; not applied to Pages Functions.

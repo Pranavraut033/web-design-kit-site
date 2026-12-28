@@ -45,7 +45,8 @@ matters for a decision, say so to the user rather than presenting it as fact.
   If Tailwind isn't installed (a plain-CSS app is common), propose adding Tailwind v4
   as the default, using the per-bundler install in reference §11, and wait for a yes.
   Fall back to the UX rules on plain CSS only if the user declines. Don't migrate
-  Tailwind v3 to v4 or swap frameworks as a side effect of polish.
+  Tailwind v3 to v4 or swap frameworks as a side effect of polish. If the setup itself causes the
+  problems, say so with the reason and ask whether to move it first.
 - **Small, reviewable steps.** Do tokens, then components, then one screen at a time.
   Screenshot between steps so regressions are caught early.
 
@@ -70,6 +71,8 @@ Learn what's there before changing anything.
   - Grep for raw colours (`#`, `rgb(`, arbitrary `[...]` values) and off-scale spacing.
   - Count the distinct `rounded-*`, `text-*` sizes and `shadow-*` in use.
   - Find copy-pasted button and input markup.
+  - With more than one page, compare header, footer and repeated blocks between them. Copies
+    made by hand become one shared component **before** a new page is added.
   - Check for `outline-none` or `outline: none` with no focus replacement.
 - **List each screen's missing states:** empty, loading, error, disabled.
 - **Report briefly:** the stack, the top 5–8 problems ranked by visual impact, and the
@@ -122,7 +125,7 @@ component file is (reference §1–2).
 - Variants should be few and named for intent: Button `primary | secondary | ghost |
   danger` × `sm | md | icon`, and Badge `neutral | info | success | warning | danger`.
 - **Behaviour comes from primitives, not hand-rolled code.**
-  - Dialog, menus, popovers, tabs, listbox and combobox: use the headless library already installed, or native `<dialog>` if none is installed and the user declines adding one.
+  - Dialog, menus, popovers, tabs, listbox and combobox: use the headless library already installed. With none, use native `<dialog>` and popover (with a fallback) where they cover the need, and propose a headless library only for what they do not, such as a combobox.
   - Style them from their `data-state` / `aria-*` attributes.
 - **Every interactive component defines all of these states:**
   - rest, hover, active, focus-visible (a ring of at least 2px at 3:1);

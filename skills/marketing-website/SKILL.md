@@ -54,7 +54,11 @@ search unless the owner has said the product is public or agreed to the query.
 
 ## Two speeds
 
-**Full** is the default: all the steps below, each sub-skill run properly.
+**Full** is the default for a new page or a rebuild: all the steps below, each sub-skill run properly.
+For a small change to a live site, keep its structure, words and tools (name a real problem with the setup
+in one line at the end), change only what was asked, and
+run step 12's technical checks on the changed pages: both widths, keyboard, reduced motion, JavaScript off,
+console and other hosts. Its signature-moment, swap, memory and stranger checks do not apply. If the request is vague ("make it nicer"), ask which of the two they want.
 
 **Fast** is for a first version in one sitting. Use it when the owner says "fast", "quick",
 "draft", "first pass", "just get something up" or passes `--fast`. Say at the start that you
@@ -66,7 +70,7 @@ are in fast mode and what it leaves out.
 | 2 Look | Keep: `brand-first-design` with one or two searches, tokens only |
 | 3 Words | Write the copy yourself from the brief; no `page-copy` run |
 | 4 Pictures and sound | Owner's real assets only, sized and compressed; no generation |
-| 5 Build | Keep, with the ambition and stranger checks; no `design-mockups` run unless the owner asks for it |
+| 5 Build | Keep, with the ambition and stranger checks. With no stack, or one worth moving away from, ask the framework question once, at the start: it is costly to change later; no `design-mockups` run unless the owner asks for it |
 | 6 Tidy | Skip the skill; keep one set of tokens while building |
 | 7 Motion | Build the signature moment plus press and hover feedback by hand, with reduced-motion versions; no `ui-interactions` run |
 | 8 Access, 9 Speed | Skip the skills. Tab through once, check focus is visible and text contrast; check no console errors and no requests to other hosts |
@@ -120,12 +124,13 @@ Then set the direction. Read `references/award-craft.md` first.
   Restraint is not emptiness: the page still needs enough real material to feel made.
 
 Show the owner the brief, the references and the signature moment in a short message. In the
-same message name any library and any web font you expect to need (one line on why each) and
+same message name the whole stack if the project has none (worded as in `references/engineering.md`, section 6), or, for an existing site,
+your verdict on its setup and the question whether to move it (section 1 there), any library and any web font you expect to need (one line on why each) and
 any outside service the page's job needs (payment, booking, sign-up form). If the page will
 have pricing, a FAQ or a form, ask for those facts now too (prices, the real questions, where
 form data goes, double opt-in), because the words in step 3 depend on them.
 If the owner is present, wait for a yes. "Run without asking" covers creative choices only:
-without an explicit yes, use no new library, no downloaded font and no outside service, and
+without an explicit yes, use no new framework or library, no downloaded font and no outside service, and
 list each as an open decision.
 
 ### 2. Look: `brand-first-design`
@@ -170,16 +175,31 @@ directions from the brief, tokens and words above, **stops for the owner's choic
 chosen one back here. Offer it; do not run it unasked. Stitch is an outside service and needs its
 own yes.
 
-Read `references/tech-guardrails.md` before choosing tools.
+Read `references/engineering.md` and `references/tech-guardrails.md` before choosing tools or writing
+a file, in fast mode too. The owner may not be technical: make the engineering choices yourself, follow
+the reference, and explain them in plain words.
 
-- Use the project's stack. With no stack, write plain HTML and CSS with a little JavaScript.
-  **Never install a dependency without a yes**: propose it with one line on why and wait,
-  unless step 1 already got that yes.
+- **An existing site: judge its setup first** (`references/engineering.md`, section 1; hand-written pages
+  count as a setup). If it is good enough, keep it. If another would serve the owner better, recommend the
+  move and ask in step 1, before anything is built. Never move without a yes.
+- **With no setup yet, start with a component framework, not hand-written HTML and CSS pages**: normally
+  Astro with Tailwind CSS. Pick with `references/engineering.md`. Header, footer, cards and buttons exist
+  once, as components. All colours, spacing and type come from one token file. What visitors
+  receive is still ready HTML with little JavaScript.
+- **Write scripts in TypeScript with strict checking**, and run the type check before you say it is
+  done. A project already in plain JavaScript stays that way unless the owner agrees to convert it.
+- **Never install a dependency without a yes**, the framework included: propose it with one line
+  on why and wait, unless step 1 already got that yes. If nobody answers, leave an existing site
+  on its setup; build a new one with the same
+  split (one file per part, one token file), and list the framework first among the open
+  decisions. If the owner says no, that settles it.
 - **All content is in the HTML** the server sends. JavaScript may animate it, never create it.
 - Fonts, scripts and media are stored with the site. Add no requests to other companies'
   servers by default. If the page's job needs one (payment, booking), prefer a plain link and
   list it for the owner. On a rebuild, **never remove an existing outside service** on your
   own: list it and let the owner and step 11 decide.
+- **A before-and-after, if the page has one,** compares two real things made from the same task. It starts
+  clearly on one side, never in the middle, and any movement of its own stops once someone uses it.
 - Pricing, FAQ, forms and buy blocks: use `conversion-blocks`. It stops for the owner's
   choice of where form data goes.
 - A new page gets `page-copy`'s suggested title and description in its head, listed for the
@@ -192,6 +212,8 @@ your reference sites. Ask: does the first screen have one dominant thing at real
 the type doing visible work? Is there a reason to scroll? If the honest answer is "clean but
 forgettable", go back: bigger signature moment, stronger type contrast, a carried element,
 more real material. Do this before polishing, not after.
+Then say in one line what each big effect does for the visitor. If there is no answer, or it makes people
+step through everything to reach one thing, take it out, however well it is made.
 
 **Stranger check (do not skip).** A page can be distinctive and still leave people guessing.
 Look at the same screenshots as someone who has never heard of the product:
@@ -221,8 +243,9 @@ Look at the same screenshots as someone who has never heard of the product:
 Run its token and component steps on the built page: tokens used everywhere, repeated parts
 made into components, every state designed (hover, focus, active, disabled; loading and
 error on forms), dark mode if the brand has one. On a page built in this run, skip its
-"before" screenshots and its audit of old drift. It will propose Tailwind and wait for an
-answer; keep that question.
+"before" screenshots and its audit of old drift. If Tailwind was already agreed, declined or
+left out for a reason in `references/engineering.md` section 4, tell it so and do not ask again. Otherwise it
+proposes Tailwind and waits for an answer; keep that question.
 Fallback: one set of spacing, radius and type sizes; no raw colours outside the tokens.
 
 ### 7. Motion: `ui-interactions`

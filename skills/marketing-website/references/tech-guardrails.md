@@ -51,9 +51,7 @@ site's own files. Do not add a script, font or media tag that points at another 
 server. That keeps the privacy step clean and removes a point of failure. Outside services
 the owner already uses or the page's job needs are the owner's decision, not yours.
 
-Framework: use the one the project has. With none, plain HTML, CSS and a little JavaScript is
-a fine choice for a single page; a static site builder is worth it once there are several
-pages sharing parts.
+Framework, language, styling and installing: `engineering.md`. Keep the site's packages out of any folder that other people install.
 
 ## Content and search
 
