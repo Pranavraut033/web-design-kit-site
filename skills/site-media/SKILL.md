@@ -54,6 +54,10 @@ licence.
 Do not use GIFs or stickers whose commercial rights are not recorded. You cannot hear: the owner
 picks every sound.
 
+**A character or mascot, only if the owner wants one:** SVG with named parts (head, brows, eyelids, mouth)
+is the easiest to move and recolour. Show a few clearly different ones, large and at favicon size, and
+let the owner choose. Do not imitate another product's mascot. It stands still with reduced motion.
+
 ### 4. Prepare each file
 Follow the formats in marketing-website's `references/tech-guardrails.md` when present. Commands are
 in `references/commands.md`. Keep originals outside the published folder and write new files.

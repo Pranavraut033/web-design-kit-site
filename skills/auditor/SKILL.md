@@ -1,19 +1,34 @@
 ---
-name: fix-the-feel
-description: Find and fix what makes a working interface feel generated when you use it - buttons that do nothing while pressed, rows that vanish, a second click that hits the wrong thing, buttons that change size, clicks and typing that get lost, messages nobody sees, no undo. Works from 21 numbered patterns with a before and an after, counted on real pages built by coding agents, and links each fix to a demo. Use on an existing page, screen or component when the user says "it feels stiff / cheap / dead / janky / AI-made", "make it feel better to use", "it works but feels unfinished", "polish the interactions", "why does this feel off", or asks for a review of how a UI behaves. Also run it on a screen you just built, before calling it done. Not for colours, type or layout (brand-first-design, ui-builder), not for adding one named effect (ui-interactions), and not for an accessibility audit (a11y-audit).
+name: auditor
+description: Audit how an interface behaves in use, then fix it: one page, one flow or a whole app. Finds dead buttons, rows that vanish, a second click that hits the wrong thing, lost clicks and typing, messages nobody sees, no undo, and movement that is too much. Uses it first, reads the code, proves findings with a recording, and suggests changes with numbers and a demo. A review changes nothing until a yes; "fix it" fixes. Use on the web or in a phone or desktop app when the user says "audit the microinteractions", "scan the app", "check this flow", "review how it behaves", "it feels stiff / cheap / janky / AI-made", "make it feel better to use", "it works but feels unfinished", "why does this feel off". Also run it on a screen you just built, before calling it done. Not for colours, type or layout (brand-first-design, ui-builder), adding one named effect (ui-interactions), accessibility (a11y-audit), privacy (gdpr-audit), search (rank-and-cite), or a security or code review.
 metadata:
   author: Pranav Raut
 ---
 
-# Fix the feel
+# Auditor
 
-Take an interface that works and make it respond like something a team used every day before shipping it.
+Take an interface that works, find where it lets people down in use, and make it respond like something a team used every day before shipping it.
+**Asked to audit, scan or review, or about a flow or a whole app? Read `references/audit.md` now:** order of work, sizes, report. Change nothing before a yes.
+**Asked to fix or polish, or called by another skill while building?** Stay here and fix.
 Generated interfaces usually have sound logic and a fair look. What gives them away is the moment you use
 them: nothing gives under the finger, things jump, and what you were doing gets lost.
 
 The patterns were counted on nine apps that coding agents built from ordinary one-line prompts. "8 of 9"
 means eight of the nine pages where the situation came up had the fault. Small sample, one family of
 models: use the counts to decide where to look first, never as proof that this page has the fault.
+
+**First find out whose hands use it, then read only the guides that fit:**
+
+| It is used | Read |
+|---|---|
+| by finger: phone, tablet, most websites | `references/touch.md` |
+| at a desk: desktop app, web app | `references/keyboard-and-mouse.md` |
+| by finger **and** mouse on one device | also `references/touch-and-mouse.md` |
+| on a Mac, or as a web page with a map, canvas, timeline or viewer | also `references/mac-trackpad.md` |
+| as a desktop app on Windows, Linux or several systems | also `references/desktop-systems.md` |
+| as a native or cross-platform app | also `references/apps.md`: things to try, and the usual faults in 13 frameworks |
+
+The patterns below hold everywhere. Their code samples are for the web: in an app, use what the framework offers for the same thing.
 
 ## What to protect
 
@@ -35,16 +50,17 @@ If a screen already behaves well, change nothing and say so.
 
 1. **Use it before reading it.** Run the app and do each main task as a person would: press and hold, press
    twice quickly, add, edit, delete, move, cancel half way, go back, act while something is saving. Do it once
-   at desktop size and once at phone size with touch. On the phone, also try to scroll with the finger starting on
-   each thing that can be dragged, drawn on or swiped (see *The finger that only wanted to scroll*). Without a browser, read the code for each pattern and
+   at desktop size and once at phone size with touch. Run an app in its own window or a simulator. On the phone, also try to scroll with the finger starting on
+   each thing that can be dragged, drawn on or swiped (see *The finger that only wanted to scroll*). Without a browser or a way to run the app, read the code for each pattern and
    say that the review is source-only.
 2. **List only what you saw or measured.** A screenshot misses motion, so record the page and read the frames:
    `node scripts/record.mjs <url> <folder> '<steps>'` plays your steps in Chrome and lays the frames out as strips
-   (usage in its first lines). One step from old to new is a jump. Without it, sample an element's position on each frame.
+   (usage in its first lines). One step from old to new is a jump. For a jerk too small to see there, add `--track "<css>"`: it
+   prints the frame times and where that element's speed changed most. `scripts/press.mjs <url>` presses one of each kind of control and lists the dead ones. Without the recorder, sample an element's position on each frame.
 3. **Fix causes, not places.** Most pages have four: one button style, one function that redraws a list, one way
    to show a message, one way to open a dialog. Fix those, then the leftovers.
    Then fix what bothered you that is **not** in the list below: a title cut short, a phone table that needs scrolling to
-   reach its buttons, a wait nobody needs. Small layout repairs of that kind are allowed. In a blind test, judges
+   reach its buttons, a wait nobody needs, a change that is easy to miss because something still is larger or brighter. Small layout repairs of that kind are allowed. In a blind test, judges
    preferred the plain request partly for that.
 4. **Use it again,** with the same steps in the same order. Check your own work against the patterns: a new
    animation that delays the next click is a new fault.
@@ -59,7 +75,7 @@ Work down the patterns in order. They are sorted by how much a person notices, t
 | Request | Response |
 |---|---|
 | Fix, polish, "make it feel better" | Apply the fixes, then a short table: what it did, what it does now, demo link |
-| Review, "why does it feel off" | The same table with where and how you saw it. Change nothing |
+| Audit, review, "why does it feel off" | The report in `references/audit.md`. Change nothing |
 | One component | Only the patterns that touch it |
 
 Link a demo as `https://webdesignkit.pranavraut.dev/#<id>`, so the user can press it. The ids below are

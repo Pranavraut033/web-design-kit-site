@@ -92,6 +92,7 @@ the approved privacy text first, then send these clicks, and tell the owner abou
   `https://static.cloudflareinsights.com/beacon.min.js` to `script-src`, and to `connect-src` add
   `cloudflareinsights.com` (snippet), `'self'` (automatic on a proxied domain), or both (the switch: its docs do not
   name the address). If either directive is missing, create it from the `default-src` values plus the new one.
+  With no `default-src` either, leave the missing one out: nothing restricts it, and adding it would block the site's own files.
 
 ### Check it, after the deploy
 - Block `*cloudflareinsights*` in your test browser, so your visits are not counted. The page must still

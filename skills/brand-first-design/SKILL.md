@@ -2,8 +2,9 @@
 name: "brand-first-design"
 description: >
   Use when a new design has no settled brand, or the user asks for a palette, fonts or a brand
-  direction (sites, app UI, dashboards, slides, posters): research a brand theme and palette instead of
-  falling back on default Claude aesthetics. Not for building a whole marketing page (marketing-website)
+  direction (sites, app UI, dashboards, slides, posters): research a brand theme, palette and type instead of
+  falling back on default Claude aesthetics. Also for fonts alone: "which font fits", "pair a font", "the type looks
+  generic", even when the colours are settled. Not for building a whole marketing page (marketing-website)
   or for polishing or adding to a UI that already has a look (ui-builder, conversion-blocks).
 metadata:
   author: Pranav Raut
@@ -12,6 +13,8 @@ metadata:
 # Brand-First Design (the "de-Claude" pass)
 
 Left to its defaults, Claude produces designs that look alike: cream backgrounds, terracotta accents, a serif headline over sans body text, rounded cards with soft shadows. That look belongs to Claude and not to the product being designed. This skill replaces the default with a process: **understand the brand → research → pick a theme → build a palette → apply it → check it.**
+
+**Only fonts asked for?** Do steps 0 and 1, then follow `references/type.md`. Leave the colours and layout alone.
 
 Run this skill **before** writing any CSS, picking colors or choosing fonts. Any other design or frontend skill runs afterwards and uses the tokens produced here.
 
@@ -49,7 +52,7 @@ Use web search or a browser. Aim for 3–6 searches, and record what you found.
    - Fintech for freight → shipping container paints, hi-vis, manifest paper, Pantone shipping liveries
    - Meditation app for night-shift nurses → sodium streetlight amber, scrubs teal, 4 a.m. sky
 3. **Color meaning:** check what the main hues mean to the target audience and culture, and whether they clash with any competitor's brand.
-4. **Typography in context:** find type that fits the anchor and the personality, such as signage, packaging or period typefaces. Use fonts that are freely available (Google Fonts, Fontshare) unless the user has licensed fonts.
+4. **Typography in context:** find type that fits the anchor and the personality, such as signage, packaging or period typefaces. Use fonts that are freely available (Google Fonts, Fontshare) unless the user has licensed fonts. `references/type.md` shows how to get from the lettering of the anchor to a shortlist.
 
 When there is no web access, say so and work the same steps from general knowledge, naming the anchor explicitly.
 
@@ -96,7 +99,7 @@ def ratio(a,b):
 ## Step 5: The rest of the visual language
 
 The theme covers more than color. Take each of these from the same anchor:
-- **Type:** a display face and a text face picked to match the personality. Inter, Roboto or system-ui is only acceptable when the brief calls for neutral or utilitarian.
+- **Type:** a display face and a text face picked to match the personality. Inter, Roboto or system-ui is only acceptable when the brief calls for neutral or utilitarian. Read `references/type.md` first: shortlist three, compare them set in the page's real words, then check letters, licence and loading.
 - **Shape:** corner radius, border weight, square vs. round. A rugged brand gets hard edges; a playful one may get pills.
 - **Depth:** shadows, flat color blocks, outlines or texture. Choose one approach and use it everywhere.
 - **Imagery and iconography:** an icon set whose stroke weight matches the type; no emoji used as icons.
@@ -104,7 +107,7 @@ The theme covers more than color. Take each of these from the same anchor:
 
 ## Step 6: Apply
 
-Write out the tokens first, as CSS custom properties, a Tailwind theme extension or whatever format the project uses. Then build the design using **only** those tokens. Hard-coded colors in components are not allowed.
+Write out the tokens first, as CSS custom properties, a Tailwind theme extension or whatever format the project uses. For a phone or desktop app that is the framework's theme or colour files, light and dark together: see `ui-builder`'s `references/native-apps.md`. Then build the design using **only** those tokens. Hard-coded colors in components are not allowed.
 
 ## Step 7: Check before delivering
 
@@ -123,7 +126,7 @@ Go through all of these:
 - Terracotta, clay or burnt-orange accents (Claude's own palette)
 - A serif headline over cream background for an "editorial" look
 - Purple-to-blue or indigo-to-pink gradients; "AI glow" gradients
-- Inter or system-ui as the only typeface
+- Inter or system-ui as the only typeface (in a phone or desktop app the system's own font is a normal choice: see `references/type.md`)
 - Neutral gray-50 to gray-900 or slate dark modes with no brand tint
 - Rounded-2xl white cards with soft drop shadows on every element
 - Glassmorphism or blur panels used as decoration

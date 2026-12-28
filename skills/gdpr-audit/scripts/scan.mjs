@@ -24,7 +24,7 @@ const MAX_POLICY_CHARS = 200_000;
 const SCENARIOS = ['none', 'reject', 'accept'];
 const EU_UK = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB'.split(' '));
 
-const REJECT = /^(reject|decline|deny|refuse|disagree)( all| cookies| all cookies| optional( cookies)?| non-essential( cookies)?)?$|(only|just) (the )?(necessary|essential|required)|(necessary|essential|required)( cookies)? only|use necessary|continue without accepting|alle ablehnen|^ablehnen$|nur (notwendige|erforderliche|essenzielle)|tout refuser|^refuser$|continuer sans accepter|rechazar|rifiuta|alles weigeren|^weigeren$|afwijzen|rejeitar|recusar|odrzuć/i;
+export const REJECT = /senza accettare|non accett|sin aceptar|^no acept|nie akcept|(do not|don['’]?t) (accept|allow|agree)|sol[oi] (\S+ ){0,2}(nec+es+ari|t[eé]cnic)|^(reject|decline|deny|refuse|disagree)( all| cookies| all cookies| optional( cookies)?| non-essential( cookies)?)?$|(only|just) (the )?(necessary|essential|required)|(necessary|essential|required)( cookies)? only|use necessary|continue without accepting|alle ablehnen|^ablehnen$|nur (notwendige|erforderliche|essenzielle)|tout refuser|^refuser$|continuer sans accepter|rechazar|rifiuta|alles weigeren|^weigeren$|afwijzen|rejeitar|recusar|odrzuć/i;
 export const ACCEPT = /^(accept|agree|allow|i accept|i agree|ok|okay|got it)( all| cookies| all cookies)?!?$|^(accept|allow|agree to)( all| the)?( analytics| marketing| optional| tracking| statistics| statistical| additional| non-essential)( cookies)?$|^(accept|agree)( and | & )(continue|close)$|accept (all|cookies)|allow all|alle akzeptieren|^akzeptieren$|alle (cookies )?zulassen|^zustimmen$|tout accepter|^accepter$|aceptar|accetta|alles accepteren|^accepteren$|^aceitar|akceptuję/i;
 const MANAGE = /^(manage|customi[sz]e|settings|preferences|options|more options)|(cookie|privacy) (settings|preferences)|einstellungen|anpassen|paramétrer|personnaliser|configurar|gestisci|instellingen/i;
 const BANNER_CONTEXT = /cookie|consent|privacy|tracking|datenschutz|einwilligung|confidentialit|privacidad|privacit|toestemming/i;
@@ -110,7 +110,10 @@ export function lookupCookie(db, name) {
   return db.exact.get(name) ?? db.wildcard.find(([prefix]) => name.startsWith(prefix))?.[1] ?? null;
 }
 
-// Keeps URLs out of the report by value: identifiers in query strings are personal data too.
+// Keep URLs out of the report by value: identifiers in query strings and paths are personal data too.
+const noEmail = (path) => path.replace(/[^/@]+(@|%40)[^/@]+\.[a-z]{2,}/gi, '(email)');
+const bare = (raw) => { const u = new URL(raw); return u.origin + noEmail(u.pathname); };
+
 export function describeUrl(raw) {
   const u = new URL(raw);
   const params = [...u.searchParams.keys()];
@@ -120,8 +123,8 @@ export function describeUrl(raw) {
     if (/[^\s@=&]+@[^\s@=&]+\.[a-z]{2,}/i.test(v)) sensitive.push({ param: k, kind: 'email' });
     else if (/^(token|access_token|id_token|auth|password|passwd|pwd|apikey|api_key|session|sessionid|sid|secret)$/i.test(k) && v && !(gaHit && k === 'sid')) sensitive.push({ param: k, kind: 'credential-like' });
   }
-  if (/[^/@]+@[^/@]+\.[a-z]{2,}/i.test(decodeURIComponent(u.pathname))) sensitive.push({ param: '(path)', kind: 'email' });
-  return { scheme: u.protocol.slice(0, -1), host: u.hostname, path: u.pathname.slice(0, 120), params, gcs: u.searchParams.get('gcs'), sensitive };
+  if (/[^/@]+@[^/@]+\.[a-z]{2,}/i.test(u.pathname.replace(/%40/gi, '@'))) sensitive.push({ param: '(path)', kind: 'email' });
+  return { scheme: u.protocol.slice(0, -1), host: u.hostname, path: noEmail(u.pathname).slice(0, 120), params, gcs: u.searchParams.get('gcs'), sensitive };
 }
 
 export function parseEgress(trace) {
@@ -154,6 +157,7 @@ const HOOKS = `(() => {
 function controlsInFrame({ reject, accept, manage, context }) {
   const rx = { reject: new RegExp(reject, 'i'), accept: new RegExp(accept, 'i'), manage: new RegExp(manage, 'i') };
   const ctx = new RegExp(context, 'i');
+  const typed = 'input:not([type]), input[type=text], input[type=email], input[type=tel], input[type=password], textarea';
   const out = [];
   const walk = (root) => {
     for (const el of root.querySelectorAll('*')) {
@@ -165,9 +169,11 @@ function controlsInFrame({ reject, accept, manage, context }) {
       if (!kind) continue;
       const r = el.getBoundingClientRect(), s = getComputedStyle(el);
       if (!r.width || !r.height || s.visibility === 'hidden' || s.display === 'none') continue;
-      let a = el, inBanner = window !== window.top;
-      for (let i = 0; i < 7 && a && !inBanner; i++, a = a.parentElement || a.getRootNode().host) {
-        if (ctx.test(a.textContent?.slice(0, 5000) || '')) inBanner = true;
+      // Stop at a text field: that is a sign-up form, and clicking its button would send it.
+      const depth = window === window.top ? 7 : Infinity;
+      let a = el, inBanner = false;
+      for (let i = 0; i < depth && a && !inBanner && !a.querySelector(typed); i++, a = a.parentElement || a.getRootNode().host) {
+        if (ctx.test((a.innerText ?? a.textContent ?? '').slice(0, 5000))) inBanner = true;
       }
       if (!inBanner) continue;
       out.push({ kind, text, tag: el.tagName.toLowerCase(), width: Math.round(r.width), height: Math.round(r.height), color: s.color, background: s.backgroundColor, fontSize: s.fontSize });
@@ -182,12 +188,12 @@ function controlsInFrame({ reject, accept, manage, context }) {
 function pageFacts({ privacy, imprint }) {
   const privacyRx = new RegExp(privacy, 'i'), imprintRx = new RegExp(imprint, 'i');
   const secure = location.protocol === 'https:';
-  const links = [...document.querySelectorAll('a[href]')].map((a) => ({ href: a.href, text: (a.innerText || '').trim().slice(0, 80) })).filter((l) => /^https?:/.test(l.href));
+  const links = [...document.querySelectorAll('a[href]')].map((a) => ({ href: a.href, text: (a.innerText || '').trim().slice(0, 80) })).filter((l) => /^https?:/.test(l.href) && URL.canParse(l.href));
   const forms = [...document.querySelectorAll('form')].map((f) => {
-    const action = f.action || location.href;
+    const action = new URL(f.getAttribute('action') || '', location.href).href;
     const boxes = [...f.querySelectorAll('input[type=checkbox]')];
     return {
-      method: f.method,
+      method: (f.getAttribute('method') || 'get').toLowerCase(),
       actionHost: new URL(action).hostname,
       offSite: new URL(action).hostname !== location.hostname,
       insecureAction: action.startsWith('http:') && (secure || !/^http:\/\/(localhost|127\.0\.0\.1)/.test(action)),
@@ -255,7 +261,7 @@ const publicControl = ({ frame, index, ...rest }) => rest;
 
 async function scanScenario({ browser, playwrightOpts, url, name, innerPages, pageLimit, getDomain, cookieDb, autoconsentScript, rules, outDir }) {
   const ctx = await browser.newContext(playwrightOpts);
-  const firstSite = getDomain(new URL(url).hostname, { allowPrivateDomains: true }) || new URL(url).hostname;
+  const own = new Set([getDomain(new URL(url).hostname, { allowPrivateDomains: true }) || new URL(url).hostname]);
   const siteOf = (host) => getDomain(host, { allowPrivateDomains: true }) || host;
 
   let phase = 'pre-choice';
@@ -266,7 +272,7 @@ async function scanScenario({ browser, playwrightOpts, url, name, innerPages, pa
   ctx.on('request', (req) => {
     if (!/^https?:/.test(req.url())) return;
     const d = describeUrl(req.url());
-    const thirdParty = siteOf(d.host) !== firstSite;
+    const thirdParty = !own.has(siteOf(d.host));
     const key = `${phase} ${d.host} ${d.path} ${req.resourceType()}`;
     if (requests.has(key)) { requests.get(key).count++; }
     else requests.set(key, { phase, host: d.host, path: d.path, params: d.params.slice(0, 30), method: req.method(), type: req.resourceType(), thirdParty, ...vendorFor(d.host, d.path), count: 1 });
@@ -301,7 +307,7 @@ async function scanScenario({ browser, playwrightOpts, url, name, innerPages, pa
       const key = `${c.name} ${c.domain}`;
       if (cookies.has(key)) continue;
       cookies.set(key, {
-        firstSeen: phase, name: c.name, domain: c.domain, thirdParty: siteOf(c.domain.replace(/^\./, '')) !== firstSite,
+        firstSeen: phase, name: c.name, domain: c.domain, thirdParty: !own.has(siteOf(c.domain.replace(/^\./, ''))),
         expiresDays: c.expires > 0 ? Math.round((c.expires * 1000 - Date.now()) / 864e5) : null, secure: c.secure, httpOnly: c.httpOnly, sameSite: c.sameSite,
         ocd: lookupCookie(cookieDb, c.name),
       });
@@ -312,23 +318,27 @@ async function scanScenario({ browser, playwrightOpts, url, name, innerPages, pa
       }
     }
     for (const list of await perFrame(page, () => window.__gaCanvas || [], undefined, [])) {
-      for (const c of list) canvas.set(`${c.script} ${c.api}`, { phase, ...c });
+      for (const c of list) if (!canvas.has(`${c.script} ${c.api}`)) canvas.set(`${c.script} ${c.api}`, { phase, ...c });
     }
   };
 
   const visit = async (target) => {
-    const res = await page.goto(target, { waitUntil: 'load', timeout: 45000 }).catch((e) => ({ error: e.message.split('\n')[0] }));
-    if (res?.error) { pages.push({ url: target, error: res.error }); return null; }
+    const res = await page.goto(target, { waitUntil: 'load', timeout: 45000 }).catch((e) => ({ error: e.message.split('\n')[0].replace(/ at https?:.*/, '') }));
+    if (res?.error) { pages.push({ url: bare(target), error: res.error }); return null; }
     await settle(page);
-    const facts = await page.evaluate(pageFacts, { privacy: PRIVACY_LINK.source, imprint: IMPRINT_LINK.source }).catch(() => ({ links: [], forms: [], privacyLinks: [], imprintLinks: [], bodyText: '', title: '' }));
+    if (!pages.length) { // the site it redirects to is first-party too
+      own.add(siteOf(new URL(page.url()).hostname));
+      for (const r of [...requests.values(), ...sensitiveUrls]) r.thirdParty = !own.has(siteOf(r.host));
+    }
+    const facts = await page.evaluate(pageFacts, { privacy: PRIVACY_LINK.source, imprint: IMPRINT_LINK.source }).catch(() => ({ unread: true, links: [], forms: [], privacyLinks: [], imprintLinks: [], bodyText: '', title: '' }));
     const status = res?.status?.() ?? null;
-    const httpError = status >= 400;
+    const httpError = status >= 400, unknown = httpError || facts.unread;
     pages.push({
-      url: page.url(), status, httpError, title: facts.title, phase,
+      url: bare(page.url()), status, httpError, unread: Boolean(facts.unread), title: facts.title, phase,
       challenge: CHALLENGE.test(facts.title) || (CHALLENGE.test(facts.bodyText) && facts.links.length < 10) || status === 403 || status === 429 || status === 503,
-      hasPrivacyLink: httpError ? null : facts.privacyLinks.length > 0, hasImprintLink: httpError ? null : facts.imprintLinks.length > 0,
+      hasPrivacyLink: unknown ? null : facts.privacyLinks.length > 0, hasImprintLink: unknown ? null : facts.imprintLinks.length > 0,
     });
-    forms.push(...facts.forms.filter((f) => f.personalFields.length || f.checkboxes || f.insecureAction).map((f) => ({ page: page.url(), ...f })));
+    forms.push(...facts.forms.filter((f) => f.personalFields.length || f.checkboxes || f.insecureAction).map((f) => ({ page: bare(page.url()), ...f })));
     await snapshot();
     return { facts, headers: res?.headers?.() ?? {} };
   };
@@ -375,25 +385,25 @@ async function scanScenario({ browser, playwrightOpts, url, name, innerPages, pa
     banner.action = action;
     await snapshot();
     if (phase === 'post-choice') await page.screenshot({ path: join(outDir, `${name}-after-choice.png`) }).catch(() => {});
-    if (page.url() !== url && !pages.some((p) => p.url === page.url())) pages.push({ url: page.url(), phase, navigatedAfterChoice: true });
+    if (!pages.some((p) => p.url === bare(page.url()))) pages.push({ url: bare(page.url()), phase, navigatedAfterChoice: true });
   }
 
   const tcfAfter = await page.evaluate(tcfState).catch(() => null);
 
   // A second page catches consent that is ignored or lost on navigation.
   // All scenarios visit the pages chosen by the first, so they stay comparable.
-  const chosen = innerPages ?? chooseInnerPages(landing.facts, url, siteOf, firstSite, pageLimit);
+  const chosen = innerPages ?? chooseInnerPages(landing.facts, page.url(), siteOf, siteOf(new URL(page.url()).hostname), pageLimit);
   for (const target of chosen) await visit(target);
 
   const result = {
-    name, banner, pages, forms, innerPages: chosen,
+    name, banner, pages, forms, innerPages: chosen.map(bare),
     requests: [...requests.values()],
     cookies: [...cookies.values()],
     storage: [...storage.values()],
     canvas: [...canvas.values()],
     websockets, sensitiveUrls: dedupe(sensitiveUrls), mixedContent: [...mixedContent], gcs: [...gcs.values()],
     tcf: { beforeChoice: tcfBefore, afterChoice: tcfAfter },
-    landing,
+    landing, chosen,
   };
   await ctx.close();
   return result;
@@ -405,13 +415,13 @@ function dedupe(list) {
 
 export function chooseInnerPages(facts, url, siteOf, firstSite, limit) {
   const base = new URL(url);
-  const seen = new Set([base.pathname.split('/')[1] || '']);
+  const home = base.pathname.split('/')[1] || '', seen = new Set([base.pathname]);
   const chosen = [];
   for (const { href } of facts.links) {
     const u = new URL(href);
     if (siteOf(u.hostname) !== firstSite || PRIVACY_LINK.test(href) || IMPRINT_LINK.test(href)) continue;
     if (/\.(pdf|zip|png|jpe?g|svg|gif|mp4|docx?)$/i.test(u.pathname) || /log.?out|sign.?out/i.test(href)) continue;
-    const segment = u.pathname.split('/')[1] || '';
+    const first = u.pathname.split('/')[1] || '', segment = first === home ? u.pathname : first;
     if (seen.has(segment)) continue;
     seen.add(segment);
     chosen.push(`${u.origin}${u.pathname}`);
@@ -428,13 +438,13 @@ async function savePolicies(browser, playwrightOpts, facts, outDir, siteOf, firs
     // Banners and widgets often link their own vendor's policy, so the site's own comes first.
     const own = links.filter((l) => siteOf(new URL(l).hostname) === firstSite);
     const href = own[0] ?? links[0];
-    if (!href) { out.push({ kind, found: false }); continue; }
+    if (!href) { out.push({ kind, found: facts.unread ? null : false }); continue; }
     const res = await page.goto(href, { waitUntil: 'load', timeout: 30000 }).catch(() => null);
     await page.waitForTimeout(SETTLE_MS);
     const text = await page.evaluate(() => document.body?.innerText || '').catch(() => '');
     const file = `policy-${kind}.txt`;
     writeFileSync(join(outDir, file), text.slice(0, MAX_POLICY_CHARS));
-    out.push({ kind, found: true, sameSite: own.length > 0, url: href, status: res?.status() ?? null, chars: text.length, file, lang: await page.evaluate(() => document.documentElement.lang).catch(() => '') });
+    out.push({ kind, found: true, sameSite: own.length > 0, url: bare(href), status: res?.status() ?? null, chars: text.length, file, lang: await page.evaluate(() => document.documentElement.lang).catch(() => '') });
   }
   await ctx.close();
   return out;
@@ -521,6 +531,7 @@ export function parseArgs(argv) {
     else if (a.startsWith('--')) throw new Error(`Unknown option ${a}`);
     else opts.url = a;
   }
+  if (!Number.isInteger(opts.pages) || opts.pages < 0) throw new Error('--pages needs a whole number');
   if (opts.url) {
     const u = new URL(opts.url);
     if (!/^https?:$/.test(u.protocol)) throw new Error('Only http and https URLs can be scanned');
@@ -592,22 +603,23 @@ async function main() {
   let innerPages = null;
   for (const name of SCENARIOS) {
     const s = await scanScenario({ browser, playwrightOpts, url: opts.url, name, innerPages, pageLimit: opts.pages, getDomain, cookieDb, autoconsentScript, rules, outDir });
-    innerPages ??= s.innerPages;
+    innerPages ??= s.chosen;
     scenarios.push(s);
   }
 
   const noneLanding = scenarios[0].landing;
   const siteOf = (h) => getDomain(h, { allowPrivateDomains: true }) || h;
-  const policies = noneLanding ? await savePolicies(browser, playwrightOpts, noneLanding.facts, outDir, siteOf, siteOf(u.hostname)) : [];
+  const policies = noneLanding ? await savePolicies(browser, playwrightOpts, noneLanding.facts, outDir, siteOf, siteOf(new URL(scenarios[0].pages[0].url).hostname)) : [];
   const security = noneLanding ? await securitySignals(opts.url, noneLanding.headers) : null;
   await browser.close();
 
   const challenged = scenarios.filter((s) => s.pages.length === 0 || s.pages[0].error || s.pages[0].challenge || s.pages[0].httpError).map((s) => s.name);
   const summary = summarise(scenarios);
   const errorPages = [...new Set(scenarios.flatMap((s) => s.pages.filter((p) => p.httpError).map((p) => `${p.url} (${p.status})`)))];
+  const unreadPages = [...new Set(scenarios.flatMap((s) => s.pages.filter((p) => p.unread).map((p) => p.url)))];
   const report = {
     meta: {
-      url: opts.url, finalUrl: scenarios[0].pages[0]?.url ?? null, scannedAt: new Date().toISOString(), tool: 'gdpr-audit 0.1.1', browser: opts.browser, headless: opts.headless, locale: opts.locale,
+      url: bare(opts.url), finalUrl: scenarios[0].pages[0]?.url ?? null, scannedAt: new Date().toISOString(), tool: 'gdpr-audit 0.1.1', browser: opts.browser, headless: opts.headless, locale: opts.locale,
       egressCountry: country, egressInEuUk: country ? EU_UK.has(country) : null, localTarget: local,
       assessable: challenged.length === 0, couldNotAssess: challenged,
       notes: [
@@ -617,6 +629,7 @@ async function main() {
         summary.bannerDetected && !summary.rejectCompleted ? 'Banner found but reject did not complete. Do not read the reject scenario as a clean result.' : null,
         summary.bannerDetected && !summary.acceptCompleted ? 'Banner found but accept did not complete, so what loads after consent is unknown and vendors may be incomplete.' : null,
         errorPages.length ? `Pages returned an HTTP error and were not assessed: ${errorPages.join(', ')}` : null,
+        unreadPages.length ? `Links and forms could not be read, so their absence proves nothing: ${unreadPages.join(', ')}` : null,
       ].filter(Boolean),
     },
     summary,
@@ -624,7 +637,7 @@ async function main() {
     policies,
     security: security && { ...security, mixedContent: scenarios[0].mixedContent, sensitiveUrls: dedupe(scenarios.flatMap((s) => s.sensitiveUrls)) },
     forms: dedupe(scenarios.flatMap((s) => s.forms)),
-    scenarios: Object.fromEntries(scenarios.map(({ landing, sensitiveUrls, mixedContent, forms, ...s }) => [s.name, s])),
+    scenarios: Object.fromEntries(scenarios.map(({ landing, chosen, sensitiveUrls, mixedContent, forms, ...s }) => [s.name, s])),
   };
   writeFileSync(join(outDir, 'scan.json'), JSON.stringify(report, null, 1));
   console.log(JSON.stringify({ outDir, meta: report.meta, summary: report.summary }, null, 1));

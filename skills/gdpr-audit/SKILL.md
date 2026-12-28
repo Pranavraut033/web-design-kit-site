@@ -35,6 +35,9 @@ Work out the target from the request and the working directory. Ask only for wha
 - **Target countries**, which decide which national rules apply. Infer from the site's language, TLD and shipping if you can. Default to EU-wide rules.
 - **Whose site it is.** A competitor or third-party site can be observed like any visit, but report it as observations and offer no fixes.
 
+**Phone and desktop apps are outside this audit.** A scan of an app's website says nothing about the libraries, permissions or data inside the
+app. Say so in the report whenever there is an app, and never let an empty result reassure anyone about it.
+
 If only a repo is given, start its dev server and scan the local URL. Say that production-only tags may be missing from a local run, since many sites inject analytics only in production.
 
 ## 2. Scan
@@ -55,7 +58,7 @@ Output goes to `gdpr-audit-reports/<host>-<date>/` unless `--out` says otherwise
 
 Read `summary` and `meta` first, including every line in `meta.notes`, then go to `scenarios` for evidence. **Look at the before-choice screenshot yourself**: it is the evidence for banner design (CK-8, CK-9), and the text patterns can miss things. If you need to see what a button or script really does, read the page source with `curl`.
 
-**`scan.json` shape:** `meta` (with `finalUrl` after redirects and `notes`), `summary`, `vendors[]` (`vendor`, `category`, `hosts`, `seen` by scenario and phase), `policies[]`, `security`, `forms[]`, and `scenarios.{none,reject,accept}` each with `banner` (`detected`, `cmp`, `firstLayer`, `rejectOnFirstLayer`, `action`, `stillVisibleAfterChoice`), `pages[]` (`status`, `httpError`; the link fields are null on an error page), `requests[]` (`phase`, `host`, `path`, `params`, `thirdParty`, `vendor`, `category`; query values are never stored), `cookies[]` (`firstSeen`, `name`, `domain`, `thirdParty`, `expiresDays`, `secure`, `httpOnly`, `sameSite`, `ocd`), `storage[]`, `canvas[]`, `websockets[]`, `gcs[]`, `tcf`. Phases are `pre-choice` and `post-choice`. Requests are only `post-choice` once a choice was attempted, and `<scenario>-after-choice.png` only exists then. In `summary`, an after-reject or after-accept field that is `null` means no choice was attempted, while `[]` means one was and nothing new appeared.
+**`scan.json` shape:** `meta` (with `finalUrl` after redirects and `notes`), `summary`, `vendors[]` (`vendor`, `category`, `hosts`, `seen` by scenario and phase), `policies[]`, `security`, `forms[]`, and `scenarios.{none,reject,accept}` each with `banner` (`detected`, `cmp`, `firstLayer`, `rejectOnFirstLayer`, `action`, `stillVisibleAfterChoice`), `pages[]` (`status`, `httpError`, `unread`; the link fields are null when either is true), `requests[]` (`phase`, `host`, `path`, `params`, `thirdParty`, `vendor`, `category`; query values and emails in paths are never stored), `cookies[]` (`firstSeen`, `name`, `domain`, `thirdParty`, `expiresDays`, `secure`, `httpOnly`, `sameSite`, `ocd`), `storage[]`, `canvas[]`, `websockets[]`, `gcs[]`, `tcf`. Phases are `pre-choice` and `post-choice`. Requests are only `post-choice` once a choice was attempted, and `<scenario>-after-choice.png` only exists then. In `summary`, an after-reject or after-accept field that is `null` means no choice was attempted, while `[]` means one was and nothing new appeared.
 
 The scanner only clicks banner buttons. It doesn't test changing a choice later, clicking a load-on-demand embed, or features that connect only when used, such as WebRTC or a chat widget. Check those by hand or in the code.
 
@@ -67,20 +70,23 @@ Report these as `Inconclusive`, never as a pass:
 |---|---|
 | `meta.assessable: false` | Bot challenge or error page. Say so. Don't try to get around it, and never solve a CAPTCHA |
 | `meta.egressInEuUk` false or null | Banners vary by location, so a missing banner proves nothing. Suggest `--proxy` or a run from the EU |
+| `security.https: false` after an `http://` address was typed | It describes the typed address, not `finalUrl`. Scan the `https://` address |
 | `localTarget: true` | Production-only tags won't show. Prefer the live URL too |
 | `rejectMethod: none-found` with a banner visible in the screenshot | Could be a real missing reject, or a label the patterns don't know. Check the screenshot, then decide |
+| `acceptMethod: text-click` on a "selected" label (`Accetta selezionati`, `Aceptar seleccionadas`) | That button saves a selection, so it isn't full consent. Read the clicked `text` in `banner.action`, and test accept-all by hand |
 | `rejectMethod: autoconsent-no-click` | A rule only called an API or hid the banner, so no visitor-usable reject was proven |
 | `rejectCompleted: false` | Scenario `reject` shows no reject behaviour, so CK-2 can't be judged from it |
 | `acceptCompleted: false` with a banner | What loads after consent is unknown, and `vendors` may be incomplete. Don't call the accept side clean. Check the repo, or test by hand and label the result as manual |
 | `bannerDetected: false` | No choice could be tested, so banner design and reject rules are `Inconclusive`. This doesn't soften pre-choice evidence: tracking seen before any choice is still `Observed` (CK-1). Check the screenshot, since the patterns can miss a banner |
 | `pages[].httpError: true` | That page wasn't assessed. It says nothing about privacy links. A dead landing page makes the scan not assessable |
+| `pages[].unread: true` | The page's links and forms couldn't be read. A missing privacy link, imprint or form proves nothing, and `policies[].found` is null. Check by hand |
 
 ## 3. Static check (when there's a repo)
 
 Search for what the scan can miss, such as code paths behind login, or tags only in production config:
 
 ```bash
-grep -rnE 'googletagmanager|google-analytics|gtag\(|fbq\(|fonts\.googleapis|youtube\.com/embed|maps\.google|recaptcha|hotjar|clarity\.ms|segment\.|mixpanel|posthog|plausible|cdnjs|jsdelivr|unpkg|stun:|RTCPeerConnection|new WebSocket|sendBeacon' --exclude='.env*' --exclude-dir={node_modules,.git,.next,dist,build,out,gdpr-audit-reports} .
+grep -rnE 'googletagmanager|google-analytics|gtag\(|fbq\(|fonts\.googleapis|youtube\.com/embed|maps\.google|recaptcha|hotjar|clarity\.ms|segment\.|mixpanel|posthog|plausible|cloudflareinsights|umami|goatcounter|gc\.zgo\.at|connect\.facebook\.net|licdn|youtube-nocookie|player\.vimeo|cdnjs|jsdelivr|unpkg|stun:|RTCPeerConnection|new WebSocket|sendBeacon' --exclude='.env*' --exclude-dir={node_modules,.git,.next,dist,build,out,gdpr-audit-reports} .
 ```
 
 Also check: how the consent state gates scripts, form checkboxes that default to ticked, account deletion and data export routes, logging of personal data, and production tag IDs. In `.env` files look at variable names only (`cut -d= -f1`), and never print the values.

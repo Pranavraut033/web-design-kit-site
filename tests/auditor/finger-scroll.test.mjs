@@ -1,4 +1,4 @@
-// Runs the "finger that only wanted to scroll" code from skills/fix-the-feel/SKILL.md in Chrome. node --test tests/fix-the-feel/*.test.mjs
+// Runs the "finger that only wanted to scroll" code from skills/auditor/SKILL.md in Chrome. node --test tests/auditor/*.test.mjs
 // Needs Chrome and the Playwright copy that gdpr-audit installs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 
 const { chromium } = createRequire(homedir() + '/.cache/gdpr-audit/node_modules/')('playwright');
-const skill = readFileSync(new URL('../../skills/fix-the-feel/SKILL.md', import.meta.url), 'utf8');
+const skill = readFileSync(new URL('../../skills/auditor/SKILL.md', import.meta.url), 'utf8');
 const code = skill.split('### The finger that only wanted to scroll')[1].match(/```js\n([\s\S]*?)```/)[1];
 const html = script => `<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0;height:3000px">
 <div id="pad" style="margin:300px 100px;width:80px;height:80px;background:#ccc"></div>

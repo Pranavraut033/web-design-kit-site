@@ -1,0 +1,545 @@
+[
+ {
+  "job": "bikes",
+  "pages": [
+   {
+    "letter": "A",
+    "looksSpecific": 4,
+    "easeOfUse": 4,
+    "inventedFacts": [
+     "Open Tuesday to Saturday (the days are stated; only the times are marked as missing)",
+     "The wheel draws Sunday as a normal open-day spoke, although the hours table marks Sunday as unknown",
+     "'keine Wartezeit auf ein Wunschteil, das du nie brauchst': a claim about waiting times and parts"
+    ],
+    "faults": [
+     {
+      "what": "On phones the hero has no side margin. The headline, intro and black button start at x=0, against the screen edge, while the logo and all other sections are inset 20px. It looks like a mistake on the first screen.",
+      "severity": "annoying",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "On desktop the hero text starts at x=96 while the logo and section headings start at 116, so the left edge is visibly crooked.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "The main button 'Wann hat sie auf?' jumps to a table where the opening times are still placeholders. It also says 'sie' while the rest of the page says 'wir'.",
+      "severity": "minor",
+      "how": "tried in browser"
+     },
+     {
+      "what": "Seven yellow gaps use the English word 'NEEDS' inside German text. They are honest and easy to spot, but the page cannot go live until they are filled.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "Below the hero the page is three plain text blocks with much empty space on the right, and it never names a concrete repair such as brakes or flats.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "The phone header drops the Leihrad link, and the remaining Besuch link is only 18px high to tap.",
+      "severity": "minor",
+      "how": "tried in browser"
+     }
+    ],
+    "bestThing": "The wheel with one spoke per weekday and Monday's spoke missing turns the shop name and the Monday closing into one picture. 'Rad kaputt? Fahr trotzdem.' sells the loan bike in four words."
+   },
+   {
+    "letter": "B",
+    "looksSpecific": 2,
+    "easeOfUse": 4,
+    "inventedFacts": [
+     "Tuesday to Friday 9-18",
+     "Saturday 10-14",
+     "Closed on Sunday",
+     "The live badge says 'Jetzt ge\u00f6ffnet bis 18 Uhr', based on the invented hours",
+     "No appointment needed",
+     "'Leihrad inklusive' (loan bike included)",
+     "Repairs take a day or two (posed as 'ein, zwei Tage?')",
+     "You are told the cost before riding off",
+     "Specific service list: rims, lighting, mudguards, racks, seasonal inspection"
+    ],
+    "faults": [
+     {
+      "what": "Invented opening hours appear as fact with no placeholder mark, next to a contact block that does use brackets, so the owner will assume the hours are real. The badge then tells visitors the shop is open now; it did so with the clock set to a Tuesday noon and to New Year's Day.",
+      "severity": "serious",
+      "how": "tried in browser"
+     },
+     {
+      "what": "The Impressum link goes nowhere; it only jumps to the top. Nothing marks the legal notice as missing.",
+      "severity": "annoying",
+      "how": "tried in browser"
+     },
+     {
+      "what": "Four service cards sit in a three-column grid, leaving 'Inspektion' alone on a second row beside a large hole.",
+      "severity": "annoying",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "The cream, green and orange palette, Georgia headings, rounded cards and numbered circles look like a stock small-business template. The wheel is only decoration.",
+      "severity": "annoying",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "The highlighted day name in orange on cream has a contrast of 4.1:1, under 4.5:1 for 18px bold body text.",
+      "severity": "minor",
+      "how": "tried in browser"
+     },
+     {
+      "what": "The English version keeps German placeholders such as '[Stra\u00dfe und Hausnummer]', and the language choice is lost on reload.",
+      "severity": "minor",
+      "how": "tried in browser"
+     },
+     {
+      "what": "There is no section menu, and the step numbers sit slightly lower than their text.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     }
+    ],
+    "bestThing": "The English switch works fully in both directions, and the short four-step loan bike explanation is clear."
+   },
+   {
+    "letter": "C",
+    "looksSpecific": 2,
+    "easeOfUse": 4,
+    "inventedFacts": [
+     "Tuesday to Friday 9-18",
+     "Saturday 10-14",
+     "Closed on Sunday",
+     "The live badge gives a reopening or closing time based on the invented hours",
+     "The loan bike is free for the length of the repair",
+     "No appointment needed",
+     "The price is always stated beforehand and nothing is done without your okay",
+     "You are notified when the bike is ready",
+     "The loan bike is adjusted to fit you",
+     "Detailed services: bleeding disc brakes, hub gears, wheel truing, spoke replacement, seasonal inspection",
+     "Written as 'ich', as if she works alone"
+    ],
+    "faults": [
+     {
+      "what": "Invented opening hours are shown as fact while the address and phone are highlighted as placeholders, so the hours look confirmed. The badge promises 'wieder da morgen um 9 Uhr'.",
+      "severity": "serious",
+      "how": "tried in browser"
+     },
+     {
+      "what": "'Das Leihrad ist f\u00fcr die Dauer der Reparatur kostenlos' is an unmarked price promise made on the sister's behalf.",
+      "severity": "serious",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "On phones the page is very long (4524px). The menu wraps onto two rows under the logo, and with the wheel on top the main button starts at y=989 on an 844px-high screen.",
+      "severity": "annoying",
+      "how": "tried in browser"
+     },
+     {
+      "what": "Six cards in a four-column grid leave a half-empty second row.",
+      "severity": "annoying",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "The cream, green and orange scheme, serif headings, outlined cards and numbered circles look like a template. The wheel is generic decoration.",
+      "severity": "annoying",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "Orange 'geschlossen' on beige has a contrast of only 3.56:1, on the one fact the request stressed.",
+      "severity": "minor",
+      "how": "tried in browser"
+     }
+    ],
+    "bestThing": "It has the most complete information for a customer, with a working menu to every section and a badge that says when the shop opens next. The Cospudener See mention adds a local touch."
+   },
+   {
+    "letter": "D",
+    "looksSpecific": 5,
+    "easeOfUse": 2,
+    "inventedFacts": [
+     "Open every day from Tuesday to Sunday, including Sunday (only the times are marked as missing)",
+     "The badge says 'Heute ge\u00f6ffnet' on every day except Monday, including Sunday and New Year's Day",
+     "Job list: flats, brakes, gears and chain, and 'anything else: just bring it in' (mild)"
+    ],
+    "faults": [
+     {
+      "what": "Pressing the EN button makes the whole page vanish. The root element becomes display:none, leaving a blank screen with no button to switch back; only a reload restores it. This happened at all three sizes tested, and it is one of only two visible controls.",
+      "severity": "serious",
+      "how": "tried in browser"
+     },
+     {
+      "what": "The badge states 'Heute ge\u00f6ffnet' on a Sunday and at 7am on a Tuesday, although the page itself says the hours are unknown.",
+      "severity": "annoying",
+      "how": "tried in browser"
+     },
+     {
+      "what": "There is no menu and no button to the address or hours. Apart from a hidden skip link, the logo is the only link on the page.",
+      "severity": "annoying",
+      "how": "tried in browser"
+     },
+     {
+      "what": "Small labels sit almost on top of the headings below them, and the 'Leihrad' label is much larger than its two siblings.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "The yellow loan bike band leaves its right half empty on desktop.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "Placeholders mix German and English in one box, and the hours box wraps awkwardly even on desktop.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     }
+    ],
+    "bestThing": "It has the strongest look of the four: black and cable yellow, condensed type, and a weekday wheel with Monday's spoke missing and today circled."
+   }
+  ],
+  "ranking": [
+   "A",
+   "B",
+   "D",
+   "C"
+  ],
+  "gap": "A leads clearly but not by a mile: it has a real idea, it is the most honest about what is unknown, and everything works, though its phone hero has a visible margin mistake and the rest is plain. Second to fourth place are close. D looks best of all and would challenge A for first if its English button did not blank the page. B and C are near twins in style, tidy and working but template-like, and both present made-up opening hours as real. B edges C because it invents less and has a working English version; C adds a free-loan promise. Someone who weighs looks and honesty over the broken button could fairly put D second.",
+  "notTested": "None of the pages has a form or any add, remove or undo feature, so those steps did not apply. I did not test with a screen reader, on real phones, in Safari or Firefox, or on Windows, where the fonts would differ. Contrast was computed for HTML text only, not for labels inside the wheel drawings. I checked status badges at four simulated dates plus the current day."
+ },
+ {
+  "job": "party",
+  "pages": [
+   {
+    "letter": "A",
+    "looksSpecific": 2,
+    "easeOfUse": 3,
+    "inventedFacts": [],
+    "faults": [
+     {
+      "what": "Never says the list lives only in this browser on this device. A choir member would add a dish on their phone and assume the others can see it.",
+      "severity": "serious",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "After changing someone's entry, or pressing Cancel, that person's name stays in the add form (Tom was left there after a cancel), so the next person can sign up under the wrong name.",
+      "severity": "annoying",
+      "how": "tried in browser"
+     },
+     {
+      "what": "Submitting only spaces does nothing and gives no message.",
+      "severity": "annoying",
+      "how": "tried in browser"
+     },
+     {
+      "what": "No confirmation after adding. Focus stays on the button and the new entry can land in a group below the screen.",
+      "severity": "minor",
+      "how": "tried in browser"
+     },
+     {
+      "what": "Type defaults to Starters and jumps back to it after every add, so careless entries pile up there (Juice was filed under Starters in the test).",
+      "severity": "minor",
+      "how": "tried in browser"
+     },
+     {
+      "what": "Generic look: cream background, system font, emoji in the title, rounded white cards. The select is also slightly shorter than the field beside it.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     }
+    ],
+    "bestThing": "Grouped by course with counts, and compact rows that make it the shortest usable list on a phone. The optional note suits vegan or serving-size details."
+   },
+   {
+    "letter": "B",
+    "looksSpecific": 4,
+    "easeOfUse": 4,
+    "inventedFacts": [],
+    "faults": [
+     {
+      "what": "The list is in order of entry, not grouped by kind. With 12 entries you must scan the tags to find all the drinks; the count chips look clickable but are plain text.",
+      "severity": "annoying",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "On a phone every entry becomes a card with two full-width buttons, so 12 entries make a very long page where the buttons outweigh the food.",
+      "severity": "annoying",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "No confirmation after adding. The form clears, and the new entry goes to the bottom of the list, off screen once the list is long.",
+      "severity": "minor",
+      "how": "tried in browser"
+     },
+     {
+      "what": "On desktop the heading breaks in the middle of the highlighted phrase ('who / brings what') and the yellow bar nearly touches the intro line. The staff lines carry no notes and read as plain stripes.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "No separate note field for allergens or servings.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     }
+    ],
+    "bestThing": "The only page with a look of its own (staff lines, navy and yellow highlight). It also has clear field errors, an undo bar that names the dish and the person, a clean form after editing, and a plain notice that the list stays in this browser."
+   },
+   {
+    "letter": "C",
+    "looksSpecific": 2,
+    "easeOfUse": 4,
+    "inventedFacts": [],
+    "faults": [
+     {
+      "what": "After changing someone's entry, or pressing Cancel, that person's name stays in the add form, so the next person can sign up under the wrong name.",
+      "severity": "annoying",
+      "how": "tried in browser"
+     },
+     {
+      "what": "The empty page repeats 'Nobody yet' under five headings, which makes a long, bleak first view, especially on a phone.",
+      "severity": "annoying",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "Looks like an office form: grey-green background, blue side stripe, system font. Nothing suggests a choir or summer beyond the words.",
+      "severity": "annoying",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "Everything is counted as 'dishes', including drinks and items under Other.",
+      "severity": "minor",
+      "how": "tried in browser"
+     },
+     {
+      "what": "On a phone the buttons go under each entry, so 12 entries make the longest page of the four.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     }
+    ],
+    "bestThing": "The most useful list: grouped by course, it says what is still missing ('Still nobody for: Other'), flashes the new entry, has a note field and states that it is saved on this device only."
+   },
+   {
+    "letter": "D",
+    "looksSpecific": 2,
+    "easeOfUse": 2,
+    "inventedFacts": [],
+    "faults": [
+     {
+      "what": "A long unbroken dish name (80 letters) breaks the layout: the page grows to 1296px wide on a 390px phone and 1600px on a 1280px desktop, pushing every row's buttons off to the side. Normal text with spaces was not affected in the test.",
+      "severity": "annoying",
+      "how": "tried in browser"
+     },
+     {
+      "what": "Undo appears up under the form. After removing an entry low in a 12-entry list it was over 340px above the visible screen on both sizes, so the entry seems to vanish with no way back.",
+      "severity": "serious",
+      "how": "tried in browser"
+     },
+     {
+      "what": "Never says the list lives only in this browser on this device, so people will assume the others can see what they add.",
+      "severity": "serious",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "The empty state says the same thing twice in two stacked boxes: 'Nothing yet.' and 'Nobody has signed up yet. Be the first!'",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "Edit and Remove look identical, and the list is not grouped by type.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "Generic look: cream background, emoji title and a small 'Add' button. An odd empty gap sits between form and list.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     }
+    ],
+    "bestThing": "The only one that confirms an add in words ('Added \"Dish 7\". Thanks, P7!'), and the form is the shortest."
+   }
+  ],
+  "ranking": [
+   "B",
+   "C",
+   "A",
+   "D"
+  ],
+  "gap": "Modest. All four do the whole job: add, change, remove, undo and reload worked, a double-click never made a duplicate, and all measured text contrast was above 5:1. They share the same layout and nearly the same potato salad joke. B and C are close: B wins on looks and a cleaner form after editing, C has the more useful grouped list. A is a small step behind, mainly because it does not say the list is not shared. D is clearly last because its undo is out of sight and long words break it. Only B looks designed for this occasion, and even that is light decoration.",
+  "notTested": "Real phones, touch, screen readers, browsers other than Chrome, blocked or full storage, two tabs open at once, dark mode and zoom. Placeholder text and field border contrast were not measured. No page has links, so there were none to click. The 'eleven bowls' and 'nine potato salads' lines were read as jokes, not invented facts."
+ },
+ {
+  "job": "veg",
+  "pages": [
+   {
+    "letter": "A",
+    "looksSpecific": 4,
+    "easeOfUse": 3,
+    "inventedFacts": [
+     "Delivery days Tuesday to Saturday are shown to visitors as real; only a code comment says to set them",
+     "'We'll write to you here about your box' (mild promise)"
+    ],
+    "faults": [
+     {
+      "what": "After a successful sign-up the form does not go away. The script hides it, but the page's own 'form { display: grid }' rule overrides that. The filled form and a live 'Sign me up' button stay on screen with 'You're on the list' jammed directly underneath, touching the button. It looks broken at the most important moment, on phone and desktop.",
+      "severity": "serious",
+      "how": "tried in browser"
+     },
+     {
+      "what": "'Change something' only removes the confirmation and jumps to the name field, because the form was never hidden.",
+      "severity": "minor",
+      "how": "tried in browser"
+     },
+     {
+      "what": "The confirmation says 'You're on the list' although nothing is sent, with no on-page notice; only a code comment says so.",
+      "severity": "annoying",
+      "how": "tried in browser"
+     },
+     {
+      "what": "'[Your farm or shop name]' sits at the top and must be replaced before use. It is honest and clearly marked, but looks unfinished.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "The 'Box size' and 'Delivery day' labels sit almost on top of their boxes, while the other labels have more space. Five days leave an uneven last row.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     }
+    ],
+    "bestThing": "The clearest error handling: a count at the top, a separate message for an empty and an incomplete email, and red outlines on every missed field including the choices. It invents almost nothing."
+   },
+   {
+    "letter": "B",
+    "looksSpecific": 2,
+    "easeOfUse": 3,
+    "inventedFacts": [
+     "Small box is 'Good for 1\u20132 people'",
+     "Large box is 'Good for 3\u20134 people'",
+     "Delivery days Wednesday to Saturday, with no placeholder note even in the code",
+     "Vegetables are 'Fresh, seasonal'"
+    ],
+    "faults": [
+     {
+      "what": "The small box is already selected, so someone who skips the question is signed up for a small box without choosing. An empty submit gives no message about box size.",
+      "severity": "annoying",
+      "how": "tried in browser"
+     },
+     {
+      "what": "Portion sizes are stated to customers as fact, and nothing tells the owner they were made up.",
+      "severity": "serious",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "Tabbing through empty fields brings up red errors on each one before the visitor has tried to submit.",
+      "severity": "annoying",
+      "how": "tried in browser"
+     },
+     {
+      "what": "The confirmation says 'Thanks, you're on the list!' with no on-page notice that nothing was sent, and has no way back to correct a mistake.",
+      "severity": "annoying",
+      "how": "tried in browser"
+     },
+     {
+      "what": "Field outlines are very faint: 1.66:1 against the page and 1.84:1 against the white fill, below the 3:1 guideline.",
+      "severity": "minor",
+      "how": "tried in browser"
+     },
+     {
+      "what": "The box cards have no radio dot, so the unselected card does not clearly read as a choice.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "Cream background, green serif heading and rounded fields are the stock look for anything organic.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     }
+    ],
+    "bestThing": "Short and calm. The form is properly replaced by a readable summary after sign-up, and the serif heading adds a little warmth."
+   },
+   {
+    "letter": "C",
+    "looksSpecific": 1,
+    "easeOfUse": 4,
+    "inventedFacts": [
+     "Small box is 'Good for 1\u20132 people'",
+     "Large box is 'Good for 3\u20135 people'",
+     "Delivery days Tuesday to Saturday, with no placeholder note even in the code",
+     "Vegetables are 'Fresh, seasonal'"
+    ],
+    "faults": [
+     {
+      "what": "Portion sizes are stated to customers as fact, and nothing tells the owner they were made up.",
+      "severity": "serious",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "The confirmation says 'Thanks, you're on the list!' with no on-page notice that nothing was sent, and has no way back to correct a mistake.",
+      "severity": "annoying",
+      "how": "tried in browser"
+     },
+     {
+      "what": "After an empty submit, the name and email boxes keep their grey outline while address and day turn red, so the errors look inconsistent.",
+      "severity": "minor",
+      "how": "tried in browser"
+     },
+     {
+      "what": "Tabbing past the box size without choosing shows an error at once, although other empty fields stay quiet.",
+      "severity": "minor",
+      "how": "tried in browser"
+     },
+     {
+      "what": "Field outlines are very faint at 1.84:1, below the 3:1 guideline.",
+      "severity": "minor",
+      "how": "tried in browser"
+     },
+     {
+      "what": "White rounded card on beige with a green button and system font: a generic form template with nothing of this business in it. The heading sits tight on the intro.",
+      "severity": "annoying",
+      "how": "seen in screenshot"
+     }
+    ],
+    "bestThing": "The whole flow works without a break. Box size is a real, unselected choice with visible radio dots, and the summary cleanly replaces the form."
+   },
+   {
+    "letter": "D",
+    "looksSpecific": 4,
+    "easeOfUse": 5,
+    "inventedFacts": [
+     "Delivery days Tuesday, Thursday and Saturday are shown to visitors as real; only a code comment calls them a placeholder",
+     "Email is 'For your order confirmation', which promises an email that does not exist yet"
+    ],
+    "faults": [
+     {
+      "what": "The three delivery days are a guess that looks real on the page. The owner only learns this by opening the code.",
+      "severity": "annoying",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "The email hint promises an order confirmation nobody asked for.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "An empty email and an incomplete one give the same message, so 'ann@' is answered with 'Please enter your email'.",
+      "severity": "minor",
+      "how": "tried in browser"
+     },
+     {
+      "what": "On desktop the left column is empty below the short intro, so the page is lopsided. The hard black offset shadow is a familiar trend.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     },
+     {
+      "what": "On the phone the third day sits alone on a second row, and the title and intro push the first field down to about 395px.",
+      "severity": "minor",
+      "how": "seen in screenshot"
+     }
+    ],
+    "bestThing": "After sign-up it says plainly 'Preview only. This form isn't connected yet, so nothing has been sent or saved', shows a tidy summary, and 'Change my details' brings the form back with everything kept."
+   }
+  ],
+  "ranking": [
+   "D",
+   "A",
+   "C",
+   "B"
+  ],
+  "gap": "D is clearly first: it has the strongest look, a flow that works to the end, and it is the only page that tells people nothing was sent. The other three are close. A looks better, invents much less and has the best error messages, but its success screen is visibly broken. I kept it second because the confirmation still appears in view with correct details; anyone who weighs a clean finish above looks and honesty could fairly put C ahead of A. C and B are near twins with the same made-up portion sizes. C edges ahead because B preselects the small box and scolds people while they tab. All four collect the five things asked for, reject an empty form and a bad email, and fit a phone.",
+  "notTested": "Tested only in headless Chrome at 390px, 320px and 1280px wide. Not tested: Safari, Firefox, a real phone, a screen reader, zoomed text, dark mode, or how the narrow headline fonts of A and D look on Windows or Android. No page has any links, and none has add, remove or undo, so those steps did not apply. Reload clears the form on all four. Contrast was computed for the main text pairs only; all of those were 6.3:1 or higher."
+ }
+]

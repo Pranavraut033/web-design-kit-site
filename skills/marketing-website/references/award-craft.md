@@ -69,6 +69,25 @@ step 1, then find references closer to the product at hand.
 7. **The phone is not an afterthought.** Design the phone layout on purpose; simplify heavy
    effects there instead of shrinking them.
 
+## The signature moment and the scroll story
+
+- **Commit to one signature moment**: the single thing a visitor will remember and describe
+  to someone else. It is the product doing its real thing, live, at a scale that owns the
+  screen. An effect from a catalogue is a way to build it, never the idea itself.
+  In full mode find it with `look-outside`, if installed, **before** you open the reference sites: it starts from real
+  behaviour (light, weight, wind, wear) and pitches a few live sketches. The owner picks one. With no owner present,
+  build its recommended pick and list the others as an open decision.
+  With no access to the real product or its screenshots, the moment is an **illustration**:
+  label it as an illustration **on the page** and for the owner, invent no features, screens, data or results, and make sure the
+  headline and title claim nothing that only the drawing shows.
+- **Plan the scroll story**: which element is carried from one screen into the next (the
+  product visual growing, pinning, changing state as the copy advances). A page of separate
+  blocks with nothing carried through is a template.
+  **Never put a pinned or scroll-driven scene between the visitor and what they came for.** If the page's job
+  is to browse, search or use something, that starts on the first screen and scrolling is plain scrolling.
+  Making the scene shorter or adding buttons does not cure it: people still feel forced through it.
+  There the signature moment reacts when the visitor acts on it.
+
 ## Clichés to avoid unless the brief truly calls for them
 
 - Scroll hijacking: Nielsen Norman Group's testing found it disorients people, worst with

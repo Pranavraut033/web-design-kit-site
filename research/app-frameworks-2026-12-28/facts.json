@@ -1,0 +1,1131 @@
+[
+ {
+  "area": "apple",
+  "items": [
+   {
+    "kind": "expectation",
+    "platform": "iPhone, iPad, Mac",
+    "framework": "SwiftUI, UIKit, AppKit",
+    "whatUserSees": "After quitting, or after the system kills the app, reopening it lands on the start screen. Scroll position, open item and window layout are gone.",
+    "cause": "Navigation, selection and scroll state live only in memory.",
+    "fix": "Save and restore UI state per scene: SwiftUI @SceneStorage or NSUserActivity; keep large model data out of SceneStorage. On Mac, give windows a frame autosave name.",
+    "url": "https://developer.apple.com/design/human-interface-guidelines/launching",
+    "docSays": "Restore the previous state on relaunch in fine detail, including scroll position and window placement, so people do not retrace steps.",
+    "currentVersion": "All platforms; SceneStorage is iOS 14+, macOS 11+",
+    "verdict": {
+     "index": 0,
+     "ok": "corrected",
+     "correction": "Fix: save UI state per scene. SwiftUI: @SceneStorage for small values (selected tab, item ID, navigation path); UIKit: return an NSUserActivity from stateRestorationActivity(for:). Store identifiers, not model data or anything sensitive. AppKit: give windows a frame autosave name with setFrameAutosaveName(_:). Limit: SceneStorage is deleted when its scene is destroyed (closed in the iPad app switcher, or the Mac window closed), and the system does not promise when it saves. State that must survive that, such as the last open item, belongs in UserDefaults/@AppStorage or the app's own store. Source for the limit: https://developer.apple.com/documentation/swiftui/scenestorage"
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "iPhone, iPad, Mac",
+    "framework": "SwiftUI, UIKit, AppKit",
+    "whatUserSees": "Shake, three-finger swipe or Command-Z does nothing, undoes only one step, or changes something off screen with no sign of it.",
+    "cause": "Edits and deletes mutate the model without registering with an undo manager.",
+    "fix": "Register every user change with UndoManager, allow many levels, name the action (for example Undo Delete), and scroll to or highlight the result. Do not redefine the system undo gestures.",
+    "url": "https://developer.apple.com/design/human-interface-guidelines/undo-and-redo",
+    "docSays": "People expect to undo repeatedly through system gestures, the Edit menu and Command-Z, and to see what each undo changed.",
+    "currentVersion": "iOS, iPadOS, macOS",
+    "verdict": {
+     "index": 1,
+     "ok": "confirmed",
+     "correction": "Correct as written. Optional detail: UndoManager.levelsOfUndo defaults to 0, which means no limit, so just do not lower it. In SwiftUI get the manager from @Environment(\\.undoManager), which can be nil."
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Mac, iPad",
+    "framework": "SwiftUI, AppKit, UIKit",
+    "whatUserSees": "The menu bar is bare or unusual, standard shortcuts do nothing or do something else, and items disappear instead of dimming.",
+    "cause": "Commands exist only as on-screen buttons, or standard shortcuts were reused for custom actions.",
+    "fix": "Keep the system menus in their standard order and add commands with SwiftUI .commands, CommandGroup and keyboardShortcut(_:modifiers:), or with NSMenu. Disable unavailable items rather than removing them.",
+    "url": "https://developer.apple.com/design/human-interface-guidelines/the-menu-bar",
+    "docSays": "People expect the familiar menus, their order and standard shortcuts; unavailable items stay visible but disabled.",
+    "currentVersion": "macOS, and the iPadOS menu bar",
+    "verdict": {
+     "index": 2,
+     "ok": "corrected",
+     "correction": "The guidance is right, but the fix lacks UIKit, and NSMenu is AppKit only. Fix: keep the system menus in their standard order and list every command there. SwiftUI: .commands with CommandGroup or CommandMenu, plus keyboardShortcut(_:modifiers:). AppKit: NSMenu. UIKit on iPad: override buildMenu(with:) in the app delegate and use UIMenuBuilder with UICommand/UIKeyCommand (UIMainMenuSystem is iPadOS 26+). Disable unavailable items instead of hiding them. Version: macOS; UIKit's main menu system API is iPadOS 26+."
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Mac",
+    "framework": "SwiftUI, AppKit",
+    "whatUserSees": "Command-comma does nothing, there is no Settings item in the app menu, or preferences open as a sheet or an in-window screen.",
+    "cause": "The settings screen was carried over from the iPhone design as an ordinary view.",
+    "fix": "SwiftUI: declare a Settings { } scene (macOS only), which enables the menu item and shortcut. AppKit: a Settings menu item with Command-comma opening its own window.",
+    "url": "https://developer.apple.com/documentation/swiftui/settings",
+    "docSays": "A Settings scene turns on the app's Settings menu item and SwiftUI manages showing the window.",
+    "currentVersion": "macOS 11+",
+    "verdict": {
+     "index": 3,
+     "ok": "confirmed",
+     "correction": "Correct as written. In a multiplatform app wrap the Settings scene in #if os(macOS)."
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "iPhone, iPad, Mac",
+    "framework": "SwiftUI, UIKit, AppKit",
+    "whatUserSees": "Dragging text, images or items into or out of the app does nothing.",
+    "cause": "Custom views get no drag and drop; only system components such as text fields have it built in.",
+    "fix": "Add .draggable and .dropDestination in SwiftUI, UIDragInteraction and UIDropInteraction in UIKit, or NSDraggingSource and NSDraggingDestination in AppKit. Make drops undoable and offer a menu alternative.",
+    "url": "https://developer.apple.com/design/human-interface-guidelines/drag-and-drop",
+    "docSays": "Most people try drag and drop everywhere, so support it throughout, with alternatives and preferably undo.",
+    "currentVersion": "iOS, iPadOS, macOS",
+    "verdict": {
+     "index": 4,
+     "ok": "corrected",
+     "correction": "The SwiftUI API needs a version note: dropDestination(for:action:isTargeted:) is deprecated as of 27.3 on iOS, iPadOS and macOS. Fix: SwiftUI: .draggable with a Transferable item, and .dropDestination(for:isEnabled:action:), whose action receives a DropSession (iOS/iPadOS/macOS 26+); use the older dropDestination(for:action:isTargeted:) (iOS 16+, macOS 13+) only when supporting earlier systems. UIKit: UIDragInteraction and UIDropInteraction (iOS 11+). AppKit: NSDraggingSource and NSDraggingDestination. Make drops undoable and offer a menu alternative. Cause: custom views do not get drag and drop for free; system components such as text fields and text views do. Source: https://developer.apple.com/documentation/swiftui/view/dropdestination(for:isenabled:action:)"
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "iPhone, iPad",
+    "framework": "SwiftUI, UIKit",
+    "whatUserSees": "Email, number or URL fields bring up the plain keyboard, offer no useful suggestions, and Return is not labelled for the action.",
+    "cause": "Text inputs have no keyboard type, content type or submit label.",
+    "fix": "SwiftUI: keyboardType(_:), textContentType(_:), submitLabel(_:). UIKit: UIKeyboardType, UITextContentType, UIReturnKeyType.",
+    "url": "https://developer.apple.com/design/human-interface-guidelines/virtual-keyboards",
+    "docSays": "Match the keyboard to the content, declare the semantic type, and adjust the Return key where it clarifies the action.",
+    "currentVersion": "iOS, iPadOS",
+    "verdict": {
+     "index": 5,
+     "ok": "confirmed",
+     "correction": "Correct as written."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "iPhone, iPad",
+    "framework": "SwiftUI (UIKit equivalent)",
+    "whatUserSees": "A stray swipe down closes an edit sheet and the typed text is lost.",
+    "cause": "Sheets allow interactive dismissal unless told otherwise.",
+    "fix": "SwiftUI: .interactiveDismissDisabled(hasChanges) plus visible Cancel and Done, confirming the discard. UIKit: isModalInPresentation = true and handle presentationControllerDidAttemptToDismiss(_:). For the confirmation do not use the deprecated actionSheet(isPresented:content:).",
+    "url": "https://developer.apple.com/documentation/swiftui/view/interactivedismissdisabled(_:)",
+    "docSays": "Sheets can be dragged away; this modifier blocks that conditionally and does not affect programmatic dismissal.",
+    "currentVersion": "iOS 15+, macOS 12+",
+    "verdict": {
+     "index": 6,
+     "ok": "corrected",
+     "correction": "APIs are right; name the replacement and split the versions. Fix: SwiftUI: .interactiveDismissDisabled(hasChanges) plus visible Cancel and Done; when Cancel is tapped with changes, confirm the discard with confirmationDialog (actionSheet(isPresented:content:) is deprecated). UIKit: set isModalInPresentation = true only while there are unsaved changes, and present the confirmation from presentationControllerDidAttemptToDismiss(_:). Version: SwiftUI modifier iOS 15+, macOS 12+; UIKit APIs iOS 13+."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "iPhone, iPad, Mac",
+    "framework": "SwiftUI",
+    "whatUserSees": "Picking another item leaves the detail pane showing the previous item's loaded data.",
+    "cause": "Loading is tied to the view appearing, so it does not rerun when only the input changes.",
+    "fix": "Use .task(id: item.id) { ... }, which cancels and restarts when the value changes. Avoid the deprecated onChange(of:perform:) for this.",
+    "url": "https://developer.apple.com/documentation/swiftui/view/task(id:name:priority:file:line:_:)",
+    "docSays": "The id variant cancels and recreates the task whenever the equatable value changes.",
+    "currentVersion": "iOS 15+, macOS 12+",
+    "verdict": {
+     "index": 7,
+     "ok": "corrected",
+     "correction": "The API and cause are right, but .task(id:) alone still shows the old item's data until the new load finishes. Fix: use .task(id: item.id) { ... }, which cancels and restarts when the value changes; clear the old data or show a loading state at the start of the task, and check for cancellation before assigning the result. The onChange(of:perform:) form is deprecated (iOS 17, macOS 14), and onChange does not cancel earlier async work for you. Version: iOS 15+, macOS 12+."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "iPhone, iPad",
+    "framework": "UIKit",
+    "whatUserSees": "The keyboard covers the focused field or the bottom button.",
+    "cause": "Constraints are pinned to the view or safe area, which do not move with the keyboard.",
+    "fix": "Constrain the bottom content to view.keyboardLayoutGuide.topAnchor. Set followsUndockedKeyboard = true if the layout should also follow a floating iPad keyboard.",
+    "url": "https://developer.apple.com/documentation/uikit/adjusting-your-layout-with-keyboard-layout-guide",
+    "docSays": "The guide tracks the docked keyboard and sits at the bottom safe area when it is hidden; following an undocked keyboard is opt-in.",
+    "currentVersion": "iOS 15+",
+    "verdict": {
+     "index": 8,
+     "ok": "corrected",
+     "correction": "The docked-keyboard fix is right. For floating keyboards the flag alone is not enough: a direct constraint to the guide can push content off screen when the keyboard is near the top. Fix: constrain the bottom content to view.keyboardLayoutGuide.topAnchor. Only if the layout must follow an undocked iPad keyboard, set view.keyboardLayoutGuide.followsUndockedKeyboard = true and supply edge-aware constraints with setConstraints(_:activeWhenNearEdge:) and setConstraints(_:activeWhenAwayFrom:). Version: iOS 15+."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "iPhone, iPad",
+    "framework": "UIKit",
+    "whatUserSees": "Scrolling a form or chat leaves the keyboard stuck over half the screen.",
+    "cause": "UIScrollView.keyboardDismissMode defaults to .none.",
+    "fix": "Set scrollView.keyboardDismissMode = .interactive or .onDrag.",
+    "url": "https://developer.apple.com/documentation/uikit/uiscrollview/keyboarddismissmode-swift.property",
+    "docSays": "The property controls dismissal when a drag begins, and its default is none.",
+    "currentVersion": "iOS 7+",
+    "verdict": {
+     "index": 9,
+     "ok": "confirmed",
+     "correction": "Correct as written. UIKit only: SwiftUI scroll views other than TextEditor already dismiss the keyboard on scroll when linked against iOS 16+, adjustable with scrollDismissesKeyboard(_:)."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "iPhone, iPad",
+    "framework": "UIKit",
+    "whatUserSees": "While scrolling, rows show another row's checkmark, image or text.",
+    "cause": "Reused cells keep old content when only some branches set it.",
+    "fix": "Set every content property, including the empty case, in cellForRowAt or the cell registration handler. Use prepareForReuse() (call super) only for non-content state such as alpha or selection, and cancel or check async image loads against the item.",
+    "url": "https://developer.apple.com/documentation/uikit/uitableviewcell/prepareforreuse()",
+    "docSays": "Reset only non-content attributes in prepareForReuse; the data source should reset all content on every reuse.",
+    "currentVersion": "iOS 2+; not called for reconfigureRows(at:)",
+    "verdict": {
+     "index": 10,
+     "ok": "confirmed",
+     "correction": "Correct as written."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Mac",
+    "framework": "AppKit",
+    "whatUserSees": "Clicking a custom control in a background window only brings the window forward; a second click is needed.",
+    "cause": "NSView.acceptsFirstMouse(for:) returns false by default.",
+    "fix": "Override acceptsFirstMouse(for:) to return true on views that should click through. Keep it false where an accidental click would be harmful.",
+    "url": "https://developer.apple.com/documentation/appkit/nsview/acceptsfirstmouse(for:)",
+    "docSays": "By default a view ignores the activating click; many standard controls accept it, and custom views can opt in.",
+    "currentVersion": "macOS; page lists no version",
+    "verdict": {
+     "index": 11,
+     "ok": "confirmed",
+     "correction": "Correct as written. Standard controls such as NSButton and NSSlider already accept the first click, so this applies to custom views."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Mac",
+    "framework": "AppKit",
+    "whatUserSees": "Command-Q quits without the unsaved-changes prompt that the close button shows.",
+    "cause": "The check is only in windowShouldClose(_:), which is not called when the user quits.",
+    "fix": "Also implement applicationShouldTerminate(_:) and return .terminateCancel, or .terminateLater followed by reply(toApplicationShouldTerminate:).",
+    "url": "https://developer.apple.com/documentation/appkit/nswindowdelegate/windowshouldclose(_:)",
+    "docSays": "The window close delegate method is not called on quit.",
+    "currentVersion": "macOS; page lists no version",
+    "verdict": {
+     "index": 12,
+     "ok": "corrected",
+     "correction": "Diagnosis is right, but as worded the fix could stop the app from ever quitting. Fix: also implement applicationShouldTerminate(_:). Return .terminateNow when nothing is unsaved. When there are unsaved changes, either ask and return .terminateNow or .terminateCancel according to the answer, or return .terminateLater, show the sheet, and always call reply(toApplicationShouldTerminate:) with true or false afterwards. Source: https://developer.apple.com/documentation/appkit/nsapplicationdelegate/applicationshouldterminate(_:)"
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Mac",
+    "framework": "AppKit",
+    "whatUserSees": "The app crashes after a window is closed and then reopened or touched again.",
+    "cause": "A code-created NSWindow releases itself on close by default, which over-releases it under ARC.",
+    "fix": "Set window.isReleasedWhenClosed = false, or own the window through an NSWindowController. To also keep its size and position, call setFrameAutosaveName(_:).",
+    "url": "https://developer.apple.com/documentation/appkit/nswindow/isreleasedwhenclosed",
+    "docSays": "The default is true for NSWindow; ARC code should set it false, and it is ignored for windows owned by window controllers.",
+    "currentVersion": "macOS; page lists no version",
+    "verdict": {
+     "index": 13,
+     "ok": "confirmed",
+     "correction": "Correct as written. The default is true for NSWindow but false for NSPanel. Keep a strong reference to the window if you intend to reopen it."
+    }
+   }
+  ]
+ },
+ {
+  "area": "android",
+  "items": [
+   {
+    "kind": "expectation",
+    "platform": "Android phones, tablets, foldables",
+    "framework": "Compose and Views",
+    "whatUserSees": "A back swipe shows where it will go (home screen or previous screen), can be abandoned halfway, and otherwise undoes one step only.",
+    "cause": "Apps that intercept back through legacy callbacks, or keep a callback enabled all the time, lose the preview or behave unexpectedly.",
+    "fix": "Keep the default back behaviour. Intercept only while there is something to intercept: BackHandler or PredictiveBackHandler in Compose, OnBackPressedCallback in Views. Run business logic or logging elsewhere, not in a back callback.",
+    "url": "https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture",
+    "docSays": "Predictive back lets users preview where the swipe takes them. Custom handling must use the supported callbacks, and an enabled default-priority callback stops the system animation from running.",
+    "currentVersion": "System animations on Android 15+ for opted-in apps; on by default for apps targeting API 36 on Android 16+",
+    "verdict": {
+     "index": 0,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Android phones, tablets, foldables",
+    "framework": "Compose and Views",
+    "whatUserSees": "After taking a call or using other apps, they come back to the same screen with their search text, results and position still there, not a fresh start.",
+    "cause": "The system can kill a background app's process. In-memory state, including a ViewModel, goes with it.",
+    "fix": "Save small UI state (IDs, query, input, scroll) with rememberSaveable, SavedStateHandle or onSaveInstanceState, and keep real data in a database or DataStore. Start clean only after the user dismisses the app.",
+    "url": "https://developer.android.com/topic/libraries/architecture/saving-states",
+    "docSays": "Users expect UI state to be unchanged when they return, for example a search keyword and its results, but the system may destroy the process while they are away. ViewModel does not survive that.",
+    "currentVersion": "All Android versions",
+    "verdict": {
+     "index": 1,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Android tablets, foldables, desktop windowing, rotating phones",
+    "framework": "Compose and Views",
+    "whatUserSees": "Folding, unfolding, rotating or resizing keeps the scroll position, typed text, keyboard and playback point.",
+    "cause": "By default these configuration changes destroy and recreate the activity, wiping whatever only the activity or composition held.",
+    "fix": "Hold screen data in a ViewModel and UI state in rememberSaveable, rememberTextFieldState or saved instance state. Test combined changes, such as resize then rotate.",
+    "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3",
+    "docSays": "The baseline adaptive guideline requires state to be retained or restored across rotation, fold and unfold and window resizing: scroll position, entered text, keyboard state and media position.",
+    "currentVersion": "Adaptive app quality, Tier 3 (replaces the large screen app quality guidelines)",
+    "verdict": {
+     "index": 2,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Android phones, tablets, foldables",
+    "framework": "Compose and Views (Navigation component)",
+    "whatUserSees": "Switching between bottom bar or drawer tabs and back again returns them to where they were in that tab.",
+    "cause": "A plain navigate call to a tab's route does not save the stack being left or restore the one being entered.",
+    "fix": "navigate(route) { popUpTo(navController.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true }. In Views, use NavigationUI.setupWithNavController, which does this automatically.",
+    "url": "https://developer.android.com/guide/navigation/backstack/multi-back-stacks",
+    "docSays": "Multiple back stacks let users move between flows without losing their place. NavigationUI handles it automatically, and manual navigation needs the save-state and restore-state options.",
+    "currentVersion": "Navigation 2.4.0 and higher",
+    "verdict": {
+     "index": 3,
+     "ok": "corrected",
+     "correction": "Code and Views advice are right, but only for the Navigation component (Navigation 2, version 2.4.0+). In Views, setupWithNavController saves and restores tabs automatically for BottomNavigationView and NavigationView; onNavDestinationSelected() does the same for custom menus. Compose apps on Navigation 3 have no NavController, so this code does not apply: there the app keeps its own back stack per tab. Label the framework 'Navigation 2 (Navigation component), Compose and Views'."
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Android phones, tablets, foldables",
+    "framework": "Compose and Views",
+    "whatUserSees": "The top-bar Up arrow never throws them out of the app. After opening a link straight to a detail screen, Up walks back through the app's parent screens.",
+    "cause": "A deep-linked screen placed alone on the stack has no parents, or Up is shown on the start screen and closes the app.",
+    "fix": "Keep one fixed start destination, hide Up there, and give deep links a synthetic back stack. The Navigation component's deep link support builds it.",
+    "url": "https://developer.android.com/guide/navigation/principles",
+    "docSays": "Up and Back behave the same inside the app's task, Up never exits the app, and deep links should simulate the stack that manual navigation would have produced.",
+    "currentVersion": "All Android versions",
+    "verdict": {
+     "index": 4,
+     "ok": "corrected",
+     "correction": "Principle confirmed. Scope the last sentence of the fix: the Navigation component (Navigation 2) builds the synthetic back stack for you when linking to a destination in its graph. Navigation 3 handles deep links separately from the navigation UI, so there the app must build the parent stack itself. Also note that Up and Back differ when the link opened on another app's task: Up goes to your app's parent screens, Back returns to the other app."
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Displays with smallest width 600dp or more (tablets, unfolded foldables, desktop windowing)",
+    "framework": "Compose and Views",
+    "whatUserSees": "The app fills the screen or window in whatever orientation they hold it, with usable layouts and nothing stretched or cut off.",
+    "cause": "Phone-portrait assumptions. Orientation, aspect ratio and resizability locks are now ignored on large screens, so layouts that relied on them stretch or clip.",
+    "fix": "Use window size classes, give wide components a maximum width and make screens scrollable. Do not rely on screenOrientation, resizeableActivity, minAspectRatio, maxAspectRatio or setRequestedOrientation().",
+    "url": "https://developer.android.com/about/versions/16/behavior-changes-16",
+    "docSays": "For apps targeting API 36, orientation and resizability restrictions do not apply at sw600dp and above, so apps fill the window. The opt-out is temporary and will not apply when targeting API 37. Games and smaller screens are excepted.",
+    "currentVersion": "Android 16 (API 36) targets; no opt-out from target API 37",
+    "verdict": {
+     "index": 5,
+     "ok": "corrected",
+     "correction": "Fix and API names are right (the manifest attribute is android:resizeableActivity; the docs page misspells it once). Complete the exceptions: for apps targeting API 36+ the locks are ignored at sw600dp and above, except for games (android:appCategory), smaller screens, and users who choose the app's default behaviour in the device's aspect ratio settings. The temporary opt-out, PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY, works only when targeting API 36; the Android 17 page confirms it is gone when targeting API 37+."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Android phones, tablets, foldables",
+    "framework": "Jetpack Compose",
+    "whatUserSees": "The back swipe shows no preview of home or the previous screen, or back appears to do nothing.",
+    "cause": "A BackHandler or PredictiveBackHandler left permanently enabled, with the condition tested inside the lambda, consumes every back gesture.",
+    "fix": "Pass the condition as enabled, for example BackHandler(enabled = hasUnsavedChanges) { ... }, driven by observable state. For a custom gesture animation use PredictiveBackHandler and reset the UI on CancellationException.",
+    "url": "https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture",
+    "docSays": "Enabled callbacks stop predictive back animations and must handle the event. Their enabled state should come from observable UI state, not from conditionals run after back has happened.",
+    "currentVersion": "androidx.activity:activity-compose 1.8.0+ for PredictiveBackHandler",
+    "verdict": {
+     "index": 6,
+     "ok": "corrected",
+     "correction": "Right, with one addition to the fix: in PredictiveBackHandler, catch CancellationException, reset the UI, then rethrow it (throw e), as the official progress sample does (https://developer.android.com/develop/ui/compose/system/predictive-back-progress). Keep the handler composed and switch it with the enabled parameter."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Android phones, tablets, foldables",
+    "framework": "Jetpack Compose",
+    "whatUserSees": "An expanded card collapses, or a half-filled form empties, after rotating, unfolding or returning from another app.",
+    "cause": "Plain remember { mutableStateOf() } does not survive activity recreation. ViewModel state does not survive process death.",
+    "fix": "Use rememberSaveable for UI state, rememberTextFieldState() for text fields, and SavedStateHandle.getStateFlow() for ViewModel state. Save IDs and inputs, not large objects or lists, which can throw TransactionTooLargeException.",
+    "url": "https://developer.android.com/develop/ui/compose/state-saving",
+    "docSays": "rememberSaveable retains state across activity and process recreation, and a ViewModel needs SavedStateHandle to survive process death. Saved state should be kept small.",
+    "currentVersion": "Current Compose; value-based text fields are deprecated from Compose 1.13 in favour of TextFieldState",
+    "verdict": {
+     "index": 7,
+     "ok": "corrected",
+     "correction": "Cause and fix are right. Tighten the version note: from Compose 1.13 (stable), value-based BasicTextField, Material 2 TextField and VisualTransformation are deprecated in favour of TextFieldState-based fields. The Material 3 value/onValueChange overloads are deprecated too, but only in the 1.6.0-alpha01 release notes, so do not say that all value-based fields are deprecated from 1.13. Source: https://developer.android.com/develop/ui/compose/text/migrate-state-based"
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Android phones, tablets, foldables",
+    "framework": "Jetpack Compose",
+    "whatUserSees": "After a new item arrives or the list is re-sorted, a row's expanded state or sideways scroll position is lost.",
+    "cause": "LazyColumn and LazyRow items without a key have their remembered state tied to position.",
+    "fix": "items(list, key = { it.id }) { ... } with a stable, unique, Bundle-compatible key. Add Modifier.animateItem() if rows should visibly move.",
+    "url": "https://developer.android.com/develop/ui/compose/lists",
+    "docSays": "Item state is keyed by position by default, so items that change position lose remembered state. Stable keys keep it, and animateItem needs keys to work properly.",
+    "currentVersion": "Current Compose lazy lists and grids",
+    "verdict": {
+     "index": 8,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Android phones, tablets, foldables",
+    "framework": "Jetpack Compose",
+    "whatUserSees": "The keyboard covers the field or the bottom send button, or the layout does not follow the keyboard.",
+    "cause": "The activity does not set adjustResize, or the content never applies the keyboard insets.",
+    "fix": "Set android:windowSoftInputMode=\"adjustResize\" on the activity, call enableEdgeToEdge(), and apply Modifier.imePadding() to the content that must stay above the keyboard.",
+    "url": "https://developer.android.com/develop/ui/compose/system/setup-e2e",
+    "docSays": "adjustResize lets the app receive keyboard insets so it can pad the layout. Without the setup steps, content may not animate in sync with the keyboard.",
+    "currentVersion": "Edge-to-edge enforced for apps targeting API 35+ on Android 15+",
+    "verdict": {
+     "index": 9,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Android phones, tablets, foldables",
+    "framework": "Views",
+    "whatUserSees": "On Android 16 the app's custom back step (close a panel, warn about unsaved work) silently stops happening.",
+    "cause": "For apps targeting API 36, onBackPressed() is no longer called and KEYCODE_BACK is no longer dispatched.",
+    "fix": "Replace both with an OnBackPressedCallback added to onBackPressedDispatcher, and toggle isEnabled with UI state. Setting android:enableOnBackInvokedCallback=\"false\" is only a temporary opt-out.",
+    "url": "https://developer.android.com/about/versions/16/behavior-changes-16",
+    "docSays": "Apps targeting Android 16 running on Android 16 get predictive back animations by default, onBackPressed is not called and KEYCODE_BACK is not dispatched. Migrate or temporarily opt out.",
+    "currentVersion": "Android 16 (API 36) targets on Android 16+ devices",
+    "verdict": {
+     "index": 10,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Android phones, tablets, foldables",
+    "framework": "Views",
+    "whatUserSees": "The last list row or the floating button sits under the navigation bar and is hard to tap. In landscape, content hides behind the camera cutout.",
+    "cause": "Edge-to-edge is enforced, and ordinary views such as RecyclerView are not inset unless the app does it.",
+    "fix": "ViewCompat.setOnApplyWindowInsetsListener, reading WindowInsetsCompat.Type.systemBars() or displayCutout(). Pad the RecyclerView with android:clipToPadding=\"false\" so rows still scroll behind the bar, and use margins for the button. When consuming insets below Android 11, call ViewGroupCompat.installCompatInsetsDispatch first.",
+    "url": "https://developer.android.com/develop/ui/views/layout/edge-to-edge",
+    "docSays": "Once targeting SDK 35, the window draws behind the system bars and overlaps must be handled with insets. Scrolling lists need inset padding with clipToPadding false.",
+    "currentVersion": "API 35+ targets on Android 15+; the opt-out is disabled for API 36 targets on Android 16",
+    "verdict": {
+     "index": 11,
+     "ok": "corrected",
+     "correction": "The insets must be combined, not chosen between: insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()), where 'or' is Kotlin's bitwise or (| in Java). Apply the result as padding on the RecyclerView with android:clipToPadding=\"false\", and as margins on the floating button, added to its existing margins. If any listener returns WindowInsetsCompat.CONSUMED and the app supports Android 10 or lower, call ViewGroupCompat.installCompatInsetsDispatch(rootView) before consuming (AndroidX Core 1.16.0+)."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Android phones, tablets, foldables",
+    "framework": "Views",
+    "whatUserSees": "The text field and content jump into place while the keyboard is still sliding.",
+    "cause": "By default the layout snaps to its end position instead of following the keyboard animation frame by frame.",
+    "fix": "ViewCompat.setWindowInsetsAnimationCallback with a WindowInsetsAnimationCompat.Callback that translates the view in onProgress, with adjustResize set. Do not consume insets in parent ViewGroups.",
+    "url": "https://developer.android.com/develop/ui/views/layout/sw-keyboard",
+    "docSays": "The default makes content snap rather than move with the keyboard, which can be jarring. WindowInsetsAnimationCompat synchronises the two on Android 11 and higher.",
+    "currentVersion": "Android 11 (API 30)+; API 37.2 adds an opt-in manifest property for automatic synchronisation",
+    "verdict": {
+     "index": 12,
+     "ok": "corrected",
+     "correction": "API names are right, but the fix leaves out steps. With the app edge-to-edge and adjustResize set, apply the ime() insets in the layout so it has a correct end position. Then use ViewCompat.setWindowInsetsAnimationCallback with a WindowInsetsAnimationCompat.Callback: record the view's bottom in onPrepare, its new bottom in onStart, and in onProgress set translationY to (startBottom - endBottom) * (1 - imeAnimation.interpolatedFraction). Do not consume insets in parent ViewGroups. This is for Views only: Compose handles keyboard animation automatically. From API 37.2, the opt-in property android.window.PROPERTY_COMPAT_ALLOW_SYNCHRONIZED_INSETS_ANIMATION does it without a custom callback; turn it off if complex layouts stutter."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Android phones, tablets, foldables",
+    "framework": "Views",
+    "whatUserSees": "After rotating or unfolding, a list that loads its data asynchronously jumps back to the top.",
+    "cause": "The adapter's state restoration policy defaults to ALLOW, so the saved scroll position is applied before there are any items.",
+    "fix": "adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY.",
+    "url": "https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView.Adapter",
+    "docSays": "The default policy assumes the adapter can restore scroll position immediately. With asynchronously loaded data, change it to PREVENT_WHEN_EMPTY or PREVENT to avoid losing the position.",
+    "currentVersion": "androidx.recyclerview 1.2.0+",
+    "verdict": {
+     "index": 13,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   }
+  ]
+ },
+ {
+  "area": "windows-linux",
+  "items": [
+   {
+    "kind": "expectation",
+    "platform": "Windows",
+    "framework": "WinUI 3",
+    "whatUserSees": "Pressing Enter in a dialog does nothing, or the dialog has no safe way out with Esc.",
+    "cause": "ContentDialog has no default button unless one is set. Esc maps to the CloseButton.",
+    "fix": "Set ContentDialog.DefaultButton and CloseButtonText. Do not make a destructive action the default.",
+    "url": "https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/dialogs-and-flyouts/dialogs",
+    "docSays": "By default no default button is set. A set default answers Enter, unless the focused control handles Enter. CloseButton is the safe action and is triggered by Esc.",
+    "currentVersion": "Windows App SDK / WinUI 3. MessageDialog is deprecated.",
+    "verdict": {
+     "index": 0,
+     "ok": "corrected",
+     "correction": "API names and fix are right, but the Esc symptom is overstated. Per the ContentDialog docs, Esc gives a None result and also invokes the close button. So what the user sees is: Enter does not trigger the main action (no default button is set, for example while focus is in a text box), or there is no visible safe button such as Cancel. Fix: set ContentDialog.DefaultButton and CloseButtonText. Do not make a destructive action the default; for a delete dialog use ContentDialogButton.Close. A focused control that handles Enter still wins. Also set XamlRoot, which the docs require. API page: https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.contentdialog"
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Windows",
+    "framework": "WinUI 3",
+    "whatUserSees": "Ctrl+S, Ctrl+F, Ctrl+Z, F2 or Ctrl+W do nothing, so keyboard users must reach for the mouse.",
+    "cause": "Buttons and menu commands you add get no app shortcut until one is declared. Only some controls have built-in ones.",
+    "fix": "Add KeyboardAccelerator entries to UIElement.KeyboardAccelerators, and scope context-menu ones with ScopeOwner.",
+    "url": "https://learn.microsoft.com/en-us/windows/apps/develop/input/keyboard-accelerators",
+    "docSays": "Recommends accelerators for the most common actions, consistent across Windows apps, and lists the usual key for each.",
+    "currentVersion": "Windows App SDK / WinUI 3",
+    "verdict": {
+     "index": 1,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Linux (GNOME)",
+    "framework": "GTK 4 / libadwaita",
+    "whatUserSees": "Ctrl+W, Ctrl+Q, Ctrl+comma (preferences), Ctrl+? (shortcut list) or F10 (menu) do nothing.",
+    "cause": "App actions have no key bound to them.",
+    "fix": "Bind each action with gtk_application_set_accels_for_action (PyGObject: set_accels_for_action).",
+    "url": "https://developer.gnome.org/hig/reference/keyboard.html",
+    "docSays": "Lists these as the standard shortcuts: close, quit, preferences, shortcuts dialog, primary menu. The binding call is shown in the GNOME tutorial at https://developer.gnome.org/documentation/tutorials/beginners/getting_started/opening_files.html",
+    "currentVersion": "GNOME HIG, unversioned",
+    "verdict": {
+     "index": 2,
+     "ok": "corrected",
+     "correction": "The shortcuts are right, but F10 and Ctrl+? have built-in routes. Bind close (Ctrl+W), quit (Ctrl+Q) and preferences (Ctrl+comma) with gtk_application_set_accels_for_action (PyGObject: set_accels_for_action). For F10, set GtkMenuButton:primary to TRUE on the main menu button (https://docs.gtk.org/gtk4/property.MenuButton.primary.html). For Ctrl+?, ship a shortcuts-dialog.ui resource defining an AdwShortcutsDialog with the ID shortcuts_dialog; AdwApplication then adds the app.shortcuts action and its accelerator (https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/class.Application.html). GtkShortcutsWindow is deprecated since GTK 4.18."
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Linux (GNOME)",
+    "framework": "libadwaita",
+    "whatUserSees": "Every delete stops them with an 'Are you sure?' box, which they click through, and then they cannot get the item back.",
+    "cause": "Confirmation is used where the action could simply be undone.",
+    "fix": "Do the action, then show an AdwToast with an Undo button (adw_toast_set_button_label plus adw_toast_set_action_name) in an AdwToastOverlay. Keep a confirmation only when undo is impossible.",
+    "url": "https://developer.gnome.org/hig/patterns/feedback/dialogs.html",
+    "docSays": "Undo is usually better than confirmation because people click through dialogs without reading. Toasts commonly carry the undo button. The two button-setter names are from API knowledge, not from an opened page.",
+    "currentVersion": "GNOME HIG, unversioned",
+    "verdict": {
+     "index": 3,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Linux (GNOME)",
+    "framework": "GTK 4 / libadwaita",
+    "whatUserSees": "The window opens at the default size every launch and forgets that it was maximized.",
+    "cause": "Window state is not persisted.",
+    "fix": "g_settings_bind() keys to GtkWindow default-width, default-height, maximized (and fullscreened if supported). Do not try to restore position.",
+    "url": "https://developer.gnome.org/documentation/tutorials/save-state.html",
+    "docSays": "Save size, maximized and fullscreen state, preferably in GSettings. Position is left to the window manager.",
+    "currentVersion": "GTK 4",
+    "verdict": {
+     "index": 4,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Linux (GNOME)",
+    "framework": "libadwaita",
+    "whatUserSees": "Tiling or narrowing the window clips controls or squashes the sidebar, and widgets jump during resize.",
+    "cause": "The layout is built for one fixed desktop width.",
+    "fix": "Use AdwBreakpoint to switch layouts at narrow widths (for example collapsing AdwNavigationSplitView or AdwOverlaySplitView), and cap content width with AdwClamp.",
+    "url": "https://developer.gnome.org/hig/guidelines/adaptive.html",
+    "docSays": "Resizing should be smooth, layouts should switch at breakpoints, apps should support at least 1024x600, and content should have a maximum width. The widget names are from API knowledge, not from that page.",
+    "currentVersion": "GNOME HIG, unversioned",
+    "verdict": {
+     "index": 5,
+     "ok": "corrected",
+     "correction": "Widgets are real and suitable, but a step is missing: a widget that contains breakpoints has no minimum size of its own, so you must set width-request and height-request on it yourself. Fix: add an AdwBreakpoint that sets collapsed to True on AdwNavigationSplitView or AdwOverlaySplitView at narrow widths, set width-request and height-request on the window (the HIG gives 360x294 for apps that also suit phones), and cap content width with AdwClamp. Source for the widgets: https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/adaptive-layouts.html"
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Windows",
+    "framework": "WinUI 3 / Windows App SDK",
+    "whatUserSees": "The window that looked right at 100% scaling opens cramped and too small on a 150% or 200% display.",
+    "cause": "AppWindow.Resize and ResizeClient take physical pixels, while XAML layout uses logical pixels.",
+    "fix": "Multiply the logical size by XamlRoot.RasterizationScale before AppWindow.ResizeClient, once the content is loaded (XamlRoot is not ready in the window constructor). Avoid the experimental Window.Width/Height in production.",
+    "url": "https://learn.microsoft.com/en-us/windows/apps/develop/ui/manage-app-windows",
+    "docSays": "The resize methods take physical pixels and you convert per display scale yourself. The logical-pixel Window properties are experimental. The XamlRoot timing note is from API knowledge.",
+    "currentVersion": "Windows App SDK stable; Window.Width/Height only in 2.3 Experimental",
+    "verdict": {
+     "index": 6,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Windows",
+    "framework": "WinUI 3 / Windows App SDK",
+    "whatUserSees": "In a single-window app, launching it again or opening a file starts a second copy with its own state instead of bringing the first forward.",
+    "cause": "WinUI apps are multi-instanced by default.",
+    "fix": "At startup call AppInstance.FindOrRegisterForKey; if the result is not IsCurrent, call RedirectActivationToAsync and exit. In the first instance handle AppInstance.Activated and activate the window.",
+    "url": "https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/applifecycle/applifecycle-instancing",
+    "docSays": "WinUI apps are multi-instanced by default and can be made single-instanced by redirecting activation at launch.",
+    "currentVersion": "Windows App SDK (Microsoft.Windows.AppLifecycle)",
+    "verdict": {
+     "index": 7,
+     "ok": "corrected",
+     "correction": "APIs are right, but 'at startup' must mean before XAML starts. Define DISABLE_XAML_GENERATED_MAIN, write your own Program.Main, and call AppInstance.FindOrRegisterForKey there before creating any window. If the result is not IsCurrent, pass AppInstance.GetCurrent().GetActivatedEventArgs() to RedirectActivationToAsync, wait for it to finish without blocking the STA thread (the Microsoft sample runs it on another thread), then exit. If the process exits before it completes, the redirection fails. In the first instance handle AppInstance.Activated, and bring the window forward; the Microsoft sample calls SetForegroundWindow from the second process after redirecting. Steps: https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/applifecycle/applifecycle-single-instance"
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Windows",
+    "framework": "WPF",
+    "whatUserSees": "They type in the last field and press Enter or Ctrl+S, and the old value is saved.",
+    "cause": "TextBox.Text bindings update the source on LostFocus by default. A default button or shortcut can run while the box still has focus (inferred).",
+    "fix": "Set UpdateSourceTrigger=PropertyChanged on the binding, or Explicit and call BindingExpression.UpdateSource() before saving.",
+    "url": "https://learn.microsoft.com/en-us/dotnet/desktop/wpf/data/how-to-control-when-the-textbox-text-updates-the-source",
+    "docSays": "TextBox.Text defaults to LostFocus, so typed text does not reach the source until focus leaves.",
+    "currentVersion": "WPF on current .NET desktop",
+    "verdict": {
+     "index": 8,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Windows",
+    "framework": "WPF",
+    "whatUserSees": "A long list takes seconds to open and scrolls sluggishly.",
+    "cause": "Setting ScrollViewer.CanContentScroll=False (often to get smooth scrolling) silently turns off UI virtualization. TreeView does not virtualize unless enabled.",
+    "fix": "Leave CanContentScroll true; set VirtualizingPanel.IsVirtualizing=True (needed on TreeView) and VirtualizationMode=Recycling. For pixel-smooth scrolling use VirtualizingPanel.ScrollUnit=Pixel.",
+    "url": "https://learn.microsoft.com/en-us/dotnet/desktop/wpf/advanced/optimizing-performance-controls",
+    "docSays": "Lists CanContentScroll=false among the conditions that disable virtualization, and says TreeView virtualization must be enabled. ScrollUnit=Pixel is from API knowledge, not from this page.",
+    "currentVersion": "WPF, .NET Framework 4.5+ and .NET desktop",
+    "verdict": {
+     "index": 9,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Windows and other MAUI targets",
+    "framework": ".NET MAUI",
+    "whatUserSees": "A list will not scroll, shows only some items, or ScrollTo does nothing.",
+    "cause": "CollectionView is placed inside a VerticalStackLayout or StackLayout.",
+    "fix": "Host the CollectionView in a Grid row with a constrained height instead.",
+    "url": "https://learn.microsoft.com/en-us/dotnet/maui/user-interface/controls/collectionview/layout",
+    "docSays": "A stack layout parent can stop CollectionView scrolling and ScrollTo and limit the items shown; use a Grid.",
+    "currentVersion": ".NET MAUI 8 to 11",
+    "verdict": {
+     "index": 10,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Windows desktop (also Mac Catalyst)",
+    "framework": ".NET MAUI",
+    "whatUserSees": "The desktop build has buttons for save, find or refresh but no keyboard shortcuts.",
+    "cause": "A mobile-first UI has no menu items, and MAUI attaches accelerators to menu items.",
+    "fix": "Add a MenuBarItem with MenuFlyoutItem.KeyboardAccelerators (KeyboardAccelerator Modifiers and Key).",
+    "url": "https://learn.microsoft.com/en-us/dotnet/maui/user-interface/keyboard-accelerators",
+    "docSays": "Accelerators go on menu items in the menu bar (Windows and Mac Catalyst) or in context menus (Windows).",
+    "currentVersion": ".NET MAUI 8 to 11",
+    "verdict": {
+     "index": 11,
+     "ok": "corrected",
+     "correction": "The API is right, with two conditions to add. The menu bar only appears when the ContentPage holding the MenuBarItem is hosted in a NavigationPage or a Shell app (https://learn.microsoft.com/en-us/dotnet/maui/user-interface/menu-bar). Fix: add MenuBarItems to such a ContentPage and give each MenuFlyoutItem a KeyboardAccelerator in KeyboardAccelerators (Modifiers and Key). Use Ctrl on Windows and Cmd on Mac Catalyst. Context-menu accelerators work on Windows only."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Linux (GNOME)",
+    "framework": "GTK 4 / libadwaita",
+    "whatUserSees": "Clicking the launcher again opens an extra duplicate window each time.",
+    "cause": "GtkApplication is single-instance, so a second launch re-emits activate in the running process; an activate handler that always builds a window duplicates it.",
+    "fix": "In activate, reuse gtk_application_get_active_window() if present and call gtk_window_present(); create a window only when there is none. Put one-time setup in startup.",
+    "url": "https://developer.gnome.org/documentation/tutorials/application.html",
+    "docSays": "A second launch signals the first instance with activate or open, and startup does not run again. The reuse-and-present calls are not on the page.",
+    "currentVersion": "GTK 4",
+    "verdict": {
+     "index": 12,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Linux (GNOME)",
+    "framework": "GTK 4 / libadwaita",
+    "whatUserSees": "The window freezes, stops redrawing and ignores clicks while a file or network task runs.",
+    "cause": "Synchronous I/O or heavy work runs on the main context.",
+    "fix": "Use the async GIO calls (for example g_output_stream_write_async) or GTask with g_task_run_in_thread, and update widgets in the completion callback.",
+    "url": "https://developer.gnome.org/documentation/tutorials/main-contexts.html",
+    "docSays": "Move long or blocking work off the main thread; prefer async I/O; GTask delivers its callback back to the originating main context.",
+    "currentVersion": "GLib / GTK 4",
+    "verdict": {
+     "index": 13,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   }
+  ]
+ },
+ {
+  "area": "web-shell",
+  "items": [
+   {
+    "kind": "expectation",
+    "platform": "macOS, Windows, Linux",
+    "framework": "Electron and Tauri v2",
+    "whatUserSees": "The window reopens at the default size and place every time, losing where it was left.",
+    "cause": "A basic window setup does not persist geometry.",
+    "fix": "Electron: give the window a unique `name` and set `windowStatePersistence` (experimental). Tauri: add the window-state plugin (tauri-plugin-window-state), with `window-state:default` permission if calling it from JS.",
+    "url": "https://www.electronjs.org/docs/latest/api/base-window",
+    "docSays": "With a window name, the option persists position, size and maximized state across restarts. It is marked experimental.",
+    "currentVersion": "Electron 45 docs (latest); Tauri 2",
+    "verdict": {
+     "index": 0,
+     "ok": "corrected",
+     "correction": "Electron 44 and later: give each window a unique `name` and set `windowStatePersistence: true` (experimental; it has no effect without `name`, and reusing a live name throws). It is absent from the Electron 43 docs, so older versions must save and restore the bounds themselves. Better source: https://github.com/electron/electron/blob/main/docs/api/structures/base-window-options.md (the base-window page only mentions it in passing). Tauri: register tauri-plugin-window-state in Rust. It then saves and restores every window by itself; `window-state:default` is needed only if JS calls the plugin. Source: https://v2.tauri.app/plugin/window-state/"
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Windows, Linux (also command-line launches on macOS)",
+    "framework": "Electron",
+    "whatUserSees": "Launching the app again opens a second copy instead of bringing forward the one already running.",
+    "cause": "No single-instance lock.",
+    "fix": "Call `app.requestSingleInstanceLock()` and quit if false. In `app.on('second-instance')`, call `win.restore()` if `win.isMinimized()`, then `win.focus()`, and handle the passed argv.",
+    "url": "https://www.electronjs.org/docs/latest/api/app",
+    "docSays": "The lock tells the primary instance from later ones, and the example restores and focuses the window. macOS enforces this for Finder launches only.",
+    "currentVersion": "Electron 45",
+    "verdict": {
+     "index": 1,
+     "ok": "corrected",
+     "correction": "The fix is right: call `app.requestSingleInstanceLock()`, and quit if it returns false. In `app.on('second-instance')`, call `win.restore()` if `win.isMinimized()`, then `win.focus()`. One change: do not rely on the passed `argv` being exact. The docs say its order can change and Chromium may add arguments. If exact arguments matter (such as a file to open), pass them through `requestSingleInstanceLock(additionalData)` and read `additionalData` in the event. On macOS, files and links opened from Finder arrive through `open-file` and `open-url` instead."
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Windows, Linux, macOS",
+    "framework": "Tauri v2",
+    "whatUserSees": "A relaunch opens a duplicate, or with the plugin added but no callback code, appears to do nothing.",
+    "cause": "Tauri has no single-instance behaviour without the plugin, and the plugin does not focus the old window by itself.",
+    "fix": "Register `tauri_plugin_single_instance::init` as the first plugin. In its callback, take `app.get_webview_window(\"main\")` and call `unminimize()`, `show()` and `set_focus()`.",
+    "url": "https://v2.tauri.app/plugin/single-instance/",
+    "docSays": "The plugin must be registered first. A second instance does nothing by default, and the callback can focus the running window.",
+    "currentVersion": "Tauri 2",
+    "verdict": {
+     "index": 2,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "macOS",
+    "framework": "Electron and Tauri v2",
+    "whatUserSees": "Closing the window quits the whole app, or the app stays in the Dock and clicking its icon brings nothing back.",
+    "cause": "Electron quits when all windows close unless `window-all-closed` is handled. Reopening from the Dock needs its own handler in both frameworks.",
+    "fix": "Electron: in `window-all-closed` quit only if `process.platform !== 'darwin'`, and recreate the window in `app.on('activate')`. Tauri: keep the app running (for example `api.prevent_exit()` on `RunEvent::ExitRequested` when `code` is None) and show or recreate the window on `RunEvent::Reopen { has_visible_windows: false, .. }`.",
+    "url": "https://www.electronjs.org/docs/latest/api/app",
+    "docSays": "Without a window-all-closed listener the app quits. The macOS activate event covers Dock clicks. Tauri's Reopen variant is documented on docs.rs for the macOS target.",
+    "currentVersion": "Electron 45; Tauri 2",
+    "verdict": {
+     "index": 3,
+     "ok": "corrected",
+     "correction": "Electron: in `window-all-closed`, quit only if `process.platform !== 'darwin'`. In `app.on('activate')`, create a window only if `BrowserWindow.getAllWindows().length === 0`; register it after `app.whenReady()`, because activate also fires on first launch. Tauri: on macOS only (`#[cfg(target_os = \"macos\")]`), call `api.prevent_exit()` on `RunEvent::ExitRequested { code: None, api, .. }`, and show or recreate the window on `RunEvent::Reopen { has_visible_windows: false, .. }`. Without the macOS guard, closing the last window on Windows or Linux leaves the app running with no window. `Reopen` exists only in macOS builds, so it needs the guard to compile elsewhere. Tauri source: https://docs.rs/tauri/latest/tauri/enum.RunEvent.html"
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "macOS, Windows, Linux",
+    "framework": "Electron",
+    "whatUserSees": "The window flashes blank or white, or the page builds up in pieces, at launch.",
+    "cause": "The window is shown before the page has painted, with no matching background colour.",
+    "fix": "Create with `show: false` and call `win.show()` on `ready-to-show`. If that is too slow, show at once. In both cases set `backgroundColor` to the app background. Do not combine with `paintWhenInitiallyHidden: false`, which stops `ready-to-show` from firing. In Tauri, the matching window settings are `visible` and `backgroundColor`.",
+    "url": "https://www.electronjs.org/docs/latest/api/browser-window",
+    "docSays": "Gives ready-to-show and backgroundColor as the two ways to avoid a visual flash, and recommends a background colour in either case.",
+    "currentVersion": "Electron 45",
+    "verdict": {
+     "index": 4,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "macOS, Windows, Linux",
+    "framework": "Electron",
+    "whatUserSees": "Right-clicking a text field, selection, link or misspelled word does nothing.",
+    "cause": "Electron shows no context menu by default.",
+    "fix": "Handle `webContents.on('context-menu', (e, params))`, build a `Menu` with cut, copy, paste and selectAll roles (use `params.isEditable`), add `params.dictionarySuggestions` with `webContents.replaceMisspelling()`, then `menu.popup()`.",
+    "url": "https://www.electronjs.org/docs/latest/tutorial/context-menu",
+    "docSays": "No context menu appears by default; the app has to build and pop up one. The spellchecker page shows how to add suggestions.",
+    "currentVersion": "Electron 45",
+    "verdict": {
+     "index": 5,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "macOS, Windows, Linux",
+    "framework": "Electron",
+    "whatUserSees": "Buttons in a custom title bar ignore clicks and hover, dragging the bar selects its text, or right-click there opens the system window menu.",
+    "cause": "An `app-region: drag` area ignores all pointer events and may be treated as a non-client frame.",
+    "fix": "Put `app-region: no-drag` on every control inside it, `user-select: none` on the drag area, and no custom context menu on drag areas.",
+    "url": "https://www.electronjs.org/docs/latest/tutorial/custom-window-interactions",
+    "docSays": "Drag areas swallow pointer events, no-drag restores them, text selection can conflict, and some platforms show a system menu on right-click.",
+    "currentVersion": "Electron 45",
+    "verdict": {
+     "index": 6,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Windows, Linux",
+    "framework": "Electron",
+    "whatUserSees": "Keyboard shortcuts that work on a Mac do nothing on Windows or Linux.",
+    "cause": "Accelerators written with `Command` or `Cmd`.",
+    "fix": "Use `CommandOrControl` (`CmdOrCtrl`) in menu `accelerator` strings, and `Alt` rather than `Option`. Do not use `globalShortcut` for shortcuts meant to work only inside the app.",
+    "url": "https://www.electronjs.org/docs/latest/tutorial/keyboard-shortcuts",
+    "docSays": "The Command modifier has no effect on Windows and Linux. Local shortcuts belong to application menu items; global ones fire even when the app is not focused.",
+    "currentVersion": "Electron 45",
+    "verdict": {
+     "index": 7,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "macOS (with a Windows/Linux limit)",
+    "framework": "Tauri v2",
+    "whatUserSees": "After a custom menu is added, Cmd+C, Cmd+V, Cmd+Z and Cmd+Q stop working, including inside text fields.",
+    "cause": "Setting a menu replaces Tauri's default menu, which supplied those items and shortcuts.",
+    "fix": "Start from `Menu::default` (JS `Menu.default()`) and append to it, or add an Edit submenu with `PredefinedMenuItem` undo, redo, cut, copy, paste and select_all, plus quit. On macOS every item must sit in a submenu. Predefined undo and redo are unsupported on Windows and Linux.",
+    "url": "https://v2.tauri.app/learn/window-menu/",
+    "docSays": "A custom menu removes the default editing and quit items and their shortcuts; predefined items or the default menu restore them.",
+    "currentVersion": "Tauri 2",
+    "verdict": {
+     "index": 8,
+     "ok": "corrected",
+     "correction": "Right for macOS: start from `Menu::default(app_handle)` (JS `await Menu.default()`) and append submenus, or add an Edit submenu with predefined undo, redo, cut, copy, paste and select_all, plus quit in the first submenu. On macOS every top-level entry must be a submenu, and the first one always becomes the app menu. Platform limits to state: predefined undo and redo are unsupported on Windows and Linux, and predefined quit is unsupported on Linux, so use an ordinary menu item that exits the app there."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "macOS, Windows, Linux",
+    "framework": "Tauri v2",
+    "whatUserSees": "Only bare gaps of the custom title bar drag the window; grabbing the title text or icon does nothing.",
+    "cause": "`data-tauri-drag-region` applies only to the element that carries it, not its children.",
+    "fix": "Add the attribute to each non-interactive child, or call `getCurrentWindow().startDragging()` on mousedown and `toggleMaximize()` when `e.detail === 2`. Grant `core:window:allow-start-dragging` (and `allow-toggle-maximize`).",
+    "url": "https://v2.tauri.app/learn/window-customization/",
+    "docSays": "The attribute is not inherited, so buttons stay usable. A manual handler covers drag and double-click maximize, and window commands need capability permissions.",
+    "currentVersion": "Tauri 2",
+    "verdict": {
+     "index": 9,
+     "ok": "corrected",
+     "correction": "Cause: a bare `data-tauri-drag-region` applies only to the element that carries it. Fix, Tauri 2.11 and later: set `data-tauri-drag-region=\"deep\"` on the title bar, so clicks on non-clickable children drag too; buttons, links and inputs still work, and `data-tauri-drag-region=\"false\"` opts an area out. Earlier 2.x: add the bare attribute to each non-interactive child. A manual handler is only for custom behaviour: on mousedown with `e.buttons === 1`, call `toggleMaximize()` when `e.detail === 2`, otherwise `startDragging()`, and skip clicks on controls. Grant `core:window:allow-start-dragging` for any of these, and `core:window:allow-toggle-maximize` only for the manual handler. The guide page does not mention \"deep\" yet; it is in the 2.11.0 changelog: https://github.com/tauri-apps/tauri/blob/dev/crates/tauri/CHANGELOG.md"
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Windows",
+    "framework": "Tauri v2",
+    "whatUserSees": "Drag-to-reorder lists and boards built on HTML5 drag and drop do not work in the Windows build.",
+    "cause": "`dragDropEnabled` is true by default and replaces WebView2's drop handler.",
+    "fix": "Set `dragDropEnabled: false` on the window (or `disable_drag_drop_handler()` on the builder). This also turns off Tauri's native drag-drop events, so take dropped files through HTML5 instead.",
+    "url": "https://v2.tauri.app/reference/config/",
+    "docSays": "Disabling the setting is required to use HTML5 drag and drop on Windows.",
+    "currentVersion": "Tauri 2",
+    "verdict": {
+     "index": 10,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "macOS, Windows, Linux",
+    "framework": "Tauri v2",
+    "whatUserSees": "At launch the window appears in the default spot and then jumps to the saved one.",
+    "cause": "The window-state plugin restores after the window has been created.",
+    "fix": "Set `visible: false` on the window and let tauri-plugin-window-state show it after restoring.",
+    "url": "https://v2.tauri.app/plugin/window-state/",
+    "docSays": "The window can briefly appear at its default position; creating it hidden avoids this.",
+    "currentVersion": "Tauri 2",
+    "verdict": {
+     "index": 11,
+     "ok": "corrected",
+     "correction": "Set `visible: false` on the window and let tauri-plugin-window-state show it after restoring. Caveat from the plugin source: it shows the window only when its state flags include `VISIBLE` (they do by default) and the saved state was visible. If the app can quit while its window is hidden (for example, closed to the tray), or you leave out `VISIBLE` or skip that window, call `show()` yourself after the restore, or the app can start with no window."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "macOS, Linux (versus Windows)",
+    "framework": "Tauri v2",
+    "whatUserSees": "Layout or features that work in a Chrome dev tab or on Windows break in the Mac or Linux app, often only on older systems.",
+    "cause": "Tauri uses the system webview: WebView2 (Chromium) on Windows, WKWebView on macOS, webkit2gtk on Linux, with versions tied to the OS or distro.",
+    "fix": "Set the oldest macOS and webkit2gtk versions supported, check CSS and JS against those WebKit versions, and test the real app on each OS rather than only in Chromium.",
+    "url": "https://v2.tauri.app/reference/webview-versions/",
+    "docSays": "Windows' engine updates itself, macOS WebKit follows OS updates, and Linux depends on the distribution's package.",
+    "currentVersion": "Tauri 2",
+    "verdict": {
+     "index": 12,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   }
+  ]
+ },
+ {
+  "area": "cross",
+  "items": [
+   {
+    "kind": "expectation",
+    "platform": "iOS and Android",
+    "framework": "Flutter and React Native",
+    "whatUserSees": "A larger system font size should give larger text that wraps and reflows, not clipped labels or overflowing rows.",
+    "cause": "Text follows the OS setting automatically, but fixed-height containers and rigid rows do not grow with it.",
+    "fix": "Avoid fixed heights on text containers and let rows wrap (Expanded in Flutter). Where a cap is needed use MediaQuery.withClampedTextScaling (Flutter) or maxFontSizeMultiplier (RN), not allowFontScaling={false}. Use textScaler, not the older textScaleFactor. Test at the largest size on a small screen.",
+    "url": "https://docs.flutter.dev/ui/accessibility/ui-design-and-styling",
+    "docSays": "Flutter text respects the OS size; the developer must make layouts hold it, avoid fixed heights and test at the largest setting.",
+    "currentVersion": "Current docs, opened 2026-12-28",
+    "verdict": {
+     "index": 0,
+     "ok": "corrected",
+     "correction": "The advice is sound and the APIs are real: MediaQuery.withClampedTextScaling, maxFontSizeMultiplier on RN Text and TextInput, and textScaler (textScaleFactor is deprecated). Fix docSays: the Flutter page says only that text follows the OS size, that the layout must have enough room when fonts grow, and to test on a small-screen device at the largest font setting. It does not mention fixed heights, so present that as our advice, not a quote. In the fix, say 'let text wrap (put it in Expanded or Flexible inside a Row)', because Expanded wraps the text, not the row."
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Android (also iOS sheets)",
+    "framework": "React Native",
+    "whatUserSees": "Back closes the open modal or sheet. Without that handling, back does nothing useful and BackHandler code never runs.",
+    "cause": "While a Modal is open, BackHandler emits no events; the Modal handles back through its own prop.",
+    "fix": "Pass Modal onRequestClose and close the modal there. For iOS swipe-to-dismiss on pageSheet or formSheet, set allowSwipeDismissal and handle onRequestClose.",
+    "url": "https://reactnative.dev/docs/modal",
+    "docSays": "onRequestClose runs on the Android back button, BackHandler is silent while a modal is open, and iOS swipe dismissal is off by default.",
+    "currentVersion": "Current docs, opened 2026-12-28",
+    "verdict": {
+     "index": 1,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "Android",
+    "framework": "Expo",
+    "whatUserSees": "During the back swipe, the user sees a preview of where they will land. An Expo app does not do this unless it is turned on.",
+    "cause": "The predictive back setting defaults to false.",
+    "fix": "Set android.predictiveBackGestureEnabled to true in app config (bare React Native: android:enableOnBackInvokedCallback in AndroidManifest.xml), then retest custom back handling.",
+    "url": "https://docs.expo.dev/versions/latest/config/app/",
+    "docSays": "The option enables predictive back on Android 13 and later and is off by default.",
+    "currentVersion": "Android 13 (API 33) and later",
+    "verdict": {
+     "index": 2,
+     "ok": "corrected",
+     "correction": "The setting, its false default and the AndroidManifest attribute are correct. Narrow the promise: turning it on opts the app in to Android's predictive back. The system animations (back-to-home, cross-task, cross-activity) show by default from Android 15; on Android 13 and 14 they need a developer option. Do not promise a preview of the previous screen inside the app: the Expo page does not say that, and in-app previews depend on the navigation library. Keep 'retest custom back handling'. Expo announced plans to turn this on by default in a later SDK, so check the default for the SDK in use. Extra source: https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture"
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "iOS and Android",
+    "framework": "React Native",
+    "whatUserSees": "In a form, the return key says Next and moves to the next field while the keyboard stays up; on the last field it submits.",
+    "cause": "Single-line inputs default to blurring on submit, so the keyboard drops between fields.",
+    "fix": "On earlier fields use returnKeyType=\"next\" and submitBehavior=\"submit\", then focus the next input's ref in onSubmitEditing. Use submitBehavior=\"blurAndSubmit\" on the last. Set autoComplete and keyboardType per field. On iOS, onSubmitEditing is not called with the phone-pad keyboard.",
+    "url": "https://reactnative.dev/docs/textinput",
+    "docSays": "submitBehavior controls the return key; single-line inputs default to blurAndSubmit, and submit sends the event without blurring.",
+    "currentVersion": "Current docs, opened 2026-12-28",
+    "verdict": {
+     "index": 3,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "iOS and Android",
+    "framework": "React Native",
+    "whatUserSees": "A fast flick through a long list shows rows, not blank areas or stutter.",
+    "cause": "The virtualized list cannot render rows as fast as the user scrolls, made worse by async measuring and rows that re-render needlessly.",
+    "fix": "On FlatList give getItemLayout for fixed-height rows, a stable keyExtractor, memo() row components and a useCallback renderItem; tune windowSize, initialNumToRender and maxToRenderPerBatch.",
+    "url": "https://reactnative.dev/docs/optimizing-flatlist-configuration",
+    "docSays": "Blank areas come from rendering falling behind; these props and memoization reduce it, with a memory and responsiveness trade-off.",
+    "currentVersion": "Current docs, opened 2026-12-28",
+    "verdict": {
+     "index": 4,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "expectation",
+    "platform": "iOS",
+    "framework": "Flutter",
+    "whatUserSees": "On iPhone, switches and pull to refresh look like iOS controls. By default a Material app shows the Android-style ones.",
+    "cause": "Some widgets adapt to the platform only when asked.",
+    "fix": "Use Switch.adaptive() and RefreshIndicator.adaptive(). Material text fields also keep their Material look unless styled.",
+    "url": "https://docs.flutter.dev/ui/adaptive-responsive/platform-adaptations",
+    "docSays": "Switches and refresh indicators are opt-in through adaptive constructors, and text field styling is left to the app.",
+    "currentVersion": "Current docs, opened 2026-12-28",
+    "verdict": {
+     "index": 5,
+     "ok": "corrected",
+     "correction": "Switch.adaptive() gives the iOS switch. RefreshIndicator.adaptive() only swaps the spinner for CupertinoActivityIndicator on iOS; its API page says the scrolling still behaves slightly differently from CupertinoSliverRefreshControl. Say: 'Use Switch.adaptive(). For pull to refresh, RefreshIndicator.adaptive() gives the iOS spinner; use CupertinoSliverRefreshControl in a CustomScrollView for the iOS pull behaviour.' Slider, Checkbox, Radio, CircularProgressIndicator and AlertDialog also have .adaptive() constructors. Material text fields keep their Material look unless styled, though their editing gestures and selection toolbar do adapt. Extra source: https://api.flutter.dev/flutter/material/RefreshIndicator/RefreshIndicator.adaptive.html"
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "iOS and Android",
+    "framework": "React Native",
+    "whatUserSees": "With the keyboard open, the first tap on Send or Save only closes the keyboard; the user has to tap again.",
+    "cause": "ScrollView keyboardShouldPersistTaps defaults to 'never', so children do not receive that tap.",
+    "fix": "Set keyboardShouldPersistTaps=\"handled\" on the ScrollView or list. Add keyboardDismissMode=\"on-drag\" if dragging should close the keyboard.",
+    "url": "https://reactnative.dev/docs/scrollview",
+    "docSays": "Under the default 'never', a tap outside the focused input dismisses the keyboard and is not passed to children.",
+    "currentVersion": "Current docs, opened 2026-12-28",
+    "verdict": {
+     "index": 6,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "iOS and Android",
+    "framework": "Expo / React Native",
+    "whatUserSees": "The keyboard covers the field or button being used, or the field jumps too far up.",
+    "cause": "KeyboardAvoidingView has no behavior, ignores a navigation header, or stacks with Android's pan layout mode.",
+    "fix": "Always set KeyboardAvoidingView behavior; on iOS use 'padding' with keyboardVerticalOffset={useHeaderHeight()} under a header. Do not combine softwareKeyboardLayoutMode 'pan' with behavior='padding'. For complex forms use react-native-keyboard-controller's KeyboardAwareScrollView (needs a development build).",
+    "url": "https://docs.expo.dev/guides/keyboard-handling/",
+    "docSays": "A view without a behavior stays under the keyboard; headers need an offset, and pan mode plus padding moves the input twice.",
+    "currentVersion": "Current docs, opened 2026-12-28",
+    "verdict": {
+     "index": 7,
+     "ok": "corrected",
+     "correction": "Mostly right. Changes: the docs say to set a behavior on both platforms, because Expo apps on Android are edge to edge and the window no longer resizes for the keyboard; 'padding' is the documented example and usually works best on iOS. Under a navigation header pass useHeaderHeight() as keyboardVerticalOffset. The rule against softwareKeyboardLayoutMode 'pan' with behavior='padding' is Android only. For react-native-keyboard-controller, add that it needs react-native-reanimated and a KeyboardProvider around the app, as well as a development build (it is not in Expo Go)."
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "iOS and Android",
+    "framework": "React Native",
+    "whatUserSees": "Tapping a custom button shows no response, so it feels dead and gets tapped again.",
+    "cause": "Pressable's documentation describes no built-in visual feedback; the app supplies it.",
+    "fix": "Use Pressable style={({pressed}) => ...} and android_ripple on Android; add hitSlop for small targets.",
+    "url": "https://reactnative.dev/docs/pressable",
+    "docSays": "Pressed state is exposed to style and children functions, ripple is an opt-in Android prop, and hitSlop widens the touch area.",
+    "currentVersion": "Current docs, opened 2026-12-28",
+    "verdict": {
+     "index": 8,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Android (and iOS)",
+    "framework": "React Native / Expo",
+    "whatUserSees": "Headers or bottom buttons sit under the status bar, notch or navigation bar, mostly on Android.",
+    "cause": "React Native's built-in SafeAreaView is deprecated and works only on iOS, so on Android it applies no insets.",
+    "fix": "Do not import SafeAreaView from react-native. Use SafeAreaView or useSafeAreaInsets from react-native-safe-area-context, with SafeAreaProvider at the root when not using Expo Router.",
+    "url": "https://reactnative.dev/docs/safeareaview",
+    "docSays": "The core component is deprecated, iOS-only, and the safe-area-context library is the replacement.",
+    "currentVersion": "Current docs, opened 2026-12-28",
+    "verdict": {
+     "index": 9,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "Android",
+    "framework": "Flutter",
+    "whatUserSees": "Bottom buttons and list ends are hidden behind the system bars on newer phones.",
+    "cause": "Apps targeting Android 15 draw edge to edge by default.",
+    "fix": "Handle insets with SafeArea, SliverSafeArea or MediaQuery padding. Do not rely on windowOptOutEdgeToEdgeEnforcement: it is deprecated and gone on Android 16.",
+    "url": "https://docs.flutter.dev/release/breaking-changes/default-systemuimode-edge-to-edge",
+    "docSays": "Since Flutter 3.27 targets Android 15 by default, content draws behind system bars and the app must inset it.",
+    "currentVersion": "Flutter 3.27 and later; Android 15 (API 35) and later",
+    "verdict": {
+     "index": 10,
+     "ok": "corrected",
+     "correction": "The cause and the SafeArea, SliverSafeArea or MediaQuery padding advice are right. Fix the opt-out wording: windowOptOutEdgeToEdgeEnforcement is deprecated, and it is disabled when an app targets Android 16 (API 36) and runs on an Android 16 device; it still works on Android 15 devices. Flutter's page also warns that using it on Android 16 or later might crash the app. So: 'Do not rely on it; remove it and handle the insets.' The default also needs the app to target API 35 or later, which Flutter does by default since 3.27. The Flutter page itself does not name SafeArea as the fix, so present that as our advice. Extra source: https://developer.android.com/about/versions/16/behavior-changes-16"
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "iOS",
+    "framework": "Flutter",
+    "whatUserSees": "The edge swipe back does nothing on a screen, and no confirmation dialog appears.",
+    "cause": "With PopScope canPop: false on a route using CupertinoRouteTransitionMixin, Flutter detects no swipe, so onPopInvokedWithResult is not called.",
+    "fix": "Set PopScope canPop to false only while there really are unsaved changes, keep a visible Back or Cancel that runs the confirmation, and use onPopInvokedWithResult, not the deprecated WillPopScope.",
+    "url": "https://api.flutter.dev/flutter/widgets/PopScope-class.html",
+    "docSays": "Flutter recognizes the iOS swipe itself; when popping is blocked no gesture is detected and the callback does not fire.",
+    "currentVersion": "PopScope replaces WillPopScope since Flutter 3.16",
+    "verdict": {
+     "index": 11,
+     "ok": "confirmed",
+     "correction": ""
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "iOS and Android",
+    "framework": "Flutter",
+    "whatUserSees": "A tappable card or row shows no ripple when pressed.",
+    "cause": "An opaque Container, DecoratedBox or Image between the Material and the InkWell paints over the splash.",
+    "fix": "Paint the decoration with Ink (or Ink.image) instead, or add Material(type: MaterialType.transparency) directly above the InkWell.",
+    "url": "https://api.flutter.dev/flutter/material/InkWell-class.html",
+    "docSays": "Splashes are painted on the Material, so opaque widgets in between hide them; Ink solves this.",
+    "currentVersion": "Current docs, opened 2026-12-28",
+    "verdict": {
+     "index": 12,
+     "ok": "corrected",
+     "correction": "Correct, but 'directly above the InkWell' can be misread. Say: 'Paint the decoration with Ink (or Ink.image) instead of Container, DecoratedBox or Image. If that is not possible, wrap the InkWell in Material(type: MaterialType.transparency), so this Material is the InkWell's parent and sits on top of the opaque widget.'"
+    }
+   },
+   {
+    "kind": "trap",
+    "platform": "iOS and Android",
+    "framework": "Flutter",
+    "whatUserSees": "A long list is slow to open and janky, and jumping far through it stutters.",
+    "cause": "The plain ListView(children:) constructor builds every item up front.",
+    "fix": "Use ListView.builder, and give itemExtent, prototypeItem or itemExtentBuilder when sizes are known.",
+    "url": "https://docs.flutter.dev/cookbook/lists/long-lists",
+    "docSays": "The builder creates items as they scroll into view, and declaring extents saves layout work.",
+    "currentVersion": "Current docs, opened 2026-12-28",
+    "verdict": {
+     "index": 13,
+     "ok": "corrected",
+     "correction": "The fix is right; the cause is overstated. ListView(children:) creates the whole list of child widgets up front, but their elements, state and render objects are still created lazily as they become visible. Say: 'ListView(children:) has to create every item widget up front, even those never seen.' Fix: use ListView.builder, with itemExtent or prototypeItem when all items are the same size, or itemExtentBuilder when sizes differ but are known. Give only one of them. Declaring extents mainly helps when the scroll position jumps far. Extra source: https://api.flutter.dev/flutter/widgets/ListView-class.html"
+    }
+   }
+  ]
+ }
+]

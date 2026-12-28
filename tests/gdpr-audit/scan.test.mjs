@@ -1,4 +1,4 @@
-// Runs the real scanner against test/fixture. Needs `node scan.mjs --install` and Chrome.
+// Runs the real scanner against ./fixture. Needs `node scan.mjs --install` and Chrome.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { ACCEPT, describeUrl, loadCookieDb, lookupCookie, parseCsv, parseEgress, vendorFor } from '../../skills/gdpr-audit/scripts/scan.mjs';
+import { ACCEPT, REJECT, chooseInnerPages, describeUrl, loadCookieDb, lookupCookie, parseArgs, parseCsv, parseEgress, vendorFor } from '../../skills/gdpr-audit/scripts/scan.mjs';
 import { startFixture } from './fixture/server.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -27,7 +27,11 @@ function scan(path) {
 before(async () => {
   fixture = await startFixture();
   tmp = mkdtempSync(join(tmpdir(), 'gdpr-audit-'));
-  for (const p of ['/bad', '/good', '/hide-only', '/no-banner', '/fingerprint', '/challenge', '/cmp-rule', '/sticky', '/vendor-link', '/accept-analytics', '/dead-link', '/gone']) results.set(p, await scan(p));
+  const todo = ['/bad', '/good', '/hide-only', '/no-banner', '/fingerprint', '/challenge', '/cmp-rule', '/sticky', '/vendor-link', '/accept-analytics', '/dead-link', '/gone', '/wordpress', '/refusal', '/moved', '/unreadable'];
+  // Four at a time: each scan is its own browser.
+  await Promise.all([1, 2, 3, 4].map(async () => {
+    for (let p; (p = todo.shift());) results.set(p, await scan(p));
+  }));
 }, { timeout: 900000 });
 after(() => { fixture.close(); rmSync(tmp, { recursive: true, force: true }); });
 
@@ -184,4 +188,51 @@ test('final URL is recorded and --help works without dependencies or a URL', asy
   assert.match(results.get('/good').meta.finalUrl, /\/good$/);
   const out = await new Promise((resolve, reject) => execFile('node', [SCAN, '--help'], (e, o) => (e ? reject(e) : resolve(o))));
   assert.match(out, /Usage: node scan\.mjs/);
+});
+
+test('unit: refusals that contain the word for accept count as reject', () => {
+  for (const t of ['Continua senza accettare', 'Non accetto', 'Continuar sin aceptar', 'No aceptar', 'Nie akceptuję', 'Do not accept cookies', 'Don’t allow all', 'Accetta solo i cookie tecnici', 'Aceptar solo cookies necesarias']) assert.match(t, REJECT, t);
+  for (const t of ['Accetta tutti', 'Aceptar todas', 'Akceptuję', 'Accept all cookies', 'Allow all']) assert.doesNotMatch(t, REJECT, t);
+});
+
+test('unit: broken paths, emails in paths, inner pages under one folder, page limit', () => {
+  assert.equal(describeUrl('https://x.io/img/100%.png').path, '/img/100%.png');
+  const d = describeUrl('https://x.io/u/jane%40a.com/p');
+  assert.equal(d.path, '/u/(email)/p');
+  assert.deepEqual(d.sensitive, [{ param: '(path)', kind: 'email' }]);
+  const links = (...paths) => ({ links: paths.map((p) => ({ href: `https://x.io${p}` })) });
+  const choose = (facts, from) => chooseInnerPages(facts, `https://x.io${from}`, (h) => h, 'x.io', 2);
+  assert.deepEqual(choose(links('/de/', '/de/shop', '/de/about', '/de/team'), '/de/'), ['https://x.io/de/shop', 'https://x.io/de/about']);
+  assert.deepEqual(choose(links('/', '/blog/a', '/blog/b', '/about'), '/'), ['https://x.io/blog/a', 'https://x.io/about']);
+  assert.throws(() => parseArgs(['https://x.io', '--pages', 'abc']), /--pages/);
+});
+
+test('broken addresses, a field named "action" and stray OK buttons do not spoil the scan', () => {
+  const r = results.get('/wordpress');
+  assert.equal(r.scenarios.none.pages[0].hasPrivacyLink, true);
+  assert.equal(r.forms.find((f) => f.personalFields.includes('email')).method, 'post');
+  assert.equal(r.summary.bannerDetected, false);
+  assert.ok(!fixture.hits.includes('/newsletter-sent.gif'), 'the sign-up form was not sent');
+});
+
+test('the refuse button is not clicked as accept, and an early fingerprint stays pre-choice', () => {
+  const r = results.get('/refusal');
+  assert.equal(r.summary.rejectCompleted, true);
+  assert.equal(r.scenarios.accept.banner.action.text, 'Accetta tutti');
+  for (const s of ['none', 'reject', 'accept']) assert.deepEqual(r.scenarios[s].canvas.map((c) => c.phase), ['pre-choice'], s);
+});
+
+test('after a redirect the new domain is first-party, and personal data stays out of the report', () => {
+  const r = results.get('/moved');
+  assert.deepEqual(r.summary.preChoiceThirdParties, []);
+  assert.equal(r.policies.find((p) => p.kind === 'privacy').sameSite, true);
+  assert.equal(r.scenarios.none.pages.length, 2, 'inner page visited');
+  assert.doesNotMatch(JSON.stringify(r), /s3cret|jane(@|%40)/);
+});
+
+test('a page that cannot be read is unknown, not a page without links', () => {
+  const r = results.get('/unreadable');
+  assert.equal(r.scenarios.none.pages[0].hasPrivacyLink, null);
+  assert.equal(r.policies.find((p) => p.kind === 'privacy').found, null);
+  assert.ok(r.meta.notes.some((n) => /could not be read/.test(n)));
 });

@@ -25,6 +25,23 @@ page or in your report, that the site won an award, was featured, or is "award-w
 A jury decides that, not you. The same goes for "accessible", "compliant", "secure", "needs
 no cookie banner" and "passes Core Web Vitals": say what was checked and what was not.
 
+**Stops that always hold,** in every step, in fast mode and when a fallback runs instead of a skill:
+
+- **Yes first:** installing anything, moving an existing site to another setup, a downloaded font, adding or removing an outside
+  service, anything paid, publishing, and changing or removing the owner's existing words or legal text.
+  One yes covers everything the question named, and nothing else.
+- **Existing words:** copy, title, description and alt text are never replaced or removed until the owner has
+  seen current and proposed side by side and said yes. An exact change the owner asked for, such as new opening
+  hours, already has that yes; wording you wrote does not.
+- **No invented facts:** a missing one is a gap marked `[NEEDS: what]` on the page and listed for the owner.
+- **Not finished without** the final check (step 12) and a report of what was not checked or skipped. A new or
+  rebuilt page that goes live has also had the privacy step (11). A small change needs only the checks under "Two speeds".
+- **Going live** only when asked, through `site-launch` and its gate (step 13).
+
+This is a long job. If the conversation was summarised part way, open this file again before you go on, and the
+reference named in the step you are at (in fast mode `references/fast-mode.md` too). A yes you cannot find for that exact
+thing is not a yes: ask again.
+
 ## How to call the other skills
 
 Call each with the Skill tool when its step comes and follow the part named in that step,
@@ -34,19 +51,13 @@ All ship in the same bundle, so the names are `web-design-kit:<name>`; on anothe
 the plain name or `<name>:<name>`. If one is not installed, say so in one line, do that step
 from the short fallback given, and carry on. Never edit another skill's files.
 
-**The owner's existing words.** On a rebuild, existing copy, title, description and alt text
-are never replaced or removed until the owner has seen current and proposed side by side and
-said yes. This holds in every step, in fast mode, and when a fallback runs instead of a skill.
-
-**Serving the page.** Several steps need the page over http, not as a file. Start a static
-server once the page exists, by the end of step 5: `python3 -m http.server 8765 --bind 127.0.0.1`
-in the folder that will be published, never a folder that also holds reports or drafts. This
-server sends no cache rules, so after an edit a plain reload can still run the old script, stylesheet or
-framed page. Before you judge a fix, reload past the cache or put a version on those addresses
-(`site.js?v=2`), and check that the new file really loaded. On
-the owner's machine follow their own rule for local servers. Stop it when you finish, and
-remove anything you registered for it. If you are not allowed a server, say which checks
-that rules out.
+**Serving the page.** Several steps need the page over http, not as a file. Start the project's own preview
+server, or for plain files `python3 -m http.server 8765 --bind 127.0.0.1`, once the page exists, by the end of
+step 5. Serve only the folder that will be published, never one that also holds reports or drafts. The plain server
+sends no cache rules, so before you judge a fix, reload past the cache or put a version on the address
+(`site.js?v=2`) and check that the new file really loaded. On the owner's machine follow their own rule for
+local servers. Stop it when you finish, and remove anything you registered for it. If you are not allowed a
+server, say which checks that rules out.
 
 **Searching the web.** Any sub-skill may search. Queries use general words (the category,
 the kind of product). Never put the product's name, the client or an unreleased idea into a
@@ -56,36 +67,16 @@ search unless the owner has said the product is public or agreed to the query.
 
 **Full** is the default for a new page or a rebuild: all the steps below, each sub-skill run properly.
 For a small change to a live site, keep its structure, words and tools (name a real problem with the setup
-in one line at the end), change only what was asked, and
-run step 12's technical checks on the changed pages: both widths, keyboard, reduced motion, JavaScript off,
+in one line at the end), and change only what was asked. First read `references/engineering.md`, section 7: the live copy may be newer than the
+folder, and one fact often sits in several places, so search for the old value before and after. Putting it online needs
+its own yes. Then run step 12's technical checks on the changed pages: both widths, keyboard, reduced motion, JavaScript off,
 console and other hosts. Its signature-moment, swap, memory and stranger checks do not apply. If the request is vague ("make it nicer"), ask which of the two they want.
 
 **Fast** is for a first version in one sitting. Use it when the owner says "fast", "quick",
-"draft", "first pass", "just get something up" or passes `--fast`. Say at the start that you
-are in fast mode and what it leaves out.
-
-| Step | Fast mode |
-|---|---|
-| 1 Brief and references | Keep, shortened: five-line brief, **one** reference (the usual two or three do not apply), the signature moment. Do not wait for a yes; open decisions are listed, not blocked on |
-| 2 Look | Keep: `brand-first-design` with one or two searches, tokens only |
-| 3 Words | Write the copy yourself from the brief; no `page-copy` run |
-| 4 Pictures and sound | Owner's real assets only, sized and compressed; no generation |
-| 5 Build | Keep, with the ambition and stranger checks. With no stack, or one worth moving away from, ask the framework question once, at the start: it is costly to change later; no `design-mockups` run unless the owner asks for it |
-| 6 Tidy | Skip the skill; keep one set of tokens while building |
-| 7 Motion | Build the signature moment plus press and hover feedback by hand, with reduced-motion versions; no `ui-interactions` run |
-| 8 Access, 9 Speed | Skip the skills. Tab through once, check focus is visible and text contrast; check no console errors and no requests to other hosts |
-| 10 Found | Write a title and description yourself (listed as awaiting approval), one `h1`; no `rank-and-cite` run |
-| 11 Privacy | No audit. Add no outside requests, no cookies, no analytics |
-| 12 Final check | Keep: desktop and phone, use the signature moment, reduced motion, JavaScript off, console, other hosts |
-| 13 Go live | Never in fast mode |
-
-Fast mode drops depth, never safety: the honesty rule, no invented facts, `[NEEDS:` gaps,
-asking before a dependency or outside service, and never removing an existing service all
-still hold, and so does the existing-words rule above. The report must list every pass that was skipped, say plainly that no
-accessibility, speed, search or privacy pass was run, and offer to finish: on "finish it",
-run steps 3, 4 and 6 to 11 in full on the page as built, then step 12 again, and say that
-the look and references stay at fast depth unless the owner asks to redo steps 1 and 2.
-A fast page is a draft. Do not launch it without the full passes.
+"draft", "first pass", "just get something up" or passes `--fast`. **Read `references/fast-mode.md` before
+step 1**: it says what each step becomes. Say at the start that you are in fast mode and what it leaves out.
+It drops depth, never safety: every stop above holds. A fast page is a draft: do not launch it without the full
+passes, say plainly which were skipped, and offer to finish them.
 
 ## The order
 
@@ -99,27 +90,23 @@ call, donate, install), the three things a visitor must believe to do that job, 
 owner already has (logo, copy, screenshots, an existing page). Ask only for what you cannot
 find in the repo or the request, in one message.
 
-Then set the direction. Read `references/award-craft.md` first.
+Then set the direction. Read `references/award-craft.md` first, and `references/engineering.md` sections 1, 3, 4 and 6
+before you write to the owner: who you are talking to, which tools to propose, how to ask.
 
 - **Name 2 or 3 real reference sites** and what you take from each (one thing each). Use
   `reference-sites` to pick from the owner's library; without it, look at sites in a browser.
   Take ideas, never copy layout, assets or text.
-- **Commit to one signature moment**: the single thing a visitor will remember and describe
-  to someone else. It is the product doing its real thing, live, at a scale that owns the
-  screen. An effect from a catalogue is a way to build it, never the idea itself.
-  In full mode find it with `look-outside`, if installed, **before** you open the reference sites: it starts from real
-  behaviour (light, weight, wind, wear) and pitches a few live sketches. The owner picks one. With no owner present,
-  build its recommended pick and list the others as an open decision.
-  With no access to the real product or its screenshots, the moment is an **illustration**:
-  label it as an illustration **on the page** and for the owner, invent no features, screens, data or results, and make sure the
-  headline and title claim nothing that only the drawing shows.
-- **Plan the scroll story**: which element is carried from one screen into the next (the
-  product visual growing, pinning, changing state as the copy advances). A page of separate
-  blocks with nothing carried through is a template.
-  **Never put a pinned or scroll-driven scene between the visitor and what they came for.** If the page's job
-  is to browse, search or use something, that starts on the first screen and scrolling is plain scrolling.
-  Making the scene shorter or adding buttons does not cure it: people still feel forced through it.
-  There the signature moment reacts when the visitor acts on it.
+- **Commit to one signature moment**: the single thing a visitor will remember and describe to someone else. It is the
+  product doing its real thing, live, at a scale that owns the screen. A catalogue effect may help build it but is
+  never the idea. In full mode
+  find it with `look-outside` **before** you open the reference sites; the owner picks one of its sketches. Without
+  the real product or its screenshots it is an **illustration**: labelled so on the page, with
+  no invented features or results, and the headline and title claim nothing that only the drawing shows.
+- **Plan the scroll story**: which element is carried from one screen into the next. **Never put a pinned or
+  scroll-driven scene between the visitor and what they came for.**
+- `references/award-craft.md` has the full rules for both, under "The signature moment and the scroll story".
+- **3D, particles, liquid, physics or film:** read `references/big-motion.md` first. It says when a page needs one, which
+  kind, and how to ask. One main kind per page; the owner sees a simpler version next to it and says yes to the heavy one.
 - Decide what the page will **not** do. Restraint elsewhere is what makes the moment land.
   Restraint is not emptiness: the page still needs enough real material to feel made.
 
@@ -139,12 +126,10 @@ Run its steps 0 to 5 with the brief and write the tokens (colour, type, shape, d
 design rationale. Do not build yet: its "apply" step is step 5 here, and its final checks run
 at the end of step 5. Its "signature move" is a quiet visual detail that supports the
 signature moment from step 1. It does not replace it.
-**Type is half the look.** A display face that renders as a plain system font fails its
-default test. Choose a real, freely licensed face, check the licence allows web use, and
-store the files with the site (asking first, per step 1). Check in the browser that it loads.
-With no yes for a font (owner away), do not download one: choose a system font stack with
-real character on purpose (a serif, mono or condensed stack, not the default sans), check how
-it renders, and list the web font as an open decision. That counts as waiting, not as passing.
+**Type is half the look:** follow that skill's `references/type.md`. A display face that renders as a plain system
+font fails. After a yes, use a real face whose licence allows web use, stored with the site, and check that it loads. With
+no yes, download none: choose a system stack with real character on purpose, not the default sans, check how it renders, and list the web font as an
+open decision. That counts as waiting, not as passing.
 Fallback: pick an anchor from the product's world, derive a palette from it, check contrast
 by calculation, avoid the default cream, purple-gradient and system-font-only looks.
 
@@ -154,9 +139,8 @@ Plan the page as a story, one idea per screen: what it is → proof it works →
 who trusts it → the ask. Cut parts with nothing real to say, but do not cut down to a
 skeleton: each remaining screen needs real substance. Run `page-copy` for the headline and
 section copy. One primary action, repeated; everything else is quieter.
-No placeholder text. No invented numbers, customers, quotes, awards, features, product
-screens or demo results: where a fact is missing, leave a gap marked `[NEEDS: what]` (the one
-marker every skill in the bundle uses) and list it for the owner.
+No placeholder text, and no invented numbers, customers, quotes, awards, features, product screens or demo results:
+leave the `[NEEDS: what]` gap, the one marker every skill in the bundle uses.
 Fallback: write plain words that say what the product is; read them aloud once.
 
 ### 4. Pictures and sound: `site-media`
@@ -169,74 +153,46 @@ Fallback: use the owner's real assets, compressed and sized; label anything simu
 
 ### 5. Build
 
-*Optional, before any code:* run `design-mockups` when the owner asks for mockups, Claude Design or
-Stitch, wants options to compare, or has turned down a layout you built. It draws two or three
-directions from the brief, tokens and words above, **stops for the owner's choice**, and hands the
-chosen one back here. Offer it; do not run it unasked. Stitch is an outside service and needs its
-own yes.
+*Optional, before any code:* `design-mockups`, when the owner asks for mockups, Claude Design or Stitch, wants
+options to compare, or has turned down a layout. Offer it, do not run it unasked. It **stops for the owner's
+choice** and hands the chosen direction back here. Stitch is an outside service and needs its own yes.
 
 Read `references/engineering.md` and `references/tech-guardrails.md` before choosing tools or writing
-a file, in fast mode too. The owner may not be technical: make the engineering choices yourself, follow
-the reference, and explain them in plain words.
+a file, in fast mode too. Fit the talk to the owner (its section 1): someone who has never built a site gets your choice and one plain reason, a
+developer gets one technical line and the last word. The work itself is the same.
 
 - **An existing site: judge its setup first** (`references/engineering.md`, section 1; hand-written pages
-  count as a setup). If it is good enough, keep it. If another would serve the owner better, recommend the
-  move and ask in step 1, before anything is built. Never move without a yes.
-- **With no setup yet, start with a component framework, not hand-written HTML and CSS pages**: normally
-  Astro with Tailwind CSS. Pick with `references/engineering.md`. Header, footer, cards and buttons exist
-  once, as components. All colours, spacing and type come from one token file. What visitors
-  receive is still ready HTML with little JavaScript.
-- **Write scripts in TypeScript with strict checking**, and run the type check before you say it is
-  done. A project already in plain JavaScript stays that way unless the owner agrees to convert it.
-- **Never install a dependency without a yes**, the framework included: propose it with one line
-  on why and wait, unless step 1 already got that yes. If nobody answers, leave an existing site
-  on its setup; build a new one with the same
-  split (one file per part, one token file), and list the framework first among the open
-  decisions. If the owner says no, that settles it.
+  count as a setup). Good enough: keep it. If another would serve the owner better, recommend the move and ask in
+  step 1, before anything is built. Never move without a yes.
+- **No setup yet: a component framework, not hand-written HTML and CSS pages**, normally Astro with Tailwind CSS. Shared parts exist once, colours, spacing and type come from one token file, and visitors
+  still receive ready HTML with little JavaScript.
+- **Scripts are strict TypeScript**, on a new or existing site; run the type check before you say it is done. A project
+  already in plain JavaScript stays that way unless the owner agrees to convert it.
+- **Never install a dependency without a yes**, the framework included, unless step 1 already got it. If nobody
+  answers, leave an existing site on its setup; build a new one with the same split (one file per part, one token
+  file), and list the framework first among the open decisions. If the owner says no, that settles it.
 - **All content is in the HTML** the server sends. JavaScript may animate it, never create it.
 - Fonts, scripts and media are stored with the site. Add no requests to other companies'
   servers by default. If the page's job needs one (payment, booking), prefer a plain link and
   list it for the owner. On a rebuild, **never remove an existing outside service** on your
   own: list it and let the owner and step 11 decide.
-- **A before-and-after, if the page has one,** compares two real things made from the same task. It starts
-  clearly on one side, never in the middle, and any movement of its own stops once someone uses it.
+- **A before-and-after** compares two real things made from the same task, starts clearly on one side, and stops moving by
+  itself once someone uses it.
 - Pricing, FAQ, forms and buy blocks: use `conversion-blocks`. It stops for the owner's
   choice of where form data goes.
 - A new page gets `page-copy`'s suggested title and description in its head, listed for the
   owner as awaiting approval. An existing title or description is never replaced here.
 - Build the still page first and make it good with motion off. Motion is added in step 7.
+- **Layout:** if a 3D or drawn scene runs behind the page, read `look-outside`'s `references/stage-layout.md` before
+  placing anything. The page is measured and the scene is placed around its words.
 - Finish with brand-first-design's own checks from its last step.
 
-**Ambition check (do not skip).** Take a desktop and a phone screenshot and put them next to
-your reference sites. Ask: does the first screen have one dominant thing at real scale? Is
-the type doing visible work? Is there a reason to scroll? If the honest answer is "clean but
-forgettable", go back: bigger signature moment, stronger type contrast, a carried element,
-more real material. Do this before polishing, not after.
-Then say in one line what each big effect does for the visitor. If there is no answer, or it makes people
-step through everything to reach one thing, take it out, however well it is made.
+**Then look at it (do not skip).** Read `references/page-checks.md` and do both checks before polishing:
 
-**Stranger check (do not skip).** A page can be distinctive and still leave people guessing.
-Look at the same screenshots as someone who has never heard of the product:
-
-- **First screen, desktop and phone:** the product itself is visible, already showing a result,
-  not an empty frame, a cropped edge or type alone. The sentence that says what it is and who it
-  is for sits next to the headline and comes before the button. From this screen alone, answer:
-  what is it, who is it for, what do I get? If you need a second screen, fix the first one.
-- **Product visuals carry the details that prove the point:** the name, the amount, the date, the
-  outcome. "The bill went up" is thin; which change, on which service, by how much, is the product.
-  Sample data is fine when labelled; put the label under the visual, never as its first line.
-- **States agree:** a voted row has its mark filled in, a finished step looks finished, totals add up.
-- **No half-empty screens.** Screenshot every scroll step at both sizes. Each one shows something
-  new and large enough to matter. If small text floats beside a visual that barely changes, make
-  the text bigger, merge steps or shorten the scene. Quiet space around one strong thing is fine;
-  space because nothing was made is not.
-- **A pinned visual earns every step.** If a visual stays on screen while the text moves on, put
-  the step screenshots side by side: the picture itself must look clearly different in each (a new
-  state, a closer crop, another part of the product), not the same frame with one small mark
-  changed. Where it does not, drop the pin and give that step its own visual, or cut the step.
-- **On the phone** nothing in the product visual touches or overflows its box. Do not pin a visual
-  there by default: put each step's own picture above its text. If one is pinned, it stays under a
-  third of the screen, no text slides behind it or is cut by it, and no blank gap follows it.
+- **Ambition check:** next to your reference sites, is there one dominant thing at real scale, type doing visible
+  work, and a reason to scroll? "Clean but forgettable" means go back.
+- **Stranger check:** from the first screen alone, on desktop and phone, can someone who never heard of it say what
+  it is, who it is for and what they get? No half-empty screens, no pinned visual that barely changes.
 
 ### 6. Tidy: `ui-builder`
 
@@ -262,7 +218,7 @@ Fallback: ease-out for entering, 180–250 ms for small things, springs for anyt
 - Never hide the price, the main action or anything a visitor must read behind a reveal.
 - A preloader never holds back the main content. Skip it unless there is something heavy.
 - Animate only `transform` and `opacity` where you can; stop work that is off screen.
-- Then run `fix-the-feel`, if installed, on what people press: buttons, menu, forms, dialogs. It must not
+- Then run `auditor`, if installed, to fix (not only report) what people press: buttons, menu, forms, dialogs. It must not
   touch the signature moment.
 
 ### 8. Access: `a11y-audit`
@@ -277,56 +233,24 @@ Fallback: the checks in `references/tech-guardrails.md`.
 
 ### 10. Found: `rank-and-cite`
 
-Run it on the page. It applies technical fixes itself and **shows copy changes and waits for
-approval**. Keep that stop. Any new wording that would **replace** an existing title,
-description, share text or alt text is a copy change, whoever wrote it: show current and
-proposed, do not apply. The same holds for anything `page-copy` marked "not approved" or
-`a11y-audit` listed as pending. Filling in a missing title or description is fine. Alt text
-that says what an image shows is the owner's to approve unless `a11y-audit` already did that.
-With no public address yet, leave the canonical link, `og:url`
-and share-image address as marked gaps for step 13. Its step 7 (Search Console, and Cloudflare's visit
-counter on a Cloudflare host) then also waits for step 13: carry it to the report.
+Run it on the page. It applies technical fixes itself and **shows copy changes and waits for approval**. Keep that
+stop, and read `references/found-and-privacy.md` for what counts as a copy change and what waits for a public address.
 Fallback: one clear title and description, one h1, valid structured data matching the text.
 
 ### 11. Privacy: `gdpr-audit` (and `privacy-analytics`, `legal-pages-de`)
 
-- *First:* on a Cloudflare host, run `privacy-analytics`' short path for the counter that `rank-and-cite`
-  step 7 prepares, so the consent choice and the privacy text draft exist before the audit, even if the
-  counter is switched on after launch. On another host, or for events, run it in full if the owner wants
-  to count visits. It stops
-  for the owner's choice, and hands back a data-flow entry: pass it to `legal-pages-de`, or
-  list it as an open item for the privacy notice. If the owner chose "gated" (count only
-  after consent), ask `gdpr-audit` for the banner as an item in its fix plan, then return to
-  `privacy-analytics` to add the gated script, then re-scan.
-- Run `gdpr-audit` on the **served** page (it cannot scan a file). It reports and **changes
-  nothing until the owner says go**; it never says "compliant"; legal pages are drafts only.
-  It writes its report into a `gdpr-audit-reports/` folder; keep that folder out of git.
-- *Optional:* for a site run from Germany with no imprint or privacy notice, run
-  `legal-pages-de` after the scan. For German sites it owns the imprint and privacy drafts
-  (gdpr-audit's own drafts feed into it). Drafts only, for legal review, never linked live
-  without the owner's word.
-- If the owner keeps a privacy facts file (they point to it, or their agent instructions name it),
-  read it first, never fill its blanks with guesses, and create no second facts file.
-- If this step added a banner, a script or an embed, re-run `a11y-audit` on the new parts
-  and repeat `page-speed`'s measurement before step 12.
+**Read `references/found-and-privacy.md` first**: it has the order and the hand-overs. In short: the visit counter's
+choice (`privacy-analytics`), then `gdpr-audit` on the **served** page, then `legal-pages-de` for a site run from
+Germany. The audit changes nothing until the owner says go, legal pages are drafts for review, and nobody says
+"compliant". A banner, script or embed added here means `a11y-audit` and `page-speed` again on the new parts.
 Fallback: no third-party requests, no cookies without consent, and say that no audit was run.
 
 ### 12. Final check in a real browser
 
-Look at the served page yourself. Screenshots, not source reading.
-
-- Desktop and phone width (375 px), light and dark if both exist.
-- **Use the signature moment**: drag it, click it, scroll through it, by pointer and by keyboard.
-- Reduced motion on: the page still reads and nothing is missing.
-- JavaScript off or the raw HTML: the content is all there.
-- No console errors; no request to another host the owner has not agreed to.
-- The swap test: put a competitor's logo on it. If it still fits, the direction was too generic.
-- The memory test: can you state the signature moment in one sentence after looking away?
-- The stranger check from step 5, again, on the finished page.
-
-If a check fails, fix it and check again. After any copy change approved in step 10 or
-privacy change approved in step 11, repeat this step, run gdpr-audit's own re-scan, and
-re-run `a11y-audit` and `page-speed` on anything that was added.
+Look at the served page yourself, with the final check list in `references/page-checks.md`. Screenshots, not
+source reading: desktop and phone, the signature moment used by pointer and keyboard, reduced motion, JavaScript
+off, console, other hosts, and the swap, memory and stranger tests. Fix what fails and check again, also after any
+change approved in step 10 or 11.
 
 ### 13. *Optional:* go live with `site-launch`
 

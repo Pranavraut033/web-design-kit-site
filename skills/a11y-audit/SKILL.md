@@ -1,21 +1,31 @@
 ---
 name: a11y-audit
-description: Full accessibility pass over one web page, ending in a report and fixes mapped to WCAG 2.2 - keyboard and focus, headings and landmarks, accessible names, contrast, zoom and reflow, target size, motion, hover content, canvas text alternatives, accessibility tree. Use when the user says "accessibility audit", "a11y pass", "check this page with keyboard or screen reader", "fix contrast", "is this accessible", "WCAG check". Not for component structure, tokens or Tailwind clean-up (ui-builder, which has lighter checks of its own).
+description: Full accessibility pass over one web page or one app screen (phone, tablet, desktop), ending in a report and fixes mapped to WCAG 2.2 and the platform's own guidelines - keyboard and focus, headings and landmarks, accessible names, contrast, zoom and reflow, target size, motion, hover content, canvas text alternatives, accessibility tree. Use when the user says "accessibility audit", "a11y pass", "check this page with keyboard or screen reader", "does it work with VoiceOver / TalkBack / Narrator", "does large text work", "fix contrast", "is this accessible", "WCAG check". Not for component structure, tokens or Tailwind clean-up (ui-builder, which has lighter checks of its own).
 metadata:
   author: Pranav Raut
 ---
 
-# Accessibility audit for one page
+# Accessibility audit for one page or screen
 
-Goal: find what blocks people on one page, fix what is safe, and report what was and was not
+Goal: find what blocks people on one page or app screen, fix what is safe, and report what was and was not
 checked. Never say the page is "accessible", "compliant" or "passes".
 
-Read `references/wcag22-checks.md` first. It holds the criteria, levels and numbers.
+Read `references/wcag22-checks.md` first. It holds the criteria, levels and numbers. Then the guide for the platform:
+
+| It is | Also read | Step 4 |
+|---|---|---|
+| a web page | nothing more | as written below |
+| a phone or tablet app | `references/phone-apps.md` | its pass instead of the one below |
+| a desktop app | `references/desktop-apps.md` | its pass instead of the one below |
+| Electron, Tauri or a web view in an app | the app's guide | **both** passes |
+
+The words "page" and "browser" below mean the app's screen and its simulator, emulator or own window. Everything else in the
+workflow stays the same on every platform: scope, stops, order of findings, what may be fixed without asking, and what was not checked.
 
 ## Workflow
 
 ### 1. Fix the scope
-Name the page and its states: menus, dialogs, form errors, dark mode, phone layout. One page
+Name the page and its states: menus, dialogs, form errors, dark mode, phone layout. For an app also the system, the device and the text size. One page
 only. If it is one step of a process (checkout, sign-up), say the other steps were not checked.
 
 ### 2. Render it
@@ -27,13 +37,13 @@ buy, booking, sign-in, consent-accept or other controls with effects outside the
 Enter or Space). On those, check focus, name and role only, and list what was not tried.
 
 ### 3. Automated pass (optional)
-If the project already has axe-core, run it on each state. If not, adding it is a STOP: show
+For an app, use the tools in its guide. On the web: if the project already has axe-core, run it on each state. If not, adding it is a STOP: show
 the command and what it changes, then wait for a yes. Add it as a dev dependency only, load it
 from the project's own files, never from a CDN, and keep it out of the production build.
 Report violations and "incomplete" results; check the incomplete ones by hand.
 A tool finds only part of the problems. Without it, do the manual pass and say so.
 
-### 4. Manual pass
+### 4. Manual pass (web)
 Do each one. Note the element and what you saw.
 - **Keyboard:** Tab and Shift+Tab through the whole page with real key presses. Then Enter,
   Space, Escape and arrows on controls (step 2 STOP applies). Record the focus order. Look for unreachable controls,
@@ -46,7 +56,9 @@ Do each one. Note the element and what you saw.
   and names that omit the visible label, and captions on video with sound. This is not a screen reader test; say so.
 - **Contrast:** take computed colours from the page and calculate with
   `node <skill>/scripts/contrast.mjs '#777777' '#ffffff'` (`<skill>` is this skill's folder).
-  It takes hex or `rgb()`; convert `oklch()` and other formats to sRGB in the browser. Cover body, muted and placeholder
+  It takes hex or `rgb()`; convert `oklch()` and other formats to sRGB in the browser. Computed colour ignores CSS `opacity` on the
+  element and its ancestors, so faded text passes by mistake: multiply it into the text's alpha, and flatten a background
+  that fades with it the same way, or read both colours from a screenshot. Cover body, muted and placeholder
   text, buttons in each state, focus rings, control borders, both themes. For text over an
   image, gradient or video, test the worst spot you can find and say it was sampled.
 - **Zoom and reflow:** set the width to 320 px. Then reset to the desktop width and check

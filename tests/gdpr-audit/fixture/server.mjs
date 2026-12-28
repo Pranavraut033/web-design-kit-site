@@ -48,6 +48,26 @@ export function startFixture(port = 0) {
       case '/challenge':
         res.statusCode = 403;
         return html('<!doctype html><title>Just a moment...</title><p>Verify you are human</p>');
+      // Broken addresses, a field named "action", and OK buttons that are not a cookie choice.
+      case '/wordpress':
+        return html(shell(`<a href="http://">Placeholder</a><script>new Image().src='/img/100%.png'</script>
+          <form action="/ajax" method="post" onsubmit="${pixel('newsletter-sent')}return false"><input type="hidden" name="action" value="subscribe"><div><input type="email" name="email"><p>See our privacy policy.</p><button>OK</button></div></form>
+          <iframe src="/widget"></iframe>`));
+      case '/widget':
+        return html('<!doctype html><title>Chat</title><p>Chat with us</p><button>OK</button><script>document.cookie</script>');
+      // A refusal that contains the word for accept, a search box around the whole page, and a fingerprint before any choice.
+      case '/refusal':
+        return html(shell(`<form><input name="q">${banner(`<button type="button" onclick="this.parentNode.remove()">Continua senza accettare</button><button type="button" onclick="${pixel('after-accept')}this.parentNode.remove()">Accetta tutti</button>`)}</form>
+          <script>const c=document.createElement('canvas');c.width=200;c.height=50;c.getContext('2d').fillText('Cwm fjordbank glyphs',2,2);c.toDataURL();</script>`));
+      // Lands on another domain, with personal data in the address and in a link.
+      case '/moved':
+        res.statusCode = 302;
+        res.setHeader('location', `http://127.0.0.1:${port}/new-home?email=jane@a.com&token=s3cret`);
+        return res.end();
+      case '/new-home':
+        return html(`<!doctype html><title>Fixture</title><img src="/own.gif"><a href="/u/jane@a.com/x">Profile</a><a href="/privacy">Privacy policy</a>`);
+      case '/unreadable':
+        return html(shell('<script>document.querySelectorAll = () => { throw new Error("blocked"); };</script>'));
       case '/privacy':
         return html(shell('<h1>Privacy policy</h1><p>We are Fixture Ltd.</p>'));
       case '/about':

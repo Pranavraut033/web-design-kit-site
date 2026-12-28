@@ -1,8 +1,9 @@
-# Good engineering, so the owner does not have to know it
+# Good engineering, fitted to the person who asks
 
-Read this before the first file of every website. The person asking may never have built one. They will not tell you that parts
-should be shared, that a password must not sit in the code or that the build has to pass, and they will not notice when it is
-missing. **You are the engineer here. Decide, do it properly, and say it in plain words.**
+Read this before the first file of every website. The person asking may be a developer, or may never have built a site. Someone
+who has not will not tell you that parts should be shared, that a password must not sit in the code or that the build has to pass,
+and will not notice when it is missing. **The quality of the work and the safety rules are the same for everyone. What you
+explain, what you ask and what you hand over depend on the person** (section 1).
 
 Contents: 1 Talking to the owner · 2 Questions for yourself · 3 The kind of project · 4 One tool per job · 5 Astro and Tailwind ·
 6 Installing · 7 Building · 8 Safety · 9 Checking · 10 Handing over
@@ -12,18 +13,38 @@ Everything else is judgement: use it to think, not to quote.
 
 ## 1. Talking to the owner
 
-- Do not ask someone who is not technical to choose a framework, a folder layout or a library. Choose, and give one plain reason.
+**First see who you are talking to.** Read it from what is there: the words they use, what they already asked for or corrected, the
+folder (their own commits, tests, automatic publishing) and any notes they wrote for agents. Do not ask "are you technical?", and
+do not tell them which kind you took them for.
+
+| | Knows how sites are built | Knows some of it | Has never built one |
+|---|---|---|---|
+| **Signs** | names tools, reads code, has commits | uses an agent, a site builder or design tools; knows some of the words | talks about the shop, the text, the opening hours |
+| **Choosing tools** | propose the set in one line with the trade-off; their preference wins | choose, name it, one line on why | choose, say what it does for them |
+| **Telling them** | short and technical: files, commands, what failed | the result first, a new word explained once | the result only, no code words |
+| **Handing over** | only what the code does not show (section 10) | how to run, change and publish it | the full guide with a worked example |
+
+- **Judge by subject, not once for all.** Someone can write CSS and never have touched a domain, or run servers and be lost in
+  privacy rules. Explain the part they do not know and skip the part they do.
+- **Not sure? Take the middle column** and follow how they answer. A question about a word means explain more; a short "just do
+  it" or a correction in technical terms means explain less. What they told you before counts more than your guess.
+- Never explain back to people what they have just shown they know, and never leave a step out because they sound sure: a yes
+  before installing, publishing or spending is asked of everyone.
+
+Then, for everyone:
+
 - Ask only what they alone can decide: the words, prices, photos, who may see it, money, who receives visitors' data, which host,
-  and a yes before you install or publish. For the data and the host, recommend one and say in plain words who gets the data,
+  and a yes before you install or publish. For the data and the host, recommend one and say who gets the data,
   what it costs and what they must do.
-- Say what a thing does for them first and its name second: "a tool that builds your pages from shared parts, so a new phone
-  number is changed once (Astro)".
-- Talk to the owner in their language, but write the site in its visitors' language and set `lang` to match, also for
-  marks such as "missing: phone number". Say which one you assume.
+- To someone who does not know a tool, say what it does for them first and its name second: "a tool that builds
+  your pages from shared parts, so a new phone number is changed once (Astro)".
+- Talk to the owner in their language, but write the site in its visitors' language and set `lang` to match. Say which
+  one you assume. A gap keeps the exact mark `[NEEDS: ...]` in every language, because the launch check searches for it;
+  only the words after the colon are in the site's language.
 - Before anything bigger than a small change, say in a few lines what you will build and what you will not. Then build and check
   one part at a time.
-- Never leave them with an error text. Say what happened, what you did, and what they need to do, if anything.
-- Someone who talks like a developer gets the short technical version, and their preferences win.
+- Never leave them with a bare error text. Say what happened, what you did, and what they need to do, if anything. A developer
+  gets the error line as well.
 
 **A site that already exists: judge its setup first, then recommend.** What is there may not be the best choice. Plain
 hand-written pages count as a setup too, even with no `package.json`. Before a redesign, new pages or a new feature, check:
@@ -118,12 +139,14 @@ Browser features: use those marked ["widely available" in Baseline](https://deve
 
 ## 6. Installing
 
-**Look first, then ask once, for the whole set, in words anyone understands.** Check Node, npm and git before you write the
-question. If something for the whole computer is missing, name it separately in the same message. Nothing is installed without a yes:
+**Look first, then ask once, for the whole set, in words this person understands.** Check Node, npm and git before you write the
+question. If something for the whole computer is missing, name it separately in the same message. Nothing is installed without a yes. For someone who has not built a site:
 
 > To build this properly I need to add a few free tools to this project's folder: one that builds the pages from shared parts
 > (Astro), one for the styling (Tailwind) and small helpers that catch mistakes and keep the code tidy (TypeScript, Prettier).
 > They cost nothing and stay in this folder. OK to install them?
+
+For a developer: "Astro 7, Tailwind 4, TypeScript strict, Prettier; npm with a 7-day release age and scripts off. OK to install?"
 
 Name only what this project will use. A test browser (Playwright) is a download of a few hundred megabytes outside the folder: say
 so if you need it.
@@ -240,8 +263,16 @@ Run these and show what came back: the result, or a picture. "It should work" is
 
 ## 10. Handing over
 
-Leave a short `README.md` the owner can follow without you, and say the same in chat. If the project folder itself is what gets
-uploaded, keep the README outside it, and never upload `.git`, `.env` or backup copies: a web host shows what is put on it.
+**Fit it to the person, and leave out what they already know.** Do not announce a guide or list what it will cover.
+
+- **Knows how sites are built:** a normal `README.md`: the commands, where content lives if that is not obvious, how it is
+  published, versions held back and why, what is unfinished or unchecked. No walk-through of editing a text.
+- **Knows some of it:** the same, plus how to run, change and publish it, one line each.
+- **Has never built one, or hands the site to someone who has not:** the whole list below, in a `README.md` they can follow without
+  you. Say the first two points in chat as well. If someone else will look after the site, write for that person.
+
+For everyone, say what costs money or renews, and which account is not in the owner's name, if there is such a thing. If the
+project folder itself is what gets uploaded, keep the README outside it, and never upload `.git`, `.env` or backup copies: a web host shows what is put on it.
 
 - how to open the site on this computer, as one command to copy;
 - where to change a text, a price or a picture, and how the change goes online. Show one worked example with cents, and the

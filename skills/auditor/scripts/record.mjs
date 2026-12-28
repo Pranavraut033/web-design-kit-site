@@ -1,12 +1,17 @@
 #!/usr/bin/env node
 // Use a page, record every frame, and lay the frames out as strips to read. A single screenshot misses motion.
-//   node record.mjs <url or file.html> <out folder> ['<steps as JSON>' | steps.json] [--size 1280x800] [--fps 10] [--touch] [--reduced]
+//   node record.mjs <url or file.html> <out folder> ['<steps as JSON>' | steps.json] [--size 1280x800] [--fps 10] [--touch] [--reduced] [--track "css"]
 // Steps run in order:
 //   ["wait",ms] ["show","css"] ["move",x,y,ms] ["move","css",ms] ["by",dx,dy,ms] ["down"] ["up"] ["click",x,y] ["click","css"]
 //   ["press","Tab"] ["type","text"] ["scroll",dy,ms] ["note","label"]
 // x and y are pixels, or fractions of the window when between 0 and 1. "css" means the middle of that element; "show"
 // scrolls it to the middle first. With --touch, down, move and up are a finger. Writes strip-01.jpg ... with the time on
 // each frame, and prints when each step began. Movements of a pixel or two do not show in a strip: use a smaller --size. Needs Chrome and playwright (the project's own, or the copy gdpr-audit keeps).
+// A selector is looked for in the page first, then in its frames.
+// --track "css" also measures that element on every animation frame: how long frames took, and the three largest changes of
+// speed. A jump, or a change of speed in the middle of a glide, is a jerk; a start, a hit or letting go may be meant. While
+// the recorder drags or scrolls, its own uneven hand counts too: judge what happens after. Recording costs a little time, so compare with the page
+// before your change. For something drawn on a canvas, track the canvas: only the frame times mean anything then.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -18,9 +23,10 @@ const flag = (name, fallback) => { const i = args.indexOf(name); return i < 0 ? 
 const on = (name) => { const i = args.indexOf(name); return i >= 0 && !!args.splice(i, 1); };
 const [width, height] = flag('--size', '1280x800').split('x').map(Number);
 const fps = Number(flag('--fps', '10'));
+const track = flag('--track');
 const hasTouch = on('--touch'), reduced = on('--reduced');
 const [target, out, stepArg = '[["wait",3000]]'] = args;
-if (!target || !out || !width || !height || !fps) { console.error('usage: record.mjs <url or file> <out folder> [steps] [--size WxH] [--fps N] [--touch] [--reduced]'); process.exit(2); }
+if (!target || !out || !width || !height || !fps) { console.error('usage: record.mjs <url or file> <out folder> [steps] [--size WxH] [--fps N] [--touch] [--reduced] [--track css]'); process.exit(2); }
 const steps = JSON.parse(existsSync(stepArg) ? readFileSync(stepArg, 'utf8') : stepArg);
 
 let chromium;
@@ -52,12 +58,16 @@ try {
   });
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 70, maxWidth: 960, maxHeight: 960 });
 
+  const find = async (css) => {
+    for (const frame of page.frames()) if (await frame.locator(css).count()) return frame.locator(css).first();
+    return page.locator(css).first(); // not there yet: this one waits for it
+  };
   const px = (v, size) => (v > 0 && v <= 1 ? v * size : v);
   let x = width / 2, y = height / 2, held = false;
   const touch = (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   const place = async (a, b) => {
     if (typeof a !== 'string') return [px(a, width), px(b, height)];
-    const box = await page.locator(a).first().boundingBox();
+    const box = await (await find(a)).boundingBox();
     if (!box) throw new Error(`not on the page: ${a}`);
     const at = [box.x + box.width / 2, box.y + box.height / 2];
     if (at[0] < 0 || at[1] < 0 || at[0] > width || at[1] > height) throw new Error(`outside the window, add ["show", ...] first: ${a}`);
@@ -73,11 +83,22 @@ try {
       if (t < 1) await page.waitForTimeout(8);
     }
   };
+  const tracked = track && await (await find(track)).elementHandle();
+  const samples = await tracked?.evaluateHandle((el, css) => {
+    const list = [];
+    requestAnimationFrame(function sample(time) {
+      if (!el.isConnected) el = document.querySelector(css) ?? el; // redrawn by the page
+      const { left, top, right, bottom } = el.getBoundingClientRect();
+      list.push({ at: Date.now(), time, box: right > left || bottom > top ? [left, top, right, bottom] : null });
+      requestAnimationFrame(sample);
+    });
+    return list;
+  }, track);
   const begin = Date.now();
   for (const [name, a, b, c] of steps) {
     notes.push([Date.now(), name === 'note' ? a : [name, a, b].filter((v) => v !== undefined).join(' ')]);
     if (name === 'wait') await page.waitForTimeout(a);
-    else if (name === 'show') await page.locator(a).first().evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    else if (name === 'show') await (await find(a)).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     else if (name === 'move') await glide(...(await place(a, b)), (typeof a === 'string' ? b : c) ?? 300);
     else if (name === 'by') await glide(x + a, y + b, c ?? 300);
     else if (name === 'down') { held = true; await (hasTouch ? touch('touchStart') : page.mouse.down()); }
@@ -93,6 +114,7 @@ try {
     } else if (name !== 'note') throw new Error(`unknown step: ${name}`);
   }
   const end = Date.now();
+  const measured = (await samples?.jsonValue())?.filter(({ at }) => at >= begin && at <= end);
   await cdp.send('Page.stopScreencast');
   if (!frames.length) throw new Error('no frames were recorded');
 
@@ -119,5 +141,24 @@ try {
     writeFileSync(join(out, `strip-${String(i + 1).padStart(2, '0')}.jpg`), await sheet.screenshot({ type: 'jpeg', quality: 80, fullPage: true }));
   }
   for (const [at, note] of notes) console.log(`${((at - begin) / 1000).toFixed(2)}s  ${note}`);
+  if (measured) {
+    const took = measured.slice(1).map((s, i) => s.time - measured[i].time).sort((a, b) => a - b);
+    if (!took.length) throw new Error('nothing was measured: make the steps longer');
+    const part = (p) => took[Math.min(took.length - 1, Math.floor(took.length * p))].toFixed(1);
+    console.log(`frame times: median ${part(0.5)} ms, 95 in 100 within ${part(0.95)} ms, longest ${part(1)} ms (${took.length} frames)`);
+    // Speed of each edge, so that growing counts as well as moving. The edge that changes most speaks for the element.
+    const speed = measured.map((s, i) => s.box && measured[i - 1]?.box && s.time > measured[i - 1].time
+      ? s.box.map((v, k) => (v - measured[i - 1].box[k]) / (s.time - measured[i - 1].time) * 1000) : null);
+    const changes = measured.map(({ at }, i) => ({ at, by: speed[i] && speed[i - 1] ? Math.max(...speed[i].map((v, k) => Math.abs(v - speed[i - 1][k]))) : 0 }));
+    const worst = [];
+    for (const c of changes.filter(({ by }) => by >= 1).sort((a, b) => b.by - a.by)) {
+      if (worst.length < 3 && worst.every((w) => Math.abs(w.at - c.at) > 50)) worst.push(c); // one jump changes the speed twice
+    }
+    if (!measured.some(({ box }) => box)) console.log(`${track} was never visible, so its speed was not measured`);
+    else if (!worst.length) console.log(`${track} kept its speed, or did not move`);
+    for (const { at, by } of worst) {
+      console.log(`speed of ${track} changed by ${Math.round(by)} px/s at ${((at - begin) / 1000).toFixed(2)}s  ${notes.findLast(([t]) => t <= at)?.[1] ?? ''}`);
+    }
+  }
   console.log(`${frames.length} frames recorded, ${Math.ceil(shots.length / perSheet)} strips in ${out}`);
 } finally { await browser.close(); }

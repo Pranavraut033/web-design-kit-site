@@ -1,4 +1,4 @@
-// Runs skills/fix-the-feel/references/sync-list.js in Chrome.  node --test tests/fix-the-feel/sync-list.test.mjs
+// Runs skills/auditor/references/sync-list.js in Chrome.  node --test tests/auditor/sync-list.test.mjs
 // Uses the Playwright copy that the GDPR scanner installs (node skills/gdpr-audit/scripts/scan.mjs --install).
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -7,7 +7,7 @@ import { homedir } from 'node:os'
 import { after, before, beforeEach, test } from 'node:test'
 
 const { chromium } = createRequire(homedir() + '/.cache/gdpr-audit/package.json')('playwright')
-const code = readFileSync(new URL('../../skills/fix-the-feel/references/sync-list.js', import.meta.url), 'utf8')
+const code = readFileSync(new URL('../../skills/auditor/references/sync-list.js', import.meta.url), 'utf8')
 const html = `<style>li{height:40px;list-style:none}ul{margin:0;padding:0}</style><ul id="l"></ul><script type="module">${code}
 window.hits = []
 window.draw = ids => syncList(l, ids, { key: id => id,

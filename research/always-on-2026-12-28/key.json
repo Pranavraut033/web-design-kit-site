@@ -1,0 +1,14 @@
+{
+ "bikes/A": "with-1",
+ "bikes/B": "without-1",
+ "bikes/C": "without-2",
+ "bikes/D": "with-2",
+ "party/A": "without-1",
+ "party/B": "with-1",
+ "party/C": "with-2",
+ "party/D": "without-2",
+ "veg/A": "with-2",
+ "veg/B": "without-1",
+ "veg/C": "without-2",
+ "veg/D": "with-1"
+}

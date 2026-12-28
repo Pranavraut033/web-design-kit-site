@@ -341,7 +341,7 @@ Tailwind pairing (**Verified** [S7], v4.x):
   - `outline-none` was renamed **`outline-hidden`**. The new `outline-none` really sets `outline-style: none`.
   - `outline` = 1px.
   - `transition`/`transition-colors` now include `outline-color`.
-- `outline-hidden` keeps a transparent outline that **reappears in forced-colors mode**. Always pair it with your own focus style **Verified** [S8].
+- `outline-hidden` keeps a transparent outline that **reappears in forced-colors mode**. Always pair it with your own focus style **Verified** [S8]. Never combine it with a `focus-visible:outline-*` style: it sets `--tw-outline-style: none`, so no focus ring shows (measured in 4.3.5). With a `ring-*` style write `focus-visible:outline-hidden`; without the prefix every control looks focused in forced-colors mode.
 - Recipe: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` (v4.0+). Outline-based rings survive forced-colors better than box-shadow rings **Assumed**. shadcn uses `focus-visible:ring-[3px] focus-visible:ring-ring/50` plus `focus-visible:border-ring` [SH9].
 
 **Other a11y utilities** (**Verified** [S7], [S9], [S12]):

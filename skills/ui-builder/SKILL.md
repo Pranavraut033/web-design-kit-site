@@ -1,6 +1,6 @@
 ---
 name: ui-builder
-description: Polish an existing app UI (Tailwind CSS, or plain CSS that can move to Tailwind v4) into a consistent, accessible, reusable component set — audit the current screens, set up design tokens, build or extract a small component library, apply it across screens, check every state, keyboard and contrast rule and dark mode, then verify by running the app and taking screenshots. Use whenever the user says "polish the UI", "make reusable components", "clean up the styling", "make this app look professional", "the app UI looks off / inconsistent", "extract a component library", "set up design tokens", "tidy the Tailwind classes", "add dark mode properly", "fix the spacing", "make this screen feel premium", or asks for a UI pass on a web, Tauri or Electron app, even if they don't name Tailwind or components. Not for a brand-new visual design from scratch with no UI to start from, not for redesigning a marketing or landing page (marketing-website), and not for back-end work.
+description: Polish an existing app UI (web with Tailwind or plain CSS, or native) into a consistent, accessible, reusable component set — audit the current screens, set up design tokens, build or extract a small component library, apply it across screens, check every state, keyboard and contrast rule and dark mode, then verify by running the app and taking screenshots. Use whenever the user says "polish the UI", "make reusable components", "clean up the styling", "make this app look professional", "the app UI looks off / inconsistent", "extract a component library", "set up design tokens", "tidy the Tailwind classes", "add dark mode properly", "fix the spacing", "make this screen feel premium", or asks for a UI pass on a web, Tauri, Electron or native phone or desktop app, even if they don't name Tailwind or components. Not for a brand-new visual design from scratch with no UI to start from, not for redesigning a marketing or landing page (marketing-website), and not for back-end work.
 metadata:
   author: Pranav Raut
 ---
@@ -13,7 +13,14 @@ states nobody designed (empty, loading, error, disabled, focus). This skill gets
 there by routing every screen through a small set of tokenised components, so later
 fixes land in one place.
 
-Two references back it. Each claim in them is tagged **Verified** (with source) or
+**Native app** (SwiftUI, UIKit, Compose, Flutter, React Native, WinUI, GTK)? The order of work and the rules about states, contrast and one
+main action hold. Everything about Tailwind, CSS, `className` and shadcn does not: never propose them (GTK's own CSS and an installed NativeWind are fine). Nor do px sizes, `role` and `aria` attributes, tabindex and `ui-ux.md`. **Read `references/native-apps.md` now.** It replaces
+those parts of steps 1 to 6 and names the one family page to read next: Apple, Android, React Native and Flutter, or Windows and Linux.
+
+**Sizes and input on any platform:** `auditor`'s `references/touch.md` for fingers, `references/keyboard-and-mouse.md` for a desk,
+`references/touch-and-mouse.md` for both.
+
+For web pages, two references back it. Each claim in them is tagged **Verified** (with source) or
 **Assumed**, with the version it applies to:
 
 - `references/tailwind-components.md`: Tailwind v4 mechanics (`@theme`, `@utility`,
@@ -104,7 +111,7 @@ One source of truth for colour, radius, type, spacing and shadow, as semantic na
 - **v4 defaults to pin:**
   - Give `border` an explicit colour, because it defaults to `currentColor`.
   - `ring` is 1px by default.
-  - Use `outline-hidden`, not `outline-none`.
+  - Use `outline-hidden`, not `outline-none`, and only as `focus-visible:outline-hidden` next to a `ring-*` focus style.
 
 ### 3. Build or extract the component set
 

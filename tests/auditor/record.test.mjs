@@ -6,7 +6,7 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const script = new URL('../../skills/fix-the-feel/scripts/record.mjs', import.meta.url).pathname;
+const script = new URL('../../skills/auditor/scripts/record.mjs', import.meta.url).pathname;
 
 test('plays the steps and writes one strip per 16 frames', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'record-'));
@@ -46,4 +46,23 @@ test('an unknown step stops with an error', (t) => {
   if (run.status === 3) return t.skip('playwright is not installed');
   assert.notEqual(run.status, 0);
   assert.match(run.stderr, /unknown step: jump/);
+});
+
+test('--track tells a smooth element from a jumping one, also inside a frame', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'record-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  // Both sway on the same sine; the second is also knocked 12 px aside for one moment in every second.
+  writeFileSync(join(dir, 'in.html'), `<style>p{position:absolute;width:50px;height:50px;background:red}#b{top:200px}</style><p id=a><p id=b><script>
+    requestAnimationFrame(function f(t){const x=200+100*Math.sin(t/600);a.style.left=x+'px';b.style.left=x+(t%1000<100?12:0)+'px';requestAnimationFrame(f)})</script>`);
+  writeFileSync(join(dir, 'p.html'), '<body><iframe src="in.html" width=600 height=400></iframe>');
+  const change = {};
+  for (const id of ['#a', '#b']) {
+    const run = spawnSync('node', [script, join(dir, 'p.html'), join(dir, 'out'), '[["move","#a",0],["wait",2500]]', '--track', id], { encoding: 'utf8' });
+    if (run.status === 3) return t.skip('playwright is not installed');
+    assert.equal(run.status, 0, run.stderr);
+    assert.match(run.stdout, /frame times: median [\d.]+ ms, 95 in 100 within [\d.]+ ms, longest [\d.]+ ms/);
+    change[id] = Number(run.stdout.match(/changed by (\d+) px\/s at [\d.]+s {2}\w+/)?.[1] ?? 0);
+  }
+  assert.ok(change['#b'] > 200, `the jump was missed: ${change['#b']}`);
+  assert.ok(change['#a'] < change['#b'] / 3, `the smooth one looks jerky: ${change['#a']} against ${change['#b']}`);
 });

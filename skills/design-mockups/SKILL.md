@@ -41,7 +41,7 @@ Fill it from the conversation and the project first. If you still do not know wh
 who it is for, ask once, in one message. Assume the rest and say what you assumed.
 
 - what the screen or page is, who uses it, and the one thing they must be able to do
-- device and width (phone 390, desktop 1280 to 1440)
+- device and width (phone 390, tablet 820 to 1180, desktop 1280 to 1440), and whether it is used by finger, by mouse and keyboard, or both
 - the real copy, or `[NEEDS: …]`. Gaps stay in your brief and in the report. Take those parts out
   of the text you send to a tool, or it draws the marker or invents something. This beats a canvas
   instruction to use placeholders.
@@ -53,8 +53,8 @@ who it is for, ask once, in one message. Assume the rest and say what you assume
 
 ## 2. One brand file: `DESIGN.md`
 
-Both tools drift to a house style without exact values. Take them from the project's CSS variables
-or theme; if there are none, from an existing `DESIGN.md`; if there is neither, run
+Both tools drift to a house style without exact values. Take them from the project's CSS variables,
+theme or an app's colour files; if there are none, from an existing `DESIGN.md`; if there is neither, run
 `brand-first-design`, show the owner the direction in a few lines, and call it a proposal.
 
 Write them as `DESIGN.md` in the project root (no project: in the scratch folder) and name the new file

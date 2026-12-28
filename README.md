@@ -1,5 +1,7 @@
 # Web design kit
 
+**Pickiest in the room.** If it could be anyone's page, it isn't finished.
+
 Eighteen skills that stop a coding agent from making generic UI, by Pranav Raut. They cover the jobs
 a design team splits up: brand, words, components, motion, accessibility, speed and launch. The
 motion comes from a collection of 219 UI interactions (microinteractions) kept here too. Each
@@ -21,16 +23,25 @@ version that lists the passes it skipped. Each skill also works on its own.
 | 4 | `site-media` | Screenshots, hero image or video, share image, favicons, sounds, each with a licence line |
 | 5 | `design-mockups` | Optional: draws two or three directions in Claude Design or Google Stitch for you to choose from before code |
 | 5 | `conversion-blocks` | Pricing, FAQ, sign-up and contact forms, buy button, testimonials |
-| 6 | `ui-builder` | Tokens, reusable components, every state |
-| 7 | `ui-interactions` | Picks motion by name from the 219 entries and builds it in your stack |
-| 7 | `fix-the-feel` | Uses the finished page and fixes what feels generated: dead buttons, rows that vanish, lost clicks and typing, no undo. 21 patterns with a before and an after, counted on real pages |
-| 8 | `a11y-audit` | Keyboard, names, contrast, zoom, motion, mapped to WCAG 2.2 |
+| 6 | `ui-builder` | Tokens, reusable components, every state, on the web and in native apps |
+| 7 | `ui-interactions` | Picks motion by name from the 219 entries and builds it in your stack, with larger moving scenes to start from (dust in light, sun crossing a wall, water that ripples, a picture made of sand, a product that comes apart, things that swing, fall or turn in the hand) |
+| 7 | `auditor` | Checks one page, one flow or a whole app in use and suggests changes with proof, or fixes them when asked: dead buttons, rows that vanish, lost clicks and typing, no undo, too much movement. 21 patterns with a before and an after, counted on real pages. Also for phone and desktop apps, with notes for 13 frameworks |
+| 8 | `a11y-audit` | Keyboard, names, contrast, zoom, motion, mapped to WCAG 2.2. One method for websites, phone apps and desktop apps, with a guide for each |
 | 9 | `page-speed` | Measures loading, fixes the heaviest things, shows before and after |
 | 10 | `rank-and-cite` | Makes the page easy for Google and AI answer engines to find and quote; sets up Search Console, and Cloudflare's visit counter on Cloudflare sites |
 | 11 | `privacy-analytics` | Whether and how to count visits with the least data |
 | 11 | `gdpr-audit` | Scans for GDPR and cookie issues, reports, fixes only on your go |
 | 11 | `legal-pages-de` | Drafts an imprint and privacy notice for a site run from Germany, for legal review |
 | 13 | `site-launch` | Host, deploy, domain, HTTPS, checks on the live address |
+
+### Manbun, the part that is always on
+
+Ponytail has the lazy developer. This kit has Manbun, the picky designer. In Claude Code, Manbun's one short page of design rules
+(`hooks/always-on.md`) loads by itself when a session starts, so nobody has to call a skill for the basics. It also tells the agent which skill to open for a bigger job. It also picks the guides that
+fit the device: finger, keyboard and mouse, both at once, Mac trackpad, the differences between Mac, Windows and Linux, and 13 app
+frameworks (`skills/auditor/references/`). Claude Code may ask before it reads the kit's folder: say yes. It stays out of projects that have code but no
+screens. Other agents: paste that page into your project's rules file. Say "stop manbun" to
+turn it off for the conversation.
 
 Every skill stops for your yes before it spends money, adds an outside service, deploys, or
 replaces your words. None of them will say a site is compliant, accessible or award-winning.
@@ -42,10 +53,17 @@ replaces your words. None of them will say a site is compliant, accessible or aw
 | `entries/<id>/` | `entry.md` (what it is, when to use it, numbers, reduced-motion version) and `demo.html` (one self-contained file) |
 | `index.html` | The showcase page with every demo, built from the entries |
 | `skills/` | The eighteen skills, one folder each |
+| `hooks/` | Manbun: the always-on page and the small script that loads it |
 | `tests/gdpr-audit/` | Tests and evals for the GDPR scanner |
-| `tests/fix-the-feel/` | Tests for the list recipe, the page recorder and the finger rule in `fix-the-feel` |
-| `research/interaction-count-2026-12-26/` | The pages and counts behind `fix-the-feel` |
+| `tests/auditor/` | Tests for the list recipe, the page recorder, the press check and the finger rule in `auditor` |
+| `research/interaction-count-2026-12-26/` | The pages and counts behind `auditor`, called `fix-the-feel` until 29 December 2026 |
+| `research/interaction-audit-2026-12-28/` | Reading code against looking: twelve audits of three pages with known faults, and what each way missed |
 | `research/look-outside-2026-12-26/` | Four pitch pages made with `look-outside`, to open and try, and what the tests did not show |
+| `research/desktop-app-2026-12-27/` | Mac apps made without and with a `desktop-app` skill, every fault found, and what the test did not show. The skill became `auditor/references/apps.md` |
+| `research/app-frameworks-2026-12-28/` | The platform and framework facts behind that file, each with its official page |
+| `research/platform-guides-2026-12-28/` | The facts behind the touch, desktop, trackpad and accessibility guides, each with its page and what the check corrected |
+| `research/native-ui-2026-12-28/` | The facts behind `ui-builder`'s pages for native apps, each with its page and what the check corrected |
+| `research/always-on-2026-12-28/` | Pages made with and without the always-on page, side by side, and what the test did not show |
 | `research/master-list.md` | The wider list of 353 interactions and 17 principles, built or not, with a source where one was found |
 | `examples/` | Example pages shown live on the site: the plant shop with and without the kit, this site's home page before and after, and the book club, cloud bill and habit pages made with the kit |
 | `research/kit-again-2026-12-27/` | How those last three were made, the sketches, what the judges said and what was changed afterwards |
@@ -92,6 +110,8 @@ Change nothing else. When you are done, list the skills you can see and tell me 
 /plugin marketplace add Pranavraut033/web-design-kit
 /plugin install web-design-kit@web-design-kit
 ```
+
+Then type `/web-design-kit:manbun` and say what you want. It knows every skill in the kit and opens the right one.
 
 **Any agent that reads skill folders:** clone the repo and link or copy the folders under
 `skills/` into the agent's skills folder.
