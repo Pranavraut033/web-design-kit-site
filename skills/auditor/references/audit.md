@@ -52,7 +52,8 @@ Tell the user the size of the job before a whole app starts, and that a flow or 
 **Not a web page.** Read `apps.md` first. Electron: record its window if the project's tests can drive it; else use the screens in a browser and
 say so. Tauri: the browser shows the web part only, the real window uses another engine on Mac and Linux. Swift, Kotlin, React Native, Flutter: read
 the code, use the app in a simulator, emulator or its own window, and take a screen recording where the system's tools allow it, frame by frame. Tapping by
-script needs the project's own UI tests. Whatever nobody saw moving is "read in code".
+script needs the project's own UI tests. On an iPhone simulator, check free disk space first (one that was started took almost 1 GB), and don't start
+`simctl io … recordVideo` as a background job of a shell script: it then ignores the stop signal and leaves no usable film. Whatever nobody saw moving is "read in code".
 
 ## Often missed
 
