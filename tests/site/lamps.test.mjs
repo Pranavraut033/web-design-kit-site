@@ -147,7 +147,7 @@ test('some seconds after the last input nothing is drawn, the lamps swing again 
     await page.waitForTimeout(18000); const before = await count(); await page.waitForTimeout(2000);
     assert.deepEqual(await count(), before, `${path || 'home'} still draws`); assert.ok(before[0] > 5);
     await page.evaluate(() => scrollBy({ top: 40, behavior: 'instant' })); await page.waitForTimeout(1500); const after = await count();
-    if (path) assert.ok(after[0] <= before[0] + 1, `the gallery was drawn again: ${after} ${before}`); /* one: a slow machine tries the full size once more */ else assert.ok(after[0] > before[0] + 30, `${after} ${before}`);
+    if (path) assert.ok(after[0] <= before[0] + 1, `the gallery was drawn again: ${after} ${before}`); /* one: a slow machine tries the full size once more */ else assert.ok(after[0] > before[0] + 10, `${after} ${before}`);   // a movement, not one new picture; a slow machine draws about 17 a second
   }
 });
 
