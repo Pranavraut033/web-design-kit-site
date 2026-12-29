@@ -40,3 +40,5 @@ studio before computers, remembered by an agent that was not told about the site
 
 `loose.js` places cards in the highest free spot, in widths from 320 to 540 px. The order in the page's source is unchanged,
 so keyboard and screen reader order stay the same.
+
+These sketches load the home page from before the move to Astro. It left the repository on 2026-12-29, so to open them check out commit `9aaebb9`.

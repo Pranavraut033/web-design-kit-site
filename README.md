@@ -162,7 +162,7 @@ None of them will say a site is compliant, accessible or award-winning. They say
 | `site/`, `tools/`, `tests/` | The website, the scripts that build and check everything, and the tests |
 | `fonts/`, `vendor/` | Other people's work, with its licence |
 
-To see the demos on your own machine, run this in the repository and open `http://localhost:8733/`:
+To see the demos on your own machine, run this in the repository and open `http://localhost:8733/entries/`:
 
 ```bash
 python3 -m http.server 8733
@@ -174,12 +174,11 @@ not connected to it). All are still marked `draft`: the feel of each demo has no
 
 ## Add or change an entry
 
-Follow [SPEC.md](SPEC.md), then check and rebuild:
+Follow [SPEC.md](SPEC.md), then check the entry and rebuild the list the skill reads:
 
 ```bash
 python3 tools/check_entries.py
-python3 tools/build_index.py
-python3 tools/build_skill.py
+node tools/build_skill.ts
 ```
 
 Found a fault? [Open an issue](https://github.com/Pranavraut033/web-design-kit/issues). Changes are listed in

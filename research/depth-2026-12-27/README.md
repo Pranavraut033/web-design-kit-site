@@ -22,3 +22,5 @@ Known faults in `space.js`, each worked around inside the sketches (fix before a
 
 Measured in Chrome on an M1 Pro: median 16.7 ms a frame in all three, desktop and phone size.
 Not checked: a real phone, Safari, Firefox, a slow computer, a screen reader.
+
+These sketches load the home page from before the move to Astro. It left the repository on 2026-12-29, so to open them check out commit `9aaebb9`.

@@ -56,3 +56,5 @@ The water of 2 could replace the window light of 1 later.
 ## Not checked
 
 A real phone, a slow computer, Safari and Firefox, a screen reader. The sketches are not tuned for slow machines.
+
+These sketches load the home page from before the move to Astro. It left the repository on 2026-12-29, so to open them check out commit `9aaebb9`.

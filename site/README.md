@@ -63,6 +63,8 @@ Three traps:
 - Something in 3D at the distance of the eye (`translateZ` as large as `perspective`) is endlessly high for the browser and makes the page longer, at some window sizes only. `overflow-y: clip` on a parent stops that (`styles/wall.css`).
 - An element that gets `display: none` while the page scrolls smoothly can stop the scroll. Hide it with `visibility`.
 
+The full test run takes about ten minutes. To go faster, build once and run the test files side by side in groups, with `stage`, `lamps` and `lever` in different groups: together those three alone take over ten minutes.
+
 Run one build at a time in this folder. Two at once break each other, also with an `--outDir` of their own: they share `.astro/`.
 
 The "updated" date and the `?v=` numbers come from file times, which git does not keep: a new clone shows the day it was made.

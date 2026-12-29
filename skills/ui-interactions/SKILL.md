@@ -127,8 +127,8 @@ what you could not try (for example a real phone).
 ## Showing a demo to the user
 
 - Serve the collection root with any static file server (for example
-  `python3 -m http.server 8733` run in the root). Then `http://localhost:8733/#<id>` opens the
-  showcase at that sheet, and `http://localhost:8733/entries/<id>/demo.html` opens the demo
+  `python3 -m http.server 8733` run in the root). Then
+  `http://localhost:8733/entries/<id>/demo.html` opens the demo
   alone.
 - Most demos also open straight from the file `<root>/entries/<id>/demo.html`. The few Material
   ones need the server, because they load `vendor/material-web.js` as a module.
@@ -155,6 +155,5 @@ These are separate skills and may not be installed. If its files are nowhere to 
 ## Adding to the collection
 
 Only when the user asks. Follow `<root>/SPEC.md`, add the row to `research/master-list.md`, run
-`python3 tools/check_entries.py <id>`, then `python3 tools/build_index.py` and
-`python3 tools/build_skill.py` so the showcase page and this skill's catalogue
-pick it up.
+`python3 tools/check_entries.py <id>`, then `node tools/build_skill.ts` so this skill's
+catalogue picks it up. The website reads the entries when it is built.

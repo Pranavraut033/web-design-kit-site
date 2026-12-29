@@ -24,7 +24,7 @@ PLATFORMS = {"android", "ios", "web", "desktop", "any"}
 HEADINGS = ["## What it does", "## When to use", "## When not to use",
             "## Numbers", "## Reduced motion"]
 
-# The page's Easter eggs (end of site/site.js) watch these demos from outside. Change a text here and there together.
+# The page's Easter eggs (site/src/scripts/eggs/) watch these demos from outside. Change a text here and there together.
 EGGS = {
     "slide-to-confirm": ['id="track"', "track.classList.add('done')"],
     "hold-to-confirm": ['id="label"', "label.textContent = 'Deleted'"],
@@ -99,7 +99,7 @@ def check(entry_id):
         errs.append("demo: uses touch/mouse events (pointer events only)")
     for text in EGGS.get(entry_id, []):
         if text not in demo:
-            errs.append(f"demo: {text} is gone, so its Easter egg in site/site.js no longer works")
+            errs.append(f"demo: {text} is gone, so its Easter egg in site/src/scripts/eggs/ no longer works")
     if "prefers-reduced-motion" not in demo:
         errs.append("demo: no prefers-reduced-motion handling")
     if "prefers-color-scheme" not in demo:
