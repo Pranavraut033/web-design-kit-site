@@ -260,8 +260,9 @@ test('coming in fast from outside stops at the nearest end, and nobody is stuck 
   await page.mouse.wheel(0, -900); await page.waitForTimeout(600); await at(page, last); assert.deepEqual(page.faults, []);
 });
 
-test('names meet nobody, the page being built is all on the screen, and it grows and shrinks with the skills', async () => {
-  await Promise.all([{}, phone, { ...phone, viewport: { width: 844, height: 390 } }, { ...phone, viewport: { width: 740, height: 360 } }, { ...phone, viewport: { width: 390, height: 664 } }, { viewport: { width: 1920, height: 950 } }, { viewport: { width: 1280, height: 720 } }].map(async options => {
+// One size after the other: seven stages at once starve each other on a machine without a graphics card.
+for (const options of [{}, phone, { ...phone, viewport: { width: 844, height: 390 } }, { ...phone, viewport: { width: 740, height: 360 } }, { ...phone, viewport: { width: 390, height: 664 } }, { viewport: { width: 1920, height: 950 } }, { viewport: { width: 1280, height: 720 } }]) {
+  test(`names meet nobody, the page being built is all on the screen, and it grows and shrinks with the skills: ${options.viewport ? Object.values(options.viewport).join('x') : 'desktop'}`, async () => {
     const page = await open('', options), all = await count(page), low = options.viewport?.height < 500, built = () => page.evaluate(() => [...document.querySelector('.building').classList].sort().join(' ')), first = [];
     for (let i = 0; i < all; i++) {
       await slideTo(page, i); await at(page, i); first.push(await built());
@@ -272,8 +273,8 @@ test('names meet nobody, the page being built is all on the screen, and it grows
     assert.equal(new Set(first).size, all, 'every skill changes the page');
     for (const i of [all - 2, 5, 0]) { await slideTo(page, i); await at(page, i); assert.equal(await built(), first[i], 'the same on the way back'); }
     assert.deepEqual(page.faults, []);
-  }));
-});
+  });
+}
 
 test('a name, the row and the arrow keys send the camera there, also on its way, and it waits there', async () => {
   for (const options of [{}, phone]) {
