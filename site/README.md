@@ -67,7 +67,7 @@ The full test run takes about ten minutes. To go faster, build once and run the 
 
 Run one build at a time in this folder. Two at once break each other, also with an `--outDir` of their own: they share `.astro/`.
 
-The "updated" date and the `?v=` numbers come from file times, which git does not keep: a new clone shows the day it was made.
+The "updated" date and the `?v=` numbers come from file times, which git does not keep: a new clone shows the day it was made. `python3 ../tools/git_times.py` gives a new clone the times of the last commits.
 
 ## What it needs to stay online
 
@@ -77,6 +77,15 @@ The "updated" date and the `?v=` numbers come from file times, which git does no
 - The tools it is built with (`package.json`): nobody updates them yet. The published site keeps working without that.
   `npm audit` on 2026-12-28 named five: `css-select` and `domutils` (high), `astro`, `svgo` and `css-what` (moderate). They run while building, not on the published site.
   Do not run `npm audit fix --force`: on that day it would have gone back to Astro 5.15.9, two major versions older. Update Astro as usual, then build and test.
+
+## Publish from GitHub
+
+`.github/workflows/test.yml` tests every push. On `main` it then builds the site again with the real imprint and publishes it, but only if every test passed. Then it checks that the live home page is the new one.
+
+- It is on while the repository variable `PUBLISH_SITE` is `on`. **While it is on, a push to `main` is a publish.** To stop it: `gh variable set PUBLISH_SITE --body off`.
+- Its secrets are in the GitHub environment `website`, which only `main` may use: `CLOUDFLARE_API_TOKEN` (may edit Cloudflare Pages, nothing else), `CLOUDFLARE_ACCOUNT_ID`, `IMPRINT_HTML` and `IMPRESSUM_HTML`.
+- **After a change in `imprint.html` or `impressum.html`, set that secret again**, or the old words stay online: `gh secret set IMPRINT_HTML --env website < src/legal/imprint.html`.
+- To go back: Cloudflare, Workers & Pages, `ui-interactions`, Deployments, the menu of an older one, Rollback. Then undo the change on `main` too, or the next push publishes it again.
 
 ## Publish by hand
 

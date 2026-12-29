@@ -1,4 +1,5 @@
-# Tests the kit and the website on every push. Publishes nothing.
+# Tests the kit and the website on every push. On main, the website goes online after all of them passed.
+# Publishing is off until the repository variable PUBLISH_SITE is "on" (site/README.md, "Publish from GitHub").
 name: Tests
 
 on:
@@ -69,7 +70,7 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - name: Playwright, which drives the Chrome that is already here
         run: node skills/gdpr-audit/scripts/scan.mjs --install
-      # The real pages hold a private address and are not in the repository. Never publish this build.
+      # The real pages hold a private address and are not in the repository. Never publish this build: the job publish makes its own.
       - name: Stand-ins for the imprint
         run: |
           for page in imprint impressum; do echo '<p>Stand-in for the tests.</p>' > "site/src/legal/$page.html"; done
@@ -82,3 +83,54 @@ jobs:
           # Much here is timed, and these machines stall now and then. What failed runs once more; a real fault fails again.
           run() { node --test --test-concurrency=1 --test-rerun-failures="$RUNNER_TEMP/failed.json" "$@"; }
           run "$@" || { echo "::warning::Some tests failed the first time and ran again"; run "$@"; }
+
+  publish:
+    needs: [kit, scenes, site]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLISH_SITE == 'on'
+    runs-on: macos-latest
+    timeout-minutes: 15
+    # Holds the secrets, and gives them to the main branch only.
+    environment:
+      name: website
+      url: https://webdesignkit.pranavraut.dev
+    env:
+      TZ: Europe/Berlin
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Give every file the time of its last commit, for the "updated" date
+        run: python3 tools/git_times.py
+      - name: The real imprint
+        env:
+          IMPRINT_HTML: ${{ secrets.IMPRINT_HTML }}
+          IMPRESSUM_HTML: ${{ secrets.IMPRESSUM_HTML }}
+        run: |
+          for name in IMPRINT_HTML IMPRESSUM_HTML; do
+            [ -n "$(printenv "$name")" ] || { echo "::error::The secret $name is missing"; exit 1; }
+          done
+          printenv IMPRINT_HTML > site/src/legal/imprint.html
+          printenv IMPRESSUM_HTML > site/src/legal/impressum.html
+      - name: Build
+        working-directory: site
+        run: npm ci --no-audit --no-fund && npm run build
+      # Installed before the token is there, and used from an empty folder so that nothing else is picked up.
+      - name: Get Cloudflare's upload tool
+        run: npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/wrangler" wrangler@4.177.0 && mkdir "$RUNNER_TEMP/empty"
+      - name: Publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          cd "$RUNNER_TEMP/empty"
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" pages deploy "$GITHUB_WORKSPACE/site/dist" --project-name ui-interactions --branch main --commit-hash "$GITHUB_SHA"
+      - name: The live home page is the one just built
+        run: |
+          for try in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            curl -fsS https://webdesignkit.pranavraut.dev/ | cmp - site/dist/index.html && exit 0
+            sleep 15
+          done
+          echo "::error::Published, but the live home page is not the new one after three minutes"; exit 1
