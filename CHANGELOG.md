@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Versions before 0.6.0 were not tagged; their dates are in the commit history.
 
-## [0.6.0] - Unreleased
+## [0.6.0] - 2026-12-29
 
 ### Breaking Changes
 - `fix-the-feel` is now called `auditor`. The old command `/web-design-kit:fix-the-feel` is gone.
