@@ -1,0 +1,748 @@
+<!-- ponytail: light is worked out for one window, one jug and one table; it is not a general renderer. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An object you turn</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #14191a; --paper: #a9afad; --mark: #14191a; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--paper); color: var(--ink); font: 1.0625rem/1.45 Optima, Candara, "Noto Sans", "Segoe UI", sans-serif; }
+  main { position: relative; height: 100svh; min-height: 420px; overflow: hidden; }
+  #stage { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; outline: 0; }
+  #stage.held { cursor: grabbing; }
+  #stage:focus-visible::after { content: ""; position: absolute; inset: 6px; border: 3px solid #fff; outline: 3px solid #14191a; border-radius: 4px; pointer-events: none; }
+  canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .7s; }
+  .ready canvas { opacity: 1; }
+  .words { position: absolute; left: clamp(20px, 5.5vw, 96px); top: clamp(16px, 10vh, 130px); width: min(19rem, 28vw); pointer-events: none; }
+  h1 { font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.08; font-weight: 500; letter-spacing: -.01em; margin: 0 0 .6rem; text-wrap: balance; }
+  p { margin: 0; }
+  .controls { margin-top: 1.6rem; }
+  .controls > * { pointer-events: auto; }
+  fieldset { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; width: fit-content; }
+  legend { padding: 0; font-weight: 600; }
+  label { display: flex; align-items: center; gap: .7rem; min-height: 44px; cursor: pointer; }
+  input { appearance: none; -webkit-appearance: none; flex: none; width: 26px; height: 26px; margin: 0 0 0 5px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px #14191a; cursor: pointer; }
+  label:hover span { text-decoration: underline; text-underline-offset: .25em; }
+  input:checked { outline: 2px solid var(--mark); outline-offset: 3px; }
+  input:checked + span { font-weight: 600; }
+  input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: inset 0 0 0 1px #14191a, 0 0 0 8px #14191a; }
+  button { font: inherit; font-weight: 600; min-height: 44px; min-width: 6.2rem; padding: 0 1.2rem; color: #f3f4f1; background: #1d2425; border: 0; border-radius: 3px; cursor: pointer; }
+  button:hover { background: #38433f; }
+  button:active { background: #000; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #14191a; }
+  [hidden], .still button { display: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #flat { display: none; }
+  .flat #flat { display: block; position: absolute; right: 8vw; top: 50%; transform: translateY(-50%); height: 56%; max-width: 46vw; }
+  .flat canvas { display: none; }
+  .flat #stage { cursor: default; }
+  .flat .live, .flat button { display: none; }
+  @media (hover: none) { .keys { display: none; } }
+  .note { display: none; }
+  .flat .note { display: block; }
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    .words { inset: 0; width: auto; padding: clamp(16px, 4svh, 36px) 20px 18px; display: flex; flex-direction: column; justify-content: space-between; }
+    .words h1 { font-size: 1.9rem; margin-bottom: .35rem; }
+    .words p { max-width: 21rem; }
+    .controls { margin: 0; display: flex; align-items: end; justify-content: space-between; gap: 8px; color: #fff; --mark: #fff; }
+    fieldset { margin: 0; }
+    .controls button { background: #f3f4f1; color: #14191a; }
+    .controls button:hover { background: #d5dad6; }
+    .controls input { box-shadow: inset 0 0 0 1px #fff; }
+    @media (max-width: 359px) { label { font-size: .95rem; gap: .45rem; } input { margin-left: 4px; width: 24px; height: 24px; } .controls button { min-width: 4.5rem; padding-inline: .8rem; } }
+    .flat .controls { color: var(--ink); --mark: var(--ink); }
+    .flat #flat { height: 38%; top: 46%; right: 50%; transform: translate(50%, -50%); max-width: 70vw; }
+  }
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<noscript><style>
+  #stage { background: url(still-wide.webp) 50% 100% / cover; cursor: default; } .live, .controls, button { display: none; }
+  @media (max-aspect-ratio: 1/1) { #stage { background-image: url(still-tall.webp); } }
+</style></noscript>
+</head>
+<body>
+<main>
+  <div id="stage" tabindex="0" role="slider" aria-label="Turn the jug" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-describedby="seen">
+    <canvas aria-hidden="true"></canvas>
+    <svg id="flat" viewBox="0 0 220 250" aria-hidden="true">
+      <path d="M130 48c60-14 74 10 68 46-4 24-20 38-42 44" fill="none" stroke="var(--jug)" stroke-width="13"/>
+      <path d="M46 8c30 8 68 8 98 0 2 16-10 28-8 46 4 28 38 48 38 90 0 40-20 66-30 84H54C44 210 24 184 24 144c0-42 34-62 38-90C64 36 44 22 46 8z" fill="var(--jug)"/>
+      <path d="M54 228h90l-3 14H57z" fill="#8d7358"/>
+    </svg>
+  </div>
+  <div class="words">
+    <div>
+      <h1>An object you turn</h1>
+      <p class="live">Drag the jug sideways and let go.<span class="keys"> Arrow keys turn it too.</span></p>
+      <p class="note">The turning picture is not running here. The drawing still shows the three glazes.</p>
+      <p class="sr" id="seen">A hand-thrown stoneware jug with a pulled handle stands on a worn oak table. Light from a window on the left slides over the rings in its glaze.</p>
+    </div>
+    <div class="controls">
+      <fieldset>
+        <legend>Glaze</legend>
+        <label><input type="radio" name="glaze" value="0" checked style="--c:#2a1711"><span>Tenmoku, iron black</span></label>
+        <label><input type="radio" name="glaze" value="1" style="--c:#8fa78f"><span>Celadon, soft green</span></label>
+        <label><input type="radio" name="glaze" value="2" style="--c:#dcd6c8"><span>Nuka, ash white</span></label>
+      </fieldset>
+      <button type="button">Pause</button>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+// ---- Numbers. Metres, seconds, radians. Tuned by eye unless entry.md says otherwise.
+const RUB_RAD_S2 = 1.7;          // the foot rubbing on the wood: the same loss every second, so it really stops
+const AIR_PER_S = 0.35;          // a little loss that grows with speed
+const HAND_STIFFNESS = 260;      // how firmly the hand holds the jug
+const HAND_DAMPING = 27;
+const KEY_TURN_DEG = 15;
+const PLAY_RAD_S = 0.45;         // steady turn after Play
+const OPENING_RAD_S = 2.3;       // one push on arrival; it coasts to rest in about a second
+const FLOW_S = 1.4;              // new glaze running from the rim to the foot
+const STEP_S = 1 / 120;
+const MAX_RATIO = 1.5;
+const START_ANGLE = 0.38;        // where it comes to rest: handle a little to the back, so its loop is clear
+
+const $ = (css) => document.querySelector(css);
+const root = document.documentElement, stage = $('#stage'), button = $('button'), radios = [...document.querySelectorAll('input')];
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const chosen = () => +radios.find((r) => r.checked).value;
+const flatColour = () => root.style.setProperty('--jug', ['#2a1711', '#8fa78f', '#dcd6c8'][chosen()]);
+flatColour();
+for (const r of radios) r.addEventListener('change', flatColour);
+const goFlat = () => { root.classList.remove('ready'); root.classList.add('flat'); stage.removeAttribute('tabindex'); stage.removeAttribute('role'); };
+const goLive = () => { root.classList.remove('flat'); stage.tabIndex = 0; stage.setAttribute('role', 'slider'); };
+window.__scene = { stats: () => ({ drawCalls: 0, triangles: 0, pixelRatio: 0, running: false }), settle: async () => {} };
+
+const begin = async (from) => { try { await start(from); } catch (e) { goFlat(); console.warn('The 3D picture did not start:', e.message); } };
+await begin();
+
+async function start(from) { // from: the angle the jug had when the browser took the graphics away
+const life = new AbortController(), on = { signal: life.signal };
+const canvas = $('canvas');
+const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+if (!gl) return goFlat();
+const T = await import('three');
+const small = Math.min(innerWidth, innerHeight) < 600;
+const renderer = new T.WebGLRenderer({ canvas, context: gl });
+renderer.toneMapping = T.AgXToneMapping;
+renderer.toneMappingExposure = 1.55;
+renderer.info.autoReset = false;
+
+// ---- The jug's shape -------------------------------------------------------------------------
+const { sin, cos, PI, exp, abs, min, max, hypot, atan2 } = Math, TAU = PI * 2;
+const clamp = (x, a = 0, b = 1) => min(b, max(a, x));
+const ease = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const wrap = (a) => atan2(sin(a), cos(a));
+const LIP = 24; // index of the top of the lip in the list below
+const outline = [[0, .0028], [.020, .0028], [.038, .0026], [.0440, .0018], [.0468, .0003], [.0500, 0], [.0528, .0012], [.0540, .0042], [.0545, .0090], [.0556, .0150],
+  [.0600, .0260], [.0690, .0440], [.0785, .0650], [.0842, .0880], [.0838, .1100], [.0765, .1340], [.0640, .1560], [.0530, .1740], [.0472, .1920], [.0462, .2070],
+  [.0488, .2210], [.0530, .2320], [.0552, .2372], [.0546, .2408], [.0522, .2422], [.0494, .2408], [.0478, .2360], [.0452, .2240], [.0412, .2080], [.0420, .1930],
+  [.0480, .1740], [.0590, .1550], [.0710, .1330], [.0780, .1100], [.0780, .0880], [.0725, .0650], [.0620, .0440], [.0440, .0250], [.0200, .0160], [0, .0150]];
+const curve = new T.CatmullRomCurve3(outline.map(([r, y]) => new T.Vector3(r, y, 0)), false, 'centripetal');
+curve.arcLengthDivisions = 1200;
+const lipAt = (() => { // share of the length at which the lip is highest
+  let best = 0, top = 0;
+  for (let i = 0; i <= 2000; i++) { const p = curve.getPointAt(i / 2000); if (p.y > top) { top = p.y; best = i / 2000; } }
+  return best;
+})();
+const SPOUT = PI; // the handle is at 0
+const ring = (a, y) => { // the spiral the potter's fingers leave: one turn up per ring
+  const at = y / .0083 + a / TAU + .95 * sin(y * 47 + 1) + .30 * sin(y * 131) + .20 * sin(a * 2 + y * 90) + .10 * sin(a * 5 + y * 40);
+  const w = .5 + .5 * cos(at * TAU);
+  return Math.pow(w, 1.5) * 2 - .9;
+};
+const ringDepth = (a, y) => (.00004 * (1 - .8 * ease(.095, .115, y) * (1 - ease(.155, .175, y))) + .00030 * ease(.02, .06, y) * (1 - ease(.085, .125, y)) + .00012 * ease(.155, .18, y) * (1 - ease(.205, .222, y)))
+  * (.75 + .35 * sin(a + y * 33) + .30 * sin(y * 210 + 2) * sin(y * 77)) * ease(.012, .022, y) * (1 - ease(.222, .233, y));
+const wobble = (a, y) => 1 + ease(.005, .06, y) * (.0065 * sin(2 * a + .7 + y * 6) + .0035 * sin(3 * a + y * 24) + .0018 * sin(7 * a + y * 55));
+function wall(a, s) { // angle and share of the outline to a point
+  const p = curve.getPointAt(s); let { x: r, y } = p;
+  const inside = s > lipAt, high = ease(.165, .242, y), dy = y;
+  const raw = ring(a, y), depth = inside ? ringDepth(a, y) * .5 : ringDepth(a, y);
+  if (r > .03) r += raw * depth;
+  r *= wobble(a, y);
+  const d = wrap(a - SPOUT);
+  r += .0185 * exp(-((d / .33) ** 2)) * high ** 1.7 - .0036 * exp(-(((abs(d) - .72) / .34) ** 2)) * high;
+  y += ease(.2, .242, y) * (.0030 * exp(-((d / .36) ** 2)) + .0011 * sin(2 * a + 1.1) + .0006 * sin(3 * a + 2.2) + .00035 * sin(8 * a));
+  return { x: r * cos(a), y, z: r * sin(a), r, ring: raw * clamp(depth / .00035), dy };
+}
+// outer radius by height, for joining the handle
+const rim = Array.from({ length: 400 }, (_, i) => curve.getPointAt(lipAt * i / 399)).filter((p) => p.r !== 0 && p.x > .053 * 0 + .045);
+const radiusAt = (y) => { let b = rim[0]; for (const p of rim) if (abs(p.y - y) < abs(b.y - y)) b = p; return b.x; };
+const radii = Float32Array.from({ length: 256 }, (_, i) => radiusAt(i / 255 * .25));
+const R = (y) => { const f = clamp(y / .25) * 255, i = min(254, f | 0); return radii[i] + (radii[i + 1] - radii[i]) * (f - i); };
+const toBody = (x, y, z, rings = 1) => { const k = (R(y + .003) - R(y - .003)) / .006; const a = atan2(z, x); return (hypot(x, z) - (R(y) + rings * ring(a, y) * ringDepth(a, y)) * wobble(a, y)) / hypot(1, k); };
+
+// the handle: a strap pulled from the neck, bent over and pressed on to the belly
+const strap = new T.CatmullRomCurve3([[.034, .1985, 0], [.049, .2045, 0], [.070, .2110, .0006], [.0925, .2070, .0014], [.1085, .1900, .0018], [.1130, .1660, .0014], [.1085, .1410, .0004], [.0975, .1205, -.0004], [.0835, .1040, -.0006], [.0660, .0900, 0]].map((p) => new T.Vector3(...p)), false, 'centripetal');
+const N_STRAP = 90;
+const spine = Array.from({ length: N_STRAP + 1 }, (_, i) => {
+  const t = i / N_STRAP, c = strap.getPointAt(t), d = strap.getTangentAt(t), n = new T.Vector3(d.y, -d.x, 0).normalize().negate();
+  if (n.x * (c.x - .06) + n.y * (c.y - .16) < 0) n.negate();
+  const side = new T.Vector3().crossVectors(d, n).normalize();
+  return { c, d, n, side, w: .0165 - .0045 * ease(0, .55, t) + .0035 * ease(.72, .97, t) + .0003 * sin(t * 23), h: (.0076 - .0020 * ease(0, .6, t)) * (1 - .45 * ease(.80, .97, t)) };
+});
+const strapPoint = (s, a) => { // a rounded strap with a shallow groove where the thumb ran
+  const ca = cos(a), sa = sin(a), u = Math.sign(ca) * abs(ca) ** .86, groove = sa > 0 ? 1 - .30 * exp(-((u / .42) ** 2)) : 1;
+  return new T.Vector3().copy(s.c).addScaledVector(s.side, u * s.w).addScaledVector(s.n, sa * s.h * groove);
+};
+const q = new T.Vector3(), SEG = strap.getLength() / N_STRAP;
+const toStrap = (x, y, z) => { // distance to the strap, seen as a flat bar with round edges
+  let best = 1e9, i = 0; // a rough look along the strap, then a close one
+  const look = (from, to, by) => { for (let k = max(0, from); k <= min(N_STRAP, to); k += by) { const c = spine[k].c, d = (c.x - x) ** 2 + (c.y - y) ** 2 + (c.z - z) ** 2; if (d < best) { best = d; i = k; } } };
+  look(0, N_STRAP, 9); look(i - 8, i + 8, 1);
+  const b = spine[i], along = q.set(x, y, z).sub(b.c).dot(b.d) / SEG, o = spine[clamp(i + Math.sign(along), 0, N_STRAP)], f = min(1, abs(along)); // between two points of the spine
+  const w = b.w + (o.w - b.w) * f, h = b.h + (o.h - b.h) * f, u = abs(q.dot(b.side)), v = q.dot(b.n) - (o === b ? 0 : (o.c.x - b.c.x) * b.n.x * f + (o.c.y - b.c.y) * b.n.y * f), past = o === b ? abs(along) * SEG : 0;
+  return hypot(max(u - w + h, 0), v, past) - h;
+};
+const BLEND = .017, BLEND_LOW = .026; // how much clay is smeared into the upper and the lower join
+const stroke = (y, z) => (.0014 * exp(-(((z - .0045) / .0042) ** 2)) + .0010 * exp(-(((z + .0060) / .0036) ** 2))) * ease(.058, .078, y - z * .5) * (1 - ease(.098, .118, y)); // two thumbs drawn down into the belly
+// Body and strap as one skin: 'at' is below zero inside the clay, 'smear' is 1 where the two meet, 'far' is the distance to the other part
+function clayAt(x, y, z, off = 0, own = 0) {
+  const k = BLEND_LOW + (BLEND - BLEND_LOW) * ease(.12, .16, y), b = toStrap(x, y, z) - own, a = toBody(x, y, z, ease(.002, k, b)) - off, h = max(k - abs(a - b), 0) / k;
+  return { at: min(a, b) - h * h * k * .25 + stroke(y, z), smear: h, far: max(a, b), a, b };
+}
+const slope = (p, off, own, out, e = .0005) => { const f = (x, y, z) => clayAt(p.x + x, p.y + y, p.z + z, off, own).at, a = f(e, -e, -e), b = f(-e, -e, e), c = f(-e, e, -e), d = f(e, e, e); return out.set(a - b - c + d, c + d - a - b, b + d - a - c).divideScalar(4 * e); };
+// moves a skin on to that one surface near the joins, and takes its normals and shading from it, so no edge shows where the skins cross
+function weld(g, isHandle, look) {
+  const p = new T.Vector3(), d = new T.Vector3(), set = [];
+  for (let k = 0; k < g.pos.length / 3; k++) {
+    p.fromArray(g.pos, k * 3); if (!look(p, k)) continue;
+    const off = isHandle ? 0 : toBody(p.x, p.y, p.z), own = isHandle ? toStrap(p.x, p.y, p.z) : 0; let c = clayAt(p.x, p.y, p.z, off, own);
+    if (c.far > .045 || (!c.smear && c.far > 0 && !stroke(p.y, p.z)) || (isHandle ? c.a : c.b) < -.004) continue;        // out of reach, or buried in the other part
+    for (let n = 0; n < 6 && abs(c.at) > .00001; n++) { slope(p, off, own, d); p.addScaledVector(d, -clamp(c.at, -.004, .004) / max(d.lengthSq(), .2)); c = clayAt(p.x, p.y, p.z, off, own); }
+    p.toArray(g.pos, k * 3); set.push([k, slope(p, off, own, d).normalize().toArray(), c]);
+  }
+  g.normals();
+  for (const [k, n, c] of set) {
+    const w = ease(0, .4, c.smear), m = d.fromArray(g.nor, k * 3); m.lerp(p.fromArray(n), w).normalize().toArray(g.nor, k * 3);
+    g.info[k * 4] *= 1 - w; g.info[k * 4 + 2] = ease(.1, .9, c.smear); g.info[k * 4 + 1] *= .50 + .50 * ease(0, .024, c.far);
+  }
+  return g;
+}
+
+function grid(nu, nv, point, closed) { // builds a skin, its normals from its neighbours
+  const pos = new Float32Array((nu + 1) * (nv + 1) * 3), nor = new Float32Array(pos.length), tan = new Float32Array(pos.length), uv = new Float32Array(pos.length / 3 * 2), info = new Float32Array(pos.length / 3 * 4), idx = [];
+  const at = (i, j) => (j * (nu + 1) + i) * 3;
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) point(i % nu, j, i / nu, pos, uv, info, j * (nu + 1) + i);
+  const normals = () => {
+    const a = new T.Vector3(), b = new T.Vector3(), get = (v, k) => v.set(pos[k], pos[k + 1], pos[k + 2]), c = new T.Vector3();
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+      const k = at(i, j);
+      get(a, at((i + 1) % nu, j)).sub(get(c, at((i - 1 + nu) % nu, j)));
+      get(b, at(i % nu, min(nv, j + 1))).sub(get(c, at(i % nu, max(0, j - 1))));
+      a.normalize(); c.crossVectors(b, a).normalize();
+      nor.set([c.x, c.y, c.z], k); tan.set([a.x, a.y, a.z], k);
+    }
+  };
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  normals();
+  const build = () => {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('aTan', new T.BufferAttribute(tan, 3));
+    g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setAttribute('aInfo', new T.BufferAttribute(info, 4)); g.setIndex(idx);
+    return g;
+  };
+  return { pos, nor, info, normals, build };
+}
+const LENGTH = curve.getLength();
+const shares = (n) => { // more rows where the outline bends: foot and lip
+  const w = [], out = []; let sum = 0;
+  for (let i = 0; i < 1000; i++) { const s = i / 1000, p = curve.getPointAt(s); sum += s > lipAt + .035 ? .3 : p.y > .23 ? 2.6 : s < .055 ? .4 : p.y < .02 ? 1.8 : 1.15; w.push(sum); }
+  for (let j = 0, i = 0; j <= n; j++) { while (i < 999 && w[i] < sum * j / n) i++; out.push(j === n ? 1 : i / 1000); }
+  return out;
+};
+function body(nu, nv) {
+  const rows = shares(nv);
+  const g = grid(nu, nv, (i, j, u, pos, uv, info, k) => {
+    const s = rows[j], p = wall(i / nu * TAU, s), inside = s > lipAt;
+    pos.set([p.x, p.y, p.z], k * 3); uv.set([u, s * LENGTH / .5], k * 2);
+    const deep = inside ? clamp((.2422 - p.dy) / .055) : 0;
+    info.set([p.ring + 1.5 * exp(-(((s - lipAt) * LENGTH / .0042) ** 2)), inside ? (1 - deep) ** 1.5 * .8 + .03 : 1, 0, inside ? 1 : 0], k * 4);
+  });
+  return weld(g, false, (p, k) => !g.info[k * 4 + 3] && p.x > .02 && abs(p.z) < .06 && p.y > .045 && p.y < .235);
+}
+function handle(nu, nv) {
+  const g = grid(nu, nv, (i, j, u, pos, uv, info, k) => {
+    const t = j / nv, f = t * N_STRAP, s = spine[Math.round(f)], a = i / nu * TAU, p = strapPoint(s, a);
+    for (let n = 0; n < 3; n++) p.addScaledVector(q.copy(p).sub(s.c).normalize().clone(), -toStrap(p.x, p.y, p.z) * max(1 - ease(.10, .25, t), ease(.70, .85, t))); // plain at both ends, where it is pressed on
+    pos.set([p.x, p.y, p.z], k * 3); uv.set([.31 + u * .09, .2 + t * .2 / .5], k * 2);
+    info.set([abs(cos(a)) ** 6 * .95 - (sin(a) > 0 ? .45 * exp(-((cos(a) / .45) ** 2)) : 0), 1, 0, 0], k * 4);
+  });
+  return weld(g, true, () => true);
+}
+
+// ---- The room and its light, shared by every shader ------------------------------------------
+const WIN = { x: -1.1, y0: .33, y1: 1.23, z0: -.02, z1: .66 };
+const beads = [3, 14, 26, 38, 50, 62, 74, 87].map((i) => spine[i].c);
+const LIGHT = /* glsl */`
+#define PI 3.14159265
+const vec3 SKY = vec3(15.2, 15.8, 16.6);
+const vec3 AMB = vec3(.17, .17, .166);
+const vec3 ROOM0 = vec3(-1.1, -.76, -.95), ROOM1 = vec3(2.6, 1.95, 3.2);
+vec3 edge(vec3 a, vec3 b) {
+  float x = dot(a, b), y = abs(x), v = (.8543985 + (.4965155 + .0145206 * y) * y) / (3.4175940 + (4.1616724 + y) * y);
+  return cross(a, b) * (x > 0. ? v : .5 * inversesqrt(max(1. - x * x, 1e-7)) - v);
+}
+// how much of the window a surface sees, exactly, for a flat bright rectangle
+float seeWindow(vec3 p, vec3 n) {
+  vec3 a = normalize(vec3(${WIN.x}, ${WIN.y0}, ${WIN.z0}) - p), b = normalize(vec3(${WIN.x}, ${WIN.y1}, ${WIN.z0}) - p),
+       c = normalize(vec3(${WIN.x}, ${WIN.y1}, ${WIN.z1}) - p), d = normalize(vec3(${WIN.x}, ${WIN.y0}, ${WIN.z1}) - p);
+  vec3 f = edge(a, b) + edge(b, c) + edge(c, d) + edge(d, a); f *= f.x > 0. ? -1. : 1.;
+  float l = length(f); return max((l * l + dot(f, n)) / (l + 1.), 0.);
+}
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+// share of a cone of light (half width 'wide' per metre) that a round bar hides
+float hide(vec3 p, vec3 d, vec3 a, vec3 b, float r, float wide) {
+  vec3 ba = b - a, pa = p - a; float m = dot(ba, ba), bd = dot(ba, d), pb = dot(pa, ba), pd = dot(pa, d);
+  float den = m - bd * bd, s = clamp((pb - pd * bd) / max(den, 1e-6), 0., 1.), t = dot(a + ba * s - p, d);
+  if (t < .004) return 0.;
+  float gap = length(p + d * t - a - ba * s), w = max(t * wide, .0008);
+  return clamp((min(gap + r, w) - max(gap - r, -w)) / (2. * w), 0., 1.) * smoothstep(.004, .012, t);
+}
+vec2 glossy(float rough, float nv) { vec4 r = rough * vec4(-1, -.0275, -.572, .022) + vec4(1, .0425, 1.04, -.04);
+  float a = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y; return vec2(-1.04, 1.04) * a + r.zw; }
+`;
+const LOOK = /* glsl */`
+uniform samplerCube uEnv, uRoom; uniform sampler2D uOak, uShade; uniform vec2 uView; uniform float uFocus, uLow, uLowAt;
+const vec2 SHADE0 = vec2(-.34, -.55), SHADE1 = vec2(.94, .41);
+float lodOf(float r) { return ENV_LOD * r * (2. - r); }
+vec3 seeRoom(vec3 p, vec3 d, float rough) { // the reflection starts at the point itself, not at the middle of the room
+  vec3 t = (mix(ROOM0, ROOM1, step(0., d)) - p) / d; float k = min(t.x, min(t.y, t.z));
+  return textureLod(uEnv, p + d * k - vec3(0, .13, 0), lodOf(rough)).rgb;
+}
+vec2 shadeAt(vec2 xz) { vec2 u = (xz - SHADE0) / (SHADE1 - SHADE0), e = min(u, 1. - u);
+  return mix(vec2(1), texture2D(uShade, u).rg, smoothstep(0., .08, min(e.x, e.y))); }
+vec2 oakUv(vec2 xz) { return vec2((xz.x + .8) / 1.6, (xz.y + .45) / 1.25); }
+vec3 oakLight(vec3 p, vec2 shade, vec3 jug) {
+  return SKY * seeWindow(p, vec3(0, 1, 0)) * shade.x + AMB * (shade.y + (1. - shade.y) * jug * .35);
+}
+vec3 seeTable(vec3 p, vec3 r, float rough, vec3 jug, vec3 seen) { // the oak in the gloss. It ends in front, so the belly also mirrors the dark floor beyond it
+  if (r.y > -.01) return seen;
+  float k = (p.y + .0005) / -r.y, soft = .06 + k * (.22 + rough * .5); vec2 h = p.xz + r.xz * k;
+  float on = smoothstep(.27 + soft, .27 - soft, h.y) * smoothstep(-.42 - soft, -.42 + soft, h.y) * smoothstep(.55 + soft, .55 - soft, abs(h.x)) * .8; if (on <= 0.) return seen;
+  vec3 o = texture2D(uOak, oakUv(h), 3.5 + rough * 10.).rgb; return mix(seen, o * o * oakLight(vec3(h.x, 0., h.y), shadeAt(h), jug), on);
+}
+vec3 finish(vec3 c) { vec2 v = gl_FragCoord.xy / uView; float low = 1. - uLow * smoothstep(uLowAt + .15, uLowAt, v.y); v -= .5; return c * low * (1. - .42 * dot(v, v)); } // on a phone the near end of the table lies in shade, so the words on it can be read
+vec3 grain(vec3 c) { c = mix(c, c * c * (3. - 2. * c), .62); return c + (hash(gl_FragCoord.xy) + hash(gl_FragCoord.xy + 71.3) - 1.) * .013; }
+`;
+
+// ---- Pictures made once: oak, glaze, the room to reflect ------------------------------------
+const flatCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.Mesh(new T.PlaneGeometry(2, 2)), quadScene = new T.Scene().add(quad);
+quad.frustumCulled = false;
+const FULL = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+const paint = (target, material) => { quad.material = material; renderer.setRenderTarget(target); renderer.render(quadScene, flatCam); renderer.setRenderTarget(null); };
+function picture(w, h, fragmentShader, tile) {
+  const t = new T.WebGLRenderTarget(w, h, { depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, anisotropy: 8, wrapS: tile, wrapT: tile });
+  const m = new T.ShaderMaterial({ vertexShader: FULL, fragmentShader, depthTest: false }); paint(t, m); m.dispose(); return t.texture;
+}
+const oakSize = min(small ? 2048 : 4096, renderer.capabilities.maxTextureSize);
+const oak = picture(oakSize, oakSize / 2, LIGHT + /* glsl */`
+varying vec2 vUv;
+void main() {
+  vec2 p = vUv * vec2(1.6, 1.25) - vec2(.8, .45);
+  float w = .172, k = p.y / w + .30, row = floor(k);
+  // joints: no two boards equally wide, no edge quite straight
+  #define JOINT(r) ((r) + (hash(vec2(r, 21.)) - .5) * .26 + ((noise(vec2(p.x * 2.3, (r) * 3.)) - .5) * .0042 + (noise(vec2(p.x * 12., (r) * 5.)) - .5) * .0010) / w)
+  if (k < JOINT(row)) row -= 1.; else if (k > JOINT(row + 1.)) row += 1.;
+  float lo = (k - JOINT(row)) * w, hi = (JOINT(row + 1.) - k) * w, z = (k - row - .5) * w, id = hash(vec2(row, 3.7)), id2 = hash(vec2(row, 9.1)), kind = hash(vec2(row, 20.7));
+  float x = p.x + id * 9.;
+  // most boards are sawn beside the middle of the tree and run nearly straight; a few show an arch or two
+  float zz = z + (id2 < .5 ? 1. : -1.) * (kind < .35 ? .030 : .085 + .07 * id) + .012 * (noise(vec2(x * 1.7, row * 5.)) - .5) + .005 * (noise(vec2(x * 5., row * 3. + z * 9.)) - .5);
+  zz += .0030 * (noise(vec2(x * 9., z * 60. + row * 7.)) - .5) + .0009 * (noise(vec2(x * 40., z * 260.)) - .5);
+  float deep = .040 + .030 * id + .034 * (noise(vec2(x * 1.5, row * 7.)) - .5);
+  float years = sqrt(zz * zz + deep * deep) / .0034; years += 2.6 * noise(vec2(years * .22, row)) + .5 * noise(vec2(x * 7., z * 40.));
+  float year = fract(years), early = smoothstep(.0, .08, year) * (1. - smoothstep(.22, .55, year)), late = smoothstep(.45, .97, year) * (1. - smoothstep(.97, 1., year));
+  float blotch = noise(p * vec2(3., 8.) + row * 5.) * .6 + noise(p * vec2(11., 21.)) * .4;
+  float fibre = noise(vec2(x * 55., z * 2600.)) * .5 + noise(vec2(x * 16., z * 900.)) * .5;
+  vec3 c = mix(vec3(.300, .172, .080), vec3(.168, .086, .037), late * .85);
+  c *= .82 + .30 * id2; c = mix(c, c.grb * vec3(1.55, .62, 1.), .06 * id);
+  c *= .66 + .68 * fibre; c *= .78 + .44 * blotch;
+  // open pores, crowded in the early wood of every year
+  vec2 g = vec2(x * 130., z * 2900. + 20. * row); float pore = smoothstep(.60, .86, noise(g)) * (.25 + .75 * early) + .55 * smoothstep(.72, .9, noise(g * vec2(.6, .55) + 40.)) * early;
+  pore = clamp(pore, 0., 1.) * (.30 + .85 * noise(vec2(x * 11., z * 70. + row))); c *= 1. - .66 * pore;
+  // pale rays across the grain
+  c *= 1. + .14 * smoothstep(.74, .92, noise(vec2(x * 34. + 9., z * 420.))) * (1. - early);
+  // wear: pale where hands and cloths went, dark where it never dried
+  float worn = smoothstep(.42, .75, noise(p * vec2(2.3, 5.) + 31.) * .7 + noise(p * 17.) * .3);
+  c = mix(c, vec3(dot(c, vec3(.35, .5, .15))) * vec3(1.42, 1.14, .86), worn * .46);
+  float spots = smoothstep(.80, .90, noise(p * 46. + 3.)) * noise(p * 9.); c *= 1. - .16 * spots;
+  for (int i = 0; i < 2; i++) { // rings left by wet pots
+    vec2 o = i == 0 ? vec2(-.255, .115) : vec2(.235, .205); float d = length(p - o), r = i == 0 ? .047 : .039;
+    float a = noise(vec2(atan(p.y - o.y, p.x - o.x) * 2.2, float(i) * 4.)); c *= 1. - .30 * a * (smoothstep(.0035, .0006, abs(d - r)) + .22 * smoothstep(r, r - .012, d));
+  }
+  float cut = 0.;
+  for (int i = 0; i < 4; i++) { // scratches
+    float s = .11 + .05 * float(i); vec2 n = p / s + float(i) * 17.3, cell = floor(n), f = (fract(n) - .5) * s; float a = (hash(cell + .5) - .5) * 1.5;
+    vec2 d = vec2(cos(a), sin(a)); float along = dot(f, d), off = dot(f, vec2(-d.y, d.x)) + .02 * (hash(cell) - .5) + along * along * .6 * (hash(cell + 2.) - .5);
+    cut += (1. - smoothstep(.0001, .0004, abs(off))) * smoothstep(s * .42, s * .2, abs(along)) * step(.45, hash(cell + 7.)) * noise(vec2(along * 300., cell.x));
+  }
+  c = mix(c, c * 1.5 + .02, clamp(cut, 0., 1.) * .5);
+  float gap = min(lo, hi), dent = .0045 * smoothstep(.70, .92, noise(vec2(p.x * 34., row * 2.7 + (lo < hi ? 0. : 1.35)))) * noise(vec2(p.x * 7., row)), knock = dent > .0004 ? smoothstep(dent + .0008, dent - .0006, gap) : 0.; // edges knocked over the years
+  c *= 1. - .38 * knock;
+  float wob = .0006 * noise(vec2(p.x * 30., row)); float crack = 1. - smoothstep(.0004 + wob, .0013 + wob, gap);
+  c *= 1. + .16 * smoothstep(.006, .0015, gap); c = mix(c, vec3(.012, .008, .005), crack * (.45 + .55 * noise(vec2(p.x * 5., row * 3.))));
+  gl_FragColor = vec4(sqrt(clamp(c, 0., 1.)), clamp(.85 - .5 * pore - .8 * crack - .30 * knock - .45 * cut - .8 * smoothstep(.005, .0, gap) * .4 + .15 * fibre, 0., 1.));
+}`, T.ClampToEdgeWrapping);
+const skinShader = (what) => LIGHT + /* glsl */`
+varying vec2 vUv;
+float hp(vec2 p, vec2 n) { return hash(mod(p, n)); }
+float np(vec2 p, vec2 n) { p *= n; vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.); // repeats at the edge
+  return mix(mix(hp(i, n), hp(i + vec2(1, 0), n), f.x), mix(hp(i + vec2(0, 1), n), hp(i + vec2(1, 1), n), f.x), f.y); }
+float dots(vec2 p, float n, float keep, float size) { p *= n; vec2 i = floor(p), f = fract(p) - .5; float a = hp(i, vec2(n)); vec2 o = vec2(hp(i + 3., vec2(n)), hp(i + 8., vec2(n))) - .5;
+  float r = size * (.35 + a / keep); return a < keep ? smoothstep(r, r * .35, length(f - o * .5)) : 0.; }
+float glaze(vec2 p) { return .000017 * np(p, vec2(17, 13)) + .000005 * np(p + .37, vec2(43, 31)) + .000007 * np(p + .3, vec2(190, 170)) - .00009 * dots(p, 70., .02, .13); }
+float clay(vec2 p) { return .00010 * np(p, vec2(60, 700)) + .00008 * np(p, vec2(500, 500)) + .00016 * dots(p, 260., .16, .42); }
+void main() {
+  float e = .5 / 2048.; vec2 p = vUv;
+  #define SLOPE(F) (vec2(F(p + vec2(e, 0)) - F(p - vec2(e, 0)), F(p + vec2(0, e)) - F(p - vec2(0, e))) / (e * 1.))
+  ${what === 'glaze'
+    ? `float s = max(dots(p, 150., .13, .30), max(dots(p + .37, 64., .07, .17), dots(p + .11, 300., .16, .40) * .7)) * smoothstep(.25, .75, np(p, vec2(7, 9)) * .7 + np(p, vec2(23, 21)) * .3);
+       gl_FragColor = vec4(SLOPE(glaze) * 1.6 + .5, s, np(p, vec2(23, 14)) * .5 + np(p, vec2(90, 60)) * .3 + np(p, vec2(420, 380)) * .2);`
+    : `float run = np(p, vec2(30, 4)) * .55 + np(p, vec2(75, 7)) * .3 + np(p, vec2(9, 9)) * .15;
+       gl_FragColor = vec4(SLOPE(clay) * .9 + .5, run, np(p, vec2(420, 420)) * .5 + .5 * dots(p, 260., .16, .42));`}
+}`;
+const skinSize = small ? 1024 : 2048;
+const glazeSkin = picture(skinSize, skinSize, skinShader('glaze'), T.RepeatWrapping), claySkin = picture(skinSize, skinSize, skinShader('clay'), T.RepeatWrapping);
+
+const roomPaint = (colour, glow = 0) => new T.ShaderMaterial({
+  side: T.DoubleSide, uniforms: { uC: { value: new T.Color(...colour) }, uGlow: { value: glow } },
+  vertexShader: 'varying vec3 vP, vN; void main() { vP = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: LIGHT + /* glsl */`uniform vec3 uC; uniform float uGlow; varying vec3 vP, vN;
+    void main() {
+      vec3 c = uC * (SKY * seeWindow(vP, normalize(vN)) + AMB);
+      c *= mix(.14, 1., smoothstep(-.76, .75, vP.y)) ;                              // low in the room it is dark: furniture, corners
+      if (uGlow > 1.5) c = uC;                                                   // a doorway to a brighter room
+      else if (uGlow > .5) {                                                     // the sky behind the panes, a line of trees below
+        float h = (vP.y - ${WIN.y0}) / ${WIN.y1 - WIN.y0}, tree = .30 + .13 * noise(vec2(vP.z * 7., 1.)) + .06 * noise(vec2(vP.z * 23., 5.));
+        c = mix(vec3(16., 16.4, 16.6), vec3(19., 20.6, 22.8), h); c = mix(vec3(2.6, 3., 2.2), c, smoothstep(-.05, .05, h - tree));
+      }
+      gl_FragColor = vec4(c, 1.);
+    }` });
+const panel = (corner, u, v, material) => { // a wall facing u x v
+  const g = new T.PlaneGeometry(1, 1, 1, 1), p = g.attributes.position, n = new T.Vector3().crossVectors(u, v).normalize();
+  for (let i = 0; i < 4; i++) { const a = p.getX(i) + .5, b = p.getY(i) + .5; p.setXYZ(i, ...corner.clone().addScaledVector(u, a).addScaledVector(v, b).toArray()); g.attributes.normal.setXYZ(i, n.x, n.y, n.z); }
+  return new T.Mesh(g, material);
+};
+const V = (x, y, z) => new T.Vector3(x, y, z);
+const room = new T.Scene(), plaster = [.47, .50, .50];
+room.add(
+  panel(V(-1.1, -.76, -.95), V(3.7, 0, 0), V(0, 2.71, 0), roomPaint(plaster)), panel(V(2.6, -.76, 3.2), V(-3.7, 0, 0), V(0, 2.71, 0), roomPaint([.42, .43, .42])),
+  panel(V(-1.1, -.76, 3.2), V(0, 0, -4.15), V(0, 2.71, 0), roomPaint([.50, .51, .50])), panel(V(2.6, -.76, -.95), V(0, 0, 4.15), V(0, 2.71, 0), roomPaint(plaster)),
+  panel(V(-1.1, 1.95, -.95), V(3.7, 0, 0), V(0, 0, 4.15), roomPaint([.62, .62, .60])), panel(V(-1.1, -.76, 3.2), V(3.7, 0, 0), V(0, 0, -4.15), roomPaint([.10, .07, .05])));
+const roomTable = panel(V(-.8, 0, .8), V(1.6, 0, 0), V(0, 0, -1.25), roomPaint([.27, .165, .085])); // only for soft light: the gloss works out the real table for itself
+room.add(roomTable);
+const daylight = new T.Group();
+daylight.add(panel(V(-1.095, WIN.y0, WIN.z1), V(0, 0, WIN.z0 - WIN.z1), V(0, WIN.y1 - WIN.y0, 0), roomPaint([1, 1, 1], 1)));
+const bar = (y0, y1, z0, z1) => daylight.add(panel(V(-1.08, y0, z1), V(0, 0, z0 - z1), V(0, y1 - y0, 0), roomPaint([.9, .9, .87])));
+{ const { y0, y1, z0, z1 } = WIN, h = y1 - y0, m = (z0 + z1) / 2;
+  bar(y0 - .05, y0 + .03, z0 - .05, z1 + .05); bar(y1 - .03, y1 + .05, z0 - .05, z1 + .05); bar(y0, y1, z0 - .05, z0 + .035); bar(y0, y1, z1 - .035, z1 + .05);
+  bar(y0, y1, m - .042, m + .042); for (const k of [1, 2]) bar(y0 + h * k / 3 - .022, y0 + h * k / 3 + .022, z0, z1); }
+daylight.add(panel(V(2.59, -.5, 1.0), V(0, 0, .55), V(0, 1.75, 0), roomPaint([1.5, 1.42, 1.28], 2)));
+const pmrem = new T.PMREMGenerator(renderer), eye = { position: V(0, .13, 0) };
+const roomOnly = pmrem.fromScene(room, 0, .01, 20, { ...eye, size: 256 });
+room.remove(roomTable); room.add(daylight);
+const envSize = small ? 512 : 1024, env = pmrem.fromScene(room, 0, .01, 20, { ...eye, size: envSize });
+pmrem.dispose();
+
+// ---- Shadow: the jug is thrown on to the table from 64 points of the window and 64 of the room --
+const COLS = 8, ROWS = 16, tileW = small ? 128 : 256, tileH = small ? 96 : 192;
+const rays = [], weight = [];
+{ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 64; i++) { const a = (i % 8 + rnd()) / 8, b = ((i >> 3) + rnd()) / 8, y = WIN.y0 + a * (WIN.y1 - WIN.y0), z = WIN.z0 + b * (WIN.z1 - WIN.z0);
+    rays.push(new T.Vector4(WIN.x, y, z, 1)); weight.push(y / (WIN.x ** 2 + y * y + z * z) ** 2); }
+  for (let i = 0; i < 64; i++) { const u = (i % 8 + rnd()) / 8 * .985, a = ((i >> 3) + rnd()) / 8 * TAU, r = Math.sqrt(u); rays.push(new T.Vector4(r * cos(a), Math.sqrt(1 - u), r * sin(a), 0)); }
+  const sum = weight.reduce((a, b) => a + b); weight.forEach((w, i) => { weight[i] = w / sum; }); }
+const atlas = new T.WebGLRenderTarget(COLS * tileW, ROWS * tileH, { format: T.RedFormat, depthBuffer: false, generateMipmaps: false });
+const shade = new T.WebGLRenderTarget(small ? 256 : 512, small ? 192 : 384, { depthBuffer: false, generateMipmaps: false });
+const caster = new T.InstancedBufferGeometry(); caster.instanceCount = COLS * ROWS;
+{ const parts = [body(40, 34), handle(8, 22)].map((g) => g.build().toNonIndexed().attributes.position.array); // low detail is enough for a shadow
+  const all = new Float32Array(parts[0].length + parts[1].length); all.set(parts[0]); all.set(parts[1], parts[0].length); caster.setAttribute('position', new T.BufferAttribute(all, 3)); }
+const turn = { value: new T.Vector2(1, 0) };
+const casterMesh = new T.Mesh(caster, new T.ShaderMaterial({
+  side: T.DoubleSide, depthTest: false, depthWrite: false, uniforms: { uRay: { value: rays }, uTurn: turn },
+  vertexShader: `uniform vec4 uRay[128]; uniform vec2 uTurn; varying vec2 vT;
+    void main() { vec3 p = vec3(position.x * uTurn.x + position.z * uTurn.y, position.y, -position.x * uTurn.y + position.z * uTurn.x); vec4 l = uRay[gl_InstanceID];
+      vec3 q = (p * l.y - l.xyz * p.y) / (l.y - l.w * p.y); vT = (q.xz - vec2(-.34, -.55)) / vec2(1.28, .96);
+      gl_Position = vec4((vec2(gl_InstanceID % ${COLS}, gl_InstanceID / ${COLS}) + vT) / vec2(${COLS}, ${ROWS}) * 2. - 1., 0., 1.); }`,
+  fragmentShader: 'varying vec2 vT; void main() { if (vT.x < 0. || vT.y < 0. || vT.x > 1. || vT.y > 1.) discard; gl_FragColor = vec4(1.); }' }));
+casterMesh.frustumCulled = false;
+const casterScene = new T.Scene().add(casterMesh);
+const gather = new T.ShaderMaterial({ depthTest: false, uniforms: { uAtlas: { value: atlas.texture }, uW: { value: weight } }, vertexShader: FULL,
+  fragmentShader: `uniform sampler2D uAtlas; uniform float uW[64]; varying vec2 vUv;
+    void main() { vec2 h = .5 / vec2(${tileW}, ${tileH}), u = clamp(vUv, h, 1. - h), s = vec2(0);
+      for (int i = 0; i < 64; i++) { vec2 t = vec2(i % 8, i / 8); s.x += uW[i] * texture2D(uAtlas, (t + u) / vec2(8, 16)).r; s.y += texture2D(uAtlas, (t + vec2(0, 8) + u) / vec2(8, 16)).r / 64.; }
+      gl_FragColor = vec4(1. - s, 0., 1.); }` });
+const black = new T.Color(0);
+function throwShadow() { renderer.setClearColor(black, 0); renderer.setRenderTarget(atlas); renderer.render(casterScene, flatCam); paint(shade, gather); }
+
+// ---- What the camera sees ---------------------------------------------------------------------
+const common = { uEnv: { value: env.texture }, uRoom: { value: roomOnly.texture }, uOak: { value: oak }, uShade: { value: shade.texture }, uView: { value: new T.Vector2(1, 1) }, uFocus: { value: 1.3 }, uLow: { value: 0 }, uLowAt: { value: 0 },
+  uTurn: turn, uFrom: { value: 0 }, uTo: { value: 0 }, uFlow: { value: 2 }, uBead: { value: beads } };
+const defines = { ENV_LOD: (Math.log2(envSize) - 3).toFixed(1), ROOM_LOD: '5.0' };
+const GLAZES = /* glsl */`
+uniform float uFrom, uTo;
+vec3 glazeColour(float g, float t, float s, float grit) { // t: how thick the glaze lies here
+  vec3 thin, mid, deep;
+  if (g < .5) { thin = vec3(.115, .034, .011); mid = vec3(.0125, .0070, .0056); deep = vec3(.0065, .0052, .0058); }
+  else if (g < 1.5) { thin = vec3(.46, .42, .31); mid = vec3(.285, .365, .262); deep = vec3(.105, .215, .150); }
+  else { thin = vec3(.33, .175, .085); mid = vec3(.60, .535, .435); deep = vec3(.72, .70, .645); }
+  vec3 c = mix(mix(thin, mid, smoothstep(.12, .48, t)), deep, smoothstep(.45, 1.1, t));
+  c *= .93 + .14 * grit;
+  vec3 spot = g < .5 ? vec3(.17, .062, .020) : g < 1.5 ? vec3(.085, .055, .030) : vec3(.20, .095, .040);
+  return mix(c, spot, s * (g < .5 ? .30 : g < 1.5 ? .60 : .72));
+}
+float glazeRough(float g) { return g < .5 ? .085 : g < 1.5 ? .12 : .23; }
+`;
+const jugMaterial = (isHandle) => new T.ShaderMaterial({
+  defines: { ...defines, HANDLE: isHandle ? 1 : 0 }, uniforms: { ...common, uGlaze: { value: glazeSkin }, uClay: { value: claySkin } },
+  vertexShader: LIGHT + /* glsl */`
+    attribute vec3 aTan; attribute vec4 aInfo; uniform vec2 uTurn; uniform vec3 uBead[8];
+    varying vec3 vO, vP, vN, vT; varying vec2 vUv; varying vec4 vInfo; varying float vLit;
+    vec3 spin(vec3 p) { return vec3(p.x * uTurn.x + p.z * uTurn.y, p.y, -p.x * uTurn.y + p.z * uTurn.x); }
+    void main() {
+      vO = position; vP = spin(position); vN = spin(normal); vT = spin(aTan); vUv = uv; vInfo = aInfo;
+      vec3 l = normalize(vec3(${WIN.x}, ${(WIN.y0 + WIN.y1) / 2}, ${(WIN.z0 + WIN.z1) / 2}) - vP); float h = 0.;
+      #if HANDLE == 0
+        for (int i = 0; i < 7; i++) h = max(h, hide(vP + vN * .004, l, spin(uBead[i]), spin(uBead[i + 1]), .0095, .40));
+        if (aInfo.w > .5) h = 0.;
+      #else
+        h = max(hide(vP, l, vec3(0, .07, 0), vec3(0, .125, 0), .080, .40), hide(vP, l, vec3(0, .15, 0), vec3(0, .235, 0), .050, .40));
+      #endif
+      vLit = mix(1. - h, .55, aInfo.z); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
+    }`,
+  fragmentShader: LIGHT + LOOK + GLAZES + /* glsl */`
+    uniform sampler2D uGlaze, uClay; uniform float uFlow; uniform vec2 uTurn; uniform vec3 uBead[8];
+    varying vec3 vO, vP, vN, vT; varying vec2 vUv; varying vec4 vInfo; varying float vLit;
+    vec3 spin(vec3 p) { return vec3(p.x * uTurn.x + p.z * uTurn.y, p.y, -p.x * uTurn.y + p.z * uTurn.x); }
+    const vec4 RUNS[7] = vec4[7](vec4(-2.75, .11, .034, .75), vec4(-1.80, .24, .020, .45), vec4(-1.12, .085, .058, .95), vec4(-.50, .17, .014, .60), vec4(.62, .13, .044, .85), vec4(1.36, .29, .019, .40), vec4(2.18, .095, .050, .70)); // angle, half width, length in metres, when it is fully out
+    vec2 ahead(float a) { // how far this side runs in front of the rest, and how much of it is the tip of a run
+      float s = .026 + .012 * sin(a + .9) + .008 * sin(2. * a + 2.1) + .005 * sin(3. * a + 4.) + .002 * sin(5. * a + 1.), tip = 0.; s *= smoothstep(0., .3, uFlow);
+      for (int i = 0; i < 7; i++) { vec4 q = RUNS[i]; float d = a - q.x; d = atan(sin(d), cos(d)) / q.y; d *= d; float t = exp(-d * d); s += q.z * smoothstep(0., q.w, uFlow) * (.72 * t + .28 * exp(-d * .22)); tip = max(tip, t); }
+      return vec2(s, tip);
+    }
+    float near(float a, float b, float w) { float d = a - b; d = atan(sin(d), cos(d)) / w; return exp(-d * d * d * d) * .8 + exp(-d * d * .5) * .2; }
+    void main() {
+      vec3 N = normalize(vN), Tn = normalize(vT), B = normalize(cross(N, Tn)); if (B.y < 0. && vInfo.w < .5) B = -B;
+      float a = atan(vO.z, vO.x), y = vO.y, inside = vInfo.w;
+      vec4 g = texture2D(uGlaze, vUv), k = texture2D(uClay, vUv); g.ba = mix(g.ba, vec2(0., .5), vInfo.z); k.b = mix(k.b, .5, vInfo.z); // body and handle agree where they meet
+      // where the glaze ends above the foot: dipped by hand, so it wanders, with two runs
+      float line = .0205 + .0030 * sin(a + .6) + .0018 * sin(3. * a + 2.) + .0010 * sin(7. * a + .4) + .0005 * sin(17. * a) - .0085 * near(a, 1.25, .062) - .0055 * near(a, -2.5, .06) - .0050 * near(a, 2.35, .09);
+      float over = HANDLE == 1 || inside > .5 ? 1. : y - line, glazed = HANDLE == 1 || inside > .5 ? 1. : smoothstep(-.00025, .00025, over);
+      float thick = .62 - .25 * vInfo.x + (k.b - .5) * .55 + .12 * vInfo.z + .10 * smoothstep(.12, .03, y);
+      if (over < .5) thick += .50 * exp(-over / .0035) - .25 * exp(-over / .0007);
+      // the new glaze runs down from the rim in uneven fingers
+      float fresh = 1., roll = 0.;
+      if (uFlow < 1.) {
+        #if HANDLE == 1
+          vec2 f = ahead(0.); float way = .046 + (vUv.y - .2) / .4 * .155 + .007 * sin(vO.z * 210. + 1.) + .003 * sin(vO.z * 520.), steep = 0.; f.y = .5; // down the strap, not straight down
+        #else
+          vec2 f = ahead(a); float way = .246 - y, steep = (ahead(a + .01).x - f.x) / (.01 * length(vO.xz));
+        #endif
+        float gone = (uFlow * .262 + f.x - way) / sqrt(1. + steep * steep);
+        fresh = smoothstep(0., mix(.0050, .0011, f.y), gone);                    // a thin film, thick only at the tip of a run
+        roll = glazed * exp(-abs(gone - .0015) / .0026) * step(0., gone) * (.12 + .88 * f.y); thick += roll * .55 - .30 * fresh * (1. - f.y) * exp(-max(gone, 0.) / .006);
+      }
+      vec3 colour = mix(glazeColour(uFrom, thick, g.b, g.a), glazeColour(uTo, thick, g.b, g.a), fresh);
+      float rough = mix(glazeRough(uFrom), glazeRough(uTo), fresh) + (g.a - .5) * .10 + g.b * .10 + .05 * smoothstep(.35, .0, thick);
+      vec3 raw = mix(vec3(.335, .225, .145), vec3(.215, .125, .070), k.b * .7) * (.80 + .4 * k.a);
+      raw = mix(raw, vec3(.26, .095, .035), .65 * exp(-max(-over, 0.) / .0028)); raw *= .45 + .55 * smoothstep(.0002, .005, y);
+      colour = mix(raw, colour, glazed); rough = mix(.82, clamp(rough, .05, 1.), glazed);
+      vec2 slope = mix((k.rg - .5) * 1.1, (g.rg - .5) * .62, glazed);
+      N = normalize(N + (Tn * slope.x + B * slope.y) * (1. - .5 * vInfo.z) - B * (glazed * (over < .5 ? .55 * exp(-over / .0009) : 0.) + roll * .5));
+
+      vec3 v = normalize(cameraPosition - vP); float nv = clamp(dot(N, v), .02, 1.), ao = vInfo.y;
+      // light that enters the glaze and comes back
+      vec2 below = shadeAt(vP.xz + normalize(N.xz + 1e-4) * (vP.y * .8 + .003)); float down = clamp(.5 - .5 * N.y, 0., 1.);
+      vec3 sky = textureLod(uRoom, N, ROOM_LOD).rgb * ao * mix(1., below.y, down);
+      vec3 bounce = vec3(.27, .165, .085) * SKY * .16 * below.x * down * down * .8;
+      vec3 c = colour * (SKY * seeWindow(vP, N) * vLit * ao + sky + bounce * ao);
+      // light that never enters: the room in the gloss
+      vec3 r = reflect(-v, N); r = normalize(mix(r, N, rough * rough * rough * rough));
+      vec3 seen = seeRoom(vP, r, rough), dim = colour * (AMB + SKY * .07);
+      seen = seeTable(vP, r, rough, colour, seen);
+      float hidden = 0., wide = .02 + rough * .9;
+      #if HANDLE == 0
+        if (inside < .5) for (int i = 0; i < 7; i++) hidden = max(hidden, hide(vP + N * .002, r, spin(uBead[i]), spin(uBead[i + 1]), .009, wide));
+      #else
+        hidden = max(hide(vP, r, vec3(0, .07, 0), vec3(0, .125, 0), .079, wide), hide(vP, r, vec3(0, .15, 0), vec3(0, .235, 0), .048, wide));
+      #endif
+      seen = mix(seen, dim, mix(hidden, .5, vInfo.z)); if (inside > .5) seen = mix(dim, seen, ao * ao);
+      vec2 f = glossy(rough, nv); float shine = mix(.035, .048, glazed) * f.x + f.y;
+      c = c * (1. - shine) + seen * shine * clamp(pow(nv + ao, exp2(-16. * rough - 1.)) - 1. + ao, 0., 1.);
+      gl_FragColor = vec4(finish(c), 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      gl_FragColor.rgb = grain(gl_FragColor.rgb);
+    }`,
+});
+const placeShader = 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }';
+const EDGE = -.40;
+const tableMaterial = new T.ShaderMaterial({ defines, transparent: true, uniforms: common, vertexShader: placeShader, fragmentShader: LIGHT + LOOK + GLAZES + /* glsl */`
+  varying vec3 vP;
+  void main() {
+    vec3 v = cameraPosition - vP; float far = length(v); v /= far;
+    float blur = clamp(log2(1. + (far < uFocus ? 40. : 26.) * max(abs(far - uFocus) - .05, 0.) / far), 0., 4.);         // out of focus: a softer copy of the wood
+    vec2 u = oakUv(vP.xz); vec4 t = texture2D(uOak, u, blur); float t2 = texture2D(uOak, u + vec2(0, .0004), blur).a;
+    vec3 wood = t.rgb * t.rgb, N = normalize(vec3(0, 1, (t2 - t.a) * -.45)); N.x += (noise(vP.xz * vec2(7., 22.)) - .5) * .02; N = normalize(N);
+    vec2 s = shadeAt(vP.xz); vec3 jug = glazeColour(uTo, .6, 0., .5);
+    float foot = length(vP.xz) - .0485; s *= 1. - vec2(.72, .80) * exp(-foot * foot / .000016) * step(0., foot); s *= 1. - .30 * exp(-max(foot, 0.) / .012);
+    vec3 c = wood * oakLight(vP, s, jug);
+    float rough = .50 - .14 * smoothstep(.35, .7, noise(vP.xz * vec2(4., 9.) + 3.)) + .25 * (1. - t.a), nv = clamp(dot(N, v), .05, 1.);
+    rough += .20 * smoothstep(.20, .11, length(vP.xz - vec2(.02, .03)) + .10 * (noise(vP.xz * 14.) - .5)) - .12 * smoothstep(.55, .8, noise(vP.xz * vec2(3., 7.) + 11.)); // dull where pots are set down, polished where sleeves pass
+    vec3 r = reflect(-v, N); r.y = abs(r.y); vec3 seen = seeRoom(vP, normalize(mix(r, N, rough * rough * .5)), rough);
+    float h = max(hide(vP, r, vec3(0, .03, 0), vec3(0, .13, 0), .074, .32), hide(vP, r, vec3(0, .15, 0), vec3(0, .235, 0), .05, .32));
+    seen = mix(seen, jug * (AMB + SKY * .02), h);
+    vec2 f = glossy(rough, nv); float shine = .036 * f.x + f.y * .75;
+    c = c * (1. - shine) + seen * shine * mix(.35, 1., s.y) * smoothstep(.1, .7, t.a);
+    gl_FragColor = vec4(finish(c), smoothstep(${EDGE.toFixed(3)}, ${(EDGE + .030).toFixed(3)}, vP.z));
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    gl_FragColor.rgb = grain(gl_FragColor.rgb);
+  }` });
+const wallMaterial = new T.ShaderMaterial({ defines, uniforms: common, vertexShader: placeShader, fragmentShader: LIGHT + LOOK + /* glsl */`
+  varying vec3 vP;
+  void main() {
+    float n = noise(vP.xy * 5.) * .5 + noise(vP.xy * 13. + 4.) * .3 + noise(vP.xy * 31.) * .2;                // plaster, far out of focus
+    vec3 a = vec3(.47, .50, .50) * (.93 + .14 * n), c = a * (SKY * seeWindow(vP, vec3(0, 0, 1)) + AMB * mix(.6, 1., smoothstep(-.35, .35, vP.y)));
+    gl_FragColor = vec4(finish(c), 1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    gl_FragColor.rgb = grain(gl_FragColor.rgb);
+  }` });
+const scene = new T.Scene();
+const tableTop = panel(V(-1.6, 0, 1.2), V(3.2, 0, 0), V(0, 0, EDGE - 1.2), tableMaterial), back = panel(V(-1.1, -.76, -.95), V(3.7, 0, 0), V(0, 2.7, 0), wallMaterial);
+const jugBody = new T.Mesh(body(small ? 220 : 320, small ? 230 : 320).build(), jugMaterial(false)), jugHandle = new T.Mesh(handle(40, 110).build(), jugMaterial(true));
+for (const m of [jugBody, jugHandle, tableTop, back]) { m.frustumCulled = false; scene.add(m); }
+back.renderOrder = 0; tableTop.renderOrder = 1; jugBody.renderOrder = -2; jugHandle.renderOrder = -1;
+
+// ---- Framing -----------------------------------------------------------------------------------
+const camera = new T.PerspectiveCamera(20, 1, .2, 12), LOOKAT = V(0, .115, 0);
+camera.position.set(0, .435, 1.32); camera.lookAt(LOOKAT);
+common.uFocus.value = camera.position.distanceTo(V(0, .12, .07));
+let perMetre = 1000, ratio = 1, size = [0, 0];
+const topRatio = () => min(devicePixelRatio || 1, MAX_RATIO);
+function frameUp() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  const tall = matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)').matches;
+  perMetre = tall ? min(w * .64 / .20, h * .40 / .25) : min(h * .60 / .25, w * .40 / .22);
+  common.uLow.value = tall ? .62 : 0; common.uLowAt.value = 1 - ($('.controls').getBoundingClientRect().top - stage.getBoundingClientRect().top - 4) / h;
+  const far = camera.position.distanceTo(LOOKAT);
+  camera.fov = 2 * Math.atan(h / (2 * far * perMetre)) * 180 / PI; camera.aspect = w / h;
+  const x = tall ? .49 : .635, y = tall ? .475 : .53; // where the jug's middle stands in the window
+  camera.setViewOffset(w, h, (.5 - x) * w, (.5 - y) * h, w, h); camera.updateProjectionMatrix();
+  size = [w, h]; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); renderer.getDrawingBufferSize(common.uView.value);
+}
+
+// ---- Turning -----------------------------------------------------------------------------------
+let angle = START_ANGLE, before = angle, speed = 0, target = null, held = null, playing = false, spare = 0, last = 0, frame = 0;
+let flow = 1, next = null, visible = true, lost = false, ready = false, waiting = [], count = {};
+function step() {
+  before = angle;
+  if (held || target !== null) {
+    const goal = held ? held.goal : target; speed += (HAND_STIFFNESS * (goal - angle) - HAND_DAMPING * speed) * STEP_S;
+    if (!held && abs(goal - angle) < .0004 && abs(speed) < .004) { angle = goal; speed = 0; target = null; }
+  } else if (playing) speed += (PLAY_RAD_S - speed) * STEP_S * 2.2;
+  else { speed -= speed * AIR_PER_S * STEP_S; speed = abs(speed) <= RUB_RAD_S2 * STEP_S ? 0 : speed - Math.sign(speed) * RUB_RAD_S2 * STEP_S; }
+  angle += speed * STEP_S;
+}
+const moving = () => playing || target !== null || abs(speed) > .0005 || flow < 1 || (held && abs(held.goal - angle) > .0005);
+function draw(at) {
+  turn.value.set(cos(at), sin(at)); common.uFlow.value = flow < 1 ? .5 - .5 * cos(PI * flow) * (1 - .25 * sin(PI * flow)) : 2;
+  renderer.info.reset(); throwShadow(); renderer.setRenderTarget(null); renderer.render(scene, camera);
+  count = { drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+}
+function say() {
+  const deg = ((Math.round((angle - START_ANGLE) * 180 / PI) % 360) + 360) % 360, side = ['right', 'front', 'left', 'back'][Math.round((((-angle % TAU) + TAU) % TAU) / (PI / 2)) % 4];
+  stage.setAttribute('aria-valuenow', deg); stage.setAttribute('aria-valuetext', `Handle at the ${side}, turned ${deg} degrees`);
+}
+function label() { const text = moving() && !held ? 'Pause' : 'Play'; if (button.textContent !== text) button.textContent = text; }
+// frames too slow: a coarser picture, undone when it does not help, tried again after a rest
+let times = [], tried = null;
+function judge(ms) {
+  if (ms > 250) return; times.push(ms); if (times.length < 45) return;
+  const mid = times.sort((a, b) => a - b)[22]; times = [];
+  if (tried && mid > tried.mid * .92) { ratio = tried.ratio; tried = { mid: 0, ratio, stop: true }; frameUp(); }
+  else if (!tried?.stop && mid > 21 && ratio > .7) { tried = { mid, ratio }; ratio = max(.7, ratio * .8); frameUp(); }
+  else if (!tried?.stop) tried = null;
+}
+let resting = 0;
+function rest() { clearTimeout(resting); resting = setTimeout(() => { times = []; tried = null; if (ratio !== topRatio()) { ratio = topRatio(); frameUp(); wake(); } }, 4000); }
+function tick(now) {
+  frame = 0; if (!ready || lost || !visible || document.hidden) { last = 0; return; }
+  const dt = last ? min((now - last) / 1000, .1) : 0; if (last) judge(now - last); last = now;
+  if (still.matches) { syncStill(); settleNow(); }
+  else {
+    for (spare += dt; spare >= STEP_S; spare -= STEP_S) step();
+    if (flow < 1) { flow = min(1, flow + dt / (next === null ? FLOW_S : FLOW_S / 3)); if (flow === 1) { common.uFrom.value = common.uTo.value; if (next !== null) { const g = next; next = null; pour(g); } } }
+  }
+  const go = moving(); draw(go ? before + (angle - before) * spare / STEP_S : angle); label();
+  if (go) frame = requestAnimationFrame(tick);
+  else { last = 0; spare = 0; before = angle; say(); rest(); waiting.splice(0).forEach((f) => f()); }
+}
+function syncStill() { // reading still.matches in a frame can swallow the change event, so every frame and every wake checks too
+  if (root.classList.contains('still') === still.matches) return;
+  if (still.matches && document.activeElement === button) stage.focus({ preventScroll: true });
+  root.classList.toggle('still', still.matches);
+}
+function wake() { syncStill(); clearTimeout(resting); if (!frame && ready) frame = requestAnimationFrame(tick); }
+function settleNow() { // no clock: everything is where it was going
+  if (held) angle = held.goal; if (target !== null) angle = target;
+  target = null; speed = 0; before = angle; playing = false; flow = 1; if (next !== null) { common.uTo.value = next; next = null; } common.uFrom.value = common.uTo.value;
+}
+function pour(g) {
+  if (flow < 1) { next = g; return; }
+  if (g === common.uTo.value) return;
+  common.uTo.value = g; flow = still.matches ? 1 : 0; if (still.matches) common.uFrom.value = g; wake();
+}
+
+stage.addEventListener('pointerdown', (e) => {
+  if (held || e.button || lost) return;
+  held = { id: e.pointerId, x: e.clientX, goal: angle }; target = null; playing = false; stage.setPointerCapture(e.pointerId); stage.classList.add('held'); wake();
+}, on);
+stage.addEventListener('pointermove', (e) => { if (held?.id !== e.pointerId) return; held.goal += (e.clientX - held.x) / (perMetre * .083); held.x = e.clientX; wake(); }, on);
+const letGo = (e) => { if (held?.id !== e.pointerId) return; if (still.matches) angle = held.goal; held = null; stage.classList.remove('held'); wake(); };
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(type, letGo, on);
+stage.addEventListener('keydown', (e) => {
+  const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: 6, PageDown: -6 }[e.key], home = e.key === 'Home' || e.key === 'End';
+  if ((!by && !home) || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault(); playing = false; target = home ? START_ANGLE + Math.round((angle - START_ANGLE) / TAU) * TAU : (target ?? angle) + by * KEY_TURN_DEG * PI / 180; wake();
+}, on);
+button.addEventListener('click', () => {
+  if (moving()) { playing = false; target = null; speed = 0; if (flow < 1) { flow = 1; common.uFrom.value = common.uTo.value; next = null; } } else playing = true;
+  label(); wake();
+}, on);
+for (const r of radios) r.addEventListener('change', () => pour(+r.value), on);
+still.addEventListener('change', () => { if (still.matches) settleNow(); wake(); }, on);
+document.addEventListener('visibilitychange', () => { last = 0; if (!document.hidden) wake(); }, on);
+const watchers = [new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = 0; if (visible) wake(); }), new ResizeObserver(() => { if (stage.clientWidth !== size[0] || stage.clientHeight !== size[1]) { frameUp(); if (ready && !lost) draw(angle); wake(); } })];
+for (const w of watchers) w.observe(stage);
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault(); lost = true; cancelAnimationFrame(frame); clearTimeout(resting); frame = 0; held = null; stage.classList.remove('held'); life.abort(); for (const w of watchers) w.disconnect();
+  goFlat(); waiting.splice(0).forEach((f) => f());
+});
+canvas.addEventListener('webglcontextrestored', () => { canvas.replaceWith(canvas.cloneNode()); begin(angle); }); // everything on the graphics chip is gone, so build it again
+
+common.uFrom.value = common.uTo.value = chosen(); // the browser may have kept a choice across a reload
+ratio = topRatio(); frameUp(); syncStill();
+await renderer.compileAsync(scene, camera); if (lost) return;
+draw(angle); gl.finish();
+ if (from !== undefined) { angle = before = from; draw(angle); }
+else if (!still.matches) { // work out how far the push carries, and start that much earlier
+  speed = OPENING_RAD_S; while (speed) step(); angle = before = START_ANGLE * 2 - angle; speed = OPENING_RAD_S; draw(angle);
+}
+ready = true; goLive(); root.classList.add('ready'); say(); wake();
+window.__scene = {
+  stats: () => ({ ...count, pixelRatio: ratio, running: frame !== 0 }),
+  settle: () => new Promise((done) => { if (!frame) done(); else waiting.push(done); }),
+};
+}
+</script>
+</body>
+</html>

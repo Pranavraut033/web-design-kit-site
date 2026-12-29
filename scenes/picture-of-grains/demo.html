@@ -1,0 +1,87 @@
+<!-- ponytail: each grain's journey is worked out once, when it sets off; the graphics chip only follows it. At rest the picture is averaged and nothing is drawn -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>A picture made of sand</title>
+<style>
+  /* colours of the place: old green-black lino, pale quartz, a pinch of copper sand */
+  :root { color-scheme: dark; --lino: #1d2827; --deep: #111918; --quartz: #efe5d0; --ash: #c3c8be; --copper: #e29a63; --line: #7d8b86; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--lino); }
+  body { font: 400 1.0625rem/1.45 Optima, Candara, "Noto Sans", "Segoe UI", sans-serif; color: var(--quartz); }
+  main { container-type: size; position: relative; height: 100svh; min-height: 320px; overflow: hidden; isolation: isolate; background: #39433e; --left: clamp(20px, 2.8vw, 48px); --words: clamp(13.5rem, 19vw, 17rem); }
+  /* the finished tray as a still: seen while the real one is made ready, and instead of it where there is no WebGL or no script */
+  /* .place is where the tray goes; the live one is fitted into it too, so both lie in the same spot */
+  .place { position: absolute; z-index: -2; container-type: size; --gap: calc(min(100cqw, 100cqh) * .035 + 4px); inset: var(--gap) var(--gap) var(--gap) calc(var(--left) + var(--words) + var(--gap) * 1.3); }
+  .flat { position: absolute; left: 50cqw; top: 50cqh; width: min(100cqw / var(--w), 100cqh / var(--h)); aspect-ratio: 1.6; transform: translate(var(--x), var(--y)); background: url(still-wide.webp) 0 0 / 100% 100%; --w: .74196; --h: .57625; --x: -60.266%; --y: -50%; /* share of the picture that the tray takes, and where its middle is: scene.look().trayBox() gives them when the stills are made again */
+    mask: linear-gradient(90deg, #0000, #000 8% 98.5%, #0000), linear-gradient(#0000, #000 3% 98%, #0000); mask-composite: intersect; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; opacity: 0; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .ready canvas { opacity: 1; transition: opacity 700ms ease-out; }
+  [data-flat] canvas, [data-flat] #hand { display: none; }
+  .waiting .controls { visibility: hidden; }
+  header { position: absolute; left: var(--left); bottom: clamp(20px, 5vh, 56px); width: var(--words); }
+  h1 { margin: 0 0 .6rem; font-size: clamp(1.875rem, 1.1rem + 1.7vw, 2.75rem); line-height: 1.04; font-weight: 500; letter-spacing: -.01em; text-wrap: balance; }
+  p { margin: 0; text-wrap: pretty; }
+  .controls { display: grid; gap: .625rem; margin-top: 1.4rem; }
+  button { font: inherit; font-weight: 600; font-size: 1rem; line-height: 1.1; min-height: 46px; padding: 0 1rem; border: 1px solid var(--line); border-radius: 2px; background: var(--deep); color: var(--quartz); cursor: pointer; touch-action: manipulation; }
+  button:hover { background: #2c3b38; border-color: var(--ash); }
+  button:active { background: #41534f; }
+  #back { background: var(--copper); border-color: var(--copper); color: #1d1009; }
+  #back:hover { background: #f3b685; border-color: #f3b685; }
+  #back:active { background: #cc824b; border-color: #cc824b; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  #hand { position: absolute; left: 0; top: 0; width: 52px; height: 52px; min-height: 0; margin: -26px 0 0 -26px; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: none; opacity: 0; }
+  #hand:focus-visible { opacity: 1; outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #111918; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-aspect-ratio: 1/1) {
+    header { left: 20px; right: 20px; bottom: max(18px, env(safe-area-inset-bottom)); width: auto; max-width: 30rem; }
+    .place { inset: var(--gap) var(--gap) var(--under) var(--gap); --under: 10.6rem; }
+    .flat { background-image: url(still-tall.webp); aspect-ratio: .46201; --w: .91222; --h: 1.08138; --x: -50%; --y: -42.308%; mask: linear-gradient(#0000, #000 4% 90%, #0000); }
+    h1 { font-size: 1.625rem; margin-bottom: .3rem; }
+    body { font-size: 1rem; }
+    .controls { grid-template-columns: 1fr 1fr auto; margin-top: .9rem; gap: .5rem; }
+    button { padding: 0 .7rem; }
+  }
+  @media (max-aspect-ratio: 1/1) and (max-width: 359px) { header { left: 16px; right: 16px; } h1 { font-size: 1.375rem; } button { padding: 0 .5rem; font-size: .9375rem; } }
+  @media (min-aspect-ratio: 1/1) and (max-height: 520px) { main { --words: 15rem; } header { bottom: 16px; } h1 { font-size: 1.5rem; margin-bottom: .3rem; } p { font-size: .9375rem; } .controls { grid-template-columns: 1fr auto; gap: .5rem; margin-top: .8rem; } #back { grid-column: 1 / -1; } button { min-height: 44px; } }
+  @media (forced-colors: active) { button { border: 1px solid ButtonText; } }
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js"}}</script>
+</head>
+<body>
+<main id="scene">
+  <div class="place" aria-hidden="true"><div class="flat"></div></div>
+  <canvas id="c" aria-hidden="true"></canvas>
+  <p class="sr">Picture: a shallow steel tray seen from above in low light from the left. Coloured sand lies in it and makes a picture of a dark glazed jug on a wooden table.</p>
+  <button id="hand" type="button" hidden aria-label="Finger on the sand. Arrow keys draw it along, Enter knocks on the tray."></button>
+  <header>
+    <h1>A picture made of sand</h1>
+    <p id="line">Draw a finger through it, or tap the tray.</p>
+    <div class="controls" id="controls" hidden>
+      <button id="back" type="button">Bring it back</button>
+      <button id="next" type="button">Make it a pan</button>
+      <button id="pause" type="button">Pause</button>
+    </div>
+    <p class="sr" role="status" id="say"></p>
+  </header>
+</main>
+<script>
+  // A classic script, so this still runs when the module or the library cannot.
+  document.getElementById('scene').classList.add('waiting');
+  addEventListener('error', () => { if (!window.__scene) goFlat('The sand could not be loaded. This is a still picture of it.'); });
+  function goFlat(why) {
+    const m = document.getElementById('scene');
+    if (m.dataset.flat) return;
+    m.dataset.flat = '1'; m.classList.remove('waiting', 'ready');
+    document.getElementById('controls').hidden = true; document.getElementById('hand').hidden = true;
+    document.getElementById('line').textContent = why;
+  }
+</script>
+<script type="module" src="scene.js" onerror="goFlat('The sand could not be loaded. This is a still picture of it.')"></script>
+<noscript><style>#line { display: none }</style></noscript>
+</body>
+</html>

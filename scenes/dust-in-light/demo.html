@@ -1,0 +1,74 @@
+<!-- ponytail: the room, bench and objects are lit once, many times over, and kept as a finished picture; only the dust, the flour cloud and the haze are drawn live -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Dust in a beam of light</title>
+<style>
+  :root { color-scheme: dark; --ink: #f4ead9; --soft: #d3c6b1; --dark: #0f0c09; --sun: #ffd79a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--dark); }
+  body { font: 400 1rem/1.5 "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", Roboto, sans-serif; color: var(--ink); }
+  main { position: relative; height: 100svh; min-height: 420px; overflow: hidden; isolation: isolate; }
+  /* the finished room as a still: seen while the real one is lit, and instead of it where there is no WebGL or no script */
+  .flat { position: absolute; inset: 0; z-index: -2; background: url(still-wide.webp) 40% 50% / cover, radial-gradient(90% 90% at 0 20%, #6b4a26, transparent 70%), var(--dark); }
+  .flat::after { content: ""; position: absolute; inset: 0; background: radial-gradient(34rem 24rem at 100% 0, rgb(15 12 9 / .62), transparent); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; opacity: 0; object-fit: cover; touch-action: pan-y; }
+  .ready canvas { opacity: 1; transition: opacity 900ms ease-out; }
+  .waiting .controls { visibility: hidden; }
+  [data-flat] canvas { display: none; }
+  header { position: absolute; right: clamp(20px, 4vw, 64px); top: clamp(20px, 6vh, 64px); width: min(19rem, calc(100% - 40px)); pointer-events: none; }
+  h1 { margin: 0 0 .5rem; font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); line-height: 1.08; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
+  p { margin: 0; color: var(--soft); text-wrap: pretty; }
+  .controls { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: 1.25rem; pointer-events: auto; }
+  button { font: 600 .9375rem/1 inherit; font-family: inherit; min-height: 44px; padding: 0 1.05rem; border-radius: 4px; border: 1px solid #a08f76; background: #17120d; color: var(--ink); cursor: pointer; touch-action: manipulation; }
+  #clap { background: var(--sun); border-color: var(--sun); color: #21170b; min-width: 9.6rem; }
+  #pause { min-width: 5.6rem; }
+  #pause:hover { background: #33281c; } #clap:hover { background: #ffe6bd; }
+  #pause:active { background: #443524; } #clap:active { background: #f0bf77; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-aspect-ratio: 1/1) {
+    header { left: 20px; right: 20px; top: auto; bottom: max(20px, env(safe-area-inset-bottom)); width: auto; }
+    .flat { background-image: url(still-tall.webp), radial-gradient(90% 90% at 0 20%, #6b4a26, transparent 70%); background-position: 50% 70%; }
+    .flat::after { background: linear-gradient(to top, rgb(15 12 9 / .85) 9rem, transparent 18rem); }
+    .controls { margin-top: .9rem; }
+  }
+  @media (forced-colors: active) { button { border: 1px solid ButtonText; } }
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+</head>
+<body>
+<main id="scene">
+  <div class="flat" aria-hidden="true"></div>
+  <canvas id="c" aria-hidden="true"></canvas>
+  <p class="sr">Picture: early sun falls through a tall window onto a baker's wooden bench with a heap of flour, a rolling pin and a bowl of dough. Flour dust hangs in the light.</p>
+  <header>
+    <h1>Dust in a beam of light</h1>
+    <p id="line">Sweep through the light to stir the dust. Tap the flour to send up a puff.</p>
+    <div class="controls" id="controls" hidden>
+      <button id="clap" type="button">Clap the flour</button>
+      <button id="pause" type="button">Pause</button>
+    </div>
+    <p class="sr" role="status" id="say"></p>
+  </header>
+</main>
+<script>
+  // A classic script, so this still runs when the module or the library cannot.
+  document.getElementById('scene').classList.add('waiting');
+  addEventListener('error', () => { if (!window.__scene) goFlat('The moving picture could not be loaded. This is a still picture of it.'); });
+  function goFlat(why) {
+    const m = document.getElementById('scene');
+    if (m.dataset.flat) return;
+    m.dataset.flat = '1'; m.classList.remove('waiting', 'ready');
+    document.getElementById('controls').hidden = true;
+    document.getElementById('line').textContent = why;
+  }
+</script>
+<script type="module" src="scene.js" onerror="goFlat('The moving picture could not be loaded. This is a still picture of it.')"></script>
+<noscript><style>#line { display: none }</style></noscript>
+</body>
+</html>

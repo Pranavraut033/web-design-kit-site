@@ -1,0 +1,9 @@
+{
+  "name": "motion-scenes",
+  "private": true,
+  "description": "Source packages for scenes/lib. Not needed to use the demos.",
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "three": "0.188.0"
+  }
+}

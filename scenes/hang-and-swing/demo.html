@@ -1,0 +1,78 @@
+<!-- one row of kitchen things; the light, the reflections and the shadows are worked out again for every picture while something moves -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Things that hang and swing</title>
+<style>
+  /* chalk-blue wall, white enamel with a dark blue rim */
+  :root { color-scheme: dark; --chalk: #f2f5ef; --rim: #17364a; --enamel: #f4f5ec; --deep: #0f2230; --shade: #1a2c34; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--shade); }
+  body { font: 400 1.0625rem/1.45 "Gill Sans", "Gill Sans MT", "Gill Sans Nova", Calibri, "Trebuchet MS", sans-serif; color: var(--chalk); }
+  main { position: relative; height: 100svh; min-height: 340px; overflow: hidden; isolation: isolate; }
+  .flat { position: absolute; inset: 0; z-index: -2; background: url(still-wide.webp) 50% 0 / cover, linear-gradient(100deg, #4c6a72, #1c2f37 80%); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; opacity: 0; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .ready canvas { opacity: 1; transition: opacity 700ms ease-out; }
+  .over canvas { cursor: grab; } .held canvas { cursor: grabbing; }
+  .waiting .controls { visibility: hidden; }
+  [data-flat] canvas, [data-flat] #keys { display: none; }
+  header { position: absolute; left: clamp(20px, 4vw, 60px); right: clamp(20px, 4vw, 60px); bottom: clamp(18px, 4.5vh, 48px); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 2rem; pointer-events: none; }
+  h1 { margin: 0 0 .3rem; font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.6rem); line-height: 1.05; font-weight: 600; letter-spacing: .002em; text-wrap: balance; }
+  p { margin: 0; text-wrap: pretty; }
+  .controls { display: flex; flex-wrap: wrap; gap: .625rem; }
+  .controls button { font: 600 1rem/1 inherit; font-family: inherit; min-height: 46px; padding: 0 1.15rem; border-radius: 23px; border: 3px solid var(--rim); cursor: pointer; touch-action: manipulation; pointer-events: auto; }
+  #brush { background: var(--enamel); color: #12293a; min-width: 12.2rem; box-shadow: inset 0 0 0 1px #fff; }
+  #pause { background: var(--deep); color: var(--chalk); border-color: #a9bcc0; min-width: 6rem; }
+  #brush:hover { background: #fff; border-color: #2d5f7e; } #pause:hover { background: #1d3d52; border-color: var(--chalk); }
+  #brush:active { background: #cfd9d6; } #pause:active { background: #2c5169; }
+  .controls button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .thing { position: absolute; background: none; border: 0; padding: 0; pointer-events: none; border-radius: 12px; }
+  .thing:focus { outline: none; } .thing:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #0f2230; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 700px), (max-aspect-ratio: 1/1) { header { grid-template-columns: 1fr; gap: .9rem 0; } }
+  @media (max-aspect-ratio: 3/5) { .flat { background-image: url(still-tall.webp), linear-gradient(100deg, #4c6a72, #1c2f37 80%); background-position: 50% 50%; } }
+  @media (max-height: 460px) and (min-aspect-ratio: 1/1) { h1 { font-size: 1.35rem; } header { bottom: 14px; } #line { font-size: .9375rem; max-width: 15.5rem; } header > div:first-child { justify-self: start; margin: 0 0 -4px -12px; padding: 8px 14px 9px 12px; border-radius: 8px; background: rgb(15 28 36 / .8); } }
+  @media (max-width: 360px) { .controls { gap: .5rem; } .controls button { padding: 0 .85rem; } #brush { min-width: 11.4rem; } #pause { min-width: 5rem; } }
+  @media (prefers-reduced-motion: reduce) { .ready canvas { transition: none; } }
+  @media (forced-colors: active) { .controls button { border: 1px solid ButtonText; } }
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+</head>
+<body>
+<main id="scene">
+  <div class="flat" aria-hidden="true"></div>
+  <canvas id="c" aria-hidden="true"></canvas>
+  <p class="sr">Picture: a grey-green kitchen wall in low morning sun from a window on the left. From an iron rail hang a whisk, a ladle, a copper saucepan, a wooden spoon on a leather loop, a skimmer, a small steel pan and a copper cup.</p>
+  <div id="keys" role="group" aria-label="Things on the rail. Enter knocks one, the left and right arrow keys push it."></div>
+  <header>
+    <div>
+      <h1>Things that hang and swing</h1>
+      <p id="line">Brush along the row, pull one aside and let go, or tap one.</p>
+    </div>
+    <div class="controls" id="controls" hidden>
+      <button id="brush" type="button">Brush along the row</button>
+      <button id="pause" type="button">Pause</button>
+    </div>
+    <p class="sr" role="status" id="say"></p>
+  </header>
+</main>
+<script>
+  // A classic script, so this still runs when the module or the library cannot.
+  document.getElementById('scene').classList.add('waiting');
+  addEventListener('error', () => { if (!window.__scene) goFlat('The moving picture could not be loaded. This is a still picture of it.'); });
+  function goFlat(why) {
+    const m = document.getElementById('scene');
+    if (m.dataset.flat) return;
+    m.dataset.flat = '1'; m.classList.remove('waiting', 'ready', 'over', 'held');
+    document.getElementById('controls').hidden = true;
+    document.getElementById('line').textContent = why;
+  }
+</script>
+<script type="module" src="scene.js" onerror="goFlat('The moving picture could not be loaded. This is a still picture of it.')"></script>
+<noscript><style>#line { display: none }</style></noscript>
+</body>
+</html>

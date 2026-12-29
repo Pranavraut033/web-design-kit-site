@@ -1,0 +1,95 @@
+<!-- ponytail: what the room sees of itself is worked out once on opening; the sun, its shadows and the light it throws round the room are worked out again for every picture -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Sun crossing a wall</title>
+<style>
+  /* the panel is painted with the same old green-grey oil paint as the peg rail and the skirting */
+  :root { color-scheme: dark; --paint: #26302d; --deep: #18201d; --edge: #6d7d76; --lime: #f1f0e8; --soft: #c5cbc3; --sun: #f6d9a4; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1a1917; }
+  body { font: 400 1rem/1.45 "Gill Sans", "Gill Sans MT", "Gill Sans Nova", Candara, Calibri, "Trebuchet MS", sans-serif; color: var(--lime); }
+  main { position: relative; height: 100svh; min-height: 340px; overflow: hidden; isolation: isolate; }
+  /* the finished room as a still: seen while the real one is being lit, and instead of it where there is no WebGL or no script */
+  .flat { position: absolute; inset: 0; z-index: -2; background: url(still-wide.webp) 50% 50% / cover, #4b4740; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; opacity: 0; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .ready canvas { opacity: 1; transition: opacity 700ms ease-out; }
+  .held canvas { cursor: grabbing; }
+  [data-flat] canvas { display: none; }
+  header { position: absolute; left: 0; top: 0; width: 19.5rem; padding: 1.5rem 1.5rem 1.35rem clamp(1.25rem, 2.6vw, 2.25rem); background: var(--paint); border-bottom-right-radius: 3px; }
+  h1 { margin: 0 0 .3rem; font-size: 1.375rem; line-height: 1.15; font-weight: 600; text-wrap: balance; }
+  p { margin: 0; color: var(--soft); text-wrap: pretty; }
+  .controls { margin-top: .9rem; }
+  .waiting .controls { visibility: hidden; }
+  .time { display: flex; align-items: center; gap: .75rem; }
+  #clock { font-size: 3.25rem; line-height: 1; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; min-width: 2.35em; color: var(--lime); }
+  #where { flex: 1; font-size: .9375rem; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; color: var(--sun); }
+  input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: .5rem 0 .3rem; background: none; cursor: pointer; touch-action: pan-y; }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--sun) var(--at, 50%), var(--edge) var(--at, 50%)); }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--edge); }
+  input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--sun); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; border: 3px solid var(--paint); background: var(--sun); box-shadow: 0 0 0 2px var(--sun); }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--paint); background: var(--sun); box-shadow: 0 0 0 2px var(--sun); }
+  input[type=range]:hover::-webkit-slider-thumb { background: #fff; box-shadow: 0 0 0 2px #fff; }
+  input[type=range]:active::-webkit-slider-thumb { background: var(--deep); box-shadow: 0 0 0 3px #fff; }
+  input[type=range]:hover::-moz-range-thumb { background: #fff; box-shadow: 0 0 0 2px #fff; }
+  input[type=range]:active::-moz-range-thumb { background: var(--deep); box-shadow: 0 0 0 3px #fff; }
+  button { font: inherit; font-weight: 600; line-height: 1; min-height: 46px; width: 100%; border: 1px solid var(--edge); border-radius: 3px; background: var(--deep); color: var(--lime); cursor: pointer; touch-action: manipulation; }
+  button:hover { background: #3a4843; border-color: var(--soft); }
+  button:active { background: var(--sun); border-color: var(--sun); color: #20180b; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 3px; }
+  #facts { margin-top: .85rem; font-size: .875rem; line-height: 1.4; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-aspect-ratio: 1/1) {
+    header { top: auto; bottom: 0; width: 100%; padding: .9rem 1.25rem max(1rem, env(safe-area-inset-bottom)); border-radius: 0; }
+    .flat { background-image: url(still-tall.webp); background-position: 50% 0; }
+    h1 { font-size: 1.25rem; margin-bottom: .1rem; }
+    .controls { margin-top: .45rem; display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; align-items: center; }
+    input[type=range] { grid-column: 1 / -1; margin: 0; }
+    #clock { font-size: 2.5rem; }
+    button { width: auto; padding: 0 1rem; min-width: 7.6rem; grid-row: 1; grid-column: 2; }
+    #facts { margin-top: 0; font-size: .8125rem; line-height: 1.35; }
+  }
+  @media (max-aspect-ratio: 1/1) and (max-width: 359px) { header { padding-inline: 1rem; } .time { gap: .5rem; flex-direction: column; } #where { flex: none; } .time { align-items: start; } }
+  @media (min-aspect-ratio: 1/1) and (max-height: 480px) { header { width: 15rem; padding: .75rem 1rem .9rem; } #line { font-size: .875rem; } .controls { margin-top: .5rem; } #clock { font-size: 1.875rem; } #where { font-size: .8125rem; } #facts { margin-top: .5rem; font-size: .8125rem; } .more { display: none; } }
+  @media (forced-colors: active) { button { border: 1px solid ButtonText; } input[type=range] { -webkit-appearance: auto; appearance: auto; } }
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js"}}</script>
+</head>
+<body>
+<main id="scene">
+  <div class="flat" aria-hidden="true"></div>
+  <canvas id="c" aria-hidden="true"></canvas>
+  <p class="sr">Picture: a quiet, nearly empty room with a wooden chair in front of a plaster wall. Sun comes through a window on the right and lies across the wall, the chair and the floor.</p>
+  <header>
+    <h1>Sun crossing a wall</h1>
+    <p id="line">Drag across the wall to move the sun.</p>
+    <div class="controls" id="controls" hidden>
+      <div class="time"><span id="clock">13:18</span><span id="where"></span></div>
+      <input id="day" type="range" aria-label="Time of day">
+      <button id="play" type="button">Play the day</button>
+    </div>
+    <p id="facts" hidden><span id="place">28 October, 50 degrees north<span class="more">, window facing south. <span id="sun"></span> </span></span><span id="fact" class="more"></span></p>
+    <p class="sr" role="status" id="say"></p>
+  </header>
+</main>
+<script>
+  // A classic script, so this still runs when the module or the library cannot.
+  document.getElementById('scene').classList.add('waiting');
+  addEventListener('error', () => { if (!window.__scene) goFlat('The moving picture could not be loaded. This is a still picture of it.'); });
+  function goFlat(why) {
+    const m = document.getElementById('scene');
+    if (m.dataset.flat) return;
+    m.dataset.flat = '1'; m.classList.remove('waiting', 'ready');
+    document.getElementById('controls').hidden = true; document.getElementById('facts').hidden = true;
+    document.getElementById('line').textContent = why;
+  }
+</script>
+<script type="module" src="scene.js" onerror="goFlat('The moving picture could not be loaded. This is a still picture of it.')"></script>
+<noscript><style>#line { display: none }</style></noscript>
+</body>
+</html>
