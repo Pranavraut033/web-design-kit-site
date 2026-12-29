@@ -1,0 +1,144 @@
+---
+import Page from '../layouts/Page.astro';
+import Facts from '../components/Facts.astro';
+import Stage from '../components/Stage.astro';
+import Support from '../components/Support.astro';
+import { gallery } from '../lib/entries.ts';
+import { seo } from '../lib/seo.ts';
+
+const groups = gallery(), total = groups.flatMap(g => g.items).length;
+const TIPS = [
+  'Let one agent build it, and another use it.',
+  'Write down what "right" means first.',
+  'Ask for proof links, and have someone else open them.',
+  'Use it yourself. That is how I found the worst mistakes.',
+];
+---
+<Page path="how-it-was-built" total={total} seo={seo('how-it-was-built', groups)}>
+<noscript slot="head"><style is:inline set:html={'.sheet iframe { display: none !important; }'} /></noscript>
+<main class="reading">
+<header class="wrap pagehead">
+  <h1>How it was <em>built</em></h1>
+  <p class="mt-6 max-w-[60ch] text-19 text-lit-2">I kept forgetting what interactions are called, so I started a reference, and it grew into this. I made the calls. Claude planned, ran the agents and checked the work.</p>
+  <Facts facts={[['Interactions', total], ['Agents run', 220], ['Hours of work', 'about 8'], ['Messages from me', 'about 65']]} />
+  <p class="fine mt-5">Counted on 25 December 2026. The tests and the new site came later.</p>
+</header>
+
+<section class="wrap story grid grid-cols-[minmax(0,1fr)_minmax(0,420px)] items-center gap-x-14 gap-y-8 max-example:grid-cols-[minmax(0,1fr)]" aria-labelledby="clap-h">
+  <div>
+    <h2 id="clap-h">The applause button that didn't applaud</h2>
+    <p>The first version was a star you switch on and off, with Medium's name on it. In Medium every press counts, up to 50.</p>
+    <p>Nobody had compared it with the real thing. I spotted it myself. Press the new one, or hold it.</p>
+  </div>
+  <article class="sheet"><div class="demo"><iframe data-src="entries/applause-button/demo" title="Applause button demo"></iframe></div>
+    <footer><a class="open" href="entries/applause-button/demo">Open demo</a></footer></article>
+</section>
+
+<div class="wrap">
+  <section aria-labelledby="steps-h">
+    <h2 id="steps-h">How one interaction gets made now</h2>
+    <p>Every interaction taken from a known product goes through seven steps.</p>
+    <ol class="points four">
+      <li><b>Research</b> What does the original do?</li>
+      <li><b>Refute</b> A second agent tries to prove it wrong.</li>
+      <li><b>Brief</b> One sentence says what must be true.</li>
+      <li><b>Build</b> One agent, no outside libraries.</li>
+      <li><b>Break</b> A different agent uses it in a real browser.</li>
+      <li><b>Fix</b> Every fault is fixed and tested again.</li>
+      <li><b>One more run</b> A last try before it goes on the page.</li>
+    </ol>
+    <div class="faq agents"><details>
+    <summary><h3>Where the 220 agents went</h3></summary>
+    <table class="w-full">
+      <thead class="sr-only"><tr><th scope="col">Job</th><th scope="col">Agents</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Master list of names</th><td><i style="width:16.7%"></i><span>9</span></td></tr>
+        <tr><th scope="row">First 16 demos</th><td><i style="width:11.1%"></i><span>6</span></td></tr>
+        <tr><th scope="row">The next 100</th><td><i style="width:66.7%"></i><span>36</span></td></tr>
+        <tr><th scope="row">Standard iOS interactions</th><td><i style="width:14.8%"></i><span>8</span></td></tr>
+        <tr><th scope="row">Google's own Material components</th><td><i style="width:7.4%"></i><span>4</span></td></tr>
+        <tr><th scope="row">The skill bundle</th><td><i style="width:83.3%"></i><span>45</span></td></tr>
+        <tr><th scope="row">Showcase page</th><td><i style="width:18.5%"></i><span>10</span></td></tr>
+        <tr><th scope="row">Finding interactions from famous products</th><td><i style="width:24.1%"></i><span>13</span></td></tr>
+        <tr><th scope="row">How the originals behave</th><td><i style="width:14.8%"></i><span>8</span></td></tr>
+        <tr><th scope="row">Who started each one</th><td><i style="width:16.7%"></i><span>9</span></td></tr>
+        <tr><th scope="row">Building those 74</th><td><i style="width:100.0%"></i><span>54</span></td></tr>
+        <tr><th scope="row">Small one-off jobs</th><td><i style="width:33.3%"></i><span>18</span></td></tr>
+      </tbody>
+    </table>
+    </details></div>
+  </section>
+
+  <section aria-labelledby="shop-h">
+    <div class="beside">
+      <h2 id="shop-h">The plant that faints</h2>
+      <div>
+        <p>For a made-up shop, an agent played someone who has kept plants for thirty years and remembers a peace lily that faints on a hot day. It became one of three sketches, and the shop was built around it.</p>
+      </div>
+    </div>
+    <div class="my-6">
+<Stage example="sketches" show="Sketches" />
+    </div>
+    <div class="faq"><details>
+      <summary><h3>How this was tested</h3></summary>
+      <p>Two Claude judges used both pages without knowing which was which. Both slightly preferred the one with the kit, but found the other one clearer at first sight. The page with the kit took a lot more work. The other is a second try, because the first agent could see the list of installed skills.</p>
+    </details></div>
+  </section>
+
+  <section aria-labelledby="own-h">
+    <div class="beside">
+      <h2 id="own-h">The kit on its own site</h2>
+      <p>I also ran the kit on this site's home page. Its brass switch came from an agent playing an ironmonger, whose customers try things before they buy.</p>
+    </div>
+    <div class="my-6">
+<Stage example="kit-site" />
+    </div>
+    <div class="faq"><details>
+      <summary><h3>How this was tested</h3></summary>
+      <p>Two Claude judges used both and clearly preferred the new one. They also found faults, and have not seen the fixed page. Both pages were made with the kit, the old one with an earlier version. Both judges guessed which was newer. "After" is from 27 December 2026. The home page has changed since.</p>
+    </details></div>
+  </section>
+
+  <section aria-labelledby="back-h">
+    <h2 id="back-h">What I sent back</h2>
+    <ul class="points four">
+      <li><b>A bulb in the way</b> I asked for one light source and got a light bulb in front of the words.</li>
+      <li><b>The wrong thing copied</b> I pointed to a website for its light. I got its shiny buttons.</li>
+      <li><b>Scroll slowly or miss it</b> Go fast and you missed some skills.</li>
+      <li><b>A menu that moved</b> Each page left out its own link, so the others changed places.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="test-h">
+    <div class="beside">
+      <h2 id="test-h">Does the kit do anything?</h2>
+      <p>Three Claude judges compared screenshots without knowing which was which.</p>
+    </div>
+    <div class="my-6 grid grid-cols-3 gap-4 max-example:grid-cols-[minmax(0,1fr)]">
+      <figure><img class="w-full rounded-control" src="site/compare/pagewell-without.jpg" width="1440" height="900" loading="lazy" alt="Book club page without the kit: cream background, serif headline, a shelf of books"><figcaption class="mt-2.5 text-15 text-lit-2"><b class="block text-lit">Without the kit</b> Clear, and like many other pages.</figcaption></figure>
+      <figure><img class="w-full rounded-control" src="site/compare/pagewell-first.jpg" width="1440" height="900" loading="lazy" alt="Book club page with an early version of the kit: blue background and an empty voting card"><figcaption class="mt-2.5 text-15 text-lit-2"><b class="block text-lit">With the kit, early version</b> Its own look, but the vote is empty.</figcaption></figure>
+      <figure><img class="w-full rounded-control" src="site/compare/pagewell-with.jpg" width="1440" height="900" loading="lazy" alt="Book club page with the fixed kit: a pile of books with votes, a winner and an agreed date"><figcaption class="mt-2.5 text-15 text-lit-2"><b class="block text-lit">With the kit, after the fix</b> The votes and the date are there at once.</figcaption></figure>
+    </div>
+    <div class="beside">
+      <p>The early version won 9 out of 9, but in 7 of those the page without the kit was clearer. After a new rule, look at the first screen as a stranger, it won 14 out of 15, and the other page was clearer once.</p>
+      <div>
+        <p class="fine">A small test: made-up products, and judges of the same kind of model as the builders.</p>
+        <p><a href="./#compare-h">Try the pages made with the current kit</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="beside" aria-labelledby="tips-h">
+    <h2 id="tips-h">If you try this yourself</h2>
+    <div>
+      <ul class="mb-8">
+        {TIPS.map(tip => <li class="border-b border-wire py-3 text-17">{tip}</li>)}
+      </ul>
+      <a class="btn primary border-brass bg-brass text-on-brass" href="./#install">Install the kit</a>
+    </div>
+  </section>
+
+<Support />
+</div>
+</main>
+</Page>

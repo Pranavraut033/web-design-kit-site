@@ -1,0 +1,43 @@
+---
+import Building from './Building.astro';
+import { JOBS } from '../lib/jobs.ts';
+import { KIT_REPO, KIT_URL } from '../lib/settings.ts';
+const prompt = `Install Web Design Kit for me. It is a set of design skills for coding agents: ${KIT_URL}
+
+If you are Claude Code, run these two commands:
+claude plugin marketplace add ${KIT_REPO}
+claude plugin install web-design-kit@web-design-kit
+
+If you are another agent, clone the repository into a folder I will keep, then link every folder inside its skills folder into the place you load skills from. Keep the clone: one skill reads its demos from it.
+
+Change nothing else. When you are done, list the skills you can see and tell me if I need to restart you.`;
+const text = 'mb-4 max-w-[46ch] text-17 text-pretty text-lit-2';
+const summary = 'w-fit min-h-11 py-2.5 font-semibold hover-tap:underline hover-tap:underline-offset-3';
+const commands = 'mb-4 rounded-control border border-seam bg-well p-4 font-mono text-13 leading-loose wrap-anywhere whitespace-pre-wrap text-chalk';
+---
+<section class="install board mt-24" id="install" aria-labelledby="install-h">
+  <div class="wrap">
+    <div class="shade w-[min(100%,520px)]">
+      <h2 class="mb-6 text-head text-balance text-lit" id="install-h">Install the kit</h2>
+      <button class="btn primary copy mb-3 min-h-13 px-6.5 text-17" type="button" data-copy="install-prompt" hidden>Copy the prompt</button>
+      <details>
+        <summary class={summary}>Show the prompt</summary>
+        <p class={text}>Paste this into your coding agent.</p>
+        <pre class={commands} id="install-prompt" tabindex="0" aria-label="Install prompt">{prompt}</pre>
+      </details>
+      <details>
+        <summary class={summary}>Rather do it yourself in Claude Code?</summary>
+        <p class={text}>Type these into Claude Code one by one, then restart it.</p>
+        <pre class={commands} tabindex="0" aria-label="Claude Code commands">/plugin marketplace add {KIT_REPO}
+/plugin install web-design-kit@web-design-kit</pre>
+      </details>
+      <p class:list={[text, 'mt-3']}>Then ask for a page as you always do. All {JOBS.length} skills are free under the MIT licence. <a href={KIT_URL}>See the code on GitHub</a>.</p>
+    </div>
+    <div class="jobs" style={`--of: ${JOBS.length}`}><div class="rig">
+      <h3>Who does what</h3>
+      <ol>{JOBS.map(j => <li><b>{j.name}</b> <span>{j.does}</span> <a href={`about#skill-${j.skill}`}>More about {j.name}</a></li>)}</ol>
+      <Building />
+      <div class="tour-row"><input type="range" min="1" max={JOBS.length} value="1" aria-label="Skill" /><button class="min-h-11 rounded-pill border border-pick-line bg-night-pick px-4 text-14 leading-none font-semibold whitespace-nowrap text-lit" type="button">Skip to the end</button></div>
+    </div></div>
+  </div>
+</section>

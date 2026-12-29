@@ -1,0 +1,37 @@
+---
+// One large effect: its film with the button that opens it (scripts/effects.ts) and the one that stops all films (scripts/films.ts), its name, what to do in it and what it is for.
+import type { Effect, Shape } from '../lib/effects.ts';
+import { KIT_URL } from '../lib/settings.ts';
+import Film from './Film.astro';
+interface Props { effect: Effect; first: boolean }
+const { effect: e, first } = Astro.props;
+// On a wide screen. Under that, all are a picture with the words below.
+const SHAPES: Record<Shape, { picture: string; still?: string; words: string }> = {
+  'words-under': { picture: 'desk:col-span-12 desk:aspect-[16/9]', words: 'desk:col-span-12' },
+  'words-over': { picture: 'desk:col-span-12 desk:aspect-[21/10]', still: 'desk:object-top', words: 'desk:order-first desk:col-span-12 desk:items-end' },
+  right: { picture: 'desk:order-last desk:col-span-8 desk:aspect-[16/11]', words: 'desk:col-span-4 desk:grid-cols-1 desk:self-end' },
+  left: { picture: 'desk:col-span-8 desk:aspect-[16/11]', words: 'desk:col-span-4 desk:grid-cols-1 desk:self-end' },
+  upright: { picture: 'desk:order-last desk:col-span-6 desk:col-start-7 desk:aspect-[10/11]', still: 'desk:object-[50%_28%]', words: 'desk:col-span-5 desk:row-start-1 desk:grid-cols-1 desk:self-center' },
+};
+const shape = SHAPES[e.shape], demo = `scenes/${e.id}/demo`;
+// The buttons stay at the lower edge of the screen while its picture is taller than that (sticky, so the box clips and does not scroll).
+---
+<section class="wrap effect" id={e.id} aria-labelledby={`${e.id}-h`}>
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-7 desk:grid-cols-12">
+    <div class:list={['still relative grid aspect-[4/5] overflow-clip rounded-card tablet:aspect-[16/10]', shape.picture]}>
+      <div class="absolute inset-0"><Film id={e.id} alt={e.alt} upright={e.shape === 'upright'} first={first} class:list={['object-[50%_35%]', shape.still]} /></div>
+      <button class="btn primary sticky bottom-4 m-4 min-h-13 self-end justify-self-start border-brass [grid-area:1/1] bg-brass px-6.5 text-17 text-on-brass tablet:bottom-6 tablet:m-6" type="button" data-effect={demo} data-size={e.size} aria-label={`Open ${e.name}`} hidden>Open</button>
+      <button class="btn secondary sticky bottom-4 m-4 min-h-13 self-end justify-self-end border-lit-2 bg-night text-lit [grid-area:1/1] tablet:bottom-6 tablet:m-6" type="button" data-films hidden>Pause</button>
+    </div>
+    <div class:list={['grid grid-cols-[minmax(0,1fr)] content-start gap-x-10 gap-y-5 tablet:grid-cols-2', shape.words]}>
+      <div>
+        <h2 class="mb-3" id={`${e.id}-h`}>{e.name}</h2>
+        <p class="max-w-[42ch] text-18 leading-text text-pretty text-lit">{e.does}</p>
+      </div>
+      <div>
+        <p class="max-w-[42ch] text-17 leading-text text-pretty text-lit-2">Good for {e.best}</p>
+        <p class="mt-1 flex flex-wrap items-center gap-x-5 text-15 text-lit-2 [&_a]:py-2.5"><span>About {e.size}</span><a href={demo} aria-label={`Own page: ${e.name}`}>Own page</a><a href={`${KIT_URL}/tree/main/scenes/${e.id}`} aria-label={`Code: ${e.name}`}>Code</a></p>
+      </div>
+    </div>
+  </div>
+</section>

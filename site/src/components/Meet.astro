@@ -1,0 +1,59 @@
+---
+// "Meet Manbun": a heading so large that somebody can work on it. scripts/manbun/ puts Manbun on the word; until then, on paper and
+// without scripts there is a still picture. The buttons show as soon as they do something, and stand right under the word,
+// so that a short screen holds them and Manbun at once.
+import still from '../pictures/manbun.svg?url';
+import { KIT_URL } from '../lib/settings.ts';
+const text = 'mb-4 max-w-[46ch] text-17 text-pretty text-lit-2', button = 'btn secondary border-pick-line text-lit max-phone:flex-1 max-phone:basis-[45%] max-phone:px-1.5 max-phone:py-2';
+---
+<section class="wrap meet relative grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-[6%] pt-75 max-desk:grid-cols-[minmax(0,1fr)] max-desk:pt-47 tablet:max-desk:pt-36" id="manbun" aria-labelledby="meet-h">
+  <h2 class="shade col-span-full w-fit text-name whitespace-nowrap text-lit max-desk:text-name-narrow max-desk:whitespace-normal" id="meet-h" aria-label="Meet Manbun"><span class="inline-block translate-y-[0.05em] -rotate-4">Meet</span> <span class="relative inline-block"><span class="name relative z-0 inline-block whitespace-nowrap">Manbun</span><img class="still" src={still} width="208" height="400" alt="" loading="lazy"></span></h2>
+  <div class="ask shade invisible mt-15 flex flex-wrap content-start items-center gap-3 self-start max-desk:mt-6 desk:col-start-2 desk:row-start-2">
+    <button type="button" class={button} data-show="generic">Show a generic page</button>
+    <button type="button" class={button} data-show="care">Show a page made with care</button>
+    <button type="button" class="quiet min-h-11 text-15 text-lit-2 underline underline-offset-4 hover-tap:text-lit">Sit still</button>
+    <p class="said mt-2 min-h-[2.7em] basis-full text-22 leading-[1.35] font-semibold text-balance text-lit max-phone:text-19" role="status"></p>
+  </div>
+  <div class="words shade mt-8 desk:col-start-1 desk:row-start-2 max-desk:mt-6">
+    <p class="mb-3 text-says text-pretty text-link">Pickiest in the room.</p>
+    <p class={text}>Manbun has seen that gradient before. Install the kit once in Claude Code, and Manbun's rules load at the start of every session.</p>
+    <p class="mt-5 max-w-[46ch] text-14 text-pretty text-lit-2">Had enough? Say "stop manbun". For another agent, paste in <a class="text-link" href={`${KIT_URL}/blob/main/hooks/always-on.md`}>the rules page</a>.</p>
+  </div>
+  <!-- The two pages Manbun is shown. The script draws them on their cables. -->
+  <template id="page-generic"><svg viewBox="0 0 220 150">
+    <defs>
+    <linearGradient id="art-sky" x2="1" y2="1">
+    <stop stop-color="#7C3AED"/>
+    <stop offset="1" stop-color="#3B82F6"/>
+    </linearGradient>
+    </defs>
+    <path fill="#fff" d="M0 0h220v150H0z"/>
+    <path fill="url(#art-sky)" d="M0 0h220v84H0z"/>
+    <g fill="#fff">
+    <rect x="50" y="20" width="120" height="11" rx="5.5"/>
+    <rect x="70" y="39" width="80" height="6" rx="3" opacity=".7"/>
+    <rect x="82" y="55" width="56" height="16" rx="8"/>
+    </g>
+    <g fill="#EDE9FE">
+    <rect x="16" y="96" width="56" height="42" rx="9"/>
+    <rect x="82" y="96" width="56" height="42" rx="9"/>
+    <rect x="148" y="96" width="56" height="42" rx="9"/>
+    </g>
+    <g fill="#A78BFA">
+    <circle cx="44" cy="109" r="6"/>
+    <circle cx="110" cy="109" r="6"/>
+    <circle cx="176" cy="109" r="6"/>
+    <path d="M28 122h32v4H28zM94 122h32v4H94zM160 122h32v4h-32z"/>
+    </g>
+  </svg></template>
+  <template id="page-care"><svg viewBox="0 0 220 150">
+    <path fill="#21382E" d="M0 0h220v150H0z"/>
+    <path fill="#E9DFC6" d="M0 122C60 112 150 116 220 126V150H0Z"/>
+    <path fill="#8F4A20" d="M92 118C82 70 118 40 160 42C204 44 224 74 214 121C180 130 124 130 92 118Z"/>
+    <path fill="#C9742F" d="M92 112C86 70 118 40 160 42C200 44 218 70 212 108C176 118 130 120 92 112Z"/>
+    <path d="M118 66Q134 78 132 100M144 53Q163 72 160 101M174 52Q192 70 190 98" stroke="#F4D9A4" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <path d="M18 30H78M18 46H60" stroke="#F4E9CF" stroke-width="10" stroke-linecap="round"/>
+    <path d="M18 66H64M18 76H52" stroke="#A9BDA9" stroke-width="4" stroke-linecap="round"/>
+    <path d="M18 98H50" stroke="#F0B84A" stroke-width="13" stroke-linecap="round"/>
+  </svg></template>
+</section>

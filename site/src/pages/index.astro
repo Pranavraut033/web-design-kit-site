@@ -1,0 +1,84 @@
+---
+import Page from '../layouts/Page.astro';
+import Bench from '../components/Bench.astro';
+import Compare from '../components/Compare.astro';
+import Forward from '../components/Forward.astro';
+import Install from '../components/Install.astro';
+import Meet from '../components/Meet.astro';
+import Sheet from '../components/Sheet.astro';
+import Skip from '../components/Skip.astro';
+import Support from '../components/Support.astro';
+import Wall from '../components/Wall.astro';
+import World from '../components/World.astro';
+import WorldScript from '../components/WorldScript.astro';
+import { gallery, sheetCalled } from '../lib/entries.ts';
+import { seo } from '../lib/seo.ts';
+import { HOME_SHEETS } from '../lib/settings.ts';
+
+const groups = gallery(), sheets = groups.flatMap(g => g.items), total = sheets.length;
+const shown = HOME_SHEETS.map(id => sheetCalled(id, sheets));
+const head = 'mb-6 text-head text-balance text-lit', text = 'mb-4 max-w-[58ch] text-17 text-pretty text-lit-2', pair = 'grid grid-cols-[minmax(0,1fr)] content-start items-start gap-6 tablet:grid-cols-2';
+---
+<Page path="" total={total} seo={seo('', groups)}>
+<Forward slot="first" groups={groups} />
+<noscript slot="head"><style is:inline set:html={'.demo, .bench { display: none !important; }'} /></noscript>
+<Fragment slot="start">
+<World />
+<Skip to="main">Skip to the content</Skip>
+<Skip to="foot">Skip to the footer</Skip>
+</Fragment>
+<main class="focus:outline-none" id="main" tabindex="-1">
+<header class="hero board">
+  <div class="wrap title grid grid-cols-[minmax(0,1fr)_452px] grid-rows-[auto_auto_1fr] gap-x-10 max-desk:grid-cols-[minmax(0,1fr)] max-desk:grid-rows-none">
+    <h1 class="relative z-1 col-start-1 mt-[clamp(110px,19vh,190px)] w-fit max-w-[7.6em] min-w-0 text-hero wrap-break-word text-balance max-desk:mt-29.5 max-desk:text-hero-narrow"><span class="bend">Stop</span> <span class="bend">your</span> <span class="bend">agent</span> <span class="bend">from</span> <span class="bend">making</span> <em class="text-brass not-italic"><span class="bend">generic</span> <span class="bend">UI.</span></em></h1>
+    <div class="lede shade col-start-1 w-fit pt-7.5">
+      <p class="max-w-[31ch] text-18 leading-[1.42] text-pretty text-lit-2 max-desk:max-w-[44ch] max-desk:text-17">Web Design Kit gives your coding agent the jobs a design team would split up.</p>
+      <div class="actions mt-5 flex flex-wrap gap-3">
+        <a class="btn primary" href="#install">Get the skills</a>
+        <a class="btn secondary" href="#library">Try the interactions</a>
+      </div>
+    </div>
+    <Bench />
+  </div>
+  <div class="open-stage"></div>
+</header>
+
+<Compare />
+
+<Meet />
+
+<!-- Four of the sheets of the gallery round the words. The two high ones stand under the words, and the way to all of them under those, so both sides end about level. -->
+<section class="wrap library relative mt-[14vh]" id="library" aria-labelledby="library-h">
+  <div class="sheets grid grid-cols-[minmax(0,1fr)] gap-6 desk:grid-cols-3 desk:grid-rows-[auto_1fr]">
+    <div class="desk:col-span-2">
+      <div class="words shade mb-9 w-fit">
+        <h2 class={head} id="library-h">A growing library to start from</h2>
+        <p class={text}>Your agent looks up a known effect instead of guessing. Each one comes with its numbers and a demo you can <span class="whitespace-nowrap"><em class="word font-bold text-brass not-italic" data-word="press">press</em>,</span> <em class="word font-bold text-brass not-italic" data-word="drag">drag</em> or <span class="whitespace-nowrap"><em class="word font-bold text-brass not-italic" data-word="hover">hover</em>.</span></p>
+      </div>
+      <div class={pair}>{shown.slice(0, 2).map(s => <Sheet sheet={s} home />)}</div>
+    </div>
+    <div class:list={[pair, 'desk:row-span-2 desk:grid-cols-1']}>{shown.slice(2).map(s => <Sheet sheet={s} home />)}</div>
+    <div class="words shade flex flex-wrap items-center gap-x-6 gap-y-4 pt-3 desk:col-span-2 desk:self-center desk:pt-0">
+      <a class="btn primary min-h-13 border-brass bg-brass px-6.5 text-17 text-on-brass" href="interactions">Play with all {total}</a>
+      <p class="text-17 text-pretty text-lit-2">145 interactions on 22 December 2026, 219 four days later.</p>
+    </div>
+  </div>
+</section>
+
+<Wall />
+
+<Install />
+
+<div class="wrap jobs-end">
+<Support />
+</div>
+</main>
+<Fragment slot="end">
+<!-- The headline's hidden extra: the way back from the generic look -->
+<div id="note">
+  <p role="status"></p>
+  <button type="button" id="note-stop" hidden>Put it back</button>
+</div>
+<WorldScript />
+</Fragment>
+</Page>

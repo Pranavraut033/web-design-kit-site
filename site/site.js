@@ -1,14 +1,15 @@
-// Home page (index.html): tabs, search, fitting and theming the demo frames, the peg-bar counter.
-// The About page loads this too; each part does nothing where its elements are missing.
+// Every page loads this: tabs and search (interactions.html), the switch and its small app (index.html), fitting and theming the
+// demo frames, live examples. Each part does nothing where its elements are missing.
 
 // Tabs: "all" shows every section, any other shows one. The choice lives in the URL hash.
 const tabs = [...document.querySelectorAll('.tabs button')];
-const sections = [...document.querySelectorAll('section[data-section]')];
+const sections = [...document.querySelectorAll('[data-section]')], gallery = document.getElementById('gallery');
 const frames = [...document.querySelectorAll('.sheet iframe')];
 
-const sheets = [...document.querySelectorAll('#gallery .sheet')];
+const sheets = [...document.querySelectorAll('.sheets .sheet')];   // the four on the home page too, not the sample on the About page
 const q = document.getElementById('q'), qStatus = document.getElementById('q-status'), none = document.getElementById('none');
 let tab = 'all';
+let arrange = null;   // lamps.js puts its layout here: it runs after every change of the sheets shown
 
 // Search. A sheet matches when every word typed starts a word on it (data-q) or one of its related words (data-k, from
 // tools/search-words.json), so "clock" finds the time drum. Endings (-s, -ing, -ed) are forgiven and "drop down" finds "dropdown".
@@ -74,22 +75,31 @@ function show(name, pressed) {
   if (!found && tab !== 'all' && sheets.some(s => !s.hidden)) return show('all');          // typing: the matches are in other groups
   const inUrl = location.hash.slice(1);                                // keep a group named in the address in step with the tab shown
   if (inUrl !== tab && (tabs.some(b => b.dataset.tab === inUrl) || pressed)) history.replaceState(null, '', tab === 'all' ? location.pathname : '#' + tab);
+  const nothing = none && !none.hidden;
   if (none) none.hidden = found > 0;
   if (qStatus) qStatus.textContent = !words.length || !found ? '' : close ? `Nothing matches exactly. Closest: ${found} for \u201c${words.join(' ')}\u201d`
     : `${found} ${found === 1 ? 'interaction' : 'interactions'} for \u201c${q.value.trim()}\u201d`;
   frames.forEach(fit);  // frames that loaded while hidden
+  arrange?.();
+  if (nothing && found) gallery.scrollIntoView({ behavior: 'instant' });   // the browser would hold on to the page's end, the only thing that was there
+}
+// Brings a sheet's top just under the bars. Taken from the layout, because a sheet can be drawn tilted and further away than it stands.
+function bringSheet(sheet) {
+  let top = 0;
+  for (let el = sheet; el; el = el.offsetParent) top += el.offsetTop;
+  scrollTo({ top: top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop), behavior: 'instant' });
 }
 if (q) {
   q.addEventListener('input', () => {
     show(q.value.trim() ? 'all' : undefined);           // a search looks through every group
-    if (/[\p{L}\p{N}]/u.test(q.value)) document.getElementById('gallery').scrollIntoView({ behavior: 'instant' });   // bring the matches into view, from anywhere on the page
+    if (/[\p{L}\p{N}]/u.test(q.value)) gallery.scrollIntoView({ behavior: 'instant' });   // bring the matches into view, from anywhere on the page
   });
   const clearSearch = () => { q.value = ''; show(); q.focus(); };
   document.getElementById('q-clear').addEventListener('click', clearSearch);
   q.addEventListener('keydown', e => {
     if (e.isComposing || e.keyCode === 229) return;     // Enter here confirms a word in an input method
     if (e.key === 'Escape' && q.value) { e.preventDefault(); clearSearch(); }
-    if (e.key === 'Enter' && q.value.trim()) { const first = document.querySelector('#gallery section:not([hidden]) .sheet:not([hidden]) .open'); if (first) { first.focus({ preventScroll: true }); first.closest('.sheet').scrollIntoView({ behavior: 'instant' }); } }
+    if (e.key === 'Enter' && q.value.trim()) { const first = document.querySelector('#gallery section:not([hidden]) .sheet:not([hidden]) .open'); if (first) { first.focus({ preventScroll: true }); bringSheet(first.closest('.sheet')); } }
   });
   // Cmd+K on Apple devices, Ctrl+K elsewhere, jumps to the search. The key hint is shown only where it is true.
   const apple = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform);
@@ -130,7 +140,7 @@ if (row) {
 }
 tabs.forEach(b => b.addEventListener('click', () => {
   show(b.dataset.tab, true);
-  if (document.querySelector('.finder').getBoundingClientRect().top <= document.querySelector('.pegbar').offsetHeight) document.getElementById('gallery').scrollIntoView();
+  if (document.querySelector('.finder').getBoundingClientRect().top <= document.querySelector('.pegbar').offsetHeight) gallery.scrollIntoView({ behavior: 'instant' });
 }));
 
 // Each demo frame takes the page's colours and is sized to its content. Same origin, so its document is readable.
@@ -180,38 +190,22 @@ document.addEventListener('focusin', e => {
   if (at >= 0 || e.target.closest('.finder, .skip')) open.slice(Math.max(at, 0), at + 3).forEach(s => load(s.querySelector('iframe')));
 });
 
-// Masonry: each sheet spans as many 8 px rows as its height needs, and is re-measured whenever it changes size.
-const ROW_PX = 8, GAP_PX = 24;
-const span = (s, h) => { if (h) s.style.gridRowEnd = 'span ' + Math.ceil((h + GAP_PX) / ROW_PX); };
-const pack = new ResizeObserver(items => items.forEach(it => span(it.target, it.target.offsetHeight)));
-sheets.map(s => s.offsetHeight).forEach((h, i) => span(sheets[i], h));   // spans first, so nothing jumps when the 8 px rows switch on
-document.querySelectorAll('.grid').forEach(g => g.classList.add('masonry'));
-sheets.forEach(c => pack.observe(c));
-
-// A hash can name a tab (#controls), a single sheet (#ripple) or a page section (#support).
+// A hash can name a tab (#controls), a single sheet (#ripple) or a page section (#support). landing() is what it brings into view.
+const isTab = name => tabs.some(b => b.dataset.tab === name);
+const landing = () => { const target = location.hash.slice(1); return isTab(target) ? gallery : target && document.getElementById(target); };
 function route(first) {
-  const target = location.hash.slice(1), el = target && document.getElementById(target);
-  const isTab = tabs.some(b => b.dataset.tab === target);
+  const target = location.hash.slice(1), el = landing();
   if (el && el.classList.contains('sheet')) { if (q) q.value = ''; show('all'); }   // a linked sheet must not be filtered away
-  else if (isTab || first) show(isTab ? target : 'all');
+  else if (isTab(target) || first) show(isTab(target) ? target : 'all');
   if (!el) return;
   // A sheet: jump there at once, and again when the page has settled, since a long smooth scroll would load demos that move the layout.
-  const jump = () => el.scrollIntoView({ behavior: 'instant' });
+  const jump = () => el.classList.contains('sheet') ? bringSheet(el) : el.scrollIntoView({ behavior: 'instant' });
   if (first) { jump(); addEventListener('load', () => { jump(); setTimeout(jump, 400); }, { once: true }); }
-  else if (el.classList.contains('sheet')) { jump(); setTimeout(jump, 400); }
+  else if (el === gallery || el.closest('.sheets, .support, .foot') || document.querySelector('.sheets')?.getBoundingClientRect().top < 0) { jump(); setTimeout(jump, 400); }   // to or from anywhere past the first sheet
   else el.scrollIntoView();
 }
 route(true);
 addEventListener('hashchange', () => route(false));
-
-// The peg bar counts the sheet near the top of the screen.
-const countEl = document.getElementById('count'), groupEl = document.getElementById('group');
-const here = new IntersectionObserver(items => items.forEach(it => {
-  if (!it.isIntersecting) return;
-  countEl.textContent = it.target.querySelector('.no').textContent;
-  groupEl.textContent = it.target.closest('section').querySelector('h2').textContent;
-}), { rootMargin: '-20% 0px -65% 0px' });
-sheets.forEach(s => here.observe(s));
 
 // Only one bar stays while reading down: once the tabs reach the top bar, the top bar makes way. Scrolling up, or focus in it, brings it back.
 const bar = document.querySelector('.pegbar'), finderEl = document.querySelector('.finder');
@@ -342,7 +336,18 @@ if (bench) {
   lever.addEventListener('click', e => { if (!e.detail) flip(-Math.sign(at)); });                 // Enter, Space, a screen reader
   lever.addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); const to = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (to) { e.preventDefault(); flip(to); } });
   bench.querySelectorAll('[data-side]').forEach(s => s.addEventListener('click', () => flip(+s.dataset.side)));
-  draw();
+  draw();                                            // the page already draws it on the right, at SWING_DEG
+
+  // Left alone, it goes over to the generic side once, so a visitor sees both. Any touch or key in the bench keeps it theirs.
+  if (!calm.matches) {
+    const SHOW_MS = 3500;
+    let timer = 0;
+    const seen = new IntersectionObserver(([e]) => { clearTimeout(timer); if (e.isIntersecting) timer = setTimeout(show, SHOW_MS); }, { threshold: 1 });
+    const stop = () => { clearTimeout(timer); seen.disconnect(); };
+    const show = () => { if (document.hidden || bench.matches(':hover')) { timer = setTimeout(show, 1000); return; } stop(); if (made()) flip(-1); };
+    ['pointerdown', 'keydown', 'focusin'].forEach(type => bench.addEventListener(type, stop, { once: true }));
+    seen.observe(lever);
+  }
 
   // The orders. One more waits to be added, and it belongs in the middle of the list.
   const orders = [...list.children], extra = orders[2].cloneNode(true);
@@ -415,7 +420,7 @@ if (bench) {
   });
 }
 
-// Easter eggs (home page only): used for real, some demos spill over onto the whole page, and a counter keeps score.
+// Easter eggs (interactions.html only): used for real, some demos spill over onto the whole page, and a counter keeps score.
 // The count lives in this Set and nowhere else, as the privacy notice promises. The demos know nothing about it: the page
 // watches them from outside, so an egg stops working if its demo is reworded. tools/check_entries.py guards that wording.
 const eggBox = document.getElementById('eggs');
@@ -472,10 +477,11 @@ if (eggBox) {
   const drawing = html => document.createRange().createContextualFragment(html).children;
 
   // Plays one animation on the sheets on screen, except the demo's own. With reduced motion they all just dim once.
+  // Sheets carry a transform and an opacity of their own (lamps.js): movement is added to it, and opacity starts and ends at it.
   function sheetsPlay(own, keys, timing) {
     let on = sheets.filter(s => s !== own && onScreen(s));
     if (!on.length) on = [own];
-    const plays = on.map(s => calm.matches ? s.animate({ opacity: [1, 0.4, 1] }, 1200)
+    const plays = on.map(s => calm.matches ? s.animate({ opacity: 0.4, offset: 0.5 }, 1200)
       : s.animate(keys, timing(Math.max(0, s.getBoundingClientRect().left / innerWidth))));   // 0 at the left edge, 1 at the right
     return { ms: Math.max(...plays.map(a => a.effect.getComputedTiming().endTime)), undo: () => plays.forEach(a => a.cancel()) };
   }
@@ -506,9 +512,9 @@ if (eggBox) {
       awayLabel: 'Put it away',
       run(own, egg) {
         const bin = staying.get(egg) || stay(egg, 'bin', 'Throw the page in the bin again', drawing('<svg viewBox="0 0 80 100" aria-hidden="true"><path class="fur" d="M14 30h52l-6 66H20z"/><path class="line" d="M30 44l3 38M40 44v38M50 44l-3 38"/><path class="fur lid" d="M8 30v-8h22v-7h20v7h22v8z"/></svg>'), () => fire(egg, own));
-        const parts = [...document.querySelectorAll('.pegbar > .wrap, .finder .wrap, .hero > .wrap > *, .compare > *, .install > .wrap > *, .galleryhead, .eggs, #tried, #gallery .label, .sheet, #support, .foot')].filter(onScreen);
+        const parts = [...document.querySelectorAll('.pegbar > .wrap, .finder .wrap, .galleryhead, .eggs, #tried, #gallery .label, .sheet, #support, .foot')].filter(onScreen);
         if (calm.matches) {
-          const dims = parts.map(el => el.animate({ opacity: [1, 0.4, 1] }, 1200));
+          const dims = parts.map(el => el.animate({ opacity: 0.4, offset: 0.5 }, 1200));
           return { ms: 1200, undo: () => dims.forEach(a => a.cancel()) };
         }
         // Every piece of the page on screen shrinks into the bin, stays there for two seconds and comes back out.
@@ -521,16 +527,14 @@ if (eggBox) {
         const unloaded = pieces.map(p => p.el.querySelector('iframe')).filter(f => f && !f.src);
         unloaded.forEach(f => seen.unobserve(f));
         const farthest = Math.max(...pieces.map(p => p.far));
-        const plays = pieces.map(({ el, x, y, far, scale }, i) => {
-          const turn = i % 2 ? 1 : -1;
+        const plays = pieces.flatMap(({ el, x, y, far, scale }, i) => {
+          const turn = i % 2 ? 1 : -1, timing = { duration: BIN_MS, delay: far / farthest * BIN_SPREAD_MS };
           const air = `translate(${x * 0.35}px, ${y * 0.35 - 60}px) rotate(${turn * 10}deg) scale(${Math.max(scale, 0.45)})`;
           const inside = `translate(${x}px, ${y}px) rotate(${turn * 50}deg) scale(${scale})`;
-          return el.animate([
-            { transform: 'none', opacity: 1, easing: 'ease-out' }, { offset: 0.1, transform: air, easing: 'ease-in' },
-            { offset: 0.2, transform: inside, opacity: 1 }, { offset: 0.21, transform: inside, opacity: 0 },
-            { offset: 0.7, transform: inside, opacity: 0 }, { offset: 0.71, transform: inside, opacity: 1, easing: 'ease-out' },
-            { offset: 0.84, transform: air, easing: 'ease-in-out' }, { offset: 1, transform: 'none', opacity: 1 },
-          ], { duration: BIN_MS, delay: far / farthest * BIN_SPREAD_MS });
+          return [el.animate([
+            { transform: 'none', easing: 'ease-out' }, { offset: 0.1, transform: air, easing: 'ease-in' }, { offset: 0.2, transform: inside },
+            { offset: 0.71, transform: inside, easing: 'ease-out' }, { offset: 0.84, transform: air, easing: 'ease-in-out' }, { offset: 1, transform: 'none' },
+          ], { ...timing, composite: 'add' }), el.animate({ opacity: [1, 0, 0, 1], offset: [0.2, 0.21, 0.7, 0.71] }, timing)];
         });
         const ms = BIN_MS + BIN_SPREAD_MS;
         plays.push(bin.querySelector('.lid').animate({ rotate: ['0deg', '-70deg', '-70deg', '0deg', '0deg', '-70deg', '-70deg', '0deg'], offset: [0, 0.06, 0.3, 0.34, 0.58, 0.62, 0.9, 0.95] }, ms));
@@ -538,7 +542,7 @@ if (eggBox) {
       } },
     { id: 'dust-delete', name: 'Clean sweep', hint: 'Leave no message behind.',
       hit: d => d.querySelector('#status').textContent === 'All deleted',
-      run: own => sheetsPlay(own, { opacity: [1, 0, 0, 1], offset: [0, 0.25, 0.7, 1] }, x => ({ duration: 2000, delay: 700 + x * 400 })) },
+      run: own => sheetsPlay(own, { opacity: [0, 0], offset: [0.25, 0.7] }, x => ({ duration: 2000, delay: 700 + x * 400 })) },
     { id: 'completion-easter-egg', name: 'The stray', hint: 'Someone here likes being petted. Once is not enough.',
       wire(d, go) { let pets = 0; d.querySelector('#cat').addEventListener('click', () => { if (++pets % PETS === 0) go(); }); },
       awayLabel: 'Send it home',
@@ -557,7 +561,7 @@ if (eggBox) {
     { id: 'applause-button', name: 'Encore', hint: 'Nobody ever claps fifty times.',
       hit: d => d.querySelector('#status').textContent === 'You gave 50 of 50',
       run: own => ({ line: 'Thank you. That was all fifty.', ...sheetsPlay(own,
-        { transform: ['none', 'perspective(1600px) rotateX(-10deg)', 'none'], transformOrigin: ['50% 100%', '50% 100%', '50% 100%'], easing: 'ease-in-out' },
+        { transform: ['none', 'perspective(1600px) translateY(50%) rotateX(-10deg) translateY(-50%)', 'none'], easing: 'ease-in-out', composite: 'add' },
         x => ({ duration: 1000, delay: x * 600 })) }) },
     { id: 'wheel-picker', name: 'Wake-up call', hint: 'The alarm clock knows what time it is, all 24 hours of it.',
       wire(d, go) {
@@ -574,12 +578,12 @@ if (eggBox) {
       },
       run(own) {
         const shake = [0, -3, 3, -3, 3, -3, 3, 0, 0, 0, -3, 3, -3, 3, -3, 3, 0].map(x => `translateX(${x}px)`);
-        const plays = calm.matches ? [] : [own, finderEl.firstElementChild].map(el => el.animate({ transform: shake }, 1500));
+        const plays = calm.matches ? [] : [own, finderEl.firstElementChild].map(el => el.animate({ transform: shake }, { duration: 1500, composite: 'add' }));
         const time = own.querySelector('iframe').contentDocument.querySelector('#out').textContent.replace('Alarm ', '');
         const now = new Date().toTimeString().slice(0, 5) === time;
         return { line: `It ${now ? 'is' : 'was'} ${time}. Your alarm works.`, ms: 1500, undo: () => plays.forEach(a => a.cancel()) };
       } },
-    { id: 'generic', name: 'Generic UI', hint: 'The headline warns you about something. Click it, or search for it.', stopLabel: 'Put it back',
+    { id: 'generic', name: 'Generic UI', hint: 'The home page warns you about something. Search for it.', stopLabel: 'Put it back',
       run() {
         const set = on => { root.classList.toggle('generic', on); frames.forEach(theme); };
         set(true);
@@ -752,10 +756,6 @@ if (eggBox) {
   }));
 
   const generic = EGGS.find(e => e.id === 'generic');
-  document.querySelector('.title h1 em').addEventListener('click', () => {
-    if (!getSelection().isCollapsed) return;         // someone is selecting the headline
-    if (running && running.egg === generic) stop(true); else fire(generic);
-  });
   q.addEventListener('input', () => {
     if (q.value.trim().toLowerCase() !== 'generic ui') return;
     q.value = ''; show();                            // no sheet matches these words, so bring them all back
@@ -765,6 +765,20 @@ if (eggBox) {
 
   score();
   eggBox.hidden = false;
+}
+
+// On the home page a click on "generic UI." in the headline gives the page that look, until the next click, Escape or the button.
+const warning = document.querySelector('.title h1 em');
+if (warning) {
+  const note = document.getElementById('note'), back = document.getElementById('note-stop');
+  const look = on => {
+    if (back === document.activeElement) document.getElementById('main').focus({ preventScroll: true });
+    document.documentElement.classList.toggle('generic', on); frames.forEach(theme);
+    note.classList.toggle('on', on); back.hidden = !on; note.querySelector('p').textContent = on ? 'Generic UI' : '';
+  };
+  warning.addEventListener('click', () => { if (getSelection().isCollapsed) look(back.hidden); });   // not while someone is selecting the headline
+  back.addEventListener('click', () => look(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !back.hidden) look(false); });
 }
 
 // Live examples: whole pages in a frame, with a switch between them (the switch itself is CSS).

@@ -1,0 +1,25 @@
+/* The sheets of the gallery, in as many columns as fit. Without scripts they stand in rows; with them (scripts/lamps/cards.ts) each sheet and each
+   name of a group has a place of its own, `top` and the number of its column, so that no holes are left. */
+/* .grid here is Tailwind's class and also the name the tests know the rows of sheets by. */
+#gallery { position: relative; overflow-anchor: none; }   /* the scripts hold the page still themselves: the browser cannot when `top` changes */
+#gallery .sheets { --columns: 1; --gap: 20px; clear: both; isolation: isolate; position: relative; margin-top: 24px; }
+@media (min-width: 690px) { #gallery .sheets { --columns: 2; } }
+@media (min-width: 1130px) { #gallery .sheets { --columns: 3; --gap: 24px; } }
+#gallery .grid, .sheets.flat { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+#gallery section { margin-bottom: 56px; }
+
+/* During a search the groups step aside, so matches from all of them stand side by side. */
+.sheets.flat section:not([hidden]), .sheets.flat .grid { display: contents; }
+.sheets.flat .label { display: none; }
+
+#gallery .laid { display: block; }
+#gallery .laid :is(section:not([hidden]), .grid) { display: contents; }
+.laid :is(.sheet, .label) { position: absolute; left: calc(var(--column) * (100% + var(--gap)) / var(--columns)); }
+.laid .sheet { width: calc((100% + var(--gap)) / var(--columns) - var(--gap)); }
+.laid .label { max-width: calc((100% + var(--gap)) / var(--columns) - var(--gap)); margin: 0; }
+/* Hung by hand: none quite straight, and none ever moves. Only on a fine screen: on a coarse one slanted letters look ragged. */
+@media (min-resolution: 1.5dppx) {
+  .laid .sheet:nth-child(3n + 1) { rotate: -0.5deg; }
+  .laid .sheet:nth-child(4n + 2) { rotate: 0.45deg; }
+  .laid .sheet:nth-child(5n + 3) { rotate: 0.25deg; }
+}

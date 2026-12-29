@@ -1,0 +1,9 @@
+---
+import { COMPARE, EXAMPLES } from '../lib/examples.ts';
+import Stage from './Stage.astro';
+---
+<section class="wrap compare relative z-1 pt-6" aria-labelledby="compare-h">
+  <h2 class="mb-6 max-w-[12em] text-head text-balance text-lit max-phone:mb-4" id="compare-h">Same prompt, with and without the kit</h2>
+<fieldset class="picks mb-3.5 flex flex-wrap content-start gap-1 max-phone:mb-2.5 desk:max-w-80"><legend class="sr-only">Example</legend>{COMPARE.map(({ key }, i) => <label class="relative inline-flex min-h-9 cursor-pointer items-center rounded-pill border border-pick-line bg-night-pick px-3 font-mono text-13 leading-none text-pick-ink has-checked:border-brass has-checked:bg-brass has-checked:text-on-brass has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"><input class="absolute inset-0 size-full cursor-pointer opacity-0" type="radio" name="pick" id={`pick-${i + 1}`} checked={i === 0}>{EXAMPLES[key].label}</label>)}</fieldset>
+{COMPARE.map(({ key, prompt, note }) => <div class="pair"><p class="shade max-w-[62ch] text-prompt leading-text text-pretty text-lit max-phone:text-15"><span class="sr-only">The prompt: </span><q>{prompt}</q></p><div class="framed"><Stage example={key} /></div><details class="note shade mt-3 max-w-[66ch] text-14 leading-text text-pretty text-lit-2 [&_a]:text-link"><summary class="w-fit min-h-11 py-3 font-semibold text-link hover-tap:underline hover-tap:underline-offset-3">How this was tested</summary><p set:html={note} /></details></div>)}
+</section>

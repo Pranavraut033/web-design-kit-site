@@ -1,0 +1,30 @@
+---
+import Page from '../layouts/Page.astro';
+import Effect from '../components/Effect.astro';
+import Support from '../components/Support.astro';
+import '../styles/effects.css';
+import { EFFECTS } from '../lib/effects.ts';
+import { gallery } from '../lib/entries.ts';
+import { seo } from '../lib/seo.ts';
+
+const groups = gallery(), total = groups.flatMap(g => g.items).length;
+---
+<Page path="effects" total={total} seo={seo('effects', groups)}>
+<main class="reading">
+<header class="wrap pagehead">
+  <h1>Effects <em>you can touch</em></h1>
+  <p class="mt-6 max-w-[46ch] text-18 leading-text text-pretty text-lit-2">Large moving pictures for the top of your site.</p>
+</header>
+<div>
+{EFFECTS.map((effect, i) => <Effect effect={effect} first={i === 0} />)}
+</div>
+<div class="wrap">
+<Support />
+</div>
+</main>
+<!-- One view for all of them, so only one ever runs. The effect gets a frame of its own under the bar, so nothing here lies on its buttons. -->
+<dialog slot="end" class="live m-0 h-dvh max-h-none w-screen max-w-none flex-col bg-ground p-0 text-lit open:flex" id="live" aria-labelledby="live-name">
+  <div class="wrap flex min-h-14 w-full items-center justify-between gap-4"><p class="min-w-0 text-17 leading-tight font-semibold" id="live-name"></p><button class="btn primary flex-none border-brass bg-brass text-on-brass" type="button">Close</button></div>
+  <div class="live-view relative min-h-0 flex-1"><p class="absolute inset-x-6 bottom-8 z-1 mx-auto w-fit max-w-[44ch] rounded-control bg-night px-4 py-3 text-center text-15 text-lit" role="status"></p></div>
+</dialog>
+</Page>

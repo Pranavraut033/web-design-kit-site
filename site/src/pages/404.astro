@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import Bar from '../components/Bar.astro';
+import Foot from '../components/Foot.astro';
+import { SITE_NAME } from '../lib/settings.ts';
+---
+<Base title={`Page not found | ${SITE_NAME}`}>
+<meta slot="head" name="robots" content="noindex">
+<Bar />
+<main class="wrap reading pagehead"><h1>Page not found</h1><p class="my-4"><a href="/interactions">All interactions</a></p></main>
+<Foot />
+</Base>

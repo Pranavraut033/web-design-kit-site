@@ -1,0 +1,5 @@
+---
+// A link for the keyboard that shows only while it has the focus.
+interface Props { to: string }
+---
+<a class="skip absolute -top-15 left-3 z-5 rounded-control bg-primary px-3.5 py-2.5 font-semibold text-on-primary focus:top-1.5" href={`#${Astro.props.to}`}><slot /></a>

@@ -1,0 +1,12 @@
+---
+import { lastChanged } from '../lib/seo.ts';
+import { AUTHOR, KIT_URL } from '../lib/settings.ts';
+interface Props { lang?: 'en' | 'de' }
+const { lang = 'en' } = Astro.props;
+const legal = lang === 'de' ? { datenschutz: 'Datenschutz', impressum: 'Impressum' } : { privacy: 'Privacy', imprint: 'Imprint' };
+---
+<footer class="wrap foot" id="foot" tabindex="-1">
+  <p>© {lastChanged().getFullYear()} {AUTHOR}{lang === 'en' && <>. This page sets no cookies.<br>Company names belong to their owners. None of them, nor Awwwards, is connected to this site or endorses it.</>}</p>
+  <nav aria-label={lang === 'de' ? 'Rechtliches' : 'Legal and code'}><a href={KIT_URL}>{lang === 'de' ? 'Code auf GitHub' : 'Code on GitHub'}</a>{Object.entries(legal).map(([page, name]) => <>{' '}<a href={`/${page}`}>{name}</a></>)}</nav>
+</footer>
+<a class="btn to-top" href="#top"><span aria-hidden="true">↑</span><span class="sr-only">{lang === 'de' ? 'Nach oben' : 'Back to top'}</span></a>

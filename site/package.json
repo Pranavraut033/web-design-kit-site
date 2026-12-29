@@ -1,0 +1,24 @@
+{
+  "name": "web-design-kit-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev --port 4323 --ignore-lock",
+    "check": "astro check",
+    "build": "astro check && astro build",
+    "test": "node --test --test-concurrency=2 ../tests/site/*.test.mjs"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.5",
+    "typescript": "^6.0.3"
+  }
+}

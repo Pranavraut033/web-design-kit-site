@@ -1,0 +1,45 @@
+/* The groups of the gallery, in a band that sticks under the top bar. Until the row reaches the top it is loose labels on a wave, with no band behind it. */
+.finder { position: sticky; top: var(--bar); z-index: 2; margin-top: 72px; overflow-x: clip;   /* the alarm shakes the tabs */
+  background: var(--color-night); border-bottom: 1px solid var(--color-band-line); }
+html:not(.generic) .finder { --color-muted: var(--color-band-muted); --color-ink: var(--color-white); --color-line: var(--color-wire); --color-surface: var(--color-band); --color-surface-2: var(--color-band-2); --color-primary: var(--color-brass); --color-on-primary: var(--color-on-brass); }
+.lamps .finder { margin-top: 28px; transition: background-color 0.25s var(--ease-settle); }
+.lamps .finder:not(.stuck) { background: none; border-color: transparent; }
+/* On a very short screen (landscape phone, heavy zoom) the band scrolls away, so it cannot cover the page. Still sticky: when a phone is turned,
+   Chrome loses the place on the page if this changes. */
+@media (max-height: 500px) { .finder:not(:has(:focus-visible)) { top: -100px; } }
+
+.tabs { position: relative; }
+.tabs .wrap { position: relative; display: flex; gap: 4px; overflow-x: auto; padding-block: 6px; scrollbar-width: none;
+  --l: 0; --r: 0; --cut: 64px; --fade: 32px; mask-image: linear-gradient(90deg, transparent calc(var(--l) * var(--cut)), #000 calc(var(--l) * (var(--cut) + var(--fade))), #000 calc(100% - var(--r) * (var(--cut) + var(--fade))), transparent calc(100% - var(--r) * var(--cut))); }
+.tabs button { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--radius-pill); color: var(--color-muted); font: 13px/1 var(--font-mono); }
+.tabs button span { margin-left: 4px; }
+.tabs button:hover { color: var(--color-ink); border-color: var(--color-line); }
+.tabs button:active { background: var(--color-surface-2); }
+.tabs button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+.lamps .tabs button:not(.move) { position: relative; transition: transform 0.7s var(--ease-settle), background-color 0.12s; }
+.lamps .finder .tabs button:not([aria-pressed="true"], .move) { background: var(--color-night-loose); }
+.lamps .finder:not(.stuck) .tabs button:not([aria-pressed="true"], .move) { transform: translateY(calc(var(--bob, 0) * 5px)); }
+
+/* The plate behind the chosen group. A script makes it slide. */
+.tabs .wrap:has(.pill) button[aria-pressed="true"] { background: none; border-color: transparent; }
+.pill { position: absolute; left: 0; top: 6px; height: 36px; border-radius: var(--radius-pill); background: var(--color-primary); }
+
+/* While somebody types, the browser brings the search box into view with each letter, and it stands in the space above: so the space goes to the gallery. */
+html:has(#q:focus) { scroll-padding-top: 0; }
+html:has(#q:focus) #gallery { scroll-margin-top: 116px; }
+@media (max-height: 500px) { html:has(#q:focus) #gallery { scroll-margin-top: 64px; } }
+
+/* When there are more groups than fit, the row fades out on that side and an arrow moves it (the scripts). */
+.tabs.more-l .wrap { --l: 1; }
+.tabs.more-r .wrap { --r: 1; }
+.tabs .move { position: absolute; top: 6px; min-height: 36px; width: 40px; padding: 0; border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-primary); display: none; place-items: center; }
+.tabs .move.l { left: max(8px, 50% - 566px); }
+.tabs .move.r { right: max(8px, 50% - 566px); }
+.tabs.more-l .move.l, .tabs.more-r .move.r { display: grid; }
+@media (hover: none) { .tabs .wrap { --cut: 0px; } .tabs .move.move.move { display: none; } }   /* fingers swipe the row */
+
+@media (prefers-reduced-motion: reduce) { .lamps .finder, .lamps .tabs button:not(.move) { transition: none; } }
+@media (forced-colors: active) {
+  .tabs button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .pill { forced-color-adjust: none; background: Highlight; }
+}

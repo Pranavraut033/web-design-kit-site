@@ -1,0 +1,72 @@
+/* "Who does what": a plain numbered list of the skills, each with what it does and the way to its entry on the About page */
+.lamps .install { margin-top: 28vh; }
+.jobs { margin-top: 72px; }
+.jobs h3 { margin-bottom: 16px; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; }
+.jobs ol { margin-bottom: 20px; max-width: 760px; counter-reset: job; }
+.jobs li { counter-increment: job; display: grid; grid-template-columns: 30px 88px minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; font-size: 17px; line-height: 1.3; }
+.jobs li::before { content: counter(job, decimal-leading-zero); font: 400 12px/1 var(--font-mono); color: var(--color-lit-2); }
+.jobs li > * { padding: 8px 0; }
+.jobs li :is(b, .name) { font-weight: 700; text-align: left; color: var(--color-lit); }
+.jobs li .name:is(:hover, [aria-current="true"]) { color: var(--color-brass); }
+.jobs li span { color: var(--color-lit-2); }
+.jobs li a { font-size: 15px; }
+@media (max-width: 720px) { .jobs li { grid-template-columns: 30px 88px minmax(0, 1fr); } .jobs li a { grid-column: -2; } .jobs li span { padding-bottom: 0; } }
+.jobs-end { margin-top: 9vh; }
+.nolight .jobs-end { margin-top: 0; }
+.tour-row { display: none; }
+@media screen and (prefers-reduced-motion: reduce), screen and (max-height: 330px) { .lamps:not(.generic) .jobs ol { background: rgb(var(--veil) / 0.7); box-shadow: 0 0 40px 24px rgb(var(--veil) / 0.7); } }   /* a lamp can stand right behind the list */
+
+/* With the picture, and where things may move: one screen that stays while the page goes by under it, with one stop of the page for each skill
+   (scripts/lamps/stops.ts). The names hang under their lamps (jobs.ts puts them there), under the lit one stands what it does, and beside or under
+   that the page they build (building.css). The script says how large the lit letters are (--letters), where their middle is (--x, --name) and where the
+   row of small names ends (--row). */
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (min-height: 331px) {
+  .lamps:not(.nolight, .generic) {
+    .jobs { --stop: 45vh; --stop: 45svh; width: 100vw; height: calc(100vh + (var(--of) - 1) * var(--stop)); height: calc(100svh + (var(--of) - 1) * var(--stop)); margin: 9vh calc(50% - 50vw) 0; }
+    .rig { --edge: max(28px, min(50vw - 596px, 8.6vw)); position: sticky; top: 0; height: 100vh; height: 100svh; clip-path: inset(0); touch-action: pan-y pinch-zoom; }
+    .rig h3 { position: absolute; z-index: 1; left: 0; right: 0; top: calc(var(--bar) + 8px); margin: 0; font-size: 18px; text-align: center; color: var(--color-lit-2); }
+    .rig ol { position: fixed; inset: 0 0 auto; max-width: none; margin: 0; }
+    .rig li { position: absolute; inset: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: calc(var(--name) + var(--letters) * 0.72) max(20px, 100vw - 2 * var(--x) + 20px) 0 max(20px, 2 * var(--x) - 100vw + 20px); text-align: center; pointer-events: none; }
+    .rig li::before { counter-reset: total var(--of); content: counter(job, decimal-leading-zero) " of " counter(total); font: 600 14px/1 var(--font-mono); color: var(--color-brass); }
+    .rig li span { max-width: 24ch; padding: 12px 0 4px; font-size: clamp(18px, 2vw, 30px); line-height: 1.2; font-weight: 600; text-wrap: balance; color: var(--color-lit); }
+    .rig li a { padding: 10px 0; }
+    .rig li::before, .rig li > :is(span, a) { opacity: 0; transition: opacity 0.12s ease-out; }
+    .rig li.here::before, .rig li.here > :is(span, a) { opacity: 1; transition-duration: 0.3s; }
+    .rig li.here > :is(span, a) { pointer-events: auto; }
+    .rig .name { position: absolute; left: 0; top: 0; padding: 0.1em 0.08em; font-size: var(--letters); line-height: 1; font-weight: 800; letter-spacing: -0.045em; white-space: nowrap; transform-origin: 0 0; opacity: 0; pointer-events: auto; will-change: transform;
+      color: color-mix(in oklab, color-mix(in oklab, var(--gel) 22%, var(--color-white)) calc(var(--warm, 0) * 100%), var(--color-half-dark)); }
+    .rig .name:hover { color: color-mix(in oklab, color-mix(in oklab, var(--gel) 22%, var(--color-white)) calc(var(--warm, 0) * 100%), var(--color-lit-2)); }
+    .tour-row { position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 16px; display: flex; justify-content: center; align-items: center; gap: 16px; }
+    .tour-row button:hover { border-color: var(--color-lit); }
+    .tour-row button:active { translate: 0 1px; }
+
+    /* All of them in one row: a dot for each, and where the camera is */
+    .tour-row input { --wide: min(360px, 100vw - 196px); --cell: calc((var(--wide) - 14px) / (var(--of) - 1)); appearance: none; width: var(--wide); height: 44px; border-radius: var(--radius-pill); cursor: pointer;
+      background: radial-gradient(circle, var(--color-pick-line) 2px, transparent 2.6px) calc(7px - var(--cell) / 2) 50% / var(--cell) 100% repeat-x; }
+    .tour-row input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--color-brass); }
+    .tour-row input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--color-brass); }
+    @media (any-pointer: coarse) { .tour-row input { pointer-events: none; } }   /* stops.ts takes the finger to the dot */
+    @media (max-aspect-ratio: 11/10) {   /* the dots have the whole width, and Skip stands beside the heading */
+      .rig li a { display: none; }   /* the lit name goes there too, and the page needs the room */
+      .rig li span { max-width: 36ch; }
+      .rig h3 { left: 20px; right: auto; }
+      .tour-row { display: contents; }
+      .tour-row > * { position: absolute; z-index: 2; }
+      .tour-row button { right: 20px; top: calc(var(--bar) + 1px); }
+      .tour-row input { --wide: min(480px, 100vw - 40px); left: calc(50vw - var(--wide) / 2); bottom: 16px; }
+    }
+    @media (min-aspect-ratio: 11/10) {   /* beside the page: the row under the words */
+      .rig h3 { left: var(--edge); right: auto; top: auto; bottom: max(20px, 4svh); font-size: clamp(24px, 2.6vw, 40px); color: var(--color-lit); }
+      .tour-row { left: auto; right: 0; bottom: max(22px, 4svh); width: calc(200vw - 2 * var(--x)); }
+      .tour-row input { --wide: min(320px, 200vw - 2 * var(--x) - 196px); }
+      @media (max-height: 500px) {
+        .rig li span { max-width: 34ch; padding-top: 0; font-size: max(14px, min(17px, 4.3svh, 2.1vw)); }
+        .rig li a { display: none; }
+        .rig li::before { position: absolute; top: calc(100svh - 37px); left: calc(2 * var(--x) - 100vw + 34px); }   /* beside Skip */
+        .rig h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* no room to see it, still there to hear */
+        .tour-row { flex-wrap: wrap; justify-content: end; gap: 0; padding-right: 20px; bottom: 8px; }
+        .tour-row input { --wide: calc(200vw - 2 * var(--x) - 40px); height: min(44px, 11svh); }
+      }
+    }
+  }
+}

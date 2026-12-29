@@ -1,0 +1,36 @@
+/* A sheet: the card of one interaction. All plain CSS, because a page carries up to 219 of them and long class lists would weigh on it. */
+.sheet { position: relative; padding: 16px 16px 12px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-surface); }
+.sheet header { display: flex; align-items: baseline; gap: 10px; }
+.sheet h3 { flex: 1; font-size: 19px; line-height: 1.2; letter-spacing: -0.01em; font-weight: 700; }
+.sheet h3 a { color: inherit; }
+/* The number plate is brown brass until somebody uses the demo, then it is bright (the scripts set .used). Kept in the page only. */
+.no { position: relative; align-self: center; flex: none; padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-tarnish); color: var(--color-white); font: 600 12px/1 var(--font-mono); transition: background-color 400ms ease-out, color 400ms ease-out; }
+.used .no { background: var(--color-brass); color: var(--color-on-brass); }
+.badge { padding: 4px 9px; border: 1px solid var(--color-line); border-radius: var(--radius-pill); white-space: nowrap; font: 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-muted); }
+.sheet p { margin: 8px 0 12px; font-size: 15px; color: var(--color-muted); }
+
+/* A demo that is scrolled out of view stops running, and keeps its state. */
+.demo { content-visibility: auto; contain-intrinsic-size: auto calc(var(--demo, 320px) + 2px); }
+.sheet iframe { box-sizing: content-box; width: 100%; height: var(--demo, 320px); border: dashed var(--color-rule); border-width: 1px 0; background: var(--color-surface); }
+
+/* Origin badge: a quiet label, then the name on the brand's own colour (--c, with --ink picked for contrast by lib/entries.ts). */
+.from { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.tag { display: inline-flex; align-items: stretch; max-width: 100%; border: 1px solid var(--color-muted); border-radius: var(--radius-pill); overflow: hidden; font: 12px/1 var(--font-mono); }
+.tag > * { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; white-space: nowrap; }
+@media (max-width: 400px) { .tag { flex-wrap: wrap; } .tag > * { white-space: normal; } }
+.tag > span { background: var(--color-surface-2); color: var(--color-muted); }
+.tag > :not(span) { background: var(--c, var(--color-ink)); color: var(--ink, var(--color-surface)); font-weight: 600; text-decoration: none; }
+.tag.common { --c: var(--color-primary); --ink: var(--color-on-primary); border-color: var(--color-primary); }
+.tag a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tag a:focus-visible { outline: 2px solid var(--ink, var(--color-surface)); outline-offset: -4px; }
+
+.fit { border-top: 1px dashed var(--color-rule); font-size: 13px; }
+.fit summary { padding: 8px 0; font: 12px/1.5 var(--font-mono); color: var(--color-muted); }
+.fit summary:hover { color: var(--color-ink); }
+.fit dl { margin-bottom: 10px; }
+.fit dt { font: 600 11px/1.5 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-primary); }
+.fit dt + dd + dt { margin-top: 8px; color: var(--color-accent); }
+.fit dd { margin-top: 2px; }
+.sheet footer { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-top: 4px; font: 12px/1.5 var(--font-mono); }
+.src { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--color-muted); }
+.src a { white-space: nowrap; }

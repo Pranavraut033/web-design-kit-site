@@ -1,0 +1,12 @@
+---
+// An effect being used: its still, and over it a short silent film that scripts/films.ts loads and plays while it is in view.
+import Still from './Still.astro';
+import '../styles/film.css';
+interface Props { id: string; alt: string; class?: string; upright?: boolean; first?: boolean }
+const { id, class: look, upright = false } = Astro.props;
+const films = import.meta.glob<string>('../films/*.mp4', { eager: true, query: '?url', import: 'default' });
+const wide = films[`../films/${id}-wide.mp4`], tall = films[`../films/${id}-tall.mp4`];
+if (!wide || !tall) throw new Error(`site/src/films has no two films for ${id}`);
+---
+<Still {...Astro.props} />
+<video class:list={['film absolute inset-0 size-full object-cover', look]} data-src={upright ? tall : wide} data-tall-src={tall} muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video>

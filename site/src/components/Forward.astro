@@ -1,0 +1,14 @@
+---
+// Until 28 December 2026 the sheets were on the home page. Links to them from then go on to the gallery before the home page is seen.
+import { movedIds, type Group, type Sheet } from '../lib/entries.ts';
+interface Props { groups: Group<Sheet>[] }
+const script = `
+(() => {
+  const to = document.currentScript.dataset.href, moved = new Set('${movedIds(Astro.props.groups).join(' ')}'.split(' '));
+  const go = () => { if (moved.has(location.hash.slice(1))) { location.replace(to + location.search + location.hash); return true; } };
+  if (go()) document.documentElement.style.visibility = 'hidden';
+  addEventListener('hashchange', go);
+})();
+`;
+---
+<script is:inline data-href="interactions" set:html={script} />

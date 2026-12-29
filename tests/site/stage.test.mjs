@@ -1,43 +1,27 @@
-// The live examples on the home page, used in Chrome. node --test tests/site/*.test.mjs (run tools/build_index.py first)
-// Needs Chrome and the Playwright copy that gdpr-audit installs. Requests to other hosts are blocked.
+// The live examples on the home page, used in Chrome. cd site && npm run build && npm test
+// Requests to other hosts are blocked.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
-import { homedir } from 'node:os';
-import { extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { browser, home, phone } from './chrome.mjs';
 
-const { chromium } = createRequire(homedir() + '/.cache/gdpr-audit/node_modules/')('playwright');
-const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-let server, browser, home;
-test.before(async () => {
-  server = createServer(async (q, a) => {
-    let path = join(ROOT, normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)));
-    if (path.endsWith('/')) path += 'index.html';
-    try { const body = await readFile(path); a.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' }); a.end(body); } catch { a.writeHead(404); a.end(); }
-  }).listen(0, '127.0.0.1');
-  await new Promise(done => server.once('listening', done));
-  home = `http://127.0.0.1:${server.address().port}/`;
-  browser = await chromium.launch({ channel: 'chrome' });
-});
-test.after(async () => { await browser.close(); server.close(); });
-
+// The page inside has loaded and is not one that the visitor left the example for. A busy computer takes longer than any fixed wait.
+const ready = (page, slot) => page.waitForFunction(n => {
+  const stage = document.querySelectorAll('.stage')[n], frame = [...stage.querySelectorAll('iframe')].find(f => getComputedStyle(f).visibility === 'visible');
+  return frame.contentDocument.URL !== 'about:blank' && frame.contentDocument.readyState === 'complete' && stage.querySelector('.again').hidden;
+}, slot);
 const open = async (options, path = '', slot = 0) => {
   const page = await browser.newPage(options);
   await page.route(u => u.hostname !== '127.0.0.1', r => r.abort());
   await page.goto(home + path);
   await page.locator('.slot').nth(slot).evaluate(x => x.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await page.waitForTimeout(1200);
+  await ready(page, slot); await page.waitForTimeout(1200);
   return page;
 };
 const state = (page, slot = 0) => page.evaluate(n => {
   const stage = document.querySelectorAll('.stage')[n], frame = [...stage.querySelectorAll('iframe')].find(f => getComputedStyle(f).visibility === 'visible');
   return { y: Math.round(scrollY), big: stage.matches(':modal'), open: stage.open, side: frame.title.split(', ').pop(), inside: Math.round(frame.contentWindow.scrollY), at: frame.contentWindow.location.pathname, again: !stage.querySelector('.again').hidden };
 }, slot);
-const desk = { viewport: { width: 1280, height: 800 } }, phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+const desk = { viewport: { width: 1280, height: 800 } };
 
 test('switch, bigger view and back', async () => {
   const page = await open(desk), stage = page.locator('.stage').first(), grow = stage.locator('.grow');
@@ -52,6 +36,24 @@ test('switch, bigger view and back', async () => {
   const press = () => grow.evaluate(b => b.click());   // Playwright's own click would wait until the animation is over
   await press(); await page.waitForTimeout(350); await press(); await page.waitForTimeout(100); await press(); await page.waitForTimeout(700);
   assert.deepEqual(await state(page), before, 'a second press while it closes changes nothing');
+});
+
+test('heading, prompt and the whole live page are on the screen at once, for every example', async () => {
+  for (const options of [{ viewport: { width: 1440, height: 900 } }, { viewport: { width: 1280, height: 720 } }, { viewport: { width: 1920, height: 950 } }, phone, { ...phone, viewport: { width: 844, height: 390 } }]) {
+    const page = await open(options), { width, height } = options.viewport;
+    for (let n = 0; n < 4; n++) {
+      const at = await page.evaluate(async n => {
+        document.querySelectorAll('.picks input')[n].click(); document.querySelector('#compare-h').scrollIntoView({ behavior: 'instant' });
+        const pair = document.querySelectorAll('.pair')[n], slot = pair.querySelector('.slot'), view = pair.querySelector('.stage-view');
+        for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 100)); if (/^(none)?$/.test(slot.style.transform) && view.style.getPropertyValue('--fit')) break; }   // it has turned to face the visitor
+        const box = e => e.getBoundingClientRect();
+        return { bar: box(document.querySelector('.pegbar')).bottom, head: box(document.querySelector('#compare-h')).top, prompt: box(pair.querySelector('q')).bottom, page: box(slot).bottom, turned: slot.style.transform, high: view.offsetHeight, inside: view.querySelector('iframe').offsetWidth, fit: +view.style.getPropertyValue('--fit'), details: box(pair.querySelector('.note')).height };
+      }, n);
+      assert.ok(at.head >= at.bar && at.prompt < height && at.page <= height && at.high > (height < 480 ? 240 : 370) && at.details > 0, `${width} example ${n + 1} ${JSON.stringify(at)}`);
+      assert.ok(width < 1000 ? at.inside < 500 : at.inside >= 1119 && at.fit > 0.75, `${width}: laid out ${at.inside} wide, shown at ${at.fit}`);   // as on a laptop, and large enough to read
+    }
+    await page.close();
+  }
 });
 
 test('scrolling past is free, and links inside do not move the page', async () => {
@@ -74,8 +76,8 @@ test('a finger that swipes past moves the page; after a tap it moves the example
 test('an example that was left can be started again', async () => {
   const page = await open(desk, 'how-it-was-built.html', 1);
   const first = await state(page, 1); assert.equal(first.again, false);
-  await page.frameLocator('.stage >> nth=1 >> iframe >> nth=1').locator('a.brand').first().click(); await page.locator('.stage').nth(1).locator('.again').waitFor({ timeout: 8000 });
+  await page.frameLocator('.stage >> nth=1 >> iframe >> nth=1').locator('a.brand').first().click(); await page.locator('.stage').nth(1).locator('.again').waitFor();
   const left = await state(page, 1); assert.ok(left.again && left.at !== first.at, JSON.stringify(left));
-  await page.locator('.stage').nth(1).locator('.again').click(); await page.waitForTimeout(1200);
+  await page.locator('.stage').nth(1).locator('.again').click(); await ready(page, 1);
   const back = await state(page, 1); assert.ok(!back.again && back.at === first.at, JSON.stringify(back));
 });

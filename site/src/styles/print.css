@@ -1,0 +1,20 @@
+/* On paper: dark ink on white, no picture, and the sheets one after the other in their own order */
+@media print {
+  :root { --color-ground: var(--color-white); --color-lit: var(--color-graphite); --color-lit-2: var(--color-graphite); --color-link: var(--color-pencil); --color-on-board: var(--color-graphite); --color-on-board-2: var(--color-graphite); --color-brass: var(--color-pencil); }
+  .world, .open-stage, .finder, .pill, .tour-row { display: none !important; }
+  .pegbar { position: static; background: none; }
+  .title, .sheets { height: auto !important; min-height: 0 !important; }
+  .title h1 { margin-top: 24px; }
+  .bench { margin-top: 0; }
+  .lamps .install, .jobs { margin: 24px 0 0; }
+  .rig ol { transform: none !important; }
+  .rig .name { opacity: 1 !important; transform: none !important; }
+  .rig li { font-size: 14px; padding: 3px 0; }
+  .sheets { --columns: 2 !important; }
+  .laid .grid { display: grid !important; }
+  .laid .label { position: static; margin: 24px 0 12px; }
+  .laid .sheet, .slot { position: static; width: auto; rotate: none !important; margin-bottom: 24px; opacity: 1 !important; transform: none !important; break-inside: avoid; }
+  .bend { transform: none !important; transition: none !important; }
+  .shade::before { content: none !important; }
+  :is(.sheet, .stage, .app, .support) { box-shadow: none !important; border: 1px solid var(--color-hairline) !important; }
+}

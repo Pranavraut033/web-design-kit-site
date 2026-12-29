@@ -1,0 +1,17 @@
+/* The large effects (pages/effects.astro) and the view that runs one of them (scripts/effects.ts) */
+.pagehead + div > .effect:first-child { padding-top: 48px; }
+.still:has(button:not([hidden])) { cursor: pointer; }   /* a click on the picture opens it too */
+html:has(.live[open]) { overflow: hidden; }
+.live { --focus: var(--color-brass); }
+.live::backdrop { background: var(--color-ground); }
+.live-view :is(picture, iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* Laid out from the start, because the effect measures itself, and seen when it is ready */
+.live-view iframe { opacity: 0; }
+.live-view iframe.ready { opacity: 1; transition: opacity 0.5s var(--ease-settle); }
+.live:has(iframe.ready) #live-name { opacity: 0; }   /* the effect says its name itself */
+.live-view p:empty { display: none; }
+@media (max-height: 480px) { .live > .wrap { min-height: 48px; } }   /* a phone on its side */
+@media (prefers-reduced-motion: reduce) { .live-view iframe.ready { transition: none; } }
+@media (forced-colors: active) { .live-view p { border: 1px solid; } }
+/* Two on a sheet of A4 */
+@media print { .pagehead + div > .effect:first-child, .effect { break-inside: avoid; padding-top: 24px; } .still { aspect-ratio: 5 / 2; } .still button { display: none; } }

@@ -1,0 +1,13 @@
+---
+// A two-part badge: quiet label, then a name on its own colour. More names follow as whole pills, so the row can wrap.
+import { brandColours } from '../lib/entries.ts';
+interface Props { label: string; items: { name: string; url?: string }[] }
+const { label, items } = Astro.props;
+const badges = items.map(({ name, url }) => {
+  const c = brandColours(name);
+  return { name, url, style: c && `--c:${c.colour};--ink:${c.ink}` };
+});
+---
+<div class="from">{badges.map(({ name, url, style }, i) => <span class="tag">{i === 0 && <span>{label}</span>}{url
+  ? <a style={style} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${label} ${name}, open the proof`}>{name}</a>
+  : <b style={style}>{name}</b>}</span>)}</div>

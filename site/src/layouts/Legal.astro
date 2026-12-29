@@ -1,0 +1,23 @@
+---
+// The four legal pages: no scripts. Their words are HTML fragments in src/legal/.
+// Base first, so that its styles come before the legal ones.
+import Base from './Base.astro';
+import Bar from '../components/Bar.astro';
+import Foot from '../components/Foot.astro';
+import '../styles/legal.css';
+import { SITE_NAME } from '../lib/settings.ts';
+interface Link { href: string; text: string }
+interface Props { file: string; title: string; lang: 'en' | 'de'; back: string; other: Link }
+const { file, title, lang, back, other } = Astro.props;
+const words = import.meta.glob<string>('../legal/*.html', { query: '?raw', import: 'default', eager: true })[`../legal/${file}.html`];
+if (!words) throw new Error(`site/src/legal/${file}.html is missing. imprint.html and impressum.html are not in the repository: bring them in by hand (site/README.md).`);
+const otherLang = lang === 'en' ? 'de' : 'en';
+---
+<Base title={`${title} | ${SITE_NAME}`} lang={lang}>
+<Bar />
+<main class="wrap reading">
+<header class="pagehead"><h1 class="text-legal">{title}</h1><p class="my-4"><a href="interactions">{back}</a> · <a href={other.href} hreflang={otherLang} lang={otherLang}>{other.text}</a></p></header>
+<div class="legal" set:html={words} />
+</main>
+<Foot lang={lang} />
+</Base>

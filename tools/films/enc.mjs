@@ -1,0 +1,8 @@
+// node enc.mjs <id> <shape> <crf> : the tail blended into the lead-in, H.264, and the poster from the first frame
+import {execFileSync as x} from 'child_process';import {statSync} from 'fs';import {FILMS} from './hands.mjs';
+const [id,shape,crf,zone=2,dir='.']=process.argv.slice(2),f=FILMS[id],pl=f[shape]??f,S=pl.seconds,same=/turn|sun/.test(id),k=same?6:24,raw=`${id}-${shape}.raw.mkv`,out=`${dir}/${id}-${shape}.mp4`;
+// raw has 0.8 s lead; the film is raw[k..end], its last k frames blended into raw[0..k]
+const n=Math.round((S+.8)*30)-k,noise=/dust/.test(id)?'hqdn3d=1:1:4:4,':/water|rail|hang/.test(id)?'hqdn3d=.6:.6:3:3,':'hqdn3d=.8:.8:4:4,';
+x('ffmpeg',['-y','-loglevel','error','-i',raw,'-filter_complex',`[0]split[a][b];[a]trim=start_frame=${k},setpts=PTS-STARTPTS,settb=1/30[m];[b]trim=end_frame=${k},setpts=PTS-STARTPTS,settb=1/30[h];[m][h]xfade=transition=fade:duration=${k/30}:offset=${(n-k)/30},${noise}scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`,'-c:v','libx264','-preset','veryslow','-profile:v','high','-crf',crf,'-x264-params',`aq-mode=${/grains/.test(id)?1:3}:aq-strength=0.9:keyint=300:ref=4${/grains/.test(id)?`:zones=${n-10},${n-1},b=${zone}`:''}`,'-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-color_range','tv','-an','-movflags','+faststart',out]);
+x('ffmpeg',['-y','-loglevel','error','-i',out,'-frames:v','1','-vf','scale=in_color_matrix=bt709:out_range=pc',`${dir}/${id}-${shape}.png`]);
+console.log(id,shape,'crf',crf,Math.round(statSync(out).size/1000),'KB',x('ffprobe',['-v','error','-show_entries','stream=nb_frames,duration','-of','csv=p=0',out]).toString().trim());

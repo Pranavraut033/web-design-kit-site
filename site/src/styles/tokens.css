@@ -1,0 +1,144 @@
+/* Tailwind, and every value the site shares: colours, type, corners, shadows, curves. The dark scheme and the generic look only swap them.
+   A class in the markup and var(--...) in the other files here use the same names.
+   Only .astro files are read for class names. "grow" and "ring" are names that scripts and tests look for, not Tailwind's classes. */
+@import "tailwindcss" source(none);
+@source "../**/*.astro";
+@source not inline("grow");
+@source not inline("ring");
+
+/* static: all of it reaches the page, because the stage's own stylesheet and the scripts use it too. */
+@theme static {
+  --*: initial;
+
+  --breakpoint-phone: 481px;     /* max-phone: is up to 480 px, and so on */
+  --breakpoint-tablet: 721px;
+  --breakpoint-example: 761px;   /* the bar of a live example */
+  --breakpoint-desk: 1000px;
+  --container-page: 1240px;
+  --spacing: 4px;                /* p-3 is 12 px, p-3.5 is 14 px */
+
+  --font-sans: "Bricolage Grotesque", "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --font-weight-normal: 400; --font-weight-semibold: 600; --font-weight-bold: 700;
+  --leading-tight: 1.1; --leading-text: 1.45; --leading-loose: 1.6;
+  --text-11: 11px; --text-12: 12px; --text-13: 13px; --text-14: 14px; --text-15: 15px; --text-17: 17px;
+  --text-18: 18px; --text-19: 19px; --text-22: 22px; --text-24: 24px; --text-28: 28px;
+  /* Headings bring their own line height, spacing and weight. */
+  --text-hero: clamp(42px, 6.7vw, 94px); --text-hero--line-height: 0.98; --text-hero--letter-spacing: -0.045em; --text-hero--font-weight: 800;
+  --text-hero-narrow: clamp(44px, 12.4vw, 84px);
+  --text-name: min(11.9vw, 152px); --text-name--line-height: 0.92; --text-name--letter-spacing: -0.045em; --text-name--font-weight: 800;   /* Manbun's name. How high its letters are is written down in scripts/manbun/figure.ts. */
+  --text-name-narrow: min(23vw - 14px, 150px);
+  --text-page: clamp(36px, 6.4vw, 88px); --text-page--line-height: 0.95; --text-page--letter-spacing: -0.04em; --text-page--font-weight: 800;
+  --text-legal: clamp(32px, 5vw, 56px);
+  --text-head: clamp(32px, 5vw, 64px); --text-head--line-height: 1; --text-head--letter-spacing: -0.035em; --text-head--font-weight: 780;
+  --text-part: clamp(28px, 4vw, 48px); --text-part--line-height: 1; --text-part--letter-spacing: -0.03em; --text-part--font-weight: 750;
+  --text-gallery: clamp(30px, 3.3vw, 44px); --text-gallery--line-height: 1.05; --text-gallery--letter-spacing: -0.03em; --text-gallery--font-weight: 750;
+  --text-group: clamp(26px, 2.4vw, 34px); --text-group--line-height: 1.05; --text-group--letter-spacing: -0.03em; --text-group--font-weight: 750;
+  --text-says: clamp(24px, 2.8vw, 36px); --text-says--line-height: 1.15; --text-says--letter-spacing: -0.02em; --text-says--font-weight: 700;
+  --text-prompt: clamp(17px, 1.7vw, 21px);
+
+  --radius-small: 4px;
+  --radius-control: 6px;
+  --radius-pill: 99px;           /* every tab, choice, tag and badge: round ends at any height */
+  --radius-card: 12px;
+  --radius-slab: 16px;
+
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);   /* the curve of a lamp that warms: quick first, then ever slower */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease-out;
+  --default-font-family: var(--font-sans);
+  --default-mono-font-family: var(--font-mono);
+
+  /* Raw values */
+  --color-white: #fff; --color-black: #000;   /* the same in every look */
+  --color-graphite: #1E2931;
+  --color-pencil: #1D62A8;
+  --color-hairline: #C5D9E4;
+  --color-chalk: #E4EDF2;
+  --color-well: #0A2340;
+  --color-halo: #050d18;         /* the dark of the stage, also round words */
+  --color-wire: #35506b;         /* thin lines on the stage */
+  --color-seam: #3d5a78;
+  /* What stands on the stage has one shadow, away from the light that nobody sees: up on the left (TO_KEY in scripts/lamps/key.ts) */
+  --shadow-card: 20px 25px 48px -8px rgb(1 5 12 / 0.55);
+  --shadow-switch: 5px 6px 5px rgb(4 16 30 / 0.45);
+  /* The bakery app, and the last card made like it */
+  --color-oven-paper: #FFFAF0; --color-oven-ink: #35231A; --color-oven-soft: #705B4C; --color-oven-go: #A8431F; --color-oven-go-hover: #8F3617;
+  --color-oven-line: #EBDDC8; --color-oven-mark: #FFE3A0; --color-oven-hover: #F7EAD3;
+  /* The generic look */
+  --color-plain-1: #7C3AED; --color-plain-2: #DB2777; --color-plain-3: #C026D3; --color-plain-mist: #EDE9FE; --color-plain-soft: #A78BFA; --color-plain-pale: #F5F3FF;
+  --color-plain-bad: #FEE2E2; --color-plain-bad-hover: #FCA5A5; --color-plain-bad-ink: #B91C1C; --color-plain-good: #DCFCE7; --color-plain-good-ink: #166534;
+  /* Lights out: an old screen that is switched off */
+  --color-tube-ink: #A9B6BF; --color-tube-line: #DDE7ED; --color-tube-rim: #55626C;
+
+  /* Paper: the pages and the sheets */
+  --color-page: #E6EFF4;         /* table glass */
+  --color-surface: #FBFDFE;      /* animation paper */
+  --color-surface-2: #EEF4F8;    /* paper in shadow, demo stage */
+  --color-ink: var(--color-graphite);
+  --color-muted: #536572;
+  --color-primary: var(--color-pencil);   /* blue pencil: the committed line */
+  --color-on-primary: #FFFFFF;
+  --color-accent: #BF2F3A;       /* red pencil */
+  --color-line: var(--color-hairline);
+  --color-rule: #A4DDED;         /* non-photo blue */
+  --color-danger: #B93229;
+  --color-track: #DCE7EE;
+  --color-shadow: var(--color-ink);
+
+  /* Painted board, for the bars. On it, brass means "press me". */
+  --color-board: #174A7E;        /* the brand blue, one coat deeper */
+  --color-on-board: #FFFFFF;
+  --color-on-board-2: #C9DCEC;
+  --color-brass: #F0C25A;        /* brass where hands have been */
+  --color-on-brass: #1A1206;
+  --color-tarnish: #7E5A20;      /* brass nobody has touched yet */
+
+  /* The dark stage behind the home page and the gallery, and the inks for words that stand straight on it */
+  --color-ground: var(--color-halo);
+  --color-lit: #fff;
+  --color-lit-2: #c3d3e2;
+  --color-half-dark: #94a5b6;    /* a name whose lamp is off */
+  --color-unlit: #ccd0d4; --color-unlit-brass: #c9b98e;   /* the headline before its lamps come on */
+  --color-dusk-blue: #1b3a5a; --color-dusk-amber: #33240f;   /* the ground until the picture is drawn */
+  --color-night: rgb(7 17 30 / 0.97); --color-night-bar: rgb(7 17 30 / 0.99); --color-night-loose: rgb(7 17 30 / 0.84);   /* the bars, and a group's name that floats free */
+  --color-night-pick: rgb(6 15 27 / 0.8);
+  --color-pick-line: #55708c; --color-pick-ink: #d3e0ec;
+  --color-band: #0f2236; --color-band-2: #16304a; --color-band-line: #22384f; --color-band-muted: #b4c6d6;   /* the row of groups */
+  --color-link: var(--color-brass);
+}
+
+:root {
+  --bar: 48px;                   /* the height of the top bar */
+  color-scheme: light dark;
+  --veil: 5 12 22;               /* the shade behind words on the stage, always used half clear: rgb(var(--veil) / 0.4) */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #0F151A; --color-surface: #172029; --color-surface-2: #202B36; --color-ink: var(--color-chalk); --color-muted: #98A9B5;
+    --color-primary: #74B4EE; --color-on-primary: #0B1620; --color-accent: #FF8087; --color-line: #2B3A47; --color-rule: #2D5A6B;
+    --color-danger: #FF7A70; --color-track: #2A3743; --color-shadow: #000;
+    --color-board: #0F2F52; --color-on-board-2: #A9C0D4;
+  }
+}
+
+/* Generic UI: the look the headline warns about. What tokens cannot say is in generic.css. */
+html.generic {
+  --color-page: var(--color-plain-pale); --color-surface: #FFFFFF; --color-surface-2: #FAF5FF; --color-ink: #1E1B3A; --color-muted: #5B5675;
+  --color-primary: var(--color-plain-1); --color-on-primary: #FFFFFF; --color-accent: #A21CAF; --color-line: #DDD6FE; --color-rule: #C4B5FD; --color-track: var(--color-plain-mist);
+  --color-board: var(--color-plain-1); --color-on-board-2: var(--color-plain-mist);
+  --color-brass: #FFFFFF; --color-on-brass: #6D28D9; --color-tarnish: var(--color-plain-1); --radius-control: 16px;
+  --color-ground: var(--color-page); --color-lit: var(--color-ink); --color-lit-2: var(--color-muted); --color-link: var(--color-primary);
+  --color-night: var(--color-page); --color-night-loose: var(--color-surface); --veil: 255 255 255;
+}
+@media (prefers-color-scheme: dark) {
+  html.generic {
+    --color-page: #120B24; --color-surface: #1E1538; --color-surface-2: #281D49; --color-ink: #F1EDFF; --color-muted: #B4A9D6;
+    --color-primary: var(--color-plain-soft); --color-on-primary: #1E1038; --color-accent: #E879F9; --color-line: #3B2D66; --color-rule: #4C3A82; --color-track: #32265A;
+  }
+}
+
+/* Tailwind's own hover: is for a mouse only. This one also stays after a tap, as the site has always done. */
+@custom-variant hover-tap (&:hover);

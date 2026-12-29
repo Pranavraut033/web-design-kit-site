@@ -1,0 +1,20 @@
+/* Fonts and bare elements */
+@font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+@layer base {
+  /* The site was made without Tailwind's reset. Where the reset changes a phone's or Safari's own behaviour, the browser keeps its say. */
+  html { -webkit-text-size-adjust: revert; -webkit-tap-highlight-color: revert; }
+  ::-webkit-search-decoration { -webkit-appearance: revert; }
+  code { font-family: monospace; }
+
+  html { scroll-padding-top: 64px; scroll-behavior: smooth; }
+  html:has(.finder) { scroll-padding-top: 116px; }
+  @media (max-height: 500px) { html:has(.finder) { scroll-padding-top: 64px; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { background: var(--color-page); color: var(--color-ink); font: 16px/1.5 var(--font-sans); }
+  a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--focus, var(--color-primary)); outline-offset: 2px; border-radius: 2px; }
+}

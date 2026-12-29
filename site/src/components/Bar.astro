@@ -1,0 +1,19 @@
+---
+// The menu: the same items at the same places on every page. The page you are on is marked, never left out.
+import { PAGES, SITE_NAME, type Path } from '../lib/settings.ts';
+import Search from './Search.astro';
+interface Props { path?: Path; total?: number }   // no path: a legal page or the 404 page
+const { path, total } = Astro.props;
+const here = (page: string) => page === path ? 'page' : undefined;
+const support = path === undefined ? '/about#support' : '#support';   // the card is on every page that has a path
+---
+<div class="pegbar board sticky top-0 z-3 h-(--bar)" lang="en">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-current={here('')} aria-label={`${SITE_NAME}, home`}><img src="/site/favicon.svg" alt="" width="24" height="24" class="rounded-small"><span>{SITE_NAME}</span></a>
+    {total && <Search total={total} />}
+    <nav aria-label="Pages">
+      {Object.entries(PAGES).map(([page, name]) => <><a href={`/${page}`} aria-current={here(page)}>{name}</a>{' '}</>)}
+      <a href={support}>Support</a>
+    </nav>
+  </div>
+</div>

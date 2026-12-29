@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Write index.html (headline, search, group tabs and every entry's demo live) from site/template.html,
-about.html (facts, how to read a sheet, the skill, questions) from site/about.html, and how-it-was-built.html from site/how.html.
+"""Write index.html (what the kit is, four demos) from site/template.html, interactions.html (search, group tabs and every entry's
+demo live) from site/interactions.html, about.html (facts, how to read a sheet, the skill, questions) from site/about.html, and
+how-it-was-built.html from site/how.html. What the pages share (head, top bar, support card, footer) exists once, in site/parts/.
 
-The three pages are generated but committed. On a merge conflict resolve only the sources (site/, tools/, entries/), take either
+The four pages are generated but committed. On a merge conflict resolve only the sources (site/, tools/, entries/), take either
 side of the pages and run this again. The ?v= numbers and the "updated" date come from file times, which git does not keep, so a
 build in another clone or worktree changes hundreds of lines with no change in content: judge a change by its sources."""
 import html
@@ -108,11 +109,13 @@ def read_entry(folder):
             "use": section("When to use"), "avoid": section("When not to use")}
 
 
+HOME = ["hold-to-confirm", "lanyard-badge", "jelly-toggle", "reactive-mascot"]   # the sheets on the home page: one to hold, one to drag, one to tap, one that watches the pointer
 SAMPLE = "swipe-actions"   # the sheet shown on the About page: it has a badge, a source link and a demo that reads at once
 SEARCH_WORDS = json.loads((ROOT / "tools/search-words.json").read_text())   # entry id: words people type for it
 
 
-def card(e, n, group):
+def card(e, n, group, home=False):
+    """One sheet. On the home page it has no id, so that old links to it still go to the gallery, and its name leads there."""
     # data-q is what the gallery search looks through: name, other names, description, origins, brands, tier and group.
     # data-k holds related everyday words that are not printed on the card.
     q = html.escape(" ".join([e["name"], e["also"], e["what"], *e["origins"], *(b for _, b, _ in e["first"]), TIER_LABEL.get(e["tier"], e["tier"]), group]).lower())
@@ -135,8 +138,9 @@ def card(e, n, group):
     demo = ROOT / "entries" / e["id"] / "demo.html"
     # A demo with nothing to focus would be an invisible Tab stop.
     still = "" if re.search(r"<(button|a |input|select|textarea|summary|md-)|tabindex|tabIndex|contenteditable|createElement\(.button", demo.read_text()) else ' tabindex="-1"'
-    return f"""      <article class="sheet" id="{i}" data-q="{q}" data-k="{html.escape(SEARCH_WORDS.get(e["id"], ""))}">
-        <header><span class="no">{n:03d}</span><h3>{name}</h3><span class="badge">{TIER_LABEL.get(e['tier'], html.escape(e['tier']))}</span></header>
+    at, title = ("", f'<a href="interactions.html#{i}">{name}</a>') if home else (f' id="{i}"', name)
+    return f"""      <article class="sheet"{at} data-q="{q}" data-k="{html.escape(SEARCH_WORDS.get(e["id"], ""))}">
+        <header><span class="no">{n:03d}</span><h3>{title}</h3><span class="badge">{TIER_LABEL.get(e['tier'], html.escape(e['tier']))}</span></header>
         <p>{what}</p>
         <div class="demo"><iframe data-src="entries/{i}/demo.html?v={int(demo.stat().st_mtime)}" title="{name} demo"{still}></iframe></div>
         {chips}
@@ -210,6 +214,30 @@ def compare():
     return f'<fieldset class="picks"><legend class="sr">Example</legend>{picks}</fieldset>\n' + "\n".join(pairs)
 
 
+PAGES = {"interactions.html": "All interactions", "about.html": "About", "how-it-was-built.html": "How it was built"}   # the top bar, in this order
+
+
+def nav(out, phone):
+    """The links of the top bar to the other pages. A phone shows only the first ones."""
+    links = [(f'href="{page}"', name) for page, name in PAGES.items() if page != out]
+    links.append((f'href="{html.escape(DONATE_URL)}" target="_blank" rel="noopener noreferrer"' if DONATE_URL else 'href="#support"', "Support this work"))
+    wide = ["" if k < phone else 'class="wide" ' for k in range(len(links))]
+    return "\n".join(f"      <a {w}{to}>{name}</a>" for w, (to, name) in zip(wide, links))
+
+
+def forward(ids):
+    """Until 28 December 2026 the sheets were on the home page. Links to them from then go on to the gallery before the home page is seen."""
+    return f"""<script data-href="interactions.html">
+(() => {{
+  const to = document.currentScript.dataset.href, moved = new Set('{" ".join(ids)}'.split(' '));
+  const go = () => {{ if (moved.has(location.hash.slice(1))) {{ location.replace(to + location.search + location.hash); return true; }} }};
+  if (go()) document.documentElement.style.visibility = 'hidden';
+  addEventListener('hashchange', go);
+}})();
+</script>
+"""
+
+
 def main():
     entries = {}
     for f in sorted((ROOT / "entries").iterdir()):
@@ -228,12 +256,14 @@ def main():
     tabs = [f'      <button type="button" data-tab="all" aria-pressed="true">All <span>{total}</span></button>']
     tabs += [f'      <button type="button" data-tab="{slug(t)}" aria-pressed="false">{html.escape(t)} <span>{len(es)}</span></button>'
              for t, es in groups]
-    n, sections = 0, []
+    n, sections, at_home = 0, [], {}
     for t, es in groups:
         cards = []
         for e in es:
             n += 1
             cards.append(card(e, n, t))
+            if e["id"] in HOME:
+                at_home[e["id"]] = card(e, n, t, home=True)
             if e["id"] == SAMPLE:
                 sample = cards[-1]
         sections.append(f"""  <section data-section="{slug(t)}" aria-labelledby="g-{slug(t)}">
@@ -251,6 +281,10 @@ def main():
     title = f"Stop your agent from making generic UI | {SITE_NAME}"
     description = ("Eighteen skills that give a coding agent the work a design team does, from brand to final check. "
                    f"Includes {total} UI interactions with live demos.")
+    g_title = f"{total} UI interactions with live demos | {SITE_NAME}"
+    g_description = (f"Try {total} UI interactions in the browser: buttons, scrolling, gestures, menus and transitions. "
+                     "Each one has a name, when to use it and where it comes from.")
+    g_url = SITE_URL + "interactions" if SITE_URL else ""
     a_title = f"About {SITE_NAME} | {AUTHOR}"
     a_description = ("Why coding agents make generic UI, what each skill in Web Design Kit does about it, "
                      f"and where the {total} UI interactions come from.")
@@ -260,16 +294,17 @@ def main():
                      "what went wrong, and how the kit was tested.")
     h_url = SITE_URL + "how-it-was-built" if SITE_URL else ""
     # The day the content last changed, not the day of the build.
-    content = [*(ROOT / "entries").glob("*/*.*"), ROOT / "site/template.html", ROOT / "site/about.html", ROOT / "site/how.html"]
+    content = [*(ROOT / "entries").glob("*/*.*"), *(ROOT / "site").glob("*.html"), *(ROOT / "site/parts").glob("*.html")]
     today = date.fromtimestamp(max(f.stat().st_mtime for f in content))
     base = {"@context": "https://schema.org", "inLanguage": "en", "dateModified": today.isoformat(),
             "author": {"@type": "Person", "name": AUTHOR, "url": AUTHOR_URL, "sameAs": [AUTHOR_GITHUB]}}
     # The WebSite block tells Google which site name to show in results.
     site = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "alternateName": "UI Interactions", "url": SITE_URL}
-    jsonld = {**base, "@type": "CollectionPage", "name": title, "description": description, **({"url": SITE_URL} if SITE_URL else {}),
+    jsonld = {**base, "@type": "WebPage", "name": title, "description": description, **({"url": SITE_URL} if SITE_URL else {})}
+    g_jsonld = {**base, "@type": "CollectionPage", "name": g_title, "alternateName": "UI Interactions", "description": g_description, **({"url": g_url} if g_url else {}),
               "mainEntity": {"@type": "ItemList", "numberOfItems": total, "itemListElement": [
                   {"@type": "ListItem", "position": k, "name": e["name"],
-                   **({"url": f"{SITE_URL}#{e['id']}"} if SITE_URL else {})} for k, e in enumerate(flat, 1)]}}
+                   **({"url": f"{g_url}#{e['id']}"} if g_url else {})} for k, e in enumerate(flat, 1)]}}
     a_jsonld = {**base, "@type": "AboutPage", "name": a_title, "description": a_description, **({"url": a_url} if a_url else {})}
     h_jsonld = {**base, "@type": "Article", "headline": f"How {SITE_NAME} was built", "description": h_description, **({"url": h_url} if h_url else {})}
     dump = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
@@ -282,23 +317,36 @@ def main():
                     if DONATE_URL else '<span class="badge">Donation link coming soon</span>')
     legal = " ".join(f'<a href="{p}">{n}</a>' for n, p in LEGAL_PAGES)
     fill = {
-        "TITLE": html.escape(title), "DESCRIPTION": html.escape(description), "AUTHOR": html.escape(AUTHOR),
-        "CANONICAL": canon(SITE_URL), "JSONLD": dump([site, jsonld]),
-        "A_TITLE": html.escape(a_title), "A_DESCRIPTION": html.escape(a_description), "A_CANONICAL": canon(a_url), "A_JSONLD": dump(a_jsonld),
-        "H_TITLE": html.escape(h_title), "H_DESCRIPTION": html.escape(h_description), "H_CANONICAL": canon(h_url), "H_JSONLD": dump(h_jsonld),
+        "AUTHOR": html.escape(AUTHOR),
         "TOTAL": str(total), "SITE_NAME": SITE_NAME, "SKILLS": str(len(list((ROOT / "skills").glob("*/SKILL.md")))), "COMPARE": compare(), "SHOP": stage("sketches", 0), "OWN_SITE": stage("kit-site"), "KIT_REPO": KIT_REPO, "INSTALL_PROMPT": html.escape(INSTALL_PROMPT),
         "KIT_NOTE": "" if KIT_PUBLIC else "<p class=\"soon\">The kit is not public yet, so this will not work until its repository opens.</p>\n        ", "GROUPS": str(len(groups)), "SOURCED": str(sum(bool(e["sources"]) for e in flat)),
         "UPDATED": f"{today.day} {today:%b %Y}", "YEAR": str(today.year),
-        "TABS": "\n".join(tabs), "SECTIONS": "\n".join(sections), "SAMPLE_SHEET": sample, "ORIGIN_SENTENCE": html.escape(origin_sentence),
-        "DONATE_HREF": html.escape(DONATE_URL) if DONATE_URL else "#support",
-        "DONATE_ATTRS": ' target="_blank" rel="noopener noreferrer"' if DONATE_URL else "",
-        "BUILD": str(int(sum((ROOT / "site" / f).stat().st_mtime for f in ("site.js", "site.css")))),  # cache buster
+        "TABS": "\n".join(tabs), "SECTIONS": "\n".join(sections), "SAMPLE_SHEET": sample, "HOME_SHEETS": "\n".join(at_home[i] for i in HOME), "ORIGIN_SENTENCE": html.escape(origin_sentence),
+        "BUILD": str(int(sum((ROOT / "site" / f).stat().st_mtime for f in ("site.js", "site.css", "lamps.js", "lamps.css")))),  # cache buster
         "DONATE_BLOCK": donate_block, "LEGAL_LINKS": f"<span>{legal}</span>" if legal else "",
     }
-    for template, out in (("template.html", "index.html"), ("about.html", "about.html"), ("how.html", "how-it-was-built.html")):
-        page = (ROOT / "site" / template).read_text()
-        (ROOT / out).write_text(re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: fill[m.group(1)], page))
-    print(f"index.html, about.html and how-it-was-built.html: {total} entries in {len(groups)} groups, {fill['SOURCED']} with a source")
+    def render(path, values):
+        return re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: values[m.group(1)], (ROOT / "site" / path).read_text())
+
+    moved = [e["id"] for e in flat] + [slug(t) for t, _ in groups] + ["eggs", "gallery"]
+    # template, page, how many links of the top bar a phone shows, title, description, address, facts for search engines, first lines of the head
+    for template, out, phone, *about, facts, first in (
+        ("template.html", "index.html", 2, title, description, SITE_URL, [site, jsonld], forward(moved)),
+        ("interactions.html", "interactions.html", 1, g_title, g_description, g_url, g_jsonld, ""),
+        ("about.html", "about.html", 1, a_title, a_description, a_url, a_jsonld, ""),
+        ("how.html", "how-it-was-built.html", 1, h_title, h_description, h_url, h_jsonld, ""),
+    ):
+        other = "about.html" if out == "how-it-was-built.html" else "how-it-was-built.html"
+        own = {**fill, "TITLE": html.escape(about[0]), "DESCRIPTION": html.escape(about[1]), "CANONICAL": canon(about[2]), "JSONLD": dump(facts), "FIRST": first,
+               "NAV": nav(out, phone), "SEARCH": render("parts/search.html", fill) if out == "interactions.html" else "",
+               "HOME_IS_HERE": ' aria-current="page"' if out == "index.html" else "", "OTHER_PAGE": f'<a href="{other}">{PAGES[other]}</a>'}
+        own |= {part.upper(): render(f"parts/{part}.html", own) for part in ("head", "bar", "support", "foot")}
+        page = render(template, own)
+        if out == "index.html":
+            here = set(re.findall(r'\sid="([^"]+)"', page)) & set(moved)
+            assert not here, f"the home page uses ids that it sends on to the gallery: {here}"
+        (ROOT / out).write_text(page)
+    print(f"index.html, interactions.html, about.html and how-it-was-built.html: {total} entries in {len(groups)} groups, {fill['SOURCED']} with a source")
     if not DONATE_URL:
         print("note: DONATE_URL is empty, the donate button only scrolls to the support box")
     if not SITE_URL:

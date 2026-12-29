@@ -1,0 +1,86 @@
+---
+import Page from '../layouts/Page.astro';
+import Facts from '../components/Facts.astro';
+import Sheet from '../components/Sheet.astro';
+import Support from '../components/Support.astro';
+import { gallery, sheetCalled } from '../lib/entries.ts';
+import { JOBS } from '../lib/jobs.ts';
+import { lastChanged, seo } from '../lib/seo.ts';
+import { KIT_URL, SAMPLE_SHEET, SITE_NAME } from '../lib/settings.ts';
+
+const groups = gallery(), sheets = groups.flatMap(g => g.items), total = sheets.length;
+const sourced = sheets.filter(s => s.sources.length).length;
+const sample = sheetCalled(SAMPLE_SHEET, sheets);
+const changed = lastChanged(), updated = `${changed.getDate()} ${changed.toLocaleString('en-US', { month: 'short' })} ${changed.getFullYear()}`;
+
+const counts = new Map<string, number>();
+for (const name of sheets.flatMap(s => s.origins)) counts.set(name, (counts.get(name) ?? 0) + 1);
+const often = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name]) => name);
+---
+<Page path="about" total={total} seo={seo('about', groups)}>
+<noscript slot="head"><style is:inline set:html={'.sheet iframe { display: none !important; }'} /></noscript>
+<main class="reading">
+<header class="wrap pagehead">
+  <h1>About <em>{SITE_NAME}</em></h1>
+  <Facts facts={[['Skills', JOBS.length], ['Interactions', total], ['With a source link', sourced], ['Updated', updated]]} />
+</header>
+
+<section class="wrap beside" aria-labelledby="why-h">
+  <h2 id="why-h">Why agents make generic UI</h2>
+  <p>Ask an agent for a page and you often get the safe version: a centred heading, three cards, a purple gradient. Nobody chose it. Web Design Kit gives your agent the jobs of a design team, one at a time.</p>
+</section>
+
+<section class="wrap read" aria-labelledby="read-h">
+  <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,400px)] items-center gap-x-18 gap-y-8 [@media(width<=860px)]:grid-cols-[minmax(0,1fr)]">
+  <div><h2 id="read-h">How to read a sheet</h2>
+  <ol class="points">
+    <li><b>Name and number.</b> One agreed name, so everyone can ask for the same thing.</li>
+    <li><b>Where it comes from.</b> The coloured badge names who started it or who documents it. "Common pattern" means nobody in particular did.</li>
+    <li><b>Try it, then check the source.</b> The demo is live. The link under it goes to the page that describes it.</li>
+  </ol>
+  <p class="fine">Some demos do more than they show. <a href="interactions#eggs">The gallery</a> counts the ones you find.</p>
+  </div>
+<Sheet sheet={sample} />
+  </div>
+</section>
+
+<div class="wrap">
+  <section id="skills" aria-labelledby="kit-h">
+    <h2 id="kit-h">Who does what</h2>
+    <p>{JOBS.length} skills for building websites. The first one calls the others when a page needs them, in about this order.</p>
+    <ol class="points">
+      {JOBS.map(j => <li id={`skill-${j.skill}`}><b>{j.name}</b> {j.does}. <br><a href={`${KIT_URL}/tree/main/skills/${j.skill}`}><code>{j.skill}</code></a></li>)}
+    </ol>
+    <a class="btn primary border-brass bg-brass text-on-brass" href="./#install">Install the kit</a>
+  </section>
+
+  <section class="faq beside" aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions</h2>
+    <div>
+    <details open>
+      <summary><h3>What is a UI microinteraction?</h3></summary>
+      <p>One small moment of motion or feedback, like a button that shrinks while you press it.</p>
+    </details>
+    <details>
+      <summary><h3>Where do these interactions come from?</h3></summary>
+      <p>Most often from {often[0]}, {often[1]} and {often[2]}, counted by source link. "Common pattern" means it has no single owner.</p>
+    </details>
+    <details>
+      <summary><h3>Do the demos need a library?</h3></summary>
+      <p>Almost none do. A handful of Material components use Google's Material Web library, which is stored with this site.</p>
+    </details>
+    <details>
+      <summary><h3>What do official, standard, awwwards-style and from products mean?</h3></summary>
+      <p>Official: a platform documents it. Standard: common in shipped apps. From products: known mainly from well-known products. Awwwards-style: the kind seen on websites featured on Awwwards, where this site is not featured. It is not connected to Awwwards either.</p>
+    </details>
+    <details>
+      <summary><h3>What do "Originally from" and "Made popular by" mean?</h3></summary>
+      <p>"Originally from": a page we read says so, and we found nothing earlier. "Made popular by": the best-known example, maybe not the first. No company here is connected to this site or endorses it.</p>
+    </details>
+    </div>
+  </section>
+
+<Support />
+</div>
+</main>
+</Page>

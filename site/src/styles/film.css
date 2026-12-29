@@ -1,0 +1,4 @@
+/* A film (components/Film.astro) is seen from its first picture on, which is the still under it */
+.film { opacity: 0; }
+.film.on { opacity: 1; }
+@media print { .film { display: none; } }

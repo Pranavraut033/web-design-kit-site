@@ -1,0 +1,34 @@
+---
+// One interaction. On the home page it has no id, so that old links to it still go to the gallery, and its name leads there.
+import type { Sheet } from '../lib/entries.ts';
+import Tag from './Tag.astro';
+interface Props { sheet: Sheet; home?: boolean }
+const { sheet: s, home = false } = Astro.props;
+
+const TIERS: Record<string, string> = { award: 'awwwards-style', product: 'from products' };   // shown instead of the raw tier value
+const tier = TIERS[s.tier] ?? s.tier, demo = `entries/${s.id}/demo`;
+// What the gallery search looks through. data-k holds related everyday words that are not printed on the card.
+const words = [s.name, s.also, s.what, ...s.origins, ...s.first.map(f => f.name), tier, s.group].join(' ').toLowerCase();
+// Two pages on one site are numbered, so their links can be told apart.
+const hosts = s.sources.map(url => new URL(url).host.replace(/^www\./, ''));
+const sources = s.sources.map((url, i) => {
+  const same = hosts.filter(h => h === hosts[i]).length > 1;
+  return { url, text: hosts[i] + (same ? ` (${hosts.slice(0, i + 1).filter(h => h === hosts[i]).length})` : '') };
+});
+// Whoever started it is not named a second time for documenting it (Material Design covers Material 2 and 3).
+const starters = new Set(s.first.map(f => f.name.split(/\s+/)[0].replaceAll('Windows', 'Microsoft')));
+const documented = s.origins.filter(name => !starters.has(name.split(/\s+/)[0])).map(name => ({ name }));
+---
+<article class="sheet" id={home ? undefined : s.id} data-q={words} data-k={s.words} style={s.demoHeight && `--demo:${s.demoHeight}px`}>
+  <header><span class="no">{String(s.number).padStart(3, '0')}</span><h3>{home ? <a href={`interactions#${s.id}`}>{s.name}</a> : s.name}</h3><span class="badge">{tier}</span></header>
+  <p>{s.what}</p>
+  <div class="demo"><iframe data-src={`${demo}?v=${s.demoChanged}`} title={`${s.name} demo`} tabindex={s.focusable ? undefined : -1}></iframe></div>
+  {s.first.map(f => <Tag label={f.label} items={[f]} />)}{documented.length > 0 && <Tag label="Documented by" items={documented} />}{
+    s.first.length + documented.length === 0 && <div class="from"><span class="tag common"><b>Common pattern</b></span></div>}
+  <details class="fit"><summary>Best for, not for</summary>
+    <dl><dt>Best for</dt><dd>{s.use}</dd><dt>Not for</dt><dd>{s.avoid}</dd></dl>
+  </details>
+  <footer><a class="open" href={demo} aria-label={`Open demo: ${s.name}, on its own`}>Open demo</a>{sources.length
+    ? <span class="src"><span>Source</span>{sources.map(({ url, text }) => <> <a href={url} target="_blank" rel="noopener noreferrer">{text}</a></>)}</span>
+    : <span class="src none">No source yet</span>}</footer>
+</article>

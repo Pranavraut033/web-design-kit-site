@@ -1,0 +1,13 @@
+/* The dark stage behind the home page and the gallery (scripts/lamps/ draws the picture). components/World.astro brings this in, after site.css.
+   html.lamps is set before anything is seen when scripts run. Without it these are ordinary dark pages: a list of jobs, then the sheets.
+   html.nolight means there is no picture (no WebGL): the jobs stay a list. */
+@import "./ground.css";
+@import "./hero.css";
+@import "./bench.css";
+@import "./meet.css";
+@import "./jobs.css";
+@import "./finder.css";
+@import "./laid.css";
+@import "./eggs.css";
+@import "./generic.css";
+@import "./print.css";

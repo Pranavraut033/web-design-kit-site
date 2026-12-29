@@ -1,0 +1,42 @@
+---
+// A full page: facts for search engines, top bar, content, footer. Slots: first (before anything else in the head), head, start (before the top bar), end (after the footer).
+// Base stays the first import here, and Page the first on every page: Astro orders the stylesheets by adding up those places,
+// and the shared one must come before those of the stage and the legal pages.
+import Base from './Base.astro';
+import Bar from '../components/Bar.astro';
+import Foot from '../components/Foot.astro';
+import type { Seo } from '../lib/seo.ts';
+import { AUTHOR, SITE_NAME, SITE_URL, type Path } from '../lib/settings.ts';
+interface Props { path: Path; total: number; seo: Seo }
+const { path, total, seo: { title, description, url, facts } } = Astro.props;
+---
+<Base title={title}>
+<slot name="first" slot="first" />
+<Fragment slot="head">
+<meta name="description" content={description}>
+<meta name="author" content={AUTHOR}>
+<link rel="canonical" href={url}>
+<meta property="og:url" content={url}>
+<meta property="og:image" content={`${SITE_URL}site/share.png`}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Stop your agent from making generic UI.">
+<meta property="og:site_name" content={SITE_NAME}>
+<meta name="robots" content="max-image-preview:large">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<slot name="head" />
+</Fragment>
+<slot name="start" />
+<Bar path={path} total={path === 'interactions' ? total : undefined} />
+<slot />
+<Foot />
+<!-- Scripts and facts stand at the end: Astro puts the stylesheets last in the head, and the 31 KB of facts in the gallery held them up.
+     This script comes before the one of the stage (components/WorldScript.astro, in the slot "end"), which needs it. -->
+<script>import '../scripts/site.ts';</script>
+<slot name="end" />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(facts).replaceAll('</', '<\\/')} />
+</Base>

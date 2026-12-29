@@ -1,0 +1,13 @@
+---
+// The way from the home page to the large effects: their films side by side on a wall that bends round the visitor (styles/wall.css).
+import { EFFECTS } from '../lib/effects.ts';
+import Film from './Film.astro';
+import '../styles/wall.css';
+---
+<section class="effects-wall relative" aria-labelledby="wall-h">
+  <h2 class="wall-head text-head text-balance text-lit" id="wall-h">And a few big ones</h2>
+  <div class="wall-room"><ul class="wall-ring" style={`--n: ${EFFECTS.length}`}>
+    {EFFECTS.map((e, i) => <li style={`--i: ${i}`}><a href={`effects#${e.id}`}><Film id={e.id} alt="" upright class={`at-${e.id}`} /><span>{e.name}</span></a></li>)}
+  </ul></div>
+  <p class="wall-foot flex justify-center gap-3"><a class="btn primary border-brass bg-brass text-on-brass" href="effects">Open the effects</a><button class="btn secondary border-lit-2 bg-night text-lit" type="button" data-films hidden>Pause</button></p>
+</section>

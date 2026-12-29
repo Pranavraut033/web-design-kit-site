@@ -10,7 +10,7 @@ from html import escape
 from build_index import LEGAL_PAGES, ROOT, SITE_NAME, SITE_URL, STAGES, read_entry
 
 DIST = ROOT / "dist"
-FILES = ["index.html", "about.html", "how-it-was-built.html", "site/site.css", "site/site.js", "site/favicon.svg", "site/share.png"]
+FILES = ["index.html", "interactions.html", "about.html", "how-it-was-built.html", "site/site.css", "site/site.js", "site/lamps.css", "site/lamps.js", "site/favicon.svg", "site/share.png"]
 FILES += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "site/compare").glob("*.jpg"))
 GOOGLE = "google658aa5d76adc1c75"  # Search Console ownership file; must stay online
 CF_TOKEN = "5ded706c02b84825b2edd5e02b144238"  # Cloudflare Web Analytics site token (public, from its code snippet)
@@ -34,7 +34,7 @@ NOT_FOUND = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>Page not found | {SITE_NAME}</title>
 <link rel="icon" href="/site/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site/site.css"></head>
-<body><main class="wrap pagehead"><h1>Page not found</h1><p><a href="/">All interactions</a></p></main></body></html>
+<body><main class="wrap pagehead"><h1>Page not found</h1><p><a href="/interactions">All interactions</a></p></main></body></html>
 """
 
 # Counts visits. Only on the full pages: in the demos it would count every frame as a page view.
@@ -43,7 +43,7 @@ COUNTER = """<script type="module" src="https://static.cloudflareinsights.com/be
 # Added to each demo when it is published: a tab icon, and links home for people who open a demo on its own.
 ICON = '<link rel="icon" href="../../site/favicon.svg" type="image/svg+xml">\n</head>'
 HOME = """<script>if (top === self) document.body.insertAdjacentHTML('afterbegin', '<div style="padding:12px;text-align:center;font:13px/2 system-ui,sans-serif">'
-  + ['<a href="../../"', '<a href="../../privacy"', '<a href="../../imprint"'].map((a, i) => a + ' style="color:inherit;padding:0 8px">' + ['All interactions', 'Privacy', 'Imprint'][i] + '</a>').join(' ') + '</div>');</script>
+  + ['<a href="../../interactions"', '<a href="../../privacy"', '<a href="../../imprint"'].map((a, i) => a + ' style="color:inherit;padding:0 8px">' + ['All interactions', 'Privacy', 'Imprint'][i] + '</a>').join(' ') + '</div>');</script>
 </body>"""
 
 
@@ -107,6 +107,10 @@ def problems():
             if re.search(word, text):
                 out.append(f"{f.relative_to(DIST)} contains {word}")
         if f.suffix == ".html":
+            for page, part in re.findall(r'\shref="([a-z-]*)#([^"]+)"', text) if f.parent == DIST else []:   # a link to a place on one of our pages
+                there = f if not page else DIST / (page + ".html")
+                if there.exists() and f' id="{part}"' not in there.read_text():
+                    out.append(f"{f.name} links to a missing place {page}#{part}")
             for ref in re.findall(r'(?:src|href)="([^"#]+)', text):
                 if re.match(r"[a-z]+:", ref):
                     continue
@@ -134,7 +138,7 @@ def main():
     # Google checks the exact .html address, which Pages would otherwise redirect.
     (DIST / "_redirects").write_text(f"/{GOOGLE}.html /{GOOGLE} 200\n")
     (DIST / "404.html").write_text(NOT_FOUND)
-    pages = ["", "about", "how-it-was-built"]
+    pages = ["", "interactions", "about", "how-it-was-built"]
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n")
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{SITE_URL}{p}</loc></url>\n" for p in pages) + "</urlset>\n")

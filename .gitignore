@@ -12,6 +12,9 @@ __pycache__/
 node_modules/
 .claude/
 dist/
+.astro/
 # Legal pages: published with the site, not kept in the repository
 imprint.html
 impressum.html
+imprint.txt
+impressum.txt

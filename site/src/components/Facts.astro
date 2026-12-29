@@ -1,0 +1,5 @@
+---
+// A row of figures in a page head.
+interface Props { facts: [name: string, value: string | number][] }
+---
+<dl class="facts">{Astro.props.facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>

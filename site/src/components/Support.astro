@@ -1,0 +1,11 @@
+---
+// The last thing on a page: a ticket with two stubs to tear off, one for each way to support.
+import { AUTHOR, SUPPORT } from '../lib/settings.ts';
+---
+<section class="support" id="support" aria-labelledby="support-h">
+  <div>
+    <h2 id="support-h">Made by {AUTHOR}</h2>
+    <p>If this saves you time, you can support the work.</p>
+  </div>
+  {Object.entries(SUPPORT).map(([name, url]) => <a href={url} target="_blank" rel="noopener noreferrer"><span>{name}</span></a>)}
+</section>

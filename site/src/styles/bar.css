@@ -1,0 +1,45 @@
+/* The menu on top of every page and the search in it. The menu keeps to the right edge, so nothing beside it can move it. */
+.pegbar { background: var(--color-night-bar); }
+.bar { display: flex; align-items: center; gap: 16px; height: 100%; }
+.bar nav { display: flex; flex: none; gap: 4px; margin: 0 -10px 0 auto; }
+.bar a { position: relative; display: flex; align-items: center; min-height: 36px; font: 600 13px/1.1 var(--font-sans); color: var(--color-on-board); text-decoration: none; }
+.bar nav a { padding-inline: 10px; white-space: nowrap; }
+.bar .brand { flex: none; gap: 8px; font-size: 15px; letter-spacing: -0.01em; }
+.bar a::after { content: ""; position: absolute; inset: auto 10px 3px; height: 2px; border-radius: 1px; background: var(--color-brass); scale: 0 1; transition: scale 200ms var(--ease-settle); }
+.bar .brand::after { inset-inline: 32px 0; }
+.bar a:is(:hover, [aria-current])::after { scale: 1; }
+.bar a:active { translate: 0 1px; }
+
+.bar .search { flex: 0 1 380px; margin-inline: auto; }
+.bar .search + nav { margin-left: 0; }
+.search kbd { position: absolute; right: 7px; top: 7px; height: 22px; display: inline-flex; align-items: center; gap: 2px; padding: 0 6px; border: 1px solid var(--color-line); border-bottom-width: 2px; border-radius: 5px;
+  background: var(--color-surface-2); color: var(--color-muted); font: 600 11px/1 var(--font-mono); pointer-events: none; }
+.search input:focus ~ kbd, .search input:not(:placeholder-shown) ~ kbd { display: none; }
+.search input:placeholder-shown:not(:focus) { padding-right: 64px; }
+@media (max-width: 900px), (hover: none) { .search kbd { display: none; } .search input:placeholder-shown:not(:focus) { padding-right: 12px; } }
+
+@media (max-width: 860px) { .brand span { display: none; } .bar .brand::after { inset-inline: 0; bottom: 1px; } }
+
+/* On a phone the whole menu fits, and the search is a magnifier beside it that opens over the menu. The longest name takes two lines. */
+@media (max-width: 720px) {
+  .bar { --pad: 7px; position: relative; gap: 8px; }
+  .bar nav { gap: 0; margin-right: calc(-1 * var(--pad)); }
+  .bar nav a { padding-inline: var(--pad); font-size: 12px; text-align: center; white-space: normal; }
+  .bar nav a[href$=built] { box-sizing: content-box; width: 4.6em; }
+  .bar nav a::after { inset-inline: var(--pad); }
+  .bar .search + nav { margin-left: auto; }
+  .bar .search { flex: none; width: 36px; height: 36px; margin: 0 -8px 0 0; }   /* its picture ends 8 px before its box does */
+  .search:not(:focus-within):has(:placeholder-shown) input { padding: 0; border-color: transparent; background: none; color: transparent; cursor: pointer; }
+  .search:not(:focus-within):has(:placeholder-shown) input::placeholder { color: transparent; }
+  .search:not(:focus-within):has(:placeholder-shown)::before { content: ""; position: absolute; left: 11px; top: 10px; width: 12px; height: 12px; border: 2px solid var(--color-on-board); border-radius: 50%; pointer-events: none; }
+  .search:not(:focus-within):has(:placeholder-shown)::after { content: ""; position: absolute; left: 21px; top: 22px; width: 7px; height: 2px; border-radius: 1px; background: var(--color-on-board); rotate: 45deg; pointer-events: none; }
+  .bar .search:is(:focus-within, :not(:has(:placeholder-shown))) { position: absolute; z-index: 1; left: 56px; right: 24px; width: auto; }
+}
+@media (max-width: 440px) { .bar { --pad: 4px; gap: 2px; } }
+@media (max-width: 389px) { .bar { gap: 0; } .bar nav a { font-size: 11px; } }
+@media (max-width: 364px) { .bar { --pad: 3px; } .bar nav a { letter-spacing: -0.015em; } }
+@media (max-width: 354px) { .bar { padding-inline: 8px; } }
+
+@media (prefers-reduced-motion: reduce) { .bar a::after { transition: none; } }
+/* There the browser takes backgrounds away. */
+@media (forced-colors: active) { .bar a::after { background: LinkText; forced-color-adjust: none; } }

@@ -1,0 +1,7 @@
+---
+// The stage behind the home page and the gallery (scripts/lamps/ draws it). Without a picture the dark ground in the styles stays.
+// First thing on the page, so that the styles for the stage hold before anything is seen. Its script comes last: WorldScript.astro.
+import '../styles/stage.css';
+---
+<script is:inline>document.documentElement.classList.add('lamps')</script>
+<div class="world" aria-hidden="true"><canvas id="world"></canvas></div>

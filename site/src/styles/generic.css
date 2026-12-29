@@ -1,0 +1,21 @@
+/* The generic look is an easter egg (html.generic, set by the scripts): it takes the stage away and leaves the flat pale page that everybody gets.
+   Its colours and corners are in tokens.css. No sheet changes its height. */
+.generic .world { visibility: hidden; }   /* not display: the scripts take the height of the screen from it */
+.generic .shade::before { content: none; }
+.generic .pegbar, .generic .install { background: var(--color-board); }
+.generic .install { --color-lit: var(--color-on-board); --color-lit-2: var(--color-plain-mist); }
+.generic .install a { --color-link: var(--color-white); }
+
+.generic .hero { background: linear-gradient(135deg, var(--color-plain-1), var(--color-plain-2)); }
+.generic .title { width: min(1132px, calc(100% - 32px)); min-height: 0; margin-block: 0; padding: 28px; border-radius: 24px; background: var(--color-surface); text-align: center;   /* the one huge card this page does not use */
+  --color-on-board: var(--color-ink); --color-on-board-2: var(--color-muted); --color-brass: var(--color-primary); --color-on-brass: var(--color-on-primary); color: var(--color-ink); }
+.generic .title h1 { font-family: system-ui, sans-serif; }
+.generic .title h1, .generic .bench { margin-top: 0; }
+.generic .title :is(h1, .lede) { width: auto; }
+.generic .title h1 :is(.bend, em .bend) { color: inherit; }
+.generic .title p { margin-inline: auto; }
+
+.generic .sheet { text-align: center; }
+.generic :is(.actions, .from, .src) { justify-content: center; }
+.generic .sheet footer { justify-content: center; }
+.generic .src { flex: none; }

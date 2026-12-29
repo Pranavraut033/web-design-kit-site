@@ -1,0 +1,47 @@
+/* The ground of the stage, the soft shades that keep words readable on it, and how the shared parts look there */
+html { background: var(--color-ground); overflow-x: clip; }
+body { background: none; overflow-x: clip; }
+.world { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none;   /* lvh: a phone's address bar coming and going must not redraw it in a new size */
+  background: radial-gradient(60% 50% at 70% 20%, var(--color-dusk-blue), transparent), radial-gradient(50% 40% at 20% 70%, var(--color-dusk-amber), transparent), var(--color-ground); }
+.world canvas { width: 100%; height: 100%; opacity: 0; }
+.world.on canvas { opacity: 1; transition: opacity 1.8s var(--ease-settle); }
+.nolight .world canvas { display: none; }
+.hero, .install { background: none; --color-on-board-2: var(--color-lit-2); }
+
+/* The scene shows behind the bars. What scrolls under them sinks into the dark instead of meeting an edge. */
+.pegbar { background: var(--color-night-bar); }
+:is(.lamps:not(.generic) .pegbar, .lamps:not(.generic) .finder.stuck) { background: none; border-color: transparent; }
+.lamps:not(.generic) :is(.pegbar, .finder)::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -30px; pointer-events: none;
+  background: linear-gradient(rgb(var(--veil) / 0.88), rgb(var(--veil) / 0.78) 45%, rgb(var(--veil) / 0.4) 72%, transparent); transition: opacity 0.5s var(--ease-settle); }
+.lamps .finder:not(.stuck)::before { opacity: 0; }
+.lamps:not(.generic) .finder::before { top: calc(-1 * var(--bar) - 30px); background: linear-gradient(rgb(var(--veil) / 0.9), rgb(var(--veil) / 0.87) 69%, rgb(var(--veil) / 0.45) 85%, transparent); }   /* one shade for both rows, so there is no seam; 30px more, because it comes that much before the row has arrived (measure.ts) */
+@supports (animation-timeline: scroll()) {   /* thin at the very top of the page, so the lamps show; other browsers keep the full shade */
+  .lamps:not(.generic, :has(.finder.stuck)) .pegbar::before { animation: sink var(--ease-settle) both; animation-timeline: scroll(root); animation-range: 0 140px; }
+  @keyframes sink { from { opacity: 0.55; } }
+}
+@media (min-height: 501px) { .lamps:has(.finder.stuck) .pegbar::before { opacity: 0; } }
+@media print, (forced-colors: active) { .lamps :is(.pegbar, .finder)::before { display: none; } }
+@media (forced-colors: active) {
+  .world { visibility: hidden; }
+  .lamps:not(.generic) :is(.pegbar, .finder, .finder.stuck) { background: Canvas; }
+  .bend { transform: none !important; }
+  .title h1 { line-height: 1.12; }
+}
+
+/* A soft shade under words. Most of it is made in the picture, where the light itself is weaker ("pool" in the scripts); this is the last bit.
+   The scripts give it to the headings that ride a wave as well. */
+@layer components {
+  .shade { position: relative; z-index: 0; }
+  .shade:not(:empty)::before { content: ""; position: absolute; z-index: -1; inset: -10px -24px; border-radius: 40px; background: rgb(var(--veil) / 0.16); filter: blur(20px); pointer-events: none; }
+}
+
+/* Big headings ride a wave, word by word (the scripts). They bend into it, they do not jump. */
+.bend { display: inline-block; transition: transform 1.2s var(--ease-settle); }
+@media (prefers-reduced-motion: reduce) { .bend, .world.on canvas { transition: none; } }
+
+/* The parts that other pages have too */
+:is(.sheet, .app, .stage:not(:modal)) { box-shadow: var(--shadow-card); }
+.sheet { border-radius: var(--radius-card); }
+.stage:not(:modal) { border-radius: var(--radius-slab); }
+.lamps:not(.generic) .btn.secondary { background-color: rgb(var(--veil) / 0.62); }
+@media (hover: hover) { .lamps:not(.generic) .btn.secondary:hover { background-color: color-mix(in srgb, var(--color-lit) 14%, rgb(var(--veil) / 0.62)); } }

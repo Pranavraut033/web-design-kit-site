@@ -1,0 +1,10 @@
+---
+interface Props { total: number }
+const { total } = Astro.props;
+---
+<form class="search relative max-tablet:min-w-0" role="search" onsubmit="return false">
+  <label class="sr-only" for="q">Search the interactions</label>
+  <input class="h-9 w-full rounded-control border border-muted bg-surface px-3 text-14 leading-none text-ink placeholder:text-muted hover-tap:border-primary" type="search" id="q" placeholder={`Search ${total} interactions`} autocomplete="off" spellcheck="false" aria-describedby="q-keys">
+  <span class="sr-only" id="q-keys">Enter goes to the first match, Escape clears.</span>
+  <kbd id="q-key" aria-hidden="true" hidden></kbd>
+</form>

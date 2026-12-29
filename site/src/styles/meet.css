@@ -1,0 +1,17 @@
+/* The section Manbun is in. How the heading is built is in components/Meet.astro, Manbun itself in scripts/manbun/. */
+.lamps .meet.alive .ask { visibility: visible; }
+html:not(.lamps) .ask { display: none; }
+
+/* Manbun on the last letter, for a page without scripts and for paper. Its size and place hang from the size of the letters. */
+.still { position: absolute; left: 3.467em; top: -1.017em; width: 0.915em; max-width: none; height: auto; }
+.lamps .still { display: none; }
+
+/* Manbun's face beside what Manbun says */
+.said { padding-left: 44px; }
+.said:not(:empty) { background: url("../pictures/manbun-small.svg") 0 0 / 32px no-repeat; }
+
+@media print {
+  .ask, .meet .name svg { display: none !important; }
+  .lamps .still { display: block; }
+  .meet .name span { transform: none !important; }
+}
