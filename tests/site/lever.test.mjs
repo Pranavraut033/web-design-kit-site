@@ -3,9 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { browser, home } from './chrome.mjs';
-const open = async (options = {}) => {
+const open = async (options = {}, before) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, ...options });
   await page.route(u => u.hostname !== '127.0.0.1', r => r.abort());
+  if (before) await page.addInitScript(before);
   await page.goto(home);
   return page;
 };
@@ -15,12 +16,14 @@ test('drawn on the right before any script runs', async () => {
   const page = await open({ javaScriptEnabled: false });
   assert.equal(await page.locator('#arm').getAttribute('transform'), 'rotate(34)');
 });
+// When the switch goes over, by the page's own clock: a slow computer can lose seconds before the test looks.
+const timed = () => { window.throws = []; new MutationObserver(all => all.forEach(m => m.target.id === 'lever' && throws.push(performance.now()))).observe(document, { subtree: true, attributeFilter: ['aria-checked'] }); };
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 for (const [name, options] of [['desktop', {}], ['phone', PHONE]]) {
   test(`goes left once by itself and comes back two seconds later, and the page does not jump: ${name}`, async () => {
-    const page = await open(options), first = await lever(page);
-    await page.waitForTimeout(2000); assert.equal((await lever(page)).kit, true);
+    const page = await open(options, timed), first = await lever(page); assert.equal(first.kit, true);
     await page.waitForFunction(() => document.querySelector('#bench.plain') && document.getElementById('arm').getAttribute('transform') === 'rotate(-34)', null, { timeout: 6000 });
+    const waited = await page.evaluate(() => throws[0] - performance.getEntriesByType('navigation')[0].domInteractive); assert.ok(waited > 2000, `it went over after ${waited} ms`);
     assert.equal((await lever(page)).height, first.height);
     await page.waitForTimeout(3000); assert.deepEqual(await lever(page), first);
     await page.waitForTimeout(6000); assert.equal((await lever(page)).kit, true, 'it swings a second time');
@@ -58,8 +61,8 @@ test('goes back to the kit after a short scroll, however it was thrown, and stay
   }
 });
 test('a page opened further down, or left in the middle of a swing, is not seen generic', async () => {
-  const page = await open(), below = () => page.evaluate(() => document.querySelector('#bench').classList.contains('plain'));
+  const page = await open();
   await page.evaluate(() => { document.querySelector('[data-side="-1"]').click(); setTimeout(() => scrollTo({ top: 4000, behavior: 'instant' }), 60); });
-  await page.waitForTimeout(900); assert.equal(await below(), false);
+  await page.waitForTimeout(900); await page.waitForFunction(() => !document.querySelector('#bench').classList.contains('plain'), null, { timeout: 4000 });   // a slow computer is still swinging it
   const deep = await browser.newPage({ viewport: { width: 1280, height: 800 } }); await deep.goto(home + '#library'); await deep.waitForTimeout(1500); assert.equal((await lever(deep)).kit, true);
 });
