@@ -1,17 +1,130 @@
-# Web design kit
+# Web Design Kit
 
-**Pickiest in the room.** If it could be anyone's page, it isn't finished.
+**Eighteen skills that stop a coding agent from making generic UI**, for anyone who builds websites or apps with
+Claude Code, Copilot, Codex, Antigravity, OpenCode or another agent that reads skills.
 
-Eighteen skills that stop a coding agent from making generic UI, by Pranav Raut. They cover the jobs
-a design team splits up: brand, words, components, motion, accessibility, speed and launch. The
-motion comes from a collection of 219 UI interactions (microinteractions) kept here too. Each
-interaction has an agreed name, a short written entry with its numbers, and a demo you can
-press, drag and hover.
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Pranavraut033/web-design-kit)](https://github.com/Pranavraut033/web-design-kit/releases)
+
+They cover the jobs a design team splits up: brand, words, components, motion, accessibility, speed and launch.
+[See every demo](https://webdesignkit.pranavraut.dev/).
+
+- **One request, whole page.** `marketing-website` runs the other skills in order and stops for your yes where it matters.
+- **219 interactions.** Each has an agreed name, its numbers, and a demo you can press, drag and hover.
+- **Eight moving scenes** to start from: dust in light, water, sun across a room, a sand picture and more.
+- **Manbun**, the picky designer: one page of rules that is always on in Claude Code.
+- **It asks first.** The skills are told to wait for your yes before they spend money, add an outside service, deploy or
+  replace your words.
+
+## Install
+
+**Easiest: let your agent do it.** Paste this into it:
+
+```text
+Install Web Design Kit for me: https://github.com/Pranavraut033/web-design-kit
+
+Open the README there and follow the install steps for the agent you are. If your agent is not listed, clone the
+repository into a folder I will keep and link every folder inside its skills folder into the place you load skills from.
+Keep the whole clone: one skill reads its demos from it.
+
+Change nothing else. When you are done, list the skills you can see and tell me if I need to restart you.
+```
+
+### As a plugin
+
+Run the lines for your agent in a terminal, then start a new session.
+
+**Claude Code**
+
+```bash
+claude plugin marketplace add Pranavraut033/web-design-kit
+claude plugin install web-design-kit@web-design-kit
+```
+
+**GitHub Copilot CLI**
+
+```bash
+copilot plugin marketplace add Pranavraut033/web-design-kit
+copilot plugin install web-design-kit@web-design-kit
+```
+
+**OpenAI Codex**
+
+```bash
+codex plugin marketplace add Pranavraut033/web-design-kit
+codex plugin add web-design-kit@web-design-kit
+```
+
+**Google Antigravity CLI**
+
+```bash
+agy plugin install https://github.com/Pranavraut033/web-design-kit
+```
+
+**Devin** (its desktop app was called Windsurf)
+
+```bash
+devin plugins install Pranavraut033/web-design-kit
+```
+
+### As a folder: OpenCode and other agents
+
+`~/.agents/skills` is a folder many agents read. On Mac or Linux, with git:
+
+```bash
+git clone --depth 1 https://github.com/Pranavraut033/web-design-kit.git ~/web-design-kit
+mkdir -p ~/.agents/skills
+ln -s ~/web-design-kit/skills/* ~/.agents/skills/
+```
+
+To update, run `git -C ~/web-design-kit pull`. Don't use this together with the plugin, or every skill appears twice.
+
+No git? Download
+[web-design-kit.zip](https://github.com/Pranavraut033/web-design-kit/releases/latest/download/web-design-kit.zip),
+unpack it in your home folder and run the last two lines.
+
+**Cursor (now Grok Build):** its app may not follow links, so copy the folders inside `skills/` into `~/.agents/skills`.
+`ui-interactions` then reads its demos from GitHub.
+
+### What was tried
+
+| Agent | Tested on 29 December 2026 |
+|---|---|
+| Claude Code | The kit was made and used with it |
+| Copilot CLI 1.0.80 | Plugin installs, all 18 skills load |
+| Antigravity CLI 1.6.3 | Plugin installs, 18 skills reported |
+| OpenCode 2.1.2 | All 18 skills load from the linked folder |
+| Codex, Devin, Cursor | Steps come from their documentation, not run here |
+
+Loading is what was tested, on a Mac. Only Claude Code has been used for real work with the kit.
+
+## Use it
+
+Say what you want, or call a skill by name:
+
+| Agent | Call a skill |
+|---|---|
+| Claude Code | `/web-design-kit:manbun`, then say what you want. It knows every skill and opens the right one |
+| Copilot, Antigravity | `/marketing-website` |
+| Codex | `$marketing-website` |
+| OpenCode | `@marketing-website` |
+| Devin | `/web-design-kit:marketing-website` |
+
+```text
+Use marketing-website to build a page for my bakery. Fast mode, I only want a first version.
+```
+
+Fast mode builds a first version and lists the passes it skipped.
+
+### Manbun, always on
+
+In Claude Code, `hooks/always-on.md` loads by itself when a session starts, except in projects that have code but no
+screens. It holds the basics and tells the agent which skill or device guide to open. Claude Code may ask before it reads
+the kit's folder: say yes. Say "stop manbun" to turn it off for the conversation.
+
+In other agents, paste that page into your project's `AGENTS.md` and add a line that says where the kit's folder is.
 
 ## The skills
-
-Call `/marketing-website` and it runs the others in order. Add `--fast` for a quick first
-version that lists the passes it skipped. Each skill also works on its own.
 
 | Step | Skill | What it does |
 |---|---|---|
@@ -34,112 +147,56 @@ version that lists the passes it skipped. Each skill also works on its own.
 | 11 | `legal-pages-de` | Drafts an imprint and privacy notice for a site run from Germany, for legal review |
 | 13 | `site-launch` | Host, deploy, domain, HTTPS, checks on the live address |
 
-### Manbun, the part that is always on
-
-Ponytail has the lazy developer. This kit has Manbun, the picky designer. In Claude Code, Manbun's one short page of design rules
-(`hooks/always-on.md`) loads by itself when a session starts, so nobody has to call a skill for the basics. It also tells the agent which skill to open for a bigger job. It also picks the guides that
-fit the device: finger, keyboard and mouse, both at once, Mac trackpad, the differences between Mac, Windows and Linux, and 13 app
-frameworks (`skills/auditor/references/`). Claude Code may ask before it reads the kit's folder: say yes. It stays out of projects that have code but no
-screens. Other agents: paste that page into your project's rules file. Say "stop manbun" to
-turn it off for the conversation.
-
-Every skill stops for your yes before it spends money, adds an outside service, deploys, or
-replaces your words. None of them will say a site is compliant, accessible or award-winning.
+None of them will say a site is compliant, accessible or award-winning. They say what was checked.
 
 ## What is here
 
 | Folder | What it holds |
 |---|---|
-| `entries/<id>/` | `entry.md` (what it is, when to use it, numbers, reduced-motion version) and `demo.html` (one self-contained file) |
-| `index.html` | The showcase page with every demo, built from the entries |
 | `skills/` | The eighteen skills, one folder each |
-| `hooks/` | Manbun: the always-on page and the small script that loads it |
-| `tests/gdpr-audit/` | Tests and evals for the GDPR scanner |
-| `tests/auditor/` | Tests for the list recipe, the page recorder, the press check and the finger rule in `auditor` |
-| `research/interaction-count-2026-12-26/` | The pages and counts behind `auditor`, called `fix-the-feel` until 29 December 2026 |
-| `research/interaction-audit-2026-12-28/` | Reading code against looking: twelve audits of three pages with known faults, and what each way missed |
-| `research/look-outside-2026-12-26/` | Four pitch pages made with `look-outside`, to open and try, and what the tests did not show |
-| `research/desktop-app-2026-12-27/` | Mac apps made without and with a `desktop-app` skill, every fault found, and what the test did not show. The skill became `auditor/references/apps.md` |
-| `research/app-frameworks-2026-12-28/` | The platform and framework facts behind that file, each with its official page |
-| `research/platform-guides-2026-12-28/` | The facts behind the touch, desktop, trackpad and accessibility guides, each with its page and what the check corrected |
-| `research/native-ui-2026-12-28/` | The facts behind `ui-builder`'s pages for native apps, each with its page and what the check corrected |
-| `research/always-on-2026-12-28/` | Pages made with and without the always-on page, side by side, and what the test did not show |
-| `research/master-list.md` | The wider list of 353 interactions and 17 principles, built or not, with a source where one was found |
-| `examples/` | Example pages shown live on the site: the plant shop with and without the kit, this site's home page before and after, and the book club, cloud bill and habit pages made with the kit |
-| `research/kit-again-2026-12-27/` | How those last three were made, the sketches, what the judges said and what was changed afterwards |
-| `research/plant-shop-2026-12-26/` | How that example was made, and what the judges said |
-| `research/site-rebuild-2026-12-26/` | The kit run on this site's own home page: the ideas, the judges' notes and the faults they found |
-| `site/`, `tools/` | The page template and the scripts that build and check everything |
-| `vendor/` | Google's Material Web library (Apache-2.0), used only by six Material demos |
+| `entries/<id>/` | One interaction: `entry.md` (when to use it, numbers, reduced-motion version) and `demo.html` |
+| `scenes/<id>/` | One moving scene, in the same form |
+| `hooks/`, `commands/` | Manbun: the always-on page and the command |
+| `research/` | The facts, counts and tests behind the skills, including what they did not show |
+| `examples/` | Pages made with and without the kit |
+| `site/`, `tools/`, `tests/` | The website, the scripts that build and check everything, and the tests |
+| `fonts/`, `vendor/` | Other people's work, with its licence |
 
-Entries are tagged `official` (documented by a platform such as Material, Apple or the web
-platform), `standard` (widely used, no single owner) or `award` (the kind seen on sites featured
-on Awwwards; this project is not featured on Awwwards and is not connected to it).
-
-## See the demos
-
-All of them are online at https://webdesignkit.pranavraut.dev/. To run them on your own machine:
+To see the demos on your own machine, run this in the repository and open `http://localhost:8733/`:
 
 ```bash
 python3 -m http.server 8733
 ```
 
-Then open `http://localhost:8733/`. Any static file server works.
-
-## Install the skills
-
-**Let your agent do it.** Paste this into it:
-
-```text
-Install Web Design Kit for me. It is a set of design skills for coding agents: https://github.com/Pranavraut033/web-design-kit
-
-If you are Claude Code, run these two commands:
-claude plugin marketplace add Pranavraut033/web-design-kit
-claude plugin install web-design-kit@web-design-kit
-
-If you are another agent, clone the repository into a folder I will keep, then link every folder inside its skills folder into the place you load skills from. Keep the clone: one skill reads its demos from it.
-
-Change nothing else. When you are done, list the skills you can see and tell me if I need to restart you.
-```
-
-`ui-interactions` reads entries from this repository, so keep the clone.
-
-**Claude Code, as a plugin:**
-
-```
-/plugin marketplace add Pranavraut033/web-design-kit
-/plugin install web-design-kit@web-design-kit
-```
-
-Then type `/web-design-kit:manbun` and say what you want. It knows every skill in the kit and opens the right one.
-
-**Any agent that reads skill folders:** clone the repo and link or copy the folders under
-`skills/` into the agent's skills folder.
-
-```bash
-git clone https://github.com/Pranavraut033/web-design-kit.git
-```
+Entries are tagged `official` (documented by a platform such as Material, Apple or the web platform), `standard` (widely
+used, no single owner) or `award` (the kind seen on sites featured on Awwwards; this project is not featured there and is
+not connected to it). All are still marked `draft`: the feel of each demo has not had a final review.
 
 ## Add or change an entry
 
-1. Follow `SPEC.md` for the entry and demo format.
-2. Check: `python3 tools/check_entries.py`
-3. Rebuild the page and the skill catalogue: `python3 tools/build_index.py` and `python3 tools/build_skill.py`
+Follow [SPEC.md](SPEC.md), then check and rebuild:
 
-The imprint is only on the website, so its link does not open in a clone. `tools/build_site.py` is
-for publishing the owner's site and needs that page.
+```bash
+python3 tools/check_entries.py
+python3 tools/build_index.py
+python3 tools/build_skill.py
+```
 
-All entries are still marked `draft`: the numbers come from the listed sources where there is
-one, and the feel of each demo has not had a final review.
+Found a fault? [Open an issue](https://github.com/Pranavraut033/web-design-kit/issues). Changes are listed in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 
-MIT, see `LICENSE`. You may use, change and share it, also in paid work, as long as the licence text stays with it.
+[MIT](LICENSE), by Pranav Raut. You may use, change and share it, also in paid work, as long as the licence text stays with it.
 
 These parts belong to others and keep their own licence:
 
-- `fonts/`: Bricolage Grotesque and IBM Plex Mono, SIL Open Font License (texts in the folder)
-- `vendor/material-web.js`: Google's Material Web under Apache-2.0, with parts of Lit under BSD-3-Clause (texts in the folder)
-- `skills/gdpr-audit/data`: the [Open Cookie Database](https://github.com/jkwakman/Open-Cookie-Database), Apache-2.0 (text in the folder)
+| Part | From | Licence |
+|---|---|---|
+| `fonts/` | Bricolage Grotesque, IBM Plex Mono | SIL Open Font License |
+| `vendor/material-web.js` | Google's Material Web, with parts of Lit | Apache-2.0, BSD-3-Clause |
+| `scenes/lib/three*`, `scenes/lib/addons/` | Three.js | MIT |
+| `scenes/lib/rapier.mjs` | Rapier | Apache-2.0 |
+| `skills/gdpr-audit/data` | [Open Cookie Database](https://github.com/jkwakman/Open-Cookie-Database) | Apache-2.0 |
 
 Company names in the entries belong to their owners.
