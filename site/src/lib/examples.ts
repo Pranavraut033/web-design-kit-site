@@ -1,4 +1,5 @@
-// The live examples. Each side is the page as it was built; an address ending in / is a folder with an index.html.
+// The live examples. Each side is the page as it was built; an address ending in / is a folder with an index.html,
+// one beginning with / is a page of this site as it is now (src/pages/).
 // A page shown here is published too (src/publish.ts), so name every page with its key.
 const TEST = 'research/skill-test-2026-12-25/round-2/';
 const pair = (without: string, withKit: string) => ({ 'Without the kit': without, 'With the kit': withKit });
@@ -10,7 +11,7 @@ export const EXAMPLES = {
   stackpilot: { label: 'Cloud bill tool', sides: pair(TEST + '2y/', 'examples/stackpilot/after/') },
   evenly: { label: 'Habit tracker', sides: pair(TEST + '3x/', 'examples/evenly/after/') },
   sketches: { label: 'Plant shop', sides: { Sketches: 'research/look-outside-2026-12-26/plant-shop.html', ...pair('examples/plant-shop/before/', 'examples/plant-shop/after/') } },
-  'kit-site': { label: "This site's home page", sides: { Before: 'examples/kit-site/before/', After: 'examples/kit-site/after/' } },
+  'kit-site': { label: "This site's home page", sides: { Before: 'examples/kit-site/before/', 'First version': 'examples/kit-site/after/', Now: '/home-now' } },
 } satisfies Record<string, Example>;
 export type ExampleKey = keyof typeof EXAMPLES;
 

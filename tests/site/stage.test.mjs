@@ -76,7 +76,8 @@ test('a finger that swipes past moves the page; after a tap it moves the example
 test('an example that was left can be started again', async () => {
   const page = await open(desk, 'how-it-was-built.html', 1);
   const first = await state(page, 1); assert.equal(first.again, false);
-  await page.frameLocator('.stage >> nth=1 >> iframe >> nth=1').locator('a.brand').first().click(); await page.locator('.stage').nth(1).locator('.again').waitFor();
+  assert.equal(await page.frameLocator('.stage >> nth=1 >> iframe >> nth=2').locator('h1').innerText(), await (await open()).locator('h1').innerText(), 'not the home page of today');
+  await page.frameLocator('.stage >> nth=1 >> iframe >> nth=2').locator('a.brand').first().click(); await page.locator('.stage').nth(1).locator('.again').waitFor();
   const left = await state(page, 1); assert.ok(left.again && left.at !== first.at, JSON.stringify(left));
   await page.locator('.stage').nth(1).locator('.again').click(); await ready(page, 1);
   const back = await state(page, 1); assert.ok(!back.again && back.at === first.at, JSON.stringify(back));

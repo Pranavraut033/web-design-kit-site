@@ -53,6 +53,7 @@ To change the line "Pickiest in the room.":
 - Manbun: the section is `components/Meet.astro` with `styles/meet.css`, the character is `scripts/manbun/`. It loads on the home page only, when its section comes near.
   `index.ts` there is the only file that knows the page: the two buttons, the spoken lines, the light and the generic look. `life.ts` holds what Manbun does unasked, `asked.ts` what it does with the pages, `sheets.ts` those two pages.
   It takes its light from `lamps/key.ts`. `pictures/manbun.svg` stands there without scripts and on paper.
+- "The kit on its own site" on "How it was built" shows the home page itself (`src/pages/home-now.astro`), so it is never out of date. The two older versions beside it are copies in `../examples/kit-site/`.
 - `src/publish.ts`: demos, examples, fonts, host settings, the visitor counter and the check at the end of a build.
 - `share.png`, `favicon.svg`, `compare/`: published as `/site/...`, because other sites link to them there.
 - `../tests/site/`: the tests. `../tools/build_skill.ts` writes the skill's catalogue, `../tools/share_image.ts` takes the share picture.

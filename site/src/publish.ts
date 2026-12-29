@@ -102,7 +102,7 @@ function examplePage(file: string, key: string, { sides }: Example): string {
   if (count(text, /<head>/g) !== 1 || count(text, /<body[^>]*>/g) !== 1) throw new Error(`${file} needs one <head> and one <body>`);
   const link = (href: string, name: string) => `<a href="${href}" style="color:inherit;padding:6px 0">${name}</a>`;
   const links = Object.entries(sides).map(([name, address]) => address === file || address === dirname(file) + '/'
-    ? `<b aria-current="page" style="padding:6px 12px;border-radius:99px;background:#F0C25A;color:#1A1206">${name}</b>` : link(home + address, name)).join('');
+    ? `<b aria-current="page" style="padding:6px 12px;border-radius:99px;background:#F0C25A;color:#1A1206">${name}</b>` : link(address.startsWith('/') ? '/' : home + address, name)).join('');
   const banner = '<div id="wdk-banner" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;justify-content:center;padding:8px 16px;background:#174A7E;color:#fff;font:600 15px/1.6 system-ui,sans-serif">'
     + `${link(home, `Back to ${SITE_NAME}`)}${links}<span style="font-weight:400">An example, kept as it was built.</span>${link(home + 'privacy', 'Privacy')}${link(home + 'imprint', 'Imprint')}</div>`
     + "<script>if (top !== self) document.getElementById('wdk-banner').remove()</script>";
@@ -133,7 +133,7 @@ function publishedFiles(): Map<string, { text: () => string } | { file: string }
   copy(filesOfEffects());
   for (const { id, does } of EFFECTS) out.set(`scenes/${id}/demo.html`, { text: () => demoPage(`scenes/${id}`, does, EFFECT_HOME, tell(importedLater(id))) });
   for (const [key, example] of Object.entries<Example>(EXAMPLES)) {
-    for (const file of Object.values(example.sides).flatMap(filesIn).filter(f => !f.endsWith('.md'))) {
+    for (const file of Object.values(example.sides).filter(side => !side.startsWith('/')).flatMap(filesIn).filter(f => !f.endsWith('.md'))) {
       out.set(file, file.endsWith('.html') ? { text: () => examplePage(file, key, example) } : { file });
     }
   }
