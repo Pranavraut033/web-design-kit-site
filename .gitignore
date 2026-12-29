@@ -2,6 +2,7 @@
 watch/
 gdpr-audit-reports/
 DECISIONS.md
+/DEVLOG.md
 research/*.md
 !research/brand-list.md
 !research/master-list.md

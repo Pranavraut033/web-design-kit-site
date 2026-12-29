@@ -320,4 +320,4 @@ Left by the Opus reviewers after their fixes. Most are minor.
 - `marketing-website` (product visuals, page copy) and `site-media` forbid invented data, while the stranger check asks for labelled sample data
 - The sample button in `ui-builder` drops to 3.98:1 on hover in light mode; `--accent: oklch(0.5 0.2 260)` gives 4.89
 - `ui-interactions` adds entries inside the plugin cache when installed as a plugin, and an update then switches to a new folder
-- Can go: `interaction-cheatsheet.md`, the second source list in `tailwind-components.md`, `KIT_PUBLIC` in `tools/build_index.py`, `frames.forEach(fit)` in `show()` in `site/site.js`
+- Can go: the second source list in `tailwind-components.md`, `KIT_PUBLIC` in `tools/build_index.py`, `frames.forEach(fit)` in `show()` in `site/site.js`

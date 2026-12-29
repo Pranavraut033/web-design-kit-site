@@ -28,8 +28,8 @@ jobs:
       - name: Build the zip
         run: sh tools/kit_zip.sh web-design-kit.zip
 
-      # RELEASE_NOTES.md must be committed before the tag, it is read from the tagged checkout.
+      # .github/RELEASE_NOTES.md must be committed before the tag, it is read from the tagged checkout.
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" web-design-kit.zip --verify-tag --title "Web Design Kit ${GITHUB_REF_NAME#v}" --notes-file RELEASE_NOTES.md
+        run: gh release create "$GITHUB_REF_NAME" web-design-kit.zip --verify-tag --title "Web Design Kit ${GITHUB_REF_NAME#v}" --notes-file .github/RELEASE_NOTES.md

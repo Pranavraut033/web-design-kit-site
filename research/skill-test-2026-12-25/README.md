@@ -1,6 +1,6 @@
 # Test pages: with and without the kit
 
-Saved output of the blind tests described on the "How it was built" page and in `DEVLOG.md`.
+Saved output of the blind tests described on the "How it was built" page.
 
 **Everything in here is made up.** The products, people, prices, jobs and tide times are invented for the test. None of the
 pages is a real service, and the tide page must not be used to plan a crossing. The pages are kept as Claude built them,

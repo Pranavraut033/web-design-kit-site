@@ -573,7 +573,7 @@ Names merged into a row are in its "also called" column.
 | Smart shuffle | An ordering algorithm, nothing visible to animate. |
 | Notification urgency tiers | Policy for when to notify, not an interaction. |
 | Principles Tartarotti states (animate with purpose, match size to event, and similar) | Guidance for the "when to use" field of entries. |
-| Default numbers in interaction-cheatsheet.md; Kole Jain and Tartarotti values | Not checked against a source, so left out of Numbers found. |
+| Default numbers in the early cheatsheet (since removed); Kole Jain and Tartarotti values | Not checked against a source, so left out of Numbers found. |
 | Ripplix component tags (search, range selector, radio, pagination, modal, select, form, dropdown, date picker, checkbox, card, button, tabs, side panel, slider, stepper, tab bar, picker) | Component names with no behaviour stated. Concrete patterns for most of them are listed. |
 | Ripplix behaviour, motion and state tags (hover, tap, pan, flick, fade, glow, loop, sequence, idle, active, enabled, error, empty, unlocked, countdown and the rest) | Index words, used in the component, behaviour and motion columns instead of as rows. |
 
