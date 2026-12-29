@@ -2,7 +2,7 @@
 
 28 December 2026. These facts were collected for the guides that load by device:
 
-- `skills/fix-the-feel/references/`: `touch.md`, `keyboard-and-mouse.md`, `touch-and-mouse.md`, `mac-trackpad.md`, `desktop-systems.md`
+- `skills/auditor/references/`: `touch.md`, `keyboard-and-mouse.md`, `touch-and-mouse.md`, `mac-trackpad.md`, `desktop-systems.md`
 - `skills/a11y-audit/references/`: `phone-apps.md`, `desktop-apps.md`
 
 `facts.json` holds every fact with its page, how to test it, and the verdict of a second check that opened the page again.

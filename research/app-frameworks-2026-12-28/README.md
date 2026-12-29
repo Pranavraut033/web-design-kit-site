@@ -1,4 +1,4 @@
-# Facts behind `fix-the-feel/references/apps.md`
+# Facts behind `auditor/references/apps.md`
 
 28 December 2026. Five Claude Sonnet agents collected what app users expect and common framework traps, only from official pages they opened.
 Five Claude Opus agents then opened the pages again and confirmed, corrected or dropped each one. `facts.json` holds every item, its page and the verdict;

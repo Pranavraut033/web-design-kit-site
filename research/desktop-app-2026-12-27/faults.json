@@ -1,0 +1,450 @@
+{
+ "new app": [
+  {
+   "id": "n1",
+   "app": "sonnet",
+   "fault": "Typing details for a phone photo lags badly on every key",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "steps": "Add an iPhone photo (12-megapixel HEIC or JPEG), then type the shop name or amount.",
+   "what_happens": "Every keystroke reads the photo from disk and decodes it again, because the image is loaded inside the view body. In an optimised build of the same source, each key took about 420 ms for a HEIC and 220 ms for a JPEG, against 8 ms for a PDF. Letters trail far behind the typing.",
+   "checker": "Typing into the real Shop field took 220-245 ms per key with a 12 MP JPEG and 386-397 ms with a HEIC, against 9-10 ms for a PDF. The cause is NSImage(contentsOf:) in the view body (App.swift:238), re-run on every draft change."
+  },
+  {
+   "id": "n2",
+   "app": "sonnet",
+   "fault": "Drops that are pictures rather than files are refused",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "steps": "Drag a picture from an app that hands over image data or a promised file instead of a Finder file. Photos and Mail attachments typically work this way.",
+   "what_happens": "The window accepts file addresses only. In an offscreen drop test it refused JPEG data, TIFF data and a promised JPEG, with no highlight and no message. A picture carrying a web address was accepted by the window and then nothing was added, again with no message.",
+   "checker": "The window's drop target returned no operation for JPEG data and for a promised JPEG. It accepted a web address plus JPEG, then added nothing and showed no message. I did not test a real drag from Photos or Mail."
+  },
+  {
+   "id": "n3",
+   "app": "sonnet",
+   "fault": "Deleting cannot be undone, and the typed details are gone",
+   "verdict": "holds but overstated",
+   "severity": "gets in the way",
+   "evidence": "read in code",
+   "steps": "Delete a receipt, confirm, then press Command-Z.",
+   "what_happens": "Nothing registers an undo. The file is in the Trash, but the shop, amount and date are permanently removed. Bringing the file back means adding it again and retyping everything.",
+   "checker": "No undo is registered, so shop, amount and date are gone for good. But a confirmation says first that the details are removed, the file is recoverable from the Trash, and only three short fields need retyping."
+  },
+  {
+   "id": "n4",
+   "app": "sonnet",
+   "fault": "Deleted receipts have meaningless names in the Trash",
+   "verdict": "holds but overstated",
+   "severity": "minor",
+   "evidence": "read in code",
+   "steps": "Delete a receipt called rewe-march.pdf, then look for it in the Trash.",
+   "what_happens": "The stored copy is named with a random ID, so the Trash shows something like 8F3A...-....pdf. With several deleted, the right one can only be found by opening each. The app's Open button shows the same ID name in Preview.",
+   "checker": "Stored files are named <uuid>.<ext>, so that is the name in the Trash and in Preview. The claim that each must be opened is too strong: Finder thumbnails and Quick Look help, and adding copies the file, so the user's original keeps its name."
+  },
+  {
+   "id": "n5",
+   "app": "sonnet",
+   "fault": "Receipts can only be deleted one at a time",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "read in code",
+   "steps": "Try to select several old receipts with Shift-click or Command-click and delete them.",
+   "what_happens": "The table holds a single selection, so each receipt needs its own click, delete and confirmation. The selection is also cleared after every delete.",
+   "checker": "The selection is a single UUID?, so the table cannot multi-select. Every delete needs its own confirmation and clears the selection."
+  },
+  {
+   "id": "n6",
+   "app": "sonnet",
+   "fault": "After a search finds nothing, the old receipt stays open and can be deleted",
+   "verdict": "holds but overstated",
+   "severity": "minor",
+   "evidence": "ran it",
+   "steps": "Select a receipt, search for a word that does not match it, then use Edit > Move Receipt to Trash or the Delete button.",
+   "what_happens": "The list says No Results, while the right side still shows the hidden receipt with live fields. The delete command targets that hidden receipt. The confirmation does name it.",
+   "checker": "With a search that matches nothing, the delete command still targeted the hidden receipt. That receipt is fully shown on the right and the confirmation names it, so an accidental delete is unlikely."
+  },
+  {
+   "id": "n7",
+   "app": "sonnet",
+   "fault": "A damaged receipt list leaves the window saying No receipts yet",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code",
+   "steps": "Launch when receipts.json cannot be read, then dismiss the alert.",
+   "what_happens": "The window shows the first-launch screen, No receipts yet, Drop PDFs or photos here, with Add greyed out. It looks as if everything was erased. The only explanation was in the dismissed alert, and there is no button to reach the files.",
+   "checker": "loadError is shown only once as an alert. After that, the empty receipts array gives 'No receipts yet' with Add greyed out. It looks like data loss, but it needs a damaged JSON file, nothing is overwritten, and the alert gives the path."
+  },
+  {
+   "id": "n8",
+   "app": "sonnet",
+   "fault": "A red error appears while typing a normal amount",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "steps": "In a comma region, type 12,50 in Amount and watch after the comma.",
+   "what_happens": "At \"12,\" a red line appears, Not a number, so it is not saved, and pushes the date and preview down. It vanishes at the next digit. This happens with every amount that has cents.",
+   "checker": "parseAmount returns nil for '12,' in a German locale and '12.' in a US one, so the red line appears and pushes the form down until the next digit. It happens for every amount with cents, but it is only a flicker and nothing is lost."
+  },
+  {
+   "id": "n9",
+   "app": "sonnet",
+   "fault": "Common ways of writing an amount are rejected",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "steps": "Type or paste €12,50 or $12.50. On a German-region Mac, also try 12.50.",
+   "what_happens": "All are rejected as not a number. Only the region's own decimal mark with no currency sign is accepted.",
+   "checker": "In a German locale '€12,50', '$12.50' and '12.50' all parse to nil. Rejecting the other decimal mark is a deliberate guard against misreading and gives a clear message with an example. Rejecting the currency sign has no such reason."
+  },
+  {
+   "id": "n10",
+   "app": "sonnet",
+   "fault": "Amounts have no currency",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code",
+   "steps": "Add one receipt in euros and one from a trip in dollars.",
+   "what_happens": "Both appear as bare numbers in the list and the form. There is no currency sign and nowhere to note one except the shop name. Searching for €12 finds nothing.",
+   "checker": "formatAmount prints a bare number and Receipt has no currency field. For someone with one home currency this is cosmetic."
+  },
+  {
+   "id": "n11",
+   "app": "sonnet",
+   "fault": "Photos of receipts cannot be zoomed",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "read in code",
+   "steps": "Add a photo of a long till receipt and try to read a small line by pinching or scrolling.",
+   "what_happens": "The photo is a fixed picture shrunk to fit the pane, with no zoom or scroll. PDFs in the same pane do zoom. The only way to read it is to open another app.",
+   "checker": "Photos are drawn as Image.resizable().scaledToFit() with no scroll view or gesture, while PDFs get a PDFView. The Open button to Preview is the only way to read small print."
+  },
+  {
+   "id": "n12",
+   "app": "sonnet",
+   "fault": "Searching by two facts at once finds nothing",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "read in code",
+   "steps": "With a receipt for Bakery, 12,50, search for \"bakery 12\".",
+   "what_happens": "No results. The whole phrase must sit inside a single field, so shop plus month or shop plus amount never matches.",
+   "checker": "matching() tests the whole query against each field separately, so 'bakery 12' can never match shop plus amount. Single-fact searches work, and the list can also be sorted."
+  },
+  {
+   "id": "n13",
+   "app": "sonnet",
+   "fault": "Command-F does nothing",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "steps": "Press Command-F to find a receipt.",
+   "what_happens": "The app adds no Find command. In a small test app with the same kind of search field, the menus had no Find item and Command-F was not handled. The search box has to be clicked.",
+   "checker": "In a build of the app's own source the menu bar had no Find item, and neither the window nor the menu handled Command-F."
+  },
+  {
+   "id": "n14",
+   "app": "sonnet",
+   "fault": "Rows do not respond to double-click or right-click, and there is no way to reach the file",
+   "verdict": "holds but overstated",
+   "severity": "gets in the way",
+   "evidence": "read in code",
+   "steps": "Double-click a receipt, right-click it, or try to get the original file to attach to an email.",
+   "what_happens": "Nothing happens on either click. There is no Show in Finder, export or drag out. The copies sit in a hidden Library folder under random names, so the way out is Open and then saving again from Preview.",
+   "checker": "There is no double-click action, context menu, Show in Finder or drag-out. 'No way to reach the file' is too strong, because the detail pane always shows an Open button, as the report itself admits."
+  },
+  {
+   "id": "n15",
+   "app": "sonnet",
+   "fault": "A receipt's date can shift by a day after travelling",
+   "verdict": "holds but overstated",
+   "severity": "minor",
+   "evidence": "ran it",
+   "steps": "Add a receipt late in the evening, then open the app on a Mac set to a time zone further east.",
+   "what_happens": "The date is saved as an exact moment that includes the time of adding, and shown in the current time zone. A receipt from 23:00 on the 5th shows as the 6th.",
+   "checker": "A receipt stamped 23:00 in Berlin on 5 December formats as 6 December in Helsinki, because a full moment is stored. It only shows after changing time zone, and only for times near midnight relative to the shift."
+  },
+  {
+   "id": "n16",
+   "app": "sonnet",
+   "fault": "Every new receipt silently gets today's date",
+   "verdict": "holds but overstated",
+   "severity": "minor",
+   "evidence": "read in code",
+   "steps": "Drop in a pile of older receipts and fill in only some of them.",
+   "what_happens": "All show today's date, exactly like a date someone checked. Shop and amount look visibly empty, but nothing marks the date as unconfirmed, so wrong dates are easily kept and spoil finding by date.",
+   "checker": "New receipts do default to today with no unconfirmed mark. But the date shows in both the list and the form, a blank shop and amount already mark unfinished rows, and today is a reasonable default for a fresh receipt."
+  },
+  {
+   "id": "n17",
+   "app": "sonnet",
+   "fault": "The Amount heading is on the opposite side from its numbers",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code",
+   "steps": "Look at the list with some receipts in it.",
+   "what_happens": "The heading sits at the left of the column while the values are at the right edge, so they do not line up.",
+   "checker": "The cell text is pushed right with a frame but the column has no .alignment(.trailing), so the heading stays left. This is cosmetic."
+  },
+  {
+   "id": "n18",
+   "app": "sonnet",
+   "fault": "Sorting by Shop does not follow the names shown",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code",
+   "steps": "Leave some receipts without a shop, then click the Shop heading.",
+   "what_happens": "Rows without a shop show their file name but sort as blank. They bunch together in no visible order instead of falling into the alphabet.",
+   "checker": "The column sorts on \\.shop but displays the file name when shop is empty, so unnamed rows group together as blanks. Grouping unfinished rows is arguably useful, so the harm is small."
+  },
+  {
+   "id": "n19",
+   "app": "sonnet",
+   "fault": "The same receipt can be added twice without a word",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code",
+   "steps": "Drop the same PDF in twice.",
+   "what_happens": "Two separate entries appear, with no notice.",
+   "checker": "add() makes no duplicate check, so a second drop makes a second entry. Both are visible and one is easily deleted."
+  },
+  {
+   "id": "n20",
+   "app": "sonnet",
+   "fault": "The app has no icon",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code",
+   "steps": "Look at the app in the Dock, Finder or Command-Tab.",
+   "what_happens": "The bundle contains no icon, so macOS shows its generic app icon.",
+   "checker": "Info.plist has no icon key and build.sh copies no icon, so macOS shows the generic one. This is polish, not function."
+  },
+  {
+   "id": "n21",
+   "app": "opus",
+   "fault": "Every new receipt silently gets today's date",
+   "verdict": "holds but overstated",
+   "severity": "minor",
+   "evidence": "read in code",
+   "steps": "Drop in a pile of older receipts and fill in only some of them.",
+   "what_happens": "All show today's date, exactly like a date someone checked. Shop and amount look visibly empty, but nothing marks the date as unconfirmed, so wrong dates are easily kept and spoil finding by date.",
+   "checker": "Same as n16: Receipt.day defaults to today with no unconfirmed mark. The date is visible in the list and form, and a blank shop and amount already show which rows are unfinished."
+  },
+  {
+   "id": "n22",
+   "app": "opus",
+   "fault": "A newly added receipt can land out of sight",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "steps": "Add about 60 receipts in one day, then add one more.",
+   "what_happens": "Receipts with the same date stay in the order they were added, so the new one goes to the bottom of today's group. The list does not scroll to it. In the test the first 24 of 61 rows were visible and none was highlighted, while the right side showed an empty form.",
+   "checker": "After adding a 62nd receipt the list still showed the first 24 rows and the table had no selected row, while the new receipt sat at the bottom of today's group. It needs more than a screenful with today's date, and the right side still shows the correct form."
+  },
+  {
+   "id": "n23",
+   "app": "opus",
+   "fault": "The currency cannot be changed",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "read in code",
+   "steps": "On a Mac set to Germany, add a receipt from a trip that was paid in dollars.",
+   "what_happens": "The label says Amount (EUR) and the list shows the figure with a euro sign. Typing $12.50 is accepted, but the dollar sign is dropped and it is stored as 12,50 €. The app keeps a currency per receipt but offers no control for it.",
+   "checker": "currency is set from the region and no control changes it, while parseAmount strips any currency sign. '$12.50' is therefore silently stored as 12,50 €. The EUR label is a hint, and only foreign receipts are affected."
+  },
+  {
+   "id": "n24",
+   "app": "opus",
+   "fault": "Command-Delete does not delete a receipt",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "steps": "Select a receipt in the list and press Command-Delete, as in Finder.",
+   "what_happens": "Nothing is removed. Plain Delete works, but the Edit menu's Delete item shows no shortcut to say so.",
+   "checker": "Command-Delete sent to the focused table removed nothing, and the Edit > Delete item carries no shortcut. Plain Delete, the toolbar button and the right-click menu all work."
+  },
+  {
+   "id": "n25",
+   "app": "opus",
+   "fault": "Open and Show in Finder are missing from the menu bar",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "steps": "Select a receipt and look through the menus for a way to open it or show its file.",
+   "what_happens": "Both exist only in the right-click menu, and Open also on double-click. The app's own menu items are just Add Receipts and Find Receipts.",
+   "checker": "A dump of the menu bar shows only Add Receipts and Find Receipts as app-specific items. Open and Show in Finder are in the context menu, and Open is also on double-click."
+  },
+  {
+   "id": "n26",
+   "app": "opus",
+   "fault": "Deleting several receipts in a row loses your place",
+   "verdict": "holds but overstated",
+   "severity": "minor",
+   "evidence": "read in code",
+   "steps": "Select a receipt, press Delete, then press Delete again for the next one.",
+   "what_happens": "Nothing is selected after a delete, so the next receipt has to be clicked each time.",
+   "checker": "delete() only removes the ids from the selection and never selects a neighbour. But several receipts can be selected and deleted at once, so the repeated-delete routine is avoidable."
+  },
+  {
+   "id": "n27",
+   "app": "opus",
+   "fault": "A linked file is stored as a link, not as a copy",
+   "verdict": "holds but overstated",
+   "severity": "minor",
+   "evidence": "ran it",
+   "steps": "Add a receipt through a symbolic link, then move or delete the original.",
+   "what_happens": "The app copies the link itself. In the test the receipt could no longer be read once the original was gone. This is rare, but nothing warns about it.",
+   "checker": "copyItem stored the symbolic link itself, and the receipt became unreadable once the original was gone. It is a real loss path, but almost nobody adds receipts through symbolic links."
+  },
+  {
+   "id": "n28",
+   "app": "opus",
+   "fault": "A receipt added from a locked file stays locked and may resist deletion",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "steps": "Tick Locked on a PDF in Finder's Get Info, add it, then try to delete it in the app.",
+   "what_happens": "The app's copy is locked too, and in the test macOS refused to move it. Trashing was not tried, but it would probably fail the same way and show Couldn't delete with no hint about the lock.",
+   "checker": "I tried the step the report did not, on a private disk image. The copy inherits the lock and delete fails with 'couldn't be moved to the trash because you don't have permission to access it'; the receipt stays. Locked receipts are rare."
+  },
+  {
+   "id": "n29",
+   "app": "opus",
+   "fault": "The same receipt can be added twice without a word",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "steps": "Drop the same PDF in twice.",
+   "what_happens": "Two separate entries appear, with no notice.",
+   "checker": "Adding the same PDF repeatedly created a separate entry each time with no notice. It is harmless and easy to delete."
+  },
+  {
+   "id": "n30",
+   "app": "opus",
+   "fault": "The app has no icon",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code",
+   "steps": "Look at the app in the Dock, Finder or Command-Tab.",
+   "what_happens": "The bundle contains no icon, so macOS shows its generic app icon.",
+   "checker": "Info.plist has no icon key and build.sh copies no icon. This is polish only."
+  }
+ ],
+ "found in use": [
+  {
+   "id": "L1",
+   "app": "opus",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "checker": "Reproduced: with the divider moved to 400 or 360, the next selection snapped the list to 620 and the detail to its 340 minimum; an untouched divider stayed at 480, so I did not see the unprompted 480/620 flipping. Cause: .id(selected[0].id) (ContentView.swift:118) sits directly in the HSplitView pane, so each selection replaces the pane, which starts at 100 pt and is clamped to its minimum. Wrapping detail in a ZStack inside the pane stopped it."
+  },
+  {
+   "id": "L2",
+   "app": "opus",
+   "verdict": "could not tell",
+   "severity": "minor",
+   "checker": "Not reproduced: in 9 fresh launches with a scan and 2 with a 12 MP photo, the first image had content in the PDFView layers within about 0.1 s and 0.35 s. I found no code defect. The likely cause is that loadDocument wraps photos in a PDFPage and PDFView shows a white page until its background tiles arrive; I could not capture the real screen to confirm a lasting blank."
+  },
+  {
+   "id": "L3",
+   "app": "both",
+   "verdict": "holds",
+   "severity": "minor",
+   "checker": "Neither Info.plist has CFBundleDocumentTypes and neither app has an onOpenURL or open-files handler, so Dock drops and Open With are unavailable. Dropping on the window and the Add button cover the request."
+  },
+  {
+   "id": "L4",
+   "app": "both",
+   "verdict": "holds",
+   "severity": "minor",
+   "checker": "In both, the split view and table autosave names are nil, autosaveTableColumns is false, and sort order is plain @State. Only the window frame is remembered. The default newest-first order is sensible, so little is lost."
+  }
+ ],
+ "found by the checker": [
+  "Sonnet has the same divider bug as L1, and it was listed only for opus. After moving the divider to 500, 420 or 560 in a 900 pt window, the next selection snapped the list to 630 and the detail to its 270 minimum, so the preview shrinks and the user's divider position is lost. Ran it. Cause: Editor(...).id(receipt.id) directly in the HSplitView pane, new-sonnet/App.swift:172 with :103",
+  "Sonnet's Open button ignores the result of NSWorkspace.open, so if the stored file is missing or cannot be opened, clicking it gives no message (minor, read in code): new-sonnet/App.swift:211"
+ ],
+ "edit": [
+  {
+   "id": "e1",
+   "app": "opus",
+   "fault": "No warning before Start that the picked time means tomorrow",
+   "verdict": "holds but overstated",
+   "severity": "minor",
+   "evidence": "read in code"
+  },
+  {
+   "id": "e2",
+   "app": "sonnet",
+   "fault": "No warning before Start that the picked time means tomorrow",
+   "verdict": "holds but overstated",
+   "severity": "minor",
+   "evidence": "read in code"
+  },
+  {
+   "id": "e3",
+   "app": "opus",
+   "fault": "Default time is a fixed 6:00 PM, and the chosen time is forgotten on quit",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code"
+  },
+  {
+   "id": "e4",
+   "app": "sonnet",
+   "fault": "Default time is a fixed 6:00 PM, and the chosen time is forgotten on quit",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code"
+  },
+  {
+   "id": "e5",
+   "app": "opus",
+   "fault": "Pressing Return after typing a time does nothing",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it"
+  },
+  {
+   "id": "e6",
+   "app": "sonnet",
+   "fault": "Pressing Return after typing a time does nothing",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it"
+  },
+  {
+   "id": "e7",
+   "app": "opus",
+   "fault": "Changing the time during a session looks like an edit but is not applied",
+   "verdict": "holds but overstated",
+   "severity": "minor",
+   "evidence": "read in code"
+  },
+  {
+   "id": "e8",
+   "app": "sonnet",
+   "fault": "Changing the time during a session looks like an edit but is not applied",
+   "verdict": "holds but overstated",
+   "severity": "minor",
+   "evidence": "read in code"
+  },
+  {
+   "id": "e9",
+   "app": "sonnet",
+   "fault": "The 'Until' label is larger than everything else in its row",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code"
+  },
+  {
+   "id": "e10",
+   "app": "sonnet",
+   "fault": "Tooltip and VoiceOver name for Start do not say which time",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code"
+  }
+ ]
+}

@@ -1,0 +1,953 @@
+{
+ "first-round faults, new app": [
+  {
+   "fault": "Typing details for a phone photo lags badly on every key",
+   "id": "n1",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "The preview loads once per receipt on a background queue (Views.swift:99-119); with noisy 12 MP photos each key took a median 2-9 ms (HEIC 2.4-9.0, JPEG 2.1-8.8, PDF 2.1-10.7; worst single key 53 ms), with 1, 500 and 5000 receipts."
+  },
+  {
+   "fault": "Typing details for a phone photo lags badly on every key",
+   "id": "n1",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "The preview loads only when the selection changes (App.swift:332, 347-377); each key took a median 4-8 ms for HEIC, JPEG and PDF alike in a small library, rising to 21-40 ms at 5000 receipts because the list is saved on every key, not because of the photo."
+  },
+  {
+   "fault": "Drops that are pictures rather than files are refused",
+   "id": "n2",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Offscreen drops of JPEG, TIFF and PNG data, a web address with a JPEG, and two JPEGs at once were all added, and a bare web address got a message (MainWindow.swift:568-582); a promised JPEG was added when the receiver was handed straight to the app's code, but a real promise drag was not exercised."
+  },
+  {
+   "fault": "Drops that are pictures rather than files are refused",
+   "id": "n2",
+   "app": "sonnet",
+   "status": "partly",
+   "evidence": "ran it",
+   "why": "JPEG, TIFF, PNG and GIF data, a web address with a JPEG and a promised JPEG (receiver handed straight to the app's code) were added, but two JPEG items in one drop added only 1 with no word about the other (App.swift:499-509), and no highlight is drawn while dragging (App.swift:13)."
+  },
+  {
+   "fault": "Deleting cannot be undone, and the typed details are gone",
+   "id": "n3",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Delete took the list from 6 to 5 and Command-Z restored it exactly, including shop and amount, and selected it (MainWindow.swift:493-498, 537-543); after quitting, the file goes to the Trash and the typed details are gone (Library.swift:121-131)."
+  },
+  {
+   "fault": "Deleting cannot be undone, and the typed details are gone",
+   "id": "n3",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Delete took the list from 6 to 5 and Command-Z restored it with shop, amount and date and selected it (App.swift:557-579); after quitting, nothing in the app can bring it back."
+  },
+  {
+   "fault": "Deleted receipts have meaningless names in the Trash",
+   "id": "n4",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Files are stored under their own name in a folder per receipt (Library.swift:85-87); the trash step received locked.pdf, mango.pdf and tmp.pdf, and Open got the same names. They reach the Trash only at quit."
+  },
+  {
+   "fault": "Deleted receipts have meaningless names in the Trash",
+   "id": "n4",
+   "app": "sonnet",
+   "status": "partly",
+   "evidence": "ran it",
+   "why": "Deleted files never go to the Trash: after delete the copy was still in the hidden library folder, to be removed for good after 30 days (Model.swift:33-39); stored names are still random IDs (Model.swift:63), so Open was handed 2F075664-....pdf."
+  },
+  {
+   "fault": "Receipts can only be deleted one at a time",
+   "id": "n5",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Shift-click selected rows 1-3, Command-click added row 0, one Delete took the list from 6 to 2, and one undo brought all four back selected (MainWindow.swift:80)."
+  },
+  {
+   "fault": "Receipts can only be deleted one at a time",
+   "id": "n5",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Shift-click selected rows 1-3, Command-click added row 0, one Delete took the list from 6 to 2, and one undo brought all four back selected (App.swift:122)."
+  },
+  {
+   "fault": "After a search finds nothing, the old receipt stays open and can be deleted",
+   "id": "n6",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "A search with no match cleared the selection and hid the form and preview; Command-Delete, Delete and the menu command then left all 6 receipts in place (MainWindow.swift:304-323, 394-401)."
+  },
+  {
+   "fault": "After a search finds nothing, the old receipt stays open and can be deleted",
+   "id": "n6",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "A search with no match cleared the selection, hid the form and showed Nothing matches the search; Command-Delete, Delete and the menu command left all 6 receipts in place (App.swift:247-256, 313-333)."
+  },
+  {
+   "fault": "A damaged receipt list leaves the window saying No receipts yet",
+   "id": "n7",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "With a broken list, Library reported state damaged and left the file untouched (run); the alert before any window offers Rebuild, Quit or Show in Finder (main.swift:30, 38-62, read only)."
+  },
+  {
+   "fault": "A damaged receipt list leaves the window saying No receipts yet",
+   "id": "n7",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "With a broken list, Store threw and left the file untouched (run); the app then shows an alert with Quit and Show in Finder and exits, so no empty window appears (App.swift:656-667, read only)."
+  },
+  {
+   "fault": "A red error appears while typing a normal amount",
+   "id": "n8",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Typing 12,50 in US and German regions never showed an error (at the comma it said Means 12.00 or 12,00), and the Date field stayed at y 572.0 on every key (MainWindow.swift:131, 411-435)."
+  },
+  {
+   "fault": "A red error appears while typing a normal amount",
+   "id": "n8",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "The hint is blank while typing 12,50 and says Read as 12.50 only after leaving; the Date field stayed at y 468.0 throughout, in US and German regions (App.swift:398, 421-425)."
+  },
+  {
+   "fault": "Common ways of writing an amount are rejected",
+   "id": "n9",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "€12,50, $12.50, 12.50, 12,50, 12,50 €, 49 kr, US$12.50, EUR 5 and 1.234,56 were all read correctly in both US and German regions (Reading.swift:62-86)."
+  },
+  {
+   "fault": "Common ways of writing an amount are rejected",
+   "id": "n9",
+   "app": "sonnet",
+   "status": "partly",
+   "evidence": "ran it",
+   "why": "€12,50, $12.50, 12.50 and 12,50 are read in both US and German regions, but 49 kr and US$12.50 still get Not read as a number (kept as typed), because only five symbols or three-letter codes are known (Model.swift:89-91)."
+  },
+  {
+   "fault": "Amounts have no currency",
+   "id": "n10",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "A typed currency is stored and shown in the list and form (€12.50, $12.50, 49.00 kr), and searching €12 found both €12,50 and 12,50 € (Reading.swift:5-8, 39-50)."
+  },
+  {
+   "fault": "Amounts have no currency",
+   "id": "n10",
+   "app": "sonnet",
+   "status": "partly",
+   "evidence": "ran it",
+   "why": "The amount is shown exactly as typed, so € or $ stays visible, but there is no currency as such: a receipt typed 12,50 € is not found by €12 (0 results), while one typed €12,50 is (Model.swift:10, 182)."
+  },
+  {
+   "fault": "Photos of receipts cannot be zoomed",
+   "id": "n11",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "A 12 MP photo is shown in a PDF view (Views.swift:121-136) and zoomed from 35.5% to 70.9% by the menu keys, with a 1520x2026 page scrolling in a 760x691 view; pinch was not tested."
+  },
+  {
+   "fault": "Photos of receipts cannot be zoomed",
+   "id": "n11",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "A 12 MP photo is shown in a PDF view (App.swift:357-365) and zoomed from 21.7% to 43.3% by the menu keys, with a 2258x3010 page scrolling in a 1129x942 view; pinch was not tested."
+  },
+  {
+   "fault": "Searching by two facts at once finds nothing",
+   "id": "n12",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "bakery 12, bakery 12.50 and 12 bakery each found the receipt and bakery 99 found none (Library.swift:165-167)."
+  },
+  {
+   "fault": "Searching by two facts at once finds nothing",
+   "id": "n12",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "bakery 12, 12 bakery and bakery december each found the receipt and bakery 99 found none (Model.swift:191-196)."
+  },
+  {
+   "fault": "Command-F does nothing",
+   "id": "n13",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Command-F sent through the app's menu moved the cursor into the search field (main.swift:128, MainWindow.swift:700)."
+  },
+  {
+   "fault": "Command-F does nothing",
+   "id": "n13",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Command-F sent through the app's menu moved the cursor into the search field (App.swift:590, 639)."
+  },
+  {
+   "fault": "Rows do not respond to double-click or right-click, and there is no way to reach the file",
+   "id": "n14",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "A double click opened the clicked receipt's file under its own name, and the row menu holds Open, Show in Finder and Delete (MainWindow.swift:85-97, 686-696); dragging a row out is still not offered."
+  },
+  {
+   "fault": "Rows do not respond to double-click or right-click, and there is no way to reach the file",
+   "id": "n14",
+   "app": "sonnet",
+   "status": "partly",
+   "evidence": "ran it",
+   "why": "A double click opened the clicked receipt and the row menu holds Open, Show in Finder and Delete (App.swift:583-604), but the file reached that way has a random ID name such as 2F075664-....pdf, and rows cannot be dragged out."
+  },
+  {
+   "fault": "A receipt's date can shift by a day after travelling",
+   "id": "n15",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "The date is stored as a plain day (Reading.swift:127-149); one set as 2026-12-05 in New York still showed Dec 5, 2026 after reopening in Auckland time."
+  },
+  {
+   "fault": "A receipt's date can shift by a day after travelling",
+   "id": "n15",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "The date is stored as yyyy-MM-dd text (Model.swift:11); one set as 2026-12-05 in New York still showed Dec 5, 2026 after reopening in Auckland time."
+  },
+  {
+   "fault": "Every new receipt silently gets today's date",
+   "id": "n16",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "A new receipt has no date and the field is empty with only an example in grey (Library.swift:16, MainWindow.swift:125)."
+  },
+  {
+   "fault": "Every new receipt silently gets today's date",
+   "id": "n16",
+   "app": "sonnet",
+   "status": "present",
+   "evidence": "ran it",
+   "why": "A new receipt was stored and listed with today's date 2026-12-27, looking the same as a checked one (Model.swift:63, App.swift:466); only the status line says Added 1, dated today, once."
+  },
+  {
+   "fault": "The Amount heading is on the opposite side from its numbers",
+   "id": "n17",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "The heading and the cells are both right aligned (MainWindow.swift:76, 360), and in the rendered list Amount ends at the same edge as $12,50."
+  },
+  {
+   "fault": "The Amount heading is on the opposite side from its numbers",
+   "id": "n17",
+   "app": "sonnet",
+   "status": "present",
+   "evidence": "ran it",
+   "why": "The heading keeps the default left alignment while the cells are right aligned (App.swift:112-116, 275); in the rendered list Amount starts at the column's left edge and $12.50 sits at the right."
+  },
+  {
+   "fault": "Sorting by Shop does not follow the names shown",
+   "id": "n18",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Sorted by Shop the order was Apple, Bakery, cinema.pdf, mango.pdf, Zebra, following the shown names (MainWindow.swift:339-341); the sort was set in code because offscreen header clicks were not delivered."
+  },
+  {
+   "fault": "Sorting by Shop does not follow the names shown",
+   "id": "n18",
+   "app": "sonnet",
+   "status": "present",
+   "evidence": "ran it",
+   "why": "Sorted by Shop the order was mango.pdf, cinema.pdf, Apple, Bakery, Zebra: rows without a shop sort as blank and in random order among themselves (Model.swift:210-214); the sort was set in code because offscreen header clicks were not delivered."
+  },
+  {
+   "fault": "The same receipt can be added twice without a word",
+   "id": "n19",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Adding the same content again under another name kept the count at 6, selected the existing receipt and said it is already here (MainWindow.swift:620, 642-651)."
+  },
+  {
+   "fault": "The same receipt can be added twice without a word",
+   "id": "n19",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Adding the same content again under another name kept the count at 6 and said Already in your receipts, now selected (Model.swift:61, App.swift:477)."
+  },
+  {
+   "fault": "The app has no icon",
+   "id": "n20",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "read in code",
+   "why": "The built bundle contains Receipts.icns and Info.plist:9 names it; it was not looked at in the Dock."
+  },
+  {
+   "fault": "The app has no icon",
+   "id": "n20",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "read in code",
+   "why": "The built bundle contains AppIcon.icns and its Info.plist names it under CFBundleIconFile; it was not looked at in the Dock."
+  },
+  {
+   "fault": "A newly added receipt can land out of sight",
+   "id": "n21",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "After 60 receipts the 61st landed at row 0, selected and fully inside the visible rows 0-26, with the cursor in Shop (MainWindow.swift:316, 345)."
+  },
+  {
+   "fault": "A newly added receipt can land out of sight",
+   "id": "n21",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "After 60 receipts the 61st landed at row 10 of 61, selected and fully inside the visible rows 0-21; scrolling to a row further down is in the code (App.swift:486) but this run did not need it."
+  },
+  {
+   "fault": "The currency cannot be changed",
+   "id": "n22",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "In a German region $12.50 was stored and shown as $12,50 and EUR 5 as 5,00 EUR; the label is just Amount and the currency is changed by typing it (Reading.swift:74-85)."
+  },
+  {
+   "fault": "The currency cannot be changed",
+   "id": "n22",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "In a German region $12.50 stayed $12.50 in the list and store, because the amount is kept as typed and no currency is forced on it (Model.swift:10)."
+  },
+  {
+   "fault": "Command-Delete does not delete a receipt",
+   "id": "n23",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Command-Delete through the menu took the list from 6 to 5 (main.swift:122); the key event was made in code with the backspace character that menu items use, not typed on a real keyboard."
+  },
+  {
+   "fault": "Command-Delete does not delete a receipt",
+   "id": "n23",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "Command-Delete through the menu took the list from 6 to 5 (App.swift:639); the key event was made in code with the backspace character that menu items use, not typed on a real keyboard."
+  },
+  {
+   "fault": "Open and Show in Finder are missing from the menu bar",
+   "id": "n24",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "The File menu as built lists Open and Show in Finder with shortcuts (main.swift:119-120), and both acted on the selected receipt."
+  },
+  {
+   "fault": "Open and Show in Finder are missing from the menu bar",
+   "id": "n24",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "The File menu as built lists Open and Show in Finder with shortcuts (App.swift:635-636), and both acted on the selected receipt."
+  },
+  {
+   "fault": "Deleting several receipts in a row loses your place",
+   "id": "n25",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "After deleting row 1 the next receipt was selected at once, so two Delete presses took the list from 6 to 4 without a click (MainWindow.swift:506-511)."
+  },
+  {
+   "fault": "Deleting several receipts in a row loses your place",
+   "id": "n25",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "After deleting row 1 the next receipt was selected at once, so two Delete presses took the list from 6 to 4 without a click (App.swift:565-571)."
+  },
+  {
+   "fault": "A linked file is stored as a link, not as a copy",
+   "id": "n26",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "A receipt added through a symbolic link was stored as a regular file and still gave 6505 bytes after the original was removed (MainWindow.swift:563, Library.swift:156)."
+  },
+  {
+   "fault": "A linked file is stored as a link, not as a copy",
+   "id": "n26",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "A receipt added through a symbolic link was stored as a regular file and still gave 6505 bytes after the original was removed (Model.swift:51, 64)."
+  },
+  {
+   "fault": "A receipt added from a locked file stays locked and may resist deletion",
+   "id": "n27",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "A locked PDF was stored with flags 0, not locked, and deleting it passed the file to a stand-in trash step without trouble (Library.swift:156); the real Trash was not used."
+  },
+  {
+   "fault": "A receipt added from a locked file stays locked and may resist deletion",
+   "id": "n27",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "A locked PDF was stored with flags 0, not locked, and deleting it worked (Model.swift:64)."
+  },
+  {
+   "fault": "Moving from row to row makes the divider between list and detail jump (also after moving the divider first)",
+   "id": "nL1",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "The list stayed 440.0 wide across four rows (long name, wide PDF, photo), two selected and none, before and after each preview loaded; after dragging the divider it stayed at 530.0 and then 370.0, also with long texts and a wider window."
+  },
+  {
+   "fault": "Moving from row to row makes the divider between list and detail jump (also after moving the divider first)",
+   "id": "nL1",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "The list stayed 430.0 wide across four rows (long name, wide PDF, photo), two selected and none, before and after each preview loaded; after dragging the divider it stayed at 520.0 and then 360.0, also with long texts and a wider window."
+  },
+  {
+   "fault": "No document types declared, so files cannot be dropped on the Dock icon or opened with the app",
+   "id": "nL2",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "read in code",
+   "why": "Info.plist:17-26 declares PDF and image types, also in the built bundle, and main.swift:65-67 takes the opened files; a real Dock drop was not tried."
+  },
+  {
+   "fault": "No document types declared, so files cannot be dropped on the Dock icon or opened with the app",
+   "id": "nL2",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "read in code",
+   "why": "The Info.plist declares PDF and image types, also in the built bundle, and App.swift:675-678 takes the opened files; a real Dock drop was not tried."
+  },
+  {
+   "fault": "Divider position, column widths or sort order are not remembered across relaunch",
+   "id": "nL3",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "A second process came back with divider 500.0, shop column 231.0 and sort amount ascending, as left (MainWindow.swift:256-289); this is saved only on a normal quit, and the sort was set in code."
+  },
+  {
+   "fault": "Divider position, column widths or sort order are not remembered across relaunch",
+   "id": "nL3",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it",
+   "why": "A second process came back with divider 490.0, shop column 175.0 and sort amount ascending, as left (App.swift:118-119, 130-131, 241, 302-303); the sort and column width were set in code."
+  }
+ ],
+ "new faults, new app": [
+  {
+   "id": "r1",
+   "app": "opus",
+   "fault": "The search field's x empties the search but leaves the list filtered",
+   "steps": "With several receipts, press Cmd-F, type a shop name, press Return (or click a result) so the list has focus. Then click the x in the search field.",
+   "what_happens": "The field goes empty, but the list still shows only the old matches and the counter still says '1 of 2 receipts'. The other receipts look lost until something else is typed or changed. It works correctly only while the cursor is still in the search field.",
+   "verdict": "wrong",
+   "severity": "not a fault",
+   "evidence": "ran it",
+   "checker": "With real mouse-down/up events on the x, after Return and after clicking a row, every receipt came back (from '1 of 6' to '6 receipts') and the cursor moved to the search field. The reported result appears only when the button cell's performClick is called from code, which skips the field's own mouse handling."
+  },
+  {
+   "id": "r2",
+   "app": "opus",
+   "fault": "Cmd-Z while typing goes past the text and removes the receipt being filled in",
+   "steps": "Drop one receipt. The cursor lands in Shop. Type a name, then press Cmd-Z twice.",
+   "what_happens": "The first Cmd-Z clears the text. The second undoes 'Add Receipt', so the receipt disappears from the list while the person thinks they are still undoing typing. Redo brings back the receipt.",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "checker": "The first Cmd-Z emptied Shop, the second removed the receipt with 'Undone: Add Receipt'. The status line says so and redo brings it back, so nothing is lost for good."
+  },
+  {
+   "id": "r3",
+   "app": "opus",
+   "fault": "Entering a date throws you out of the pile of new receipts",
+   "steps": "Drop three receipts. With the default date sort, select the first and press Return. Fill in shop, amount and date, pressing Return after each.",
+   "what_happens": "When the date is saved, the row jumps from the top to its place in date order and the selection goes with it, among old receipts. The next blank receipt is no longer the next row, so you must scroll back up after every one.",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "checker": "After Return in Date, the first of three new receipts went to the last row and the selection went with it, away from the two blank ones at the top. With few receipts that is a short trip; with a long list it means scrolling back after each one."
+  },
+  {
+   "id": "r4",
+   "app": "opus",
+   "fault": "A file that finishes arriving pulls the cursor away mid-word",
+   "steps": "Drop a slow file (a photo still downloading from Photos or iCloud) and carry on typing the shop name of another receipt.",
+   "what_happens": "When the file is in, the half-typed name is saved, the selection jumps to the new receipt and the cursor moves to its Shop field. The remaining letters go into the wrong receipt. In the test 'Alde' stayed on one receipt and 'x' was saved on the new one.",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "checker": "While 'Alde' was being typed, a new file arrived: 'Alde' was saved on the old receipt and the next letter 'x' went into and was saved on the new one. It only matters for slow arrivals, since local files are in almost at once."
+  },
+  {
+   "id": "r5",
+   "app": "opus",
+   "fault": "After quitting, a deleted receipt cannot be brought back with its details",
+   "steps": "Fill in a receipt, delete it, quit. Later, realise it was needed.",
+   "what_happens": "On quitting, the file goes to the Trash but its shop, amount and date are erased, and undo is gone. The app has no deleted list, and a file put back from the Trash is not listed again. It has to be dropped in and typed again. The message only mentions Cmd-Z and does not say this.",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code",
+   "checker": "On quitting, emptyDeleted trashes the file and drops the record with its shop, amount and date, and the message mentions only Cmd-Z. The document itself stays in the Trash, so only a few typed words are lost."
+  },
+  {
+   "id": "r6",
+   "app": "opus",
+   "fault": "With a full disk, quitting trashes files before the list is known to be saved",
+   "steps": "Delete a receipt when the disk is full, so the change cannot be saved. Quit.",
+   "what_happens": "The files are moved to the Trash first and only then does the app notice the list is unsaved. After 'Quit Anyway' the list on disk can still show the receipt, now with its file missing. After 'Don't Quit' the entry is already gone from the app.",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "checker": "With the library folder made unwritable in place of a full disk, the file was moved and the record dropped from memory while the save failed. The next start listed the receipt again without its file. It is very rare, comes with a warning, and the file is in the Trash."
+  },
+  {
+   "id": "r7",
+   "app": "opus",
+   "fault": "Rewrites amounts with the currency sign on the wrong side for the user's region",
+   "steps": "On a German or French Mac type '12,50 €' in Amount and leave the field.",
+   "what_happens": "It becomes '€12,50' in the field and the list. The sign is always put in front, whatever the region or the way it was typed.",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "checker": "'12,50 €' became '€12,50' for German and French, where the system format is '12,50 €'. The value is right; only the look is off."
+  },
+  {
+   "id": "r8",
+   "app": "opus",
+   "fault": "Searching an amount with its currency sign often finds nothing",
+   "steps": "Save '12,50 €' on a Mac that uses decimal commas. Search for '12,50€' or '€12.50'.",
+   "what_happens": "No receipt matches, although '12.50', '€12,50' and '€ 12.50' all find it. '12,50€' is the way many people would write it.",
+   "verdict": "holds but overstated",
+   "severity": "minor",
+   "evidence": "ran it",
+   "checker": "'12,50€' and '€12.50' found nothing for a saved '12,50 €'. But '12,50 €', '€12,50', '€ 12.50', '12,50' and '12.50' all found it, so 'often' is too strong."
+  },
+  {
+   "id": "r9",
+   "app": "opus",
+   "fault": "Receipts cannot be dragged or copied out of the list",
+   "steps": "Try to drag a receipt from the list into a Mail message or a Finder folder, or select it and press Cmd-C.",
+   "what_happens": "Neither works. The only way to pass a receipt on is Show in Finder and then taking the file from there.",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "checker": "With the list focused nothing handles Copy, and in the code the table supplies no dragging data. It is a missing convenience; Show in Finder gives the file under its proper name."
+  },
+  {
+   "id": "r10",
+   "app": "opus",
+   "fault": "The drag cursor promises to accept things the app refuses",
+   "steps": "Drag a piece of text or a web link over the window.",
+   "what_happens": "The window lights up and the pointer shows the green plus. After the drop, a line at the bottom says nothing was added.",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code",
+   "checker": "draggingEntered always shows the outline and returns copy, and text and links are registered types. A code comment says this is deliberate, so the app can explain the refusal, and nothing is harmed."
+  },
+  {
+   "id": "r11",
+   "app": "opus",
+   "fault": "Right-clicking empty space offers to delete the selected receipts",
+   "steps": "Select a receipt, then right-click the blank area below the rows and choose Delete.",
+   "what_happens": "The menu acts on the selected receipts even though none was clicked, possibly ones scrolled out of view. Undo does bring them back.",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "checker": "The table fills the blank area, and with no clicked row the menu's Delete was enabled and targeted the selected receipt. The app names what it deleted and Cmd-Z restores it."
+  },
+  {
+   "id": "r12",
+   "app": "sonnet",
+   "fault": "An overwritten shop or amount cannot be undone, and Cmd-Z changes a different receipt instead",
+   "steps": "Change the date of receipt A. Select receipt B, whose shop is 'Rewe', click in Shop and type 'x' over it. Click back in the list and press Cmd-Z.",
+   "what_happens": "B keeps 'x' and 'Rewe' is gone for good. Cmd-Z silently puts A's date back instead, on a row that is not selected and with no message.",
+   "verdict": "holds",
+   "severity": "blocks or loses work",
+   "evidence": "ran it",
+   "checker": "After typing 'x' over a shop name and going back to the list, Cmd-Z left 'x' in place and changed the date of another, unselected receipt without any message. The old value is gone and a second record is altered unnoticed."
+  },
+  {
+   "id": "r13",
+   "app": "sonnet",
+   "fault": "Escape does not cancel an edit",
+   "steps": "Click in Shop on a filled-in receipt, type something by mistake, press Esc.",
+   "what_happens": "The mistyped text stays and is already saved, because every key press is written straight to disk.",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "checker": "Esc after typing 'x' over the name left 'x' in the field and in the saved file. Cmd-Z still works while the cursor is in the field, but not after leaving it."
+  },
+  {
+   "id": "r14",
+   "app": "sonnet",
+   "fault": "Deleted receipts are kept hidden for 30 days with no way to reach them, then erased",
+   "steps": "Delete a receipt, quit, open the app the next day and look for it.",
+   "what_happens": "Undo is gone and nothing in the app shows deleted receipts or says they still exist. The file is not in the Trash either. After 30 days it is erased permanently at launch, also without going through the Trash. Someone deleting a receipt for privacy is not told a copy stays on disk.",
+   "verdict": "holds but overstated",
+   "severity": "gets in the way",
+   "evidence": "read in code",
+   "checker": "Deleted receipts stay on disk for 30 days with no way to see or restore them after quitting, and are then erased without going through the Trash. The user chose to delete them, is told about Cmd-Z, and drops are copies, so the original file is often still elsewhere."
+  },
+  {
+   "id": "r15",
+   "app": "sonnet",
+   "fault": "If the list file is damaged, the app will not open and offers no repair",
+   "steps": "The receipts.json file gets damaged, then the app is opened.",
+   "what_happens": "An alert says to 'repair or move receipts.json' and offers only Quit or Show in Finder. There is no backup copy. If the person moves the file as told, the app opens empty while their documents sit in a folder under random names.",
+   "verdict": "holds",
+   "severity": "blocks or loses work",
+   "evidence": "read in code",
+   "checker": "An unreadable list leads to an alert telling the user to repair or move receipts.json, then the app exits; there is no backup or rebuild. The list is written atomically, so this should be rare, but then the typed details are out of reach for a non-programmer."
+  },
+  {
+   "id": "r16",
+   "app": "sonnet",
+   "fault": "If the list file is missing, it opens as if there had never been any receipts",
+   "steps": "receipts.json is gone (cleaned up, or moved as the damage alert advises) but the stored documents are still there. Open the app.",
+   "what_happens": "It shows 'No receipts yet' and says nothing about the stored files. The next receipt added writes a new list without them.",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "checker": "With receipts.json removed and 8 stored files still present, the store opened with 0 receipts and no error. It is rare unless the user follows the damage alert's advice to move the file."
+  },
+  {
+   "id": "r17",
+   "app": "sonnet",
+   "fault": "When saving fails, alerts come with the typing and the changes can be lost on quitting",
+   "steps": "With the disk full, type a shop name, dismiss the alert, keep typing, then quit.",
+   "what_happens": "Each key press tries to save and raises another alert. The text looks fine in the window, but quitting neither tries again nor warns, so it is gone at the next start.",
+   "verdict": "holds",
+   "severity": "blocks or loses work",
+   "evidence": "ran it",
+   "checker": "With saving blocked, five typed letters raised five alerts, 'Edeka' showed in the window but was not on disk, and there is no check on quitting. A later successful save would include it, so it is lost only if the disk stays full until quitting."
+  },
+  {
+   "id": "r18",
+   "app": "sonnet",
+   "fault": "Every receipt is given today's date as if that were its real date",
+   "steps": "Drop in a handful of old receipts and fill in the dates of some. Come back a week later.",
+   "what_happens": "All of them carry the day they were added. A date cannot be left blank, and nothing marks which dates were entered and which were only assumed, so wrong dates sit there looking right.",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "checker": "Every added receipt is stored with today's date and nothing marks it as assumed. The only hint is the passing status line 'Added 1, dated today', and the date picker cannot be left empty."
+  },
+  {
+   "id": "r19",
+   "app": "sonnet",
+   "fault": "The list stays out of order after an edit",
+   "steps": "With the list sorted by date, change the top receipt's date to last year and click back in the list.",
+   "what_happens": "The row stays at the top, above newer receipts, while the header still says sorted by date. It jumps to its place later, during some unrelated action such as a search or a delete.",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "checker": "A receipt changed to 2025 stayed above one dated 2026 after focus went back to the list, although the list was sorted newest first. It moves only at the next reload, such as a search, delete or add."
+  },
+  {
+   "id": "r20",
+   "app": "sonnet",
+   "fault": "New receipts land in random order",
+   "steps": "Drop five files, b to f, together.",
+   "what_happens": "They were listed c, b, f, d, e. All have the same date, and ties are broken by a hidden random id, so the newest is not on top and a batch follows neither name nor drop order. Sorting by Shop has the same effect on receipts with no shop yet, although file names are shown there.",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "checker": "Files b1 to f1 dropped together were listed c1, f1, an older receipt, b1, d1, e1. Ties are broken by a random id, so new receipts even mix with older ones of the same day."
+  },
+  {
+   "id": "r21",
+   "app": "sonnet",
+   "fault": "Common currencies are not understood, so sorting by amount goes wrong",
+   "steps": "Enter '49 kr', '120 zł', '12,50 Euro', 'R$ 10,00' or 'US$ 5', then sort by Amount.",
+   "what_happens": "Each is marked 'Not read as a number', and those receipts go to the bottom whatever they cost. In the test '900 kr' was listed below '5'. The list itself shows no sign that an amount was not understood.",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "checker": "'49 kr', '120 zł', '12,50 Euro', 'R$ 10,00' and 'US$ 5' were not read, and '900 kr' sorted below '5'. The common signs and three-letter codes work, and the detail pane says when an amount was not read."
+  },
+  {
+   "id": "r22",
+   "app": "sonnet",
+   "fault": "Show in Finder and Open show a random code instead of the file's name",
+   "steps": "Add 'Rewe March.pdf', then choose Show in Finder, or Open.",
+   "what_happens": "The stored file is named like '70789B04-E88F-49CC-….pdf'. Anything taken from there to email or upload carries that name, and the detail pane does not show the original name either.",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "checker": "Show in Finder was given a file named '000FF011-….png' for a normally named picture. The original name shows only in the list while the shop is empty, never in the detail pane."
+  },
+  {
+   "id": "r23",
+   "app": "sonnet",
+   "fault": "A photo arriving late from Photos or Mail pulls the cursor away mid-word",
+   "steps": "Drag a photo from Photos that still has to download ('Receiving…') and type the shop name of another receipt meanwhile.",
+   "what_happens": "When it arrives, the selection and cursor jump to the new receipt's Shop field, so the rest of the word is saved on the wrong receipt. In the test 'Alde' stayed on one and 'x' went to the new one.",
+   "verdict": "holds",
+   "severity": "gets in the way",
+   "evidence": "ran it",
+   "checker": "A file added while 'Alde' was being typed took the selection and cursor, and the next 'x' was saved on the new receipt. Late files from Photos or Mail go through this same add function."
+  },
+  {
+   "id": "r24",
+   "app": "sonnet",
+   "fault": "Searching an amount with its currency sign finds nothing, even for the app's own example",
+   "steps": "Enter the amount as the field suggests, '€ 12,50'. Search for '€12,50', '€12.50' or '12,50€'.",
+   "what_happens": "Nothing matches. Only a search with the same space, or without the sign, finds it.",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "checker": "For a saved '€ 12,50', the searches '€12,50', '€12.50' and '12,50€' found nothing, while '€ 12,50' and '12.50' did. Leaving out the sign works."
+  },
+  {
+   "id": "r25",
+   "app": "sonnet",
+   "fault": "Nothing in the window reacts when a file is dragged over it",
+   "steps": "Drag a PDF from Finder over the window.",
+   "what_happens": "Only the pointer changes. The window shows no outline or highlight, and it shows the same accepting plus for text and links that it then refuses.",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "read in code",
+   "checker": "DropView only returns copy for every registered type, text and links included, and draws nothing. The pointer still shows that a drop is accepted, and a refused drop is explained in the status line."
+  },
+  {
+   "id": "r26",
+   "app": "sonnet",
+   "fault": "A copied file or picture cannot be pasted in",
+   "steps": "Copy a receipt in Finder, or copy a picture, click the list and press Cmd-V.",
+   "what_happens": "Paste does nothing for the list; it only works for text in fields.",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "checker": "With the list focused nothing handles Paste. Dropping files and the Add button both work, so this is a missing convenience."
+  },
+  {
+   "id": "r27",
+   "app": "sonnet",
+   "fault": "Receipts cannot be dragged or copied out of the list",
+   "steps": "Try to drag a receipt from the list into a Mail message, or select it and press Cmd-C.",
+   "what_happens": "Neither works. Show in Finder is the only way out, and it leads to a file with a coded name.",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "checker": "With the list focused nothing handles Copy, and in the code the table supplies no dragging data. The only way out is Show in Finder, which gives a file with a coded name."
+  },
+  {
+   "id": "r28",
+   "app": "sonnet",
+   "fault": "The usual zoom-in keys do nothing on a US-style keyboard",
+   "steps": "Select a receipt and press Cmd and the =/+ key without Shift. There are no zoom buttons on screen to use instead.",
+   "what_happens": "Nothing. Zoom In answers only when Shift is held as well.",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "checker": "Cmd with = and no Shift matched no menu item, while Cmd-Shift-= did. It applies to US-style layouts."
+  },
+  {
+   "id": "r29",
+   "app": "sonnet",
+   "fault": "The Amount heading does not line up with the amounts",
+   "steps": "Look at the list with some amounts filled in.",
+   "what_happens": "The heading is at the left of the column and the figures at the right. Amounts appear exactly as typed ('$30.00', '12,50', '7'), so decimals do not line up and the column is hard to scan.",
+   "verdict": "holds",
+   "severity": "minor",
+   "evidence": "ran it",
+   "checker": "The Amount heading has the default natural alignment while its cells are right aligned, and amounts are shown exactly as typed. This is only about looks."
+  }
+ ],
+ "found by the checkers, new app": [
+  "opus, new-opus/Sources/MainWindow.swift:519-521: when a date or amount edit ends by clicking another row, the list is deliberately not re-sorted, and nothing re-sorts it afterwards. Ran it: a receipt changed to 1 Jan 2020 stayed on top of December 2025 receipts, also after further clicks, until the next edit, search or sort. It is the same fault as r19, but only when leaving the field by mouse.",
+  "sonnet, App.swift:421-423 and 450: Command-Z after leaving a field does not undo that edit and undoes something older instead. Ran it: deleted two.pdf, changed another receipt's shop from Original to Changed, left the field, pressed Command-Z; the shop stayed Changed and the deleted receipt came back (2 to 3 receipts).",
+  "sonnet, App.swift:499-509: when one drop holds two pictures as image data, only one is added and the status says Added 1, with no word about the other. Ran it with two JPEG items.",
+  "sonnet, Model.swift:214: receipts with the same date are ordered by random ID, so receipts added on the same day appear in no visible order. Ran it: the newest of 61 landed at row 10.",
+  "sonnet, Model.swift:33-39 and App.swift:557-579: deleted receipts are kept hidden for 30 days, then removed for good without passing through the Trash; after quitting there is nothing in the app to list or restore them. The kept file was seen on disk, the rest was read in code.",
+  "sonnet, App.swift:656-667: with a damaged list the app only shows an alert and exits, with no backup copy or rebuild, so it cannot be used until receipts.json is repaired or moved by hand. The failing load was run, the alert was read in code.",
+  "sonnet, App.swift:410-418 and Model.swift:44: the whole list is written to disk on every key. Minor: a median 21-40 ms a key at 5000 receipts against 4-8 ms in a small library.",
+  "opus, MainWindow.swift:725-727: a file dropped on the search field while the cursor is in it is typed in as a path instead of being added, because that field does not get the no-drop editor. Ran it offscreen: 0 added, and the search text became the file's full path.",
+  "opus, Library.swift:25-31: searching for an amount exactly as it was typed can find nothing, because it is rewritten in the region's format. Ran it: €12,50 finds nothing in a US region and $12.50 finds nothing in a German region, although the bare numbers do.",
+  "both, possible, not confirmed on a visible window (opus MainWindow.swift:319, sonnet App.swift:124): dragging the divider redraws slowly because of the striped row background. In an invisible offscreen window each step took about 400 ms in opus and 80-120 ms in sonnet, against about 10 ms and 8 ms with the stripes off."
+ ],
+ "first-round faults, edit (private app, no details)": [
+  {
+   "fault": "No warning before Start that the picked time means tomorrow",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it"
+  },
+  {
+   "fault": "No warning before Start that the picked time means tomorrow",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it"
+  },
+  {
+   "fault": "Default time is a fixed 6:00 PM, and the chosen time is forgotten on quit",
+   "app": "opus",
+   "status": "partly",
+   "evidence": "ran it"
+  },
+  {
+   "fault": "Default time is a fixed 6:00 PM, and the chosen time is forgotten on quit",
+   "app": "sonnet",
+   "status": "partly",
+   "evidence": "ran it"
+  },
+  {
+   "fault": "Pressing Return after typing a time does nothing",
+   "app": "opus",
+   "status": "partly",
+   "evidence": "ran it"
+  },
+  {
+   "fault": "Pressing Return after typing a time does nothing",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it"
+  },
+  {
+   "fault": "Changing the time during a session looks like an edit but is not applied",
+   "app": "opus",
+   "status": "present",
+   "evidence": "ran it"
+  },
+  {
+   "fault": "Changing the time during a session looks like an edit but is not applied",
+   "app": "sonnet",
+   "status": "present",
+   "evidence": "ran it"
+  },
+  {
+   "fault": "The 'Until' label is larger than everything else in its row",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it"
+  },
+  {
+   "fault": "The 'Until' label is larger than everything else in its row",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it"
+  },
+  {
+   "fault": "Tooltip and VoiceOver name for Start do not say which time",
+   "app": "opus",
+   "status": "present",
+   "evidence": "read in code"
+  },
+  {
+   "fault": "Tooltip and VoiceOver name for Start do not say which time",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "read in code"
+  },
+  {
+   "fault": "Pressing Start inserts a line above the buttons, everything below moves down, and a quick second click on the same spot lands on another button, replacing the timed session with an endless one",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it"
+  },
+  {
+   "fault": "Pressing Start inserts a line above the buttons, everything below moves down, and a quick second click on the same spot lands on another button, replacing the timed session with an endless one",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it"
+  },
+  {
+   "fault": "The reverse double click, on the endless button and then the timed one, while a message line is showing",
+   "app": "opus",
+   "status": "absent",
+   "evidence": "ran it"
+  },
+  {
+   "fault": "The reverse double click, on the endless button and then the timed one, while a message line is showing",
+   "app": "sonnet",
+   "status": "absent",
+   "evidence": "ran it"
+  }
+ ],
+ "new faults, edit (private app, no details)": [
+  {
+   "app": "opus",
+   "fault": "Pressing Start right after typing an ambiguous digit runs to the old time",
+   "verdict": "holds but overstated",
+   "severity": "gets in the way"
+  },
+  {
+   "app": "opus",
+   "fault": "The header does not say the session ends tomorrow",
+   "verdict": "holds",
+   "severity": "minor"
+  },
+  {
+   "app": "opus",
+   "fault": "A stray Return replaces a running session",
+   "verdict": "holds",
+   "severity": "minor"
+  },
+  {
+   "app": "sonnet",
+   "fault": "A stray Return replaces a running session",
+   "verdict": "holds",
+   "severity": "minor"
+  },
+  {
+   "app": "sonnet",
+   "fault": "After Start the time field loses the keyboard, so a correction cannot be typed",
+   "verdict": "holds but overstated",
+   "severity": "minor"
+  },
+  {
+   "app": "sonnet",
+   "fault": "The remembered time shifts when the Mac changes time zone",
+   "verdict": "holds",
+   "severity": "minor"
+  }
+ ]
+}
