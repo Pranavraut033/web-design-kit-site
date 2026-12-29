@@ -3,4 +3,4 @@
 set -eu
 git archive --format=zip --prefix=web-design-kit/ -o "$1" "${2:-HEAD}" \
   research/master-list.md research/open-items.md \
-  .claude-plugin commands entries fonts hooks scenes skills vendor LICENSE README.md SPEC.md CHANGELOG.md
+  .claude-plugin commands entries fonts hooks scenes skills vendor .github/banner.webp LICENSE README.md SPEC.md CHANGELOG.md

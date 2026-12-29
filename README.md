@@ -1,3 +1,5 @@
+[![Manbun, a designer with a red bun, gives the name Web Design Kit a doubtful look. Pickiest in the room.](.github/banner.webp)](https://webdesignkit.pranavraut.dev/)
+
 # Web Design Kit
 
 **Eighteen skills that stop a coding agent from making generic UI**, for anyone who builds websites or apps with
