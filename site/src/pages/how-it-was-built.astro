@@ -4,7 +4,7 @@ import Facts from '../components/Facts.astro';
 import Stage from '../components/Stage.astro';
 import Support from '../components/Support.astro';
 import { gallery } from '../lib/entries.ts';
-import { seo } from '../lib/seo.ts';
+import { AGENTS, DAYS, seo } from '../lib/seo.ts';
 
 const groups = gallery(), total = groups.flatMap(g => g.items).length;
 const TIPS = [
@@ -20,8 +20,8 @@ const TIPS = [
 <header class="wrap pagehead">
   <h1>How it was <em>built</em></h1>
   <p class="mt-6 max-w-[60ch] text-19 text-lit-2">I kept forgetting what interactions are called, so I started a reference, and it grew into this. I made the calls. Claude planned, ran the agents and checked the work.</p>
-  <Facts facts={[['Interactions', total], ['Agents run', 220], ['Hours of work', 'about 8'], ['Messages from me', 'about 65']]} />
-  <p class="fine mt-5">Counted on 25 December 2026. The tests and the new site came later.</p>
+  <Facts facts={[['Interactions', total], ['Agents run', AGENTS], ['Days', DAYS], ['Messages from me', 229]]} />
+  <p class="fine mt-5">Counted from the session logs on 29 December 2026. That includes the skills, the tests and this website.</p>
 </header>
 
 <section class="wrap story grid grid-cols-[minmax(0,1fr)_minmax(0,420px)] items-center gap-x-14 gap-y-8 max-example:grid-cols-[minmax(0,1fr)]" aria-labelledby="clap-h">
@@ -48,7 +48,7 @@ const TIPS = [
       <li><b>One more run</b> A last try before it goes on the page.</li>
     </ol>
     <div class="faq agents"><details>
-    <summary><h3>Where the 220 agents went</h3></summary>
+    <summary><h3>Where the first 220 agents went</h3></summary>
     <table class="w-full">
       <thead class="sr-only"><tr><th scope="col">Job</th><th scope="col">Agents</th></tr></thead>
       <tbody>
@@ -106,6 +106,14 @@ const TIPS = [
       <li><b>The wrong thing copied</b> I pointed to a website for its light. I got its shiny buttons.</li>
       <li><b>Scroll slowly or miss it</b> Go fast and you missed some skills.</li>
       <li><b>A menu that moved</b> Each page left out its own link, so the others changed places.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="learned-h">
+    <h2 id="learned-h">What two small tests changed</h2>
+    <ul class="points four min-[761px]:grid-cols-2!">
+      <li><b>Pictures miss the motion</b> On three pages with 51 known faults, agents found 25 from screenshots and 43 by reading the code. The <a href="about#skill-auditor">auditor</a> now uses a page first, then reads its code.</li>
+      <li><b>Some rules can't wait to be called</b> Three requests, each built twice with one page of rules and twice without. Without it, all six pages were cream. With it, none were. Now that page loads by itself.</li>
     </ul>
   </section>
 

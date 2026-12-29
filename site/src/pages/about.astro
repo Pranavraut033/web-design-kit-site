@@ -4,6 +4,7 @@ import Facts from '../components/Facts.astro';
 import Sheet from '../components/Sheet.astro';
 import Support from '../components/Support.astro';
 import { gallery, sheetCalled } from '../lib/entries.ts';
+import { EFFECTS } from '../lib/effects.ts';
 import { JOBS } from '../lib/jobs.ts';
 import { lastChanged, seo } from '../lib/seo.ts';
 import { KIT_URL, SAMPLE_SHEET, SITE_NAME } from '../lib/settings.ts';
@@ -22,7 +23,7 @@ const often = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name]) =
 <main class="reading">
 <header class="wrap pagehead">
   <h1>About <em>{SITE_NAME}</em></h1>
-  <Facts facts={[['Skills', JOBS.length], ['Interactions', total], ['With a source link', sourced], ['Updated', updated]]} />
+  <Facts facts={[['Skills', JOBS.length], ['Interactions', total], ['Large effects', EFFECTS.length], ['With a source link', sourced], ['Updated', updated]]} />
 </header>
 
 <section class="wrap beside" aria-labelledby="why-h">

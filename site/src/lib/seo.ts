@@ -6,6 +6,9 @@ import { ROOT, type Group, type Sheet } from './entries.ts';
 import { JOBS } from './jobs.ts';
 import { AUTHOR, AUTHOR_GITHUB, AUTHOR_URL, SITE_NAME, SITE_URL, type Path } from './settings.ts';
 
+/** From the session logs, 21 to 29 December 2026. The date stands on the page "How it was built". */
+export const AGENTS = 655, DAYS = 9;
+
 /** The day the content last changed, not the day of the build; code in lib/ and scripts/ does not count. It comes from file times, which git does not keep: a new clone shows the day it was made. */
 export function lastChanged(): Date {
   const times = ['entries', 'site/src/pages', 'site/src/layouts', 'site/src/components'].flatMap(folder =>
@@ -55,7 +58,7 @@ export function seo(path: Path, groups: Group<Sheet>[]): Seo {
     }
     case 'how-it-was-built': {
       const title = `How ${SITE_NAME} was built with a team of agents | ${AUTHOR}`;
-      const description = `${total} interactions, 220 agents and about 8 hours of work: how each demo is made, what went wrong, and how the kit was tested.`;
+      const description = `${total} interactions, ${AGENTS} agents and ${DAYS} days: how each demo is made, what went wrong, and how the kit was tested.`;
       return { title, description, url, facts: { ...base, '@type': 'Article', headline: `How ${SITE_NAME} was built`, description, url } };
     }
   }
