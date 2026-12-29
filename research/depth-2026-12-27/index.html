@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Three ways to give the page depth</title>
+<style>
+  :root { color-scheme: dark; --brass: #F0C25A; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #0B1620; color: #E4EDF2; font: 15px/1.45 system-ui, sans-serif; }
+  iframe { width: 100%; height: 100%; border: 0; background: #174A7E; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-top: 1px solid #2B3A47; }
+  .bar div { display: flex; gap: 6px; }
+  button { min-height: 40px; padding: 0 14px; border: 1px solid #35597D; border-radius: 6px; background: none; color: inherit; font: 600 14px/1 inherit; font-family: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: #1A1206; }
+  button:focus-visible, summary:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .bar p { margin: 0; flex: 1 1 260px; } .bar b { color: var(--brass); }
+  details { position: relative; } summary { cursor: pointer; padding: 10px 0; }
+  details > div { position: absolute; right: 0; bottom: 48px; display: block; width: min(420px, calc(100vw - 32px)); padding: 16px 18px; background: #172029; border: 1px solid #35597D; border-radius: 8px; box-shadow: 0 16px 40px rgb(0 0 0 / 0.5); }
+  dl { margin: 0; } dt { font-weight: 700; color: var(--brass); } dd { margin: 0 0 10px; } dd:last-child { margin: 0; }
+  @media (max-width: 600px) { .bar { padding: 8px 12px; } button { padding: 0 11px; } .bar p { order: 3; flex-basis: 100%; font-size: 13px; } details > div { bottom: 76px; } }
+</style>
+<iframe id="page" title="The home page, live"></iframe>
+<div class="bar">
+  <div role="group" aria-label="Version"><button data-n="0">Now</button><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button></div>
+  <p id="say" role="status"></p>
+  <details><summary>About this one</summary><div id="about"></div></details>
+</div>
+<script>
+  const V = [
+    { name: 'The page today', hand: 'Look at the left edge all the way down.' },
+    { name: 'The whole crew has a lamp', hand: 'Throw the switch and watch the lamps warm up one by one. Move your hand to steer the follow spot. Then scroll to Who does what.',
+      seen: 'A small theatre the evening before opening. One work light is on and everything looks flat and grey. Then the crew brings the lamps up, each going from red to white.', tells: 'Each lamp gives one piece its colour, so the look comes from several people. In Who does what, each of the fifteen jobs has its own lamp.',
+      costs: 'Probably the heaviest to draw. On a slow computer the picture gets coarser. The cards need their own code to look after.', left: 'The cards still often stand three across. On a phone they are one column.' },
+    { name: 'Fifteen strands', hand: 'Throw the switch and watch loose strands become one rope. Run your hand across it, then scroll along it.',
+      seen: 'A rope walk: a long dim shed where people twisted thin strands into one rope by lamplight. One strand alone hangs slack.', tells: 'What one worker gives and what a team gives. In the middle the rope opens, and each strand is one of the fifteen jobs.',
+      costs: 'The most code. It makes the page about 40% longer. A new job needs its own place round the rope.', left: 'The page turns brown instead of your blue. The rope end looks a little bulky as the jobs open.' },
+    { name: 'Everyone pull', hand: 'Throw the switch to Generic and back. Then scroll slowly to Who does what, until you are under the cloth.',
+      seen: 'The big round cloth in a school yard, held by the edge. One person lifting makes a limp crease. When everybody lifts, it fills, light comes through, and you can walk underneath.', tells: 'Alone you get a flat check. Together you get a dome. Each of the fifteen jobs is a person, and the cloth only fills when the last one has lifted.',
+      costs: 'Middle to high. The view follows the page, so moving a section means checking the scene again.', left: 'The dome is still partly dark behind the words at the top. For a moment near the end of the jobs the rising edge hides the people.' }
+  ];
+  const page = document.getElementById('page'), say = document.getElementById('say'), about = document.getElementById('about'), buttons = [...document.querySelectorAll('[data-n]')];
+  let n = Math.min(3, Math.max(0, +location.hash.slice(1) || 1));
+  page.addEventListener('load', () => {
+    const d = page.contentDocument; if (!n || !d.getElementById('gallery')) return;
+    ['../flow-2026-12-27/core.js', 'space.js', n + '.js'].forEach(f => { const s = d.createElement('script'); s.src = new URL(f + '?' + Date.now(), location.href); s.async = false; d.body.append(s); });
+  });
+  function open(i) {
+    n = i; history.replaceState(null, '', '#' + n); buttons.forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n));
+    const v = V[n]; say.replaceChildren(Object.assign(document.createElement('b'), { textContent: v.name + '. ' }), v.hand);
+    const dl = document.createElement('dl');
+    [['Seen where', v.seen], ['What it tells', v.tells], ['Costs', v.costs], ['Left out', v.left]].forEach(([k, t]) => { if (t) dl.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: t })); });
+    about.replaceChildren(dl); document.querySelector('details').hidden = !n; document.querySelector('details').open = false;
+    page.src = '../../index.html?flow=' + n + '-' + Date.now();
+  }
+  buttons.forEach(b => b.addEventListener('click', () => open(+b.dataset.n))); open(n);
+</script>
