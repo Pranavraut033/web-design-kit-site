@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Manbun" style="--red:#E4553F;--red-shade:#B5342F;--skin:#F6C592;--ink:#2B1022;--light:#FFF6E6;--brass:#F0C25A">
+<g id="bun"><circle cx="24.2" cy="6.6" r="6" fill="var(--red)"/><path d="M28.6 2.5A6 6 0 0 1 20.6 11.4C25.5 11.3 29 7.5 28.6 2.5Z" fill="var(--red-shade)"/></g>
+<g id="head"><path d="M3.6 14C2.6 25.5 6 31 12.5 31C19 31 23.5 26.5 24 19L20 9L8 9Z" fill="var(--skin)"/>
+<path d="M3.2 16C1.8 9.5 6.5 5.6 13 5.6C22 5.6 28 12 26.6 20.5C26.2 24 25 26.6 23.2 28C21.6 26 21.4 23 21.4 20.5C21.4 15 18.5 11.4 12 11.4C7.5 11.4 4.5 12.8 3.2 16Z" fill="var(--red)"/>
+<path d="M17.8 9.7L21.6 12.5" stroke="var(--brass)" stroke-width="2.6" stroke-linecap="round"/></g>
+<g id="eyes"><path d="M4.5 18.5H9.8C9.8 22.5 4.9 22.5 4.5 18.5ZM12 18.5H19.5C19 23 12.5 23 12 18.5Z" fill="var(--light)"/><path d="M5 18.5H8.5C8.5 21.7 5 21.7 5 18.5ZM12.8 18.5H16.8C16.8 22 12.8 22 12.8 18.5Z" fill="var(--ink)"/>
+<path d="M4.2 18.2H9.8M12 18.2H19.6M4.6 15.3L9 14.9M12.6 14.5L18.6 13.7" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round" fill="none"/></g>
+<path id="mouth" d="M8 26.3L14 25.7" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"/>
+</svg>

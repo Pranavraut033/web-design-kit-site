@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet Manbun, sketch B: the portrait</title>
+<link rel="icon" href="small.svg">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../../fonts/bricolage-grotesque-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root { --ground: #081528; --ink: #fff; --ink-2: #C9DCEC; --brass: #F0C25A; --on-brass: #1A1206; --settle: cubic-bezier(.16, 1, .3, 1); }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--ground); color: var(--ink); font: 500 18px/1.5 "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.meet { position: relative; isolation: isolate; overflow: hidden; min-height: 100vh; min-height: 100svh; display: grid; grid-template: "copy face" auto "say face" auto / minmax(0, 27rem) minmax(0, 33rem); align-content: center; justify-content: center; column-gap: clamp(3rem, 9vw, 8rem); padding: 4rem 2rem 2rem;
+  background: radial-gradient(60% 50% at 72% 108%, #2b4f7c99, transparent), radial-gradient(90% 80% at 70% 40%, #143458, transparent), var(--ground); }
+/* the two lamps that light the portrait: warm from the left, blue from the right */
+.beam { position: absolute; z-index: -1; top: 6rem; width: 26rem; height: 62rem; transform-origin: 50% 0; filter: blur(16px); opacity: .5; }
+.beam::before { content: ""; position: absolute; inset: 0; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); background: linear-gradient(var(--lamp), transparent 88%); }   /* cut inside, blurred outside: soft edges */
+.warm { --lamp: #FFC878; left: calc(47% - 13rem); transform: rotate(-24deg); }
+.cool { --lamp: #74BBFF; left: calc(96% - 13rem); transform: rotate(26deg); }
+.lamp.warm { left: calc(47% - 2.5rem); } .lamp.cool { left: calc(96% - 2.5rem); }
+.rig { position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: 9rem; }
+.lamp { position: absolute; z-index: -1; top: 3.4rem; width: 5rem; transform-origin: 50% 0; }
+.copy { grid-area: copy; align-self: end; }
+h2 { font-weight: 800; font-size: clamp(3.4rem, 6.4vw, 5.4rem); line-height: .95; letter-spacing: -.035em; margin-left: -.04em; }
+h2 span span { display: inline-block; transform: translateY(calc(var(--y) * 1em)) rotate(calc(var(--r) * 1deg)); }
+.word { white-space: nowrap; }
+.line { color: var(--brass); font-weight: 700; font-size: 1.5rem; line-height: 1.25; margin: 1.6rem 0 .6rem; }
+.text { color: var(--ink-2); text-wrap: pretty; }
+.face { grid-area: face; position: relative; align-self: center; }
+.face::before { content: ""; position: absolute; inset: 6% -14% -10%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, #4B93DB66, transparent); }
+#manbun svg { display: block; width: 100%; height: auto; overflow: visible; }
+.page { position: absolute; left: -17%; bottom: 7%; width: 42%; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 0 #c9b48a, 0 26px 40px #0009; opacity: 0; transform: translate(-4%, 60%) rotate(-22deg); transition: transform .8s var(--settle), opacity .3s; }
+.page svg { display: block; width: 100%; }
+.page.on { opacity: 1; transform: rotate(-7deg); }
+.say { grid-area: say; margin-top: 1.6rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: .75rem; }
+button { font: inherit; font-weight: 700; font-size: 1rem; min-height: 46px; padding: .5rem 1.1rem; border-radius: 6px; border: 1.5px solid #8FB0CE; background: #0C2140; color: var(--ink); cursor: pointer; }
+button:hover { background: #1B416E; }
+button:active { background: #2A5C92; }
+button[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: var(--on-brass); }
+button[aria-pressed="true"]:hover { background: #FFD87E; }
+button:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+.reply { min-height: 4.2rem; margin-top: 1.1rem; font-size: 1.3rem; line-height: 1.4; font-weight: 600; text-wrap: balance; }
+@media (max-width: 760px) {
+  body { font-size: 16px; line-height: 1.45; }
+  .meet { grid-template: "copy" auto "face" auto "say" auto / minmax(0, 1fr); padding: 5rem 1.25rem .75rem; }
+  h2 { font-size: clamp(2.6rem, 13.7vw, 3.35rem); } .line { font-size: 1.25rem; margin: .9rem 0 .25rem; }
+  .face { width: min(16.5rem, 44svh); margin: .9rem auto 0; left: 1.6rem; }
+  .page { left: -29%; bottom: 3%; width: 46%; }
+  .say { margin-top: .9rem; display: flex; flex-direction: column-reverse; }
+  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; } button { padding: .5rem; line-height: 1.2; }
+  .reply { font-size: 1.1rem; min-height: 3.1rem; margin: 0 0 .5rem; text-align: center; }
+  .rig { height: 5rem; } .lamp { width: 3rem; top: 1.5rem; } .beam { top: 3rem; width: 20rem; opacity: .27; }
+  .beam.warm { left: calc(12% - 10rem); } .beam.cool { left: calc(93% - 10rem); } .lamp.warm { left: calc(12% - 1.5rem); } .lamp.cool { left: calc(93% - 1.5rem); }
+  .warm { transform: rotate(-16deg); } .cool { transform: rotate(16deg); }
+}
+@media (prefers-reduced-motion: reduce) { .page { transition: none; } }
+</style>
+</head>
+<body>
+<section class="meet" aria-labelledby="meet">
+  <div class="beam warm"></div><div class="beam cool"></div>
+  <svg class="rig" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 38C200 96 400 96 600 58S1000 20 1210 74" fill="none" stroke="#35506F" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>
+  <svg class="lamp warm" viewBox="0 0 80 90" aria-hidden="true"><path d="M36 0H44V24H36Z" fill="#35506F"/><path d="M22 18H58L66 66H14Z" fill="#16273C"/><path d="M22 18H34L30 66H14Z" fill="#2C4764"/><ellipse cx="40" cy="68" rx="28" ry="11" fill="#F0C25A"/><ellipse cx="40" cy="68" rx="18" ry="6" fill="#FFF1DA"/></svg>
+  <svg class="lamp cool" viewBox="0 0 80 90" aria-hidden="true"><path d="M36 0H44V24H36Z" fill="#35506F"/><path d="M22 18H58L66 66H14Z" fill="#16273C"/><path d="M22 18H34L30 66H14Z" fill="#2C4764"/><ellipse cx="40" cy="68" rx="28" ry="11" fill="#74BBFF"/><ellipse cx="40" cy="68" rx="18" ry="6" fill="#EAF5FF"/></svg>
+
+  <div class="copy">
+    <h2 id="meet">Meet Manbun</h2>
+    <p class="line">Pickiest in the room.</p>
+    <p class="text">Manbun is the designer in the kit who has seen that gradient before. Install the kit once in Claude Code, and Manbun's rules load at the start of every session. You don't have to ask.</p>
+  </div>
+
+  <div class="face">
+    <div id="manbun"></div>
+    <div class="page" data-page="generic" aria-hidden="true"><svg viewBox="0 0 200 150"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#8B3DF0"/><stop offset="1" stop-color="#3B7BF6"/></linearGradient></defs><path fill="#fff" d="M0 0H200V150H0Z"/><path fill="url(#g)" d="M0 0H200V84H0Z"/><g fill="#fff"><rect x="40" y="22" width="120" height="11" rx="5.500"/><rect x="58" y="40" width="84" height="6" rx="3" opacity=".7"/><rect x="78" y="56" width="44" height="14" rx="7"/></g><g fill="#F1ECFF"><rect x="14" y="96" width="52" height="42" rx="7"/><rect x="74" y="96" width="52" height="42" rx="7"/><rect x="134" y="96" width="52" height="42" rx="7"/></g><g fill="#A98BF5"><circle cx="40" cy="108" r="6"/><circle cx="100" cy="108" r="6"/><circle cx="160" cy="108" r="6"/><path d="M24 122H56V125H24ZM84 122H116V125H84ZM144 122H176V125H144Z"/></g></svg></div>
+    <div class="page" data-page="careful" aria-hidden="true"><svg viewBox="0 0 200 150"><path fill="#7A2036" d="M0 0H200V150H0Z"/><path fill="#5E1529" d="M0 112C50 96 130 98 200 118V150H0Z"/><ellipse cx="130" cy="106" rx="66" ry="22" fill="#F4E3C4"/><path fill="#C67A35" d="M78 66V94C84 112 176 112 182 94V66Z"/><path fill="#8F4D22" d="M130 70H182V94C179 104 156 108 130 108Z"/><ellipse cx="130" cy="66" rx="52" ry="19" fill="#F0B55C"/><g fill="#4B1838"><ellipse cx="104" cy="64" rx="11" ry="5.500"/><ellipse cx="130" cy="57" rx="11" ry="5.500"/><ellipse cx="156" cy="65" rx="11" ry="5.500"/><ellipse cx="129" cy="74" rx="11" ry="5.500"/></g><text x="12" y="38" fill="#FFE9C2" font-size="29" font-weight="800" letter-spacing="-1">Plum cake</text><rect x="13" y="54" width="46" height="17" rx="3" fill="#F0C25A"/><path fill="#3A1A12" d="M22 61H50V64H22Z"/></svg></div>
+  </div>
+
+  <div class="say">
+    <div class="buttons"><button type="button" aria-pressed="false" data-show="generic">Show a generic page</button><button type="button" aria-pressed="false" data-show="careful">Show one made with care</button></div>
+    <p class="reply" aria-live="polite"></p>
+  </div>
+</section>
+<script src="manbun.js"></script>
+<script>
+const manbun = Manbun_b(document.getElementById('manbun'));
+const REPLY = {
+  generic: { face: 'unimpressed', line: 'Purple to blue, then three cards. We’ve met.' },
+  careful: { face: 'pleased', line: 'One loud thing, and it’s the cake. No notes.' },
+};
+const buttons = document.querySelectorAll('[data-show]'), reply = document.querySelector('.reply');
+buttons.forEach((b) => b.addEventListener('click', () => {
+  const show = b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.show;   // a second press takes the page away
+  buttons.forEach((x) => x.setAttribute('aria-pressed', x.dataset.show === show));
+  document.querySelectorAll('.page').forEach((p) => p.classList.toggle('on', p.dataset.page === show));
+  reply.textContent = show ? REPLY[show].line : '';
+  manbun.face(show ? REPLY[show].face : 'rest');
+}));
+// The headline sits on a sine curve, as the big one on the site does. Screen readers get the plain words.
+const h = document.getElementById('meet'), words = h.textContent.split(' '); let i = 0;
+h.innerHTML = `<span class="sr">${h.textContent}</span><span aria-hidden="true">${words.map((w) => `<span class="word" style="--y:0;--r:0">${[...w].map((c) => { const a = i++ * .62; return `<span style="--y:${(-.055 * Math.sin(a)).toFixed(3)};--r:${(-3.4 * Math.cos(a)).toFixed(2)}">${c}</span>`; }).join('')}</span>`).join(' ')}</span>`;
+</script>
+</body>
+</html>

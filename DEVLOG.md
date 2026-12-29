@@ -88,12 +88,35 @@ The numbers above stop on 25 December, 00:36. Since then:
 - **The three older examples were made again on 27 December.** Same prompts, same model (Claude Sonnet 5.6), one run each, now with `look-outside` and `fix-the-feel`. One judge per product compared three pages: without the kit, the earlier kit and the current kit. Both kit pages came before the page without it every time, always slightly. The current kit won once. The earlier kit's page was slightly preferred for the book club and the habit tracker. I use the new ones: they are more their own and ask nothing from other hosts. The judge also found that swiping up from a habit's square ticked it, which `fix-the-feel` should have caught. That is fixed on the page, and the skill now has a rule and a test for it. Details: `research/kit-again-2026-12-27/`.
 - **It got a new name.** The site was called UI Interactions. It is now Web Design Kit, like the thing you install. UI Interactions is the gallery inside it.
 
+## 28 December: the kit gets a character, and a second library
+
+None of this is online yet.
+
+**Rules that don't wait to be called.** A skill only helps if the agent opens it. So the kit now starts each session with one page of design rules, whether or not anyone asks. In a small test, three ordinary requests were each built twice with the page and twice without it. All six pages made without it had a cream background. None of the six made with it did. Made-up statements, such as opening hours nobody had given, fell from 28 to 10. Serious faults fell from 8 to 2. The two that were left, a language button that blanked the page and a form that wouldn't go away, became new rules. One model built the pages and a related one judged them. Details: `research/always-on-2026-12-28/`.
+
+**It got a character.** That page of rules is called Manbun. He's the pickiest in the room. I thought about renaming the whole kit after him and decided against it: the kit keeps its name, and Manbun lives inside it. Typing `/web-design-kit:manbun` shows a session what the kit can do.
+
+**A desktop skill, built and dropped.** I wanted one for desktop apps. It was written and tested, then I dropped it. One set of guides now covers fingers, mouse, trackpad and the different desktop systems, and the agent reads only those that fit. The facts were checked against their sources a second time: 211 held up, 99 needed a correction and 1 was wrong. Nobody has tried the guides on a real device yet.
+
+**Advice that fits the person.** The engineering guide treated everyone the same. Now the agent makes the choices for someone who has never built a website and keeps it short and technical for a developer. If an existing site has a poor setup, the agent says so and asks before moving it.
+
+**Large motion.** The first library is about small things: a button, a switch, a list. The second one is about whole pictures that move. The first three are dust in a beam of light, a jug you turn by hand, and wooden blocks that fall and pile up.
+
+**The dust that wasn't real.** The jug and the blocks looked real to me straight away. The dust didn't. An outside judge, also an agent, had given it 8 out of 10. Going through a recording frame by frame showed why: the flour cloud was 54 soft balls, so it looked like cotton wool, and the dust was 5,600 round dots spread evenly. No setting would have fixed that. The new cloud is about 115,000 grains, each almost invisible, carried by one moving air. Then it was right. What gave the first version away is now written in the guide that agents read before they build a scene.
+
+**Three more, the same day.** Pans and spoons that hang on a rail and knock into each other, an old stone trough of water you can touch, and the sun crossing a room. This time an agent that hadn't built them tried to break them first. One hard pull made every pan vanish for good, because of a single division by zero. The water had what looked like a pane of glass lying in it: it was the reflection of a post, too sharp for real water. Both are fixed, and all three look real to me.
+
+**Sand and a coffee pot.** The seventh is a picture made of 240,000 grains of coloured sand. You draw through it, and the same grains find their way back. The eighth is an old coffee pot you unscrew by hand, part by part. A few grains of sand sometimes stayed behind in the old picture. It happened in 6 of 300 changes, so hardly anyone would have caught it by looking. A test that counts did, and after the fix it was 0 of 300. Both look real to me.
+
+**Still being made:** the website is moving to Astro and TypeScript.
+
 ## What I'd tell someone trying this
 
 - Give the builder and the tester different agents. The tester has to use the thing, not read the code.
 - Write down what "right" means before anything is built.
 - Ask for proof links, then have someone else open them.
 - Look at it yourself. The mistakes that mattered most were ones I noticed by using the page.
+- If something looks wrong, ask whether the method is wrong before you change the numbers.
 
 ## How the numbers were counted
 

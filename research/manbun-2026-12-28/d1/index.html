@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet Manbun</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../../fonts/bricolage-grotesque-latin.woff2") format("woff2"); font-weight: 200 800; }
+:root { --night: #0B1730; --cream: #FBFDFE; --soft: #C3D3E4; --brass: #F0C25A; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--cream); background: var(--night); font: 500 19px/1.55 "Bricolage Grotesque", system-ui, sans-serif; }
+.meet { position: relative; overflow: clip; isolation: isolate; min-height: 100svh; padding: 300px max(24px, calc(50% - 540px)) 60px; display: grid; grid-template-columns: 1fr 1.05fr; gap: 34px 70px; align-content: start;
+  background: radial-gradient(60% 46% at 68% 104%, #3A5688 0, transparent 100%), radial-gradient(70% 90% at 62% 30%, #1E3A6B 0, #12244A 55%, var(--night) 100%); }
+.meet::before { content: ""; position: absolute; z-index: -1; inset: 0; mask-image: radial-gradient(110% 105% at 22% -8%, #000 0, transparent 100%);
+  background: conic-gradient(from 122deg at 24% -14%, transparent 0, #FFE3A85c 13deg, transparent 29deg), conic-gradient(from 142deg at 6% -14%, transparent 0, #E4553F66 11deg, transparent 25deg); }
+h2 { position: relative; z-index: 2; grid-column: 1 / -1; margin: 0; font-size: min(11.4vw, 146px); line-height: 0.92; letter-spacing: -0.045em; font-weight: 800; }
+h2 > span { display: inline-block; white-space: nowrap; }
+.w1 { transform: rotate(-4deg) translateY(0.05em); }
+.line { margin: 0 0 12px; font-size: 34px; line-height: 1.15; font-weight: 700; color: var(--brass); letter-spacing: -0.02em; }
+.text { margin: 0; max-width: 31em; color: var(--soft); }
+.show { display: flex; flex-wrap: wrap; gap: 14px; align-content: start; padding-top: 6px; }
+button { min-height: 48px; padding: 10px 16px; font: inherit; font-size: 17px; line-height: 1.2; font-weight: 650; color: var(--cream); background: var(--night); border: 1.5px solid #8FA9C6; border-radius: 10px; cursor: pointer; }
+button:hover { background: #1D3560; }
+button:active { background: #2A477A; }
+button:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+.calm { padding: 10px 4px; background: none; border: 0; text-decoration: underline; text-underline-offset: 0.25em; color: var(--soft); }
+.calm:hover { background: none; color: var(--cream); }
+.said { flex-basis: 100%; min-height: 2.8em; margin: 8px 0 0; text-wrap: balance; font-size: 22px; line-height: 1.35; font-weight: 650; }
+@media (max-width: 1000px) { .meet { grid-template-columns: 1fr; padding-top: 290px; } }
+@media (max-width: 700px) {
+  .meet { padding: 206px 20px 32px; gap: 26px; }
+  h2 { font-size: 20vw; }
+  body { font-size: 17px; }
+  .line { font-size: 27px; }
+  .show { gap: 12px; }
+  .show button:not(.calm) { flex: 1 1 140px; font-size: 16px; padding: 10px 12px; }
+  .said { font-size: 19px; }
+}
+</style>
+</head>
+<body>
+<main class="meet">
+  <h2><span class="w1">Meet</span> <span id="name">Manbun</span></h2>
+  <div>
+    <p class="line">Pickiest in the room.</p>
+    <p class="text">Manbun is the designer in the kit who has seen that gradient before. Install the kit once in Claude Code, and Manbun's rules load at the start of every session. You don't have to ask.</p>
+  </div>
+  <div class="show">
+    <button type="button" data-show="generic">Show a generic page</button>
+    <button type="button" data-show="care">Show a page made with care</button>
+    <p class="said" role="status"></p>
+    <button type="button" class="calm">Sit still</button>
+  </div>
+</main>
+<script src="manbun.js"></script>
+<script>
+  const said = document.querySelector('.said'), calm = document.querySelector('.calm');
+  const manbun = Manbun(document.getElementById('name'), { act: new URLSearchParams(location.search).get('act') || '', onSay: (line) => { said.textContent = line; } });
+  document.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => { said.textContent = ''; manbun.show(b.dataset.show); }));
+  calm.addEventListener('click', () => { const on = calm.textContent === 'Sit still'; manbun.rest(on); calm.textContent = on ? 'Carry on' : 'Sit still'; });
+</script>
+</body>
+</html>

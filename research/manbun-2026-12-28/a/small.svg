@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Manbun">
+<style>svg{--light:#F0C25A;--skin:#D9966A;--shade:#A9654A;--hair:#24335A;--lit:#50648C;--coat:#CB3A32;--ink:#1B1D30}</style>
+<clipPath id="mbs-c"><path d="M0-4H32V17A15 15 0 0 1 2 17z"/></clipPath>
+<circle cx="17" cy="17" r="15" fill="var(--light)"/>
+<g clip-path="url(#mbs-c)">
+<path d="M4 34C5 29 10 27.500 16 27.500S28 29 29 34z" fill="var(--coat)"/>
+<path d="M13 24H21V28C19 30 15 30 13 28z" fill="var(--shade)"/>
+<path d="M8 11.500C10 8 24 8 25 13C25.500 17 24.500 20 23 22L20 26C18 28 11.500 28 9.500 25.500C7.500 23 6.500 16 8 11.500z" fill="var(--skin)"/>
+<path d="M21 13H25.500C26 17 25 20 23 22C21.500 20 21.500 16 21 13z" fill="var(--hair)"/>
+</g>
+<ellipse cx="24" cy="5.300" rx="6" ry="5" fill="var(--hair)"/><path d="M20 4.500C21.500 2 25 1.500 27 3.200" fill="none" stroke="var(--lit)" stroke-width="1.600" stroke-linecap="round"/>
+<path d="M7.500 14C6.500 8 11 5.500 16 5.500C22 5.500 26 8.500 25.700 14C23 13.800 21.500 13.500 20.500 12C17 10.500 10 10.800 7.500 14z" fill="var(--hair)"/>
+<path d="M8.200 16H12.600V17.400C12 19 9 19 8.200 17.400zM14.600 16H20.200V17.400C19.500 19.200 15.500 19.200 14.600 17.400z" fill="#FFF6E6"/>
+<path d="M8.600 16H11.200V18.200H8.600zM15 16H17.800V18.400H15z" fill="var(--ink)"/>
+<path d="M7.700 15.700H12.900M14.300 15.700H20.600" stroke="var(--ink)" stroke-width="1.300" stroke-linecap="round"/>
+<path d="M14.400 12.900C16.500 11.700 19 11.900 20.600 13.200" fill="none" stroke="var(--ink)" stroke-width="1.300" stroke-linecap="round"/>
+<path d="M10.500 23.400L16.500 22.800" stroke="var(--ink)" stroke-width="1.300" stroke-linecap="round"/>
+</svg>

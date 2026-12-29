@@ -309,3 +309,15 @@ Left by the Opus reviewers after their fixes. Most are minor.
 - gooey-merge, live-cursors, floating-live-reactions, invisible-ink and placeholder-to-live move by themselves and have no full stop control
 - pull-to-reveal-row: at the top, wheel steps of 10 to 20 px never open the row and never scroll the page
 - Buttons drawn only with a fill have no visible edge in forced-colours mode
+
+## Whole-repo audit, 2026-12-26: confirmed, not fixed yet
+- Holding Enter presses the next button too, because the focus moves (`SPEC.md`, Keyboard; `tools/check_entries.py` does not check it): card-stack-modal, circular-reveal, completion-easter-egg, cover-vertical, dust-delete, edge-swipe-drawer, floating-mini-player, hover-drag-handle, icon-to-app-zoom, interactive-swipe-back, list-insert-remove, live-status-capsule, message-reactions, navigation-drawer, option-hover-preview, overlay-from-trigger, page-curl, page-view-transition, predictive-back-full-screen, pull-down-to-dismiss, pulse-ring, search-bar-expansion, shake-to-undo, shared-axis, shared-element-transition, shortcut-sheet, slide-transition, spring-loaded-target, stacked-toasts, zoom-navigation-transition. Tested in all 30: `document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.repeat) e.preventDefault(); }, true);`
+- morphing-blob and typing-indicator keep redrawing 60 times a second with reduced motion on, morphing-blob also after Pause
+- Gallery search leaves out `platform`: "ios" finds 2 of 39 entries, "iphone" none. Leave the value `any` out of the fix, or that word matches 96 cards
+- `tools/build_site.py` neither checks nor rebuilds the entries, so a missing demo publishes 218 without an error. The checks also pass an empty section, a `|` in a catalogue field, two sources joined by a comma without a space, and a missing font file
+- `research/skill-test-2026-12-25/` is 14.5 of the 20.4 MB every plugin install downloads, and no skill or page uses it
+- `brand-first-design` names Google Fonts without saying to host the files or to ask first
+- `marketing-website` (product visuals, page copy) and `site-media` forbid invented data, while the stranger check asks for labelled sample data
+- The sample button in `ui-builder` drops to 3.98:1 on hover in light mode; `--accent: oklch(0.5 0.2 260)` gives 4.89
+- `ui-interactions` adds entries inside the plugin cache when installed as a plugin, and an update then switches to a new folder
+- Can go: `interaction-cheatsheet.md`, the second source list in `tailwind-components.md`, `KIT_PUBLIC` in `tools/build_index.py`, `frames.forEach(fit)` in `show()` in `site/site.js`

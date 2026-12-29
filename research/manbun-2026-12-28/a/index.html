@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet Manbun, sketch A: the figure</title>
+<link rel="icon" href="small.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../../fonts/bricolage-grotesque-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root { --night: #0A1524; --text: #FFF6E6; --soft: #C9DCEC; --brass: #F0C25A; --on-brass: #1A1206; --glide: cubic-bezier(.16, 1, .3, 1);
+  --settle: linear(0, .3 8%, .75 18%, 1.03 28%, 1.09 34%, 1.06 42%, .99 54%, .975 62%, .99 74%, 1.004 86%, 1); }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--night); color: var(--text); font: 400 1.1875rem/1.5 "Bricolage Grotesque", system-ui, sans-serif; }
+.meet { position: relative; overflow: hidden; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); align-items: center; padding: 2rem 1.5rem 2rem max(4rem, calc(50vw - 38rem));
+  background:
+    radial-gradient(42rem 30rem at 72% 42%, #3E74B84D, transparent 70%),
+    radial-gradient(60rem 22rem at 60% 108%, #C8893A40, transparent 70%),
+    repeating-linear-gradient(91deg, #0000 0 26px, #02070F66 46px, #1C3A6426 70px, #0000 92px),
+    linear-gradient(#0A1524, #12294A 55%, #0B192D); }
+h2 { font-size: clamp(2.75rem, 5.3vw, 4.25rem); line-height: 1; font-weight: 800; letter-spacing: -.035em; white-space: nowrap; }
+h2 i { display: inline-block; font-style: normal; transform: translateY(var(--y)) rotate(var(--r)); }
+.tag { font-size: 1.625rem; font-weight: 700; color: var(--brass); margin: 1.5rem 0 .75rem; }
+.about { color: var(--soft); }
+.ask { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+button { font: inherit; font-size: 1.0625rem; font-weight: 700; min-height: 48px; padding: .6rem 1.15rem; border-radius: 14px; border: 2px solid var(--soft); background: #0A1524; color: var(--text); cursor: pointer; transition: background .3s var(--glide), border-color .3s var(--glide), transform .4s var(--glide); }
+button:hover { background: #1D3B64; }
+button[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: var(--on-brass); }
+button:active { transform: scale(.96); transition-duration: .08s; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.says { min-height: 3.75rem; margin-top: 1.25rem; font-size: 1.25rem; font-weight: 600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stage { position: relative; width: min(100%, 47rem); justify-self: end; }
+.stage svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pages { position: absolute; inset: 0; }
+#manbun { position: relative; }
+.sheet { transform: translateY(-520px) rotate(-5deg); transform-origin: -65px -400px; visibility: hidden; transition: transform .7s cubic-bezier(.5, 0, .75, 0), visibility 0s .7s; }
+.sheet.in { transform: rotate(-2deg); visibility: visible; transition: transform 1.3s var(--settle), visibility 0s; }
+.sheet .dark { opacity: .5; transition: opacity .7s var(--glide); }
+.sheet.lit .dark { opacity: 0; }
+.sheet.out .dark { opacity: .66; }
+@media (max-width: 760px) {
+  body { font-size: 1.0625rem; }
+  .meet { grid-template-columns: minmax(0, 1fr); padding: 2rem 1.25rem 1.5rem; align-content: start; }
+  h2 { font-size: min(12.6vw, 4rem); }
+  .tag { font-size: 1.375rem; margin: 1rem 0 .4rem; }
+  .ask { margin-top: 1.1rem; gap: .6rem; } button { font-size: 1rem; padding: .6rem .85rem; }
+  .says { margin-top: .9rem; font-size: 1.125rem; min-height: 3.4rem; }
+  .stage { margin: .5rem auto 0; width: min(100%, 26rem); }
+  /* the cables fade out below the text instead of running through it */
+  .pages { -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
+}
+@media (prefers-reduced-motion: reduce) { button, .sheet, .sheet.in, .sheet .dark { transition: none; } button:active { transform: none; } }
+</style>
+</head>
+<body>
+<main>
+<section class="meet" aria-labelledby="meet">
+  <div>
+    <h2 id="meet">Meet Manbun</h2>
+    <p class="tag">Pickiest in the room.</p>
+    <p class="about">Manbun is the designer in the kit who has seen that gradient before. Install the kit once in Claude Code, and Manbun's rules load at the start of every session. You don't have to ask.</p>
+    <div class="ask">
+      <button type="button" data-show="generic" aria-pressed="false">Show a generic page</button>
+      <button type="button" data-show="care" aria-pressed="false">Show one made with care</button>
+    </div>
+    <p class="says" role="status">Go on, show me something.</p>
+  </div>
+  <div class="stage">
+    <svg class="pages" viewBox="-190 0 790 760" aria-hidden="true">
+      <defs>
+        <linearGradient id="grape" x2="1" y2="1"><stop stop-color="#8B3DF5"/><stop offset="1" stop-color="#3F7BF6"/></linearGradient>
+        <linearGradient id="crust" x2=".3" y2="1"><stop stop-color="#E9A95C"/><stop offset=".55" stop-color="#A65A26"/><stop offset="1" stop-color="#5F2C14"/></linearGradient>
+        <clipPath id="sheet"><rect x="-172" y="72" width="214" height="236" rx="26"/></clipPath>
+      </defs>
+      <g class="sheet" data-page="generic">
+        <path d="M-120-700V80M-10-700V80" stroke="#8693A6" stroke-width="3"/><rect x="-172" y="80" width="214" height="236" rx="26" fill="#9EA3C4"/>
+        <g clip-path="url(#sheet)"><path d="M-172 72H42V308H-172z" fill="#FAFAFF"/><path d="M-172 72H42V196H-172z" fill="url(#grape)"/>
+        <path d="M-132 108H2M-112 126H-18" stroke="#fff" stroke-width="11" stroke-linecap="round"/><rect x="-98" y="148" width="66" height="24" rx="12" fill="#fff"/>
+        <g id="card"><rect x="-157" y="214" width="56" height="76" rx="9" fill="#ECEAFB"/><circle cx="-129" cy="233" r="9" fill="url(#grape)"/><path d="M-145 256H-113M-145 270H-122" stroke="#A9A8C6" stroke-width="6" stroke-linecap="round"/></g><use href="#card" x="64"/><use href="#card" x="128"/></g>
+        <rect class="dark" x="-172" y="72" width="214" height="244" rx="26" fill="#071120"/>
+      </g>
+      <g class="sheet" data-page="care">
+        <path d="M-120-700V80M-10-700V80" stroke="#8693A6" stroke-width="3"/><rect x="-172" y="80" width="214" height="236" rx="26" fill="#10382F"/>
+        <g clip-path="url(#sheet)"><path d="M-172 72H42V308H-172z" fill="#1F5B4B"/><path d="M-172 236C-120 214-20 250 42 222V308H-172z" fill="#F3DFB4"/>
+        <text x="-154" y="156" font-size="92" font-weight="800" letter-spacing="-5" fill="#FFEFC9">Rye</text>
+        <path d="M-146 262C-150 214-96 176-34 178C32 180 62 212 60 250C58 274 30 280-20 280C-80 280-142 288-146 262z" fill="url(#crust)"/><path d="M-104 202C-86 212-78 226-78 242M-62 186C-42 198-34 214-34 232M-16 184C4 194 12 210 12 228" fill="none" stroke="#FCE3AE" stroke-width="9" stroke-linecap="round"/><path d="M-134 232C-126 206-94 190-62 186" fill="none" stroke="#FFE2A8" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+        </g>
+        <rect class="dark" x="-172" y="72" width="214" height="244" rx="26" fill="#071120"/>
+      </g>
+    </svg>
+    <div id="manbun"></div>
+  </div>
+</section>
+</main>
+<script src="manbun.js"></script>
+<script>
+  const manbun = Manbun_a(document.getElementById('manbun')), says = document.querySelector('.says'), buttons = document.querySelectorAll('[data-show]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const ANSWER = {
+    generic: { face: 'unimpressed', does: 'Manbun lets the lamp drop. ', line: 'That gradient again. Put any other name on it and nothing changes.' },
+    care: { face: 'pleased', does: 'Manbun swings the lamp onto the page. ', line: 'One loud thing, and it is the bread. Leave the light on.' }
+  };
+  let wait;
+  buttons.forEach(b => b.addEventListener('click', () => {
+    const show = b.dataset.show, a = ANSWER[show];
+    buttons.forEach(x => x.setAttribute('aria-pressed', x === b));
+    document.querySelectorAll('.sheet').forEach(s => { const on = s.dataset.page === show; s.classList.toggle('in', on); if (!on) s.classList.remove('lit', 'out'); });
+    clearTimeout(wait);
+    // the page has to arrive before Manbun can have an opinion about it
+    wait = setTimeout(() => {
+      manbun.face(a.face);
+      document.querySelector(`[data-page="${show}"]`).classList.add(show === 'care' ? 'lit' : 'out');
+      says.innerHTML = `<span class="sr">${a.does}</span>${a.line}`;
+    }, calm.matches ? 0 : 420);
+  }));
+  // the heading rides a sine wave, like the headlines on the site
+  const h = document.getElementById('meet'), words = h.textContent.split(' '); let n = 0;
+  h.innerHTML = `<span class="sr">${h.textContent}</span><span aria-hidden="true">${words.map(w => [...w].map(c => { const p = n++ * .62; return `<i style="--y:${(Math.sin(p) * .055).toFixed(3)}em;--r:${(Math.cos(p) * 3.2).toFixed(1)}deg">${c}</i>`; }).join('')).join(' ')}</span>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet Manbun</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../../fonts/bricolage-grotesque-latin.woff2") format("woff2"); font-weight: 200 800; }
+:root { --night: #0B1730; --cream: #FBFDFE; --soft: #C3D3E4; --brass: #F0C25A; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--cream); background: var(--night); font: 500 19px/1.55 "Bricolage Grotesque", system-ui, sans-serif; }
+.meet { position: relative; overflow: hidden; isolation: isolate; min-height: 100svh; padding: 318px max(24px, calc(50% - 540px)) 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px 70px; align-content: start;
+  background: radial-gradient(60% 46% at 68% 104%, #3A5688 0, transparent 100%), radial-gradient(70% 90% at 62% 30%, #1E3A6B 0, #12244A 55%, var(--night) 100%); }
+/* the lamp, upper left: the side Manbun is lit from */
+.meet::before { content: ""; position: absolute; z-index: -1; inset: 0; mask-image: radial-gradient(110% 105% at 22% -8%, #000 0, transparent 100%); background: conic-gradient(from 116deg at 12% -16%, transparent 0, #FFE3A85c 17deg, transparent 38deg); }
+h2 { grid-column: 1 / -1; margin: 0; font-size: 152px; line-height: 0.92; letter-spacing: -0.045em; font-weight: 800; white-space: nowrap; }
+h2 > span { display: inline-block; white-space: nowrap; }
+.w1 { transform: rotate(-4deg) translateY(0.05em); }
+.words, .ask { position: relative; z-index: 2; }
+.line { margin: 8px 0 12px; font-size: 34px; line-height: 1.15; font-weight: 700; color: var(--brass); letter-spacing: -0.02em; }
+.text { margin: 0; max-width: 31em; color: var(--soft); }
+.ask { display: flex; flex-wrap: wrap; align-content: start; gap: 14px; margin-top: 14px; }
+[hidden] { display: none !important; }
+button { min-height: 48px; padding: 10px 16px; font: inherit; font-size: 17px; line-height: 1.2; font-weight: 650; color: var(--cream); background: var(--night); border: 1.5px solid #8FA9C6; border-radius: 10px; cursor: pointer; }
+button:hover { background: #1D3560; }
+button:active { background: #2A477A; }
+button:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+button[aria-pressed="true"] { color: #1A1206; background: var(--brass); border-color: var(--brass); }
+.said { flex-basis: 100%; min-height: 2.7em; margin: 6px 0 0; text-wrap: balance; font-size: 22px; line-height: 1.35; font-weight: 650; }
+.quiet { min-height: 44px; margin: 0; padding: 6px 2px; font-size: 16px; font-weight: 500; color: var(--soft); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; }
+.quiet:hover, .quiet:active { color: var(--cream); background: none; }
+.art { display: none; }
+@media (max-width: 1150px) { h2 { font-size: 13.4vw; } .meet { gap: 24px 40px; } }
+@media (max-width: 800px) {
+  .meet { display: block; padding: 188px 20px 32px; }
+  h2 { font-size: min(23vw - 14px, 150px); white-space: normal; }
+  .w1 { transform: rotate(-4deg); }
+  .line { font-size: 27px; margin-top: 24px; }
+  body { font-size: 17px; }
+  .ask { gap: 10px; margin-top: 24px; }
+  .ask button:not(.quiet) { flex: 1 1 140px; font-size: 16px; }
+  .said { font-size: 19px; }
+}
+</style>
+</head>
+<body>
+<main>
+<section class="meet" aria-labelledby="meet-h">
+  <h2 id="meet-h"><span class="w1">Meet</span> <span id="name">Manbun</span></h2>
+  <div class="words">
+    <p class="line">Pickiest in the room.</p>
+    <p class="text">Manbun is the designer in the kit who has seen that gradient before. Install the kit once in Claude Code, and Manbun's rules load at the start of every session. You don't have to ask.</p>
+  </div>
+  <div class="ask">
+    <button type="button" data-show="generic" aria-pressed="false" hidden>Show a generic page</button>
+    <button type="button" data-show="care" aria-pressed="false" hidden>Show a page made with care</button>
+    <p class="said" role="status"></p>
+    <button type="button" class="quiet" hidden>Sit still</button>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg id="art-generic" viewBox="0 0 220 150"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#7C3AED"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><path fill="#fff" d="M0 0h220v150H0z"/><path fill="url(#g)" d="M0 0h220v84H0z"/><g fill="#fff"><rect x="50" y="20" width="120" height="11" rx="5.5"/><rect x="70" y="39" width="80" height="6" rx="3" opacity=".7"/><rect x="82" y="55" width="56" height="16" rx="8"/></g><g fill="#EDE9FE"><rect x="16" y="96" width="56" height="42" rx="9"/><rect x="82" y="96" width="56" height="42" rx="9"/><rect x="148" y="96" width="56" height="42" rx="9"/></g><g fill="#A78BFA"><circle cx="44" cy="109" r="6"/><circle cx="110" cy="109" r="6"/><circle cx="176" cy="109" r="6"/><path d="M28 122h32v4H28zM94 122h32v4H94zM160 122h32v4h-32z"/></g></svg>
+    <svg id="art-care" viewBox="0 0 220 150"><path fill="#21382E" d="M0 0h220v150H0z"/><path fill="#E9DFC6" d="M0 122C60 112 150 116 220 126V150H0Z"/><path fill="#8F4A20" d="M92 118C82 70 118 40 160 42C204 44 224 74 214 121C180 130 124 130 92 118Z"/><path fill="#C9742F" d="M92 112C86 70 118 40 160 42C200 44 218 70 212 108C176 118 130 120 92 112Z"/><path d="M118 66Q134 78 132 100M144 53Q163 72 160 101M174 52Q192 70 190 98" stroke="#F4D9A4" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M18 30H78M18 46H60" stroke="#F4E9CF" stroke-width="10" stroke-linecap="round"/><path d="M18 66H64M18 76H52" stroke="#A9BDA9" stroke-width="4" stroke-linecap="round"/><path d="M18 98H50" stroke="#F0B84A" stroke-width="13" stroke-linecap="round"/></svg>
+  </div>
+</section>
+</main>
+<script src="manbun.js"></script>
+<script>
+  const said = document.querySelector('.said'), quiet = document.querySelector('.quiet'), buttons = document.querySelectorAll('[data-show]'), act = new URLSearchParams(location.search).get('act');
+  const lines = { generic: 'Purple to blue. Any name fits on it, so no name does.', care: 'Only a bakery could use this one. Leave it alone.' };
+  const show = (kind) => { buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.show === kind)); said.textContent = ''; manbun.show(kind); };
+  const manbun = Manbun(document.getElementById('name'), {
+    pages: { generic: document.getElementById('art-generic'), care: document.getElementById('art-care') }, say: (kind) => { said.textContent = lines[kind]; }, debug: !!act,
+    first: () => { if (act && act !== 'arrive') { manbun.start(act); if (lines[act]) show(act); } },
+  });
+  // the buttons need the script, and without motion there is nothing to stop
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), offer = () => { quiet.hidden = still.matches; };
+  offer(); still.addEventListener('change', offer);
+  buttons.forEach((b) => { b.hidden = false; b.addEventListener('click', () => show(b.dataset.show)); });
+  quiet.addEventListener('click', () => { const on = quiet.textContent === 'Sit still'; quiet.textContent = on ? 'Carry on' : 'Sit still'; manbun.rest(on); });
+</script>
+</body>
+</html>
