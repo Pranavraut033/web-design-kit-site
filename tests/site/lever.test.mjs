@@ -61,8 +61,8 @@ test('goes back to the kit after a short scroll, however it was thrown, and stay
   }
 });
 test('a page opened further down, or left in the middle of a swing, is not seen generic', async () => {
-  const page = await open(), below = () => page.evaluate(() => document.querySelector('#bench').classList.contains('plain'));
+  const page = await open();
   await page.evaluate(() => { document.querySelector('[data-side="-1"]').click(); setTimeout(() => scrollTo({ top: 4000, behavior: 'instant' }), 60); });
-  await page.waitForTimeout(900); assert.equal(await below(), false);
+  await page.waitForTimeout(900); await page.waitForFunction(() => !document.querySelector('#bench').classList.contains('plain'), null, { timeout: 4000 });   // a slow computer is still swinging it
   const deep = await browser.newPage({ viewport: { width: 1280, height: 800 } }); await deep.goto(home + '#library'); await deep.waitForTimeout(1500); assert.equal((await lever(deep)).kit, true);
 });

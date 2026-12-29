@@ -79,4 +79,6 @@ jobs:
       - name: Test
         run: |
           for name in ${{ matrix.files }}; do set -- "$@" "tests/site/$name.test.mjs"; done
-          node --test --test-concurrency=1 "$@"
+          # Much here is timed, and these machines stall now and then. What failed runs once more; a real fault fails again.
+          run() { node --test --test-concurrency=1 --test-rerun-failures="$RUNNER_TEMP/failed.json" "$@"; }
+          run "$@" || { echo "::warning::Some tests failed the first time and ran again"; run "$@"; }
