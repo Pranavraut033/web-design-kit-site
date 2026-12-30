@@ -7,5 +7,5 @@ const cut = KIT_URL.lastIndexOf('/'), owner = KIT_URL.slice(0, cut), repo = KIT_
 <p class="mb-2 text-15 text-lit-2">Paste this into your coding agent:</p>
 <div class="prompt flex w-full max-w-[600px] items-center gap-4 rounded-control border border-seam bg-well p-3 pl-4 max-phone:flex-col max-phone:items-stretch max-phone:gap-3 max-phone:pl-3">
   <p class="min-w-0 flex-1 font-mono text-14 leading-loose wrap-anywhere text-chalk" id={id}>Install Web Design Kit from <a href={KIT_URL}>{owner}/<wbr />{repo}</a> and follow its README.</p>
-  <button class="btn primary copy min-w-30 shrink-0 justify-center" type="button" data-copy={id} hidden>Copy</button>
+  <button class="btn primary copy min-w-32 shrink-0 justify-center" type="button" data-copy={id} hidden>Copy</button>
 </div>

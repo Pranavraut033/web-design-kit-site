@@ -288,7 +288,7 @@ test('a name, the row and the arrow keys send the camera there, also on its way,
 });
 
 test('Skip lands on what follows, with the focus, and the Tab key brings the section onto the screen', async () => {
-  const page = await open(); await page.locator('.install > .wrap > :first-child a').focus(); await page.keyboard.press('Tab'); await at(page, 0);
+  const page = await open(); await page.locator('.install > .wrap > :first-child a').last().focus(); await page.keyboard.press('Tab'); await at(page, 0);
   await page.locator('.tour-row button').click(); await page.waitForTimeout(700);
   const [top, focus] = await page.evaluate(() => [document.querySelector('#support').getBoundingClientRect().top, document.activeElement.id]); assert.equal(focus, 'support'); assert.ok(top > 0 && top < 860, top);
   await page.waitForTimeout(700); assert.equal((await tour(page)).top < -100, true, 'it stays there');
