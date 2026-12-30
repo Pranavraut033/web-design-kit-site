@@ -65,6 +65,10 @@ Three traps:
 
 The full test run takes about ten minutes. To go faster, build once and run the test files side by side in groups, with `stage`, `lamps` and `lever` in different groups: together those three alone take over ten minutes.
 
+The test "names meet nobody" at 390x664 failed on the owner's Mac on 2026-12-30 (names 5 and 6 overlap at skill 12), also with the older commit `7fce9d1` that passed on GitHub. So compare with an older build before you look for the fault in your own change.
+
+The install prompt is in `components/Prompt.astro` (first screen and "Install the kit") and in the kit's `README.md`. Change both: a test compares them.
+
 Run one build at a time in this folder. Two at once break each other, also with an `--outDir` of their own: they share `.astro/`.
 
 The "updated" date and the `?v=` numbers come from file times, which git does not keep: a new clone shows the day it was made. `python3 ../tools/git_times.py` gives a new clone the times of the last commits.
