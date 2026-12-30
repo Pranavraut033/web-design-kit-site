@@ -23,14 +23,12 @@ They cover the jobs a design team splits up: brand, words, components, motion, a
 **Easiest: let your agent do it.** Paste this into it:
 
 ```text
-Install Web Design Kit for me: https://github.com/Pranavraut033/web-design-kit
-
-Open the README there and follow the install steps for the agent you are. If your agent is not listed, clone the
-repository into a folder I will keep and link every folder inside its skills folder into the place you load skills from.
-Keep the whole clone: one skill reads its demos from it.
-
-Change nothing else. When you are done, list the skills you can see and tell me if I need to restart you.
+Install Web Design Kit from https://github.com/Pranavraut033/web-design-kit and follow its README.
 ```
+
+**If you are the agent reading this:** run the plugin lines for the agent you are. Use the folder steps only if you are not
+listed there, and keep the whole clone, because one skill reads its demos from it. Change nothing else. Then list the skills
+you can see and say whether you need a restart.
 
 ### As a plugin
 
@@ -80,6 +78,7 @@ ln -s ~/web-design-kit/skills/* ~/.agents/skills/
 ```
 
 To update, run `git -C ~/web-design-kit pull`. Don't use this together with the plugin, or every skill appears twice.
+The links bring the 18 skills. The `manbun` command and the always-on rules come only with the plugin.
 
 No git? Download
 [web-design-kit.zip](https://github.com/Pranavraut033/web-design-kit/releases/latest/download/web-design-kit.zip),
@@ -108,6 +107,7 @@ Say what you want, or call a skill by name:
 |---|---|
 | Claude Code | `/web-design-kit:manbun`, then say what you want. It knows every skill and opens the right one |
 | Copilot, Antigravity | `/marketing-website` |
+| Antigravity, for `manbun` | `/web-design-kit-cmd-manbun`, the name its plugin install gives the command |
 | Codex | `$marketing-website` |
 | OpenCode | `@marketing-website` |
 | Devin | `/web-design-kit:marketing-website` |

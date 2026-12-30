@@ -1,7 +1,7 @@
 // Old links to the home page, the four demos on it, and both pages without errors. cd site && npm run build && npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { browser, home, noPicture, open, phone } from './chrome.mjs';
@@ -29,6 +29,20 @@ test('hashes of the home page and unknown ones stay, and a hash changed later is
   for (const hash of ['install', 'compare-h', 'support', 'library', 'manbun', 'no-such-place']) assert.equal(at(await open('#' + hash)), '#' + hash);
   const page = await open(); await page.evaluate(() => { location.hash = '#ripple'; });
   await page.waitForURL('**/interactions#ripple'); await page.goBack(); await page.waitForTimeout(800); assert.equal(at(page), '');
+});
+
+test('the install prompt is in the first screen, the same as further down and in the README, and can be copied', async () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  for (const options of [{ viewport: { width: 1280, height: 800 } }, phone]) {
+    const page = await open('', options), prompt = await page.locator('#hero-prompt').textContent(), button = page.locator('[data-copy=hero-prompt]');
+    assert.equal(await page.locator('#install-prompt').textContent(), prompt); assert.ok(readme.includes('```text\n' + prompt + '\n```'), prompt);
+    const b = await button.boundingBox(); assert.ok(b.y + b.height <= page.viewportSize().height, `copy button ends at ${b.y + b.height}`);
+    await page.evaluate(() => { navigator.clipboard.writeText = async t => { window.copied = t; }; });
+    await button.click(); assert.equal(await page.evaluate(() => window.copied), prompt); assert.equal(await button.textContent(), 'Copied');
+    assert.equal((await button.boundingBox()).width, b.width);
+    await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('blocked')); });
+    await button.click(); assert.equal(await page.evaluate(() => String(getSelection())), prompt); assert.equal((await button.boundingBox()).width, b.width);
+  }
 });
 
 test('the four demos on the home page: dragged, watching, held, tapped; their names lead to the gallery', async () => {

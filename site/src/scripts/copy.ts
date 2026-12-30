@@ -8,8 +8,8 @@ export function startCopyButtons() {
     b.hidden = false; b.setAttribute('aria-live', 'polite');
     let timer: ReturnType<typeof setTimeout> | undefined;
     b.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(text.textContent); b.textContent = 'Copied. Paste it into your agent'; }
-      catch { const fold = text.closest('details'); if (fold) fold.open = true; getSelection()?.selectAllChildren(text); b.textContent = 'Selected, now copy it'; }
+      try { await navigator.clipboard.writeText(text.textContent); b.textContent = 'Copied'; }
+      catch { getSelection()?.selectAllChildren(text); b.textContent = 'Now copy it'; }
       clearTimeout(timer); timer = setTimeout(() => { b.textContent = label; }, LABEL_MS);
     });
   });

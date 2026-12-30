@@ -14,6 +14,7 @@
 .generic .title :is(h1, .lede) { width: auto; }
 .generic .title h1 :is(.bend, em .bend) { color: inherit; }
 .generic .title p { margin-inline: auto; }
+.generic .title .prompt { margin-inline: auto; text-align: left; --color-well: var(--color-plain-pale); --color-chalk: var(--color-ink); }
 
 .generic .sheet { text-align: center; }
 .generic :is(.actions, .from, .src) { justify-content: center; }

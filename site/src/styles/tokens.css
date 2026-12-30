@@ -24,7 +24,7 @@
   --text-11: 11px; --text-12: 12px; --text-13: 13px; --text-14: 14px; --text-15: 15px; --text-17: 17px;
   --text-18: 18px; --text-19: 19px; --text-22: 22px; --text-24: 24px; --text-28: 28px;
   /* Headings bring their own line height, spacing and weight. */
-  --text-hero: clamp(42px, 6.7vw, 94px); --text-hero--line-height: 0.98; --text-hero--letter-spacing: -0.045em; --text-hero--font-weight: 800;
+  --text-hero: clamp(42px, min(6.7vw, 10.4vh), 94px); --text-hero--line-height: 0.98; --text-hero--letter-spacing: -0.045em; --text-hero--font-weight: 800;
   --text-hero-narrow: clamp(44px, 12.4vw, 84px);
   --text-name: min(11.9vw, 152px); --text-name--line-height: 0.92; --text-name--letter-spacing: -0.045em; --text-name--font-weight: 800;   /* Manbun's name. How high its letters are is written down in scripts/manbun/figure.ts. */
   --text-name-narrow: min(23vw - 14px, 150px);
