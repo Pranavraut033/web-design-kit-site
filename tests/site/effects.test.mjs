@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { EFFECTS } from '../../site/src/lib/effects.ts';
+import { LOOKS } from '../../site/src/lib/looks.ts';
 import { browser, DIST, home, noPicture, open, phone } from './chrome.mjs';
 
 const state = page => page.evaluate(() => ({ open: document.querySelector('#live').open, frames: document.querySelectorAll('iframe').length, left: document.querySelector('.live-view').children.length, at: document.activeElement.dataset.effect }));
@@ -156,4 +157,36 @@ test('a demo on its own has the icon, a way home and room for its buttons; its f
 
 test('the home page and the gallery lead to the effects', async () => {
   for (const path of ['', 'interactions']) for (const options of [{}, phone]) { const page = await open(path, options); await page.locator('main a[href=effects]:not([tabindex])').click(); await page.waitForURL('**/effects'); }
+});
+
+test('the demos made with a library open in the same view, run there, and leave no trace after closing', async () => {
+  for (const options of [{}, phone]) {
+    const page = await open('effects', options), asked = []; page.on('request', r => asked.push(r.url().slice(home.length)));
+    for (const { id, name, size } of LOOKS) {
+      const part = page.locator(`#${id}`); await part.scrollIntoViewIfNeeded(); assert.equal(await part.locator('h3').textContent(), name); assert.ok((await part.innerText()).includes(`About ${size}`));
+      await part.locator('[data-effect]').click(); await page.waitForSelector('.live iframe.ready', { timeout: 20_000 });
+      assert.match(await page.locator('.live img').evaluate(i => i.currentSrc), new RegExp(`/looks/${id}/still-${options === phone ? 'tall' : 'wide'}\\.webp$`));
+      assert.ok(await page.frameLocator('.live iframe').locator('main canvas').count()); await page.keyboard.press('Escape'); await page.waitForTimeout(400); assert.deepEqual(await state(page), shut(`looks/${id}/demo`));
+    }
+    assert.deepEqual(asked.filter(a => /node_modules|^https?:/.test(a)), []); assert.deepEqual(page.faults, []);
+  }
+});
+
+test('a demo made with a library says so when it cannot run or the library is missing', async () => {
+  const fails = async (page, id) => { await page.locator(`#${id} [data-effect]`).click(); await page.waitForFunction(() => /cannot run here/.test(document.querySelector('.live [role=status]').textContent), null, { timeout: 8000 }); assert.equal(await page.locator('.live iframe').count(), 0); await page.keyboard.press('Escape'); await page.waitForTimeout(400); };
+  const without = await open('effects', {}, noPicture), page = await open('effects'); await page.route('**/paper-shaders/index.js', r => r.fulfill({ status: 404, body: '' }));
+  for (const { id } of LOOKS) { await fails(without, id); await fails(page, id); }
+});
+
+test('the library is published with its licence, and every file a look asks for is there', async () => {
+  const at = join(DIST, 'looks/lib/paper-shaders'); for (const name of ['LICENSE', 'NOTICE', 'index.js']) assert.ok(existsSync(join(at, name)), name);
+  const plain = await open('effects', { javaScriptEnabled: false }); assert.ok(await plain.locator('a[href="https://github.com/paper-design/shaders"]').isVisible());
+  for (const { id } of LOOKS) {
+    assert.equal(await plain.locator(`#${id} button`).isVisible(), false); assert.ok(await plain.locator(`#${id} img`).isVisible());
+    for (const options of [{}, phone]) {
+      const page = await open('about', options), lost = []; page.on('response', r => { if (r.status() >= 400) lost.push(r.url()); }); await page.goto(home + `looks/${id}/demo`); await page.waitForSelector('html.ready', { timeout: 20_000 });
+      assert.deepEqual(lost, []); assert.deepEqual(page.faults, []); assert.deepEqual(await page.locator('body > div').first().locator('a').evaluateAll(a => a.map(x => x.pathname)), ['/effects', '/privacy', '/imprint']);
+      assert.equal(await page.locator('link[rel=icon]').count(), 1); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${id} is wider than the window`); await page.close();
+    }
+  }
 });

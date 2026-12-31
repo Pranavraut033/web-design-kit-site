@@ -34,7 +34,7 @@ export function startEffects() {
     function look() {
       const page = frame.contentDocument;
       if (frame.classList.contains('ready')) { if (page?.querySelector('[data-missing]')) fail(); return; }   // a file it asks for later; the rest it tells itself
-      if (!page?.querySelector('main canvas') || page.querySelector('html.flat, main.flat, [data-flat], [data-missing]')) return fail();
+      if (!page?.querySelector('main canvas, html[data-look]') || page.querySelector('html.flat, main.flat, [data-flat], [data-missing]')) return fail();
       if (!page.querySelector('html.ready, main.ready')) return;
       clearTimeout(late); frame.inert = false; frame.classList.add('ready'); says.textContent = '';
     }
@@ -55,7 +55,7 @@ export function startEffects() {
     button.hidden = false;
     button.parentElement?.addEventListener('click', () => {
       if (view.open) return;
-      opener = button; name.textContent = button.closest('section')?.querySelector('h2')?.textContent ?? '';
+      opener = button; name.textContent = button.closest('section')?.querySelector('h2, h3')?.textContent ?? '';
       end();   // its close is told a moment late, so the last one can still be there
       if (!leaving && !history.state?.effect) mark();
       view.showModal(); holdFilms(true);

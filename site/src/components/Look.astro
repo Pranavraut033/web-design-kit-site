@@ -1,0 +1,19 @@
+---
+// A demo made with a library: its picture with the button that opens it (scripts/effects.ts), its name, what to do in it and what it is for.
+import type { ImageMetadata } from 'astro';
+import type { Look } from '../lib/looks.ts';
+import { KIT_URL } from '../lib/settings.ts';
+interface Props { look: Look }
+const { look: l } = Astro.props, demo = `looks/${l.id}/demo`;
+const still = import.meta.glob<ImageMetadata>('../looks/*-tall.webp', { eager: true, import: 'default' })[`../looks/${l.id}-tall.webp`];
+---
+<section class="p-0" id={l.id} aria-labelledby={`${l.id}-h`}>
+  <div class="still relative grid aspect-[4/5] overflow-clip rounded-card">
+    <img class="absolute inset-0 size-full object-cover" src={still.src} width={still.width} height={still.height} alt={l.alt} loading="lazy" decoding="async">
+    <button class="btn primary sticky bottom-4 m-4 min-h-13 self-end justify-self-start border-brass [grid-area:1/1] bg-brass px-6.5 text-17 text-on-brass" type="button" data-effect={demo} data-size={l.size} aria-label={`Open ${l.name}`} hidden>Open</button>
+  </div>
+  <h3 class="mt-5 mb-2 text-22 leading-tight font-bold text-lit" id={`${l.id}-h`}>{l.name}</h3>
+  <p class="max-w-[42ch] text-17 leading-text text-pretty text-lit">{l.does}</p>
+  <p class="mt-2 max-w-[42ch] text-15 leading-text text-pretty text-lit-2">Good for {l.best}</p>
+  <p class="mt-1 flex flex-wrap items-center gap-x-5 text-15 text-lit-2 [&_a]:py-2.5"><span>About {l.size}</span><a href={demo} aria-label={`Own page: ${l.name}`}>Own page</a><a href={`${KIT_URL}/tree/main/looks/${l.id}`} aria-label={`Code: ${l.name}`}>Code</a></p>
+</section>

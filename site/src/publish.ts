@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { EFFECTS, STILLS } from './lib/effects.ts';
 import { entryIds, gallery, movedIds, readEntry, ROOT } from './lib/entries.ts';
+import { LOOKS, lookStill } from './lib/looks.ts';
 import { EXAMPLES, type Example } from './lib/examples.ts';
 import { COUNTER_TOKEN, GOOGLE_FILE, LEGAL_PAGES, PAGES, SITE_NAME, SITE_URL } from './lib/settings.ts';
 
@@ -53,6 +54,15 @@ const tell = (later: string[]) => `<script>{
   const watch = new MutationObserver(() => { if (document.querySelector('html.ready, main.ready')) { watch.disconnect(); ${JSON.stringify(later)}.forEach(file => import(file).catch(missing)); } });
   watch.observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
 }</script>\n`;
+// The looks say that they run, or that they cannot, only by showing or hiding their controls (looks/lib/look.js). Here that becomes the class the view waits for, a moment later, because one shows them just before it tries to draw.
+const LOOK_TELLS = `<script>{
+  document.documentElement.dataset.look = '';
+  const watch = new MutationObserver(() => { const how = document.getElementById('how'); if (how && !how.matches('.wait')) { watch.disconnect(); setTimeout(() => document.documentElement.classList.add(how.hidden ? 'flat' : 'ready')); } });
+  watch.observe(document, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+}</script>\n`;
+/** The library of the looks: from npm, never copied into the repository. Published outside a folder called node_modules, which Cloudflare's upload leaves out. */
+const LIBRARY = 'site/node_modules/@paper-design/shaders/', LIBRARY_AT = 'looks/lib/paper-shaders/';
+const lookPage = (id: string, does: string) => demoPage(`looks/${id}`, does, home('effects', 'All effects'), tell([]) + LOOK_TELLS).replace('../node_modules/@paper-design/shaders/dist/', '../lib/paper-shaders/');
 /** What the scripts of a large effect import only while they run. They all lie beside the demo, so the names are right for the page too. */
 const importedLater = (id: string) => [...new Set(filesOfEffects().filter(file => file.startsWith(`scenes/${id}/`) && /\.(html|m?js)$/.test(file))
   .flatMap(file => [...readFileSync(join(ROOT, file), 'utf8').matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)].map(m => m[1])))];
@@ -132,6 +142,13 @@ function publishedFiles(): Map<string, { text: () => string } | { file: string }
   for (const id of entryIds('demo.html')) out.set(`entries/${id}/demo.html`, { text: () => demoPage(`entries/${id}`, readEntry(id).what, HOME) });
   copy(filesOfEffects());
   for (const { id, does } of EFFECTS) out.set(`scenes/${id}/demo.html`, { text: () => demoPage(`scenes/${id}`, does, EFFECT_HOME, tell(importedLater(id))) });
+  for (const { id, does } of LOOKS) {
+    copy(filesIn(`looks/${id}`).filter(f => !/\.(md|html)$/.test(f)));
+    out.set(`looks/${id}/demo.html`, { text: () => lookPage(id, does) });
+    for (const shape of ['wide', 'tall']) out.set(`looks/${id}/still-${shape}.webp`, { file: lookStill(id, shape) });
+  }
+  copy(filesIn('looks/lib'));
+  for (const name of ['LICENSE', 'NOTICE', ...filesIn(LIBRARY + 'dist').filter(f => f.endsWith('.js')).map(f => f.slice(LIBRARY.length))]) out.set(LIBRARY_AT + name.replace(/^dist\//, ''), { file: LIBRARY + name });
   for (const [key, example] of Object.entries<Example>(EXAMPLES)) {
     for (const file of Object.values(example.sides).filter(side => !side.startsWith('/')).flatMap(filesIn).filter(f => !f.endsWith('.md'))) {
       out.set(file, file.endsWith('.html') ? { text: () => examplePage(file, key, example) } : { file });
@@ -164,7 +181,7 @@ export function problems(dist: string): string[] {
       if (word.test(text)) out.push(`${name} contains ${word.source}`);
     }
     // Our pages, scripts and demos. Not the examples: examplePage() switches their storage off.
-    if ((top || /^(_astro|entries|scenes)\//.test(name)) && /localStorage|sessionStorage|indexedDB|document\.cookie/.test(text)) out.push(`${name} stores something in the browser`);
+    if ((top || /^(_astro|entries|scenes|looks)\//.test(name)) && /localStorage|sessionStorage|indexedDB|document\.cookie/.test(text)) out.push(`${name} stores something in the browser`);
     if (/(?:url\(|@import|\b(?:fetch|import)\s*\()\s*["'`]?(?:https?:)?\/\//.test(text)) out.push(`${name} loads something from another host`);
     if (kind !== '.html') continue;
     for (const [tag] of text.matchAll(/<(?:script|img|iframe|source|video|audio|link)\s[^>]*>/g)) {

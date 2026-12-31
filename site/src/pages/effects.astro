@@ -1,9 +1,11 @@
 ---
 import Page from '../layouts/Page.astro';
 import Effect from '../components/Effect.astro';
+import Look from '../components/Look.astro';
 import Support from '../components/Support.astro';
 import '../styles/effects.css';
 import { EFFECTS } from '../lib/effects.ts';
+import { LOOKS } from '../lib/looks.ts';
 import { gallery } from '../lib/entries.ts';
 import { seo } from '../lib/seo.ts';
 
@@ -17,6 +19,13 @@ const groups = gallery(), total = groups.flatMap(g => g.items).length;
 </header>
 <div>
 {EFFECTS.map((effect, i) => <Effect effect={effect} first={i === 0} />)}
+</div>
+<div class="wrap pt-24">
+  <h2 class="mb-4 text-head text-balance text-lit">Three more: metal, ink and tea</h2>
+  <p class="mb-10 max-w-[52ch] text-18 leading-text text-pretty text-lit-2">The picture in each is drawn by <a href="https://github.com/paper-design/shaders">Paper Shaders</a>, which is open source (Apache-2.0). What your hand does to it is ours.</p>
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-14 min-[700px]:grid-cols-3 desk:gap-x-10">
+    {LOOKS.map(look => <Look look={look} />)}
+  </div>
 </div>
 <div class="wrap">
 <Support />

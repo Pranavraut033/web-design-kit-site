@@ -12,6 +12,7 @@
     "test": "node --test --test-concurrency=2 ../tests/site/*.test.mjs"
   },
   "dependencies": {
+    "@paper-design/shaders": "0.0.84",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.2",
     "tailwindcss": "^4.3.5"
