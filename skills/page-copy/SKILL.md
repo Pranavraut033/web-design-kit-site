@@ -68,6 +68,11 @@ fill it. Use a FAQ only for questions the owner says people ask.
 ### 6. Buttons and microcopy
 - One primary action with one label, used everywhere. Verb first, and it says what happens next
   ("Book a 20-minute call" only if the call is 20 minutes).
+- An action keeps its name to the end: "Publish" leads to "Published", not to "Success".
+- Ordinary actions get their ordinary words: "Next", "Sign in", "Remember me". A themed version
+  ("Authenticate session") makes people stop and think.
+- Nothing on screen pretends to be live: no invented system readouts, version numbers, user emails or
+  activity. Leave the space empty, or label it as an example on the page.
 - For each form: field labels, hints, the submit label, loading, success, empty and error text.
 - An error names the field, says what is wrong and says how to fix it. No blame.
 - Consent boxes, privacy lines and terms are legal text. Do not write or change them: mark

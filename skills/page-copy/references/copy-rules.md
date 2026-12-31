@@ -52,8 +52,15 @@ Sentences
 
 Page
 - [ ] Headings do not all share one pattern.
+- [ ] No small label above a heading unless removing it would lose information.
+- [ ] No made-up detail that makes the page look busy: readouts, version numbers, user emails, activity.
+- [ ] Buttons for ordinary actions use ordinary words, and each action keeps its name to the end.
 - [ ] Every claim is on the fact list or marked `[NEEDS: ...]`.
 - [ ] "Best", "first", "only", "fastest" and "trusted by" have a source or are cut.
 - [ ] Customer quotes, names and the owner's product terms match their source word for word.
 - [ ] Each section says something the others do not.
 - [ ] Read it aloud. Rewrite any line you would not say to a customer.
+
+Thanks to [Ilm-Alan/frontend-design](https://github.com/Ilm-Alan/frontend-design) for the points on made-up detail and
+themed button words, and to Anthropic's [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design)
+for the one on keeping an action's name. The wording is ours.

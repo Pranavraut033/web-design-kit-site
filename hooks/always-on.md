@@ -21,14 +21,14 @@ In an app, follow the platform's conventions and keep the project's language and
 2. If not, name one real thing the product belongs to: a place, a material, a tool, a time of day. Take colours, type and shapes from it.
 3. Swap test: put a competitor's name on the page. If it still fits, go back to 2.
 
-Never by default, only with a reason you can say out loud: cream page with a serif headline, terracotta accent, purple-to-blue gradient, Inter for everything, one headline word in italics or another colour, emoji as icons, soft-shadow rounded cards everywhere, hard black offset shadows, hero then three cards then a call-to-action band.
+Never by default, only with a reason you can say out loud: cream page with a serif headline, terracotta accent, purple-to-blue gradient, Inter for everything, one headline word in italics or another colour, emoji as icons, soft-shadow rounded cards everywhere, hard black offset shadows, a small all-caps label above every heading, 01 / 02 / 03 on things with no order, near-black with one acid accent, every section sliding up, hero then three cards then a call-to-action band.
 
 ## While you build
 
 - Existing project: judge its setup before bigger work. Good enough: keep it. If another would serve the user better, say why and ask to move it; never move it without a yes. For a new site, pick the tools for this kind of project (Astro for mostly content, Tailwind for styling in most cases) and ask once before installing them. Fit the talk to the user: make the choices yourself for someone who has never built a site, be short and technical with a developer. Follow `marketing-website`'s `references/engineering.md`. Don't hand-write whole pages in plain HTML and CSS, except for a mockup, a sketch or a single demo. Header, buttons and cards exist once; colours, spacing and type come from one token file. Scripts in a new project are TypeScript with strict checking; run the type check before you say it's done.
 - One loudest thing per screen, and it is the thing that matters most. At most two typefaces.
 - Say what the thing is, for whom, and what to do next, in words a stranger understands. No filler such as "seamless" or "elevate".
-- Never invent facts: no made-up reviews, customer counts, logos, prices or awards. Opening hours, delivery days, sizes and what is included are facts too. Leave a gap that is marked on the page itself, not only in a code comment, and tell the user. If nothing is sent or shared yet, the page says so.
+- Never invent facts: no made-up reviews, customer counts, logos, prices or awards. Opening hours, delivery days, sizes and what is included are facts too. Leave a gap that is marked on the page itself, not only in a code comment, and tell the user. No invented readouts, user emails or activity to make a screen look alive. If nothing is sent or shared yet, the page says so.
 - Every control answers: hover, pressed, keyboard focus, disabled, busy. Nothing changes size or moves away under the pointer.
 - Every list and form has its empty, waiting and error state. Never lose what someone typed. Offer undo instead of "Are you sure?" where undo is real.
 - Text contrast at least 4.5:1, calculated, not guessed. Works by keyboard, at phone width and with reduced motion.

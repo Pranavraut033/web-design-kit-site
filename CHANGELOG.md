@@ -12,6 +12,9 @@ Versions before 0.6.0 were not tagged; their dates are in the commit history.
 - A weekly check that reports when one of those libraries changes version, licence or stops.
 - Six finishing touches in `ui-builder`: matching inner corners, see-through borders, clean gradients, faded scroll edges, soft icon swaps and blended product photos.
 
+- `brand-first-design` checks the plan against a neighbouring product before building, avoids the look used last time, and names seven more signs of an AI-made page.
+- `page-copy` bans made-up "live" details and themed words on ordinary buttons, and keeps an action's name from button to message.
+
 ### Changed
 - `ui-interactions` may use a library for a page's main picture, after the owner's yes. Small effects still need none.
 

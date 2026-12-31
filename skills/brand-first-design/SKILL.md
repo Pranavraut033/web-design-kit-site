@@ -40,6 +40,7 @@ Fill this in from the request and what you know about the product. Ask the user 
 - **Personality:** exactly 3 adjectives. Avoid empty ones like "modern", "clean" or "sleek". Prefer adjectives that rule things out, such as "rugged", "clinical", "mischievous" or "ceremonial".
 - **Category conventions:** what competitors in this space usually look like
 - **Stance:** follow the category conventions, or break them on purpose? Say why.
+- **Last time:** which look did the previous design get? Check your memory of this user, if you have one, and any design notes in this project. Do not give a different product the same colours, typeface or layout again. With no record, say nothing about it.
 
 ## Step 2: Research (required, not optional)
 
@@ -105,6 +106,10 @@ The theme covers more than color. Take each of these from the same anchor:
 - **Imagery and iconography:** an icon set whose stroke weight matches the type; no emoji used as icons.
 - **One signature move:** a single memorable detail that comes from the anchor, such as a stamp-style badge, a manifest-style data table or a chalk-texture divider.
 
+### Check the plan before you build it
+
+Imagine the same request for a neighbouring product: a tea shop instead of a coffee roaster. Write down the background, accent, typeface, first screen and section order you would give it. Whatever comes out the same was a habit, not a choice for this product. Change it, or write the reason it stays. A new plan is cheaper than a new page.
+
 ## Step 6: Apply
 
 Write out the tokens first, as CSS custom properties, a Tailwind theme extension or whatever format the project uses. For a phone or desktop app that is the framework's theme or colour files, light and dark together: see `ui-builder`'s `references/native-apps.md`. Then build the design using **only** those tokens. Hard-coded colors in components are not allowed.
@@ -117,7 +122,7 @@ Go through all of these:
 2. **Default test:** check it against the list below. Any item from the list that's present needs a reason from the research, stated in writing.
 3. **Contrast test:** every pair you used passes AA, calculated rather than guessed.
 4. **Anchor test:** you can point at the anchor in at least three places (palette, type, and one shape or detail).
-5. **Restraint test:** the accent stays near 10%, and there are no more than 2 typefaces. One status gets one treatment, shown once; the loudest thing on the screen is the most important thing, not a warning badge or a delete button.
+5. **Restraint test:** take away one decoration, the one the page would miss least. The accent stays near 10%, and there are no more than 2 typefaces. One status gets one treatment, shown once; the loudest thing on the screen is the most important thing, not a warning badge or a delete button.
 6. **Stranger test:** someone who has never seen the product can read it without the theme being explained. A themed gauge, chart or label must show its value at a glance (2 of 6 looks like a third, not like full), with the plain number or word beside it. If the theme and the meaning pull apart, change the theme. Large areas left empty because nothing was designed for them count as a failure.
 
 ### Default list: never use without a stated reason
@@ -134,6 +139,13 @@ Go through all of these:
 - One word of the headline in italics or a second color as the only typographic idea
 - Hard offset shadows on cards as a shortcut to "character"
 - A centered hero, then three feature cards, then a CTA band, used as the automatic page layout
+- A small ALL-CAPS, wide-spaced label above every heading
+- Facts strung together with middle dots ("A · B · C"), and labels built as "WORD — fragment"
+- Monospace type for small labels, or an arrow after every link and button
+- A near-black page with one acid-green or bright red accent
+- The newspaper look: thin rules, square corners and dense columns, for a product that has nothing to do with print
+- 01 / 02 / 03 on things that have no order
+- Every section fading and sliding up as it enters, and every card moving on hover
 
 The items on this list are allowed. **What's ruled out is using one without having decided to.** If research shows a cream background really suits the brand, such as an old-paper archive, use it and say why.
 
@@ -151,4 +163,6 @@ Type: <display> / <text> — why
 Signature move: <one line>
 Research: <sources or references consulted>
 ```
-Keep it to about 10 lines. The design itself is the deliverable; the block exists so the user can see, and question, the decisions behind it.
+Keep it to about 10 lines, and save it in the project's design notes if it has any, so the next design can differ from this one. The design itself is the deliverable; the block exists so the user can see, and question, the decisions behind it.
+
+Thanks to Anthropic's [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design), which prompted the plan check, the note of the last look and several lines of the default list. The wording is ours.
