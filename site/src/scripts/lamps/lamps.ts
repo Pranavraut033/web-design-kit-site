@@ -1,11 +1,11 @@
 // Fifteen lamps on the cable: their colours, and which of them burn at which place on the page.
 import { calm } from '../shared.ts';
 import { cues, places } from './camera.ts';
-import { lit, settleJobs, touring } from './jobs.ts';
+import { ACT, lit, settleJobs, touring } from './jobs.ts';
 import { lever, unlit } from './lever.ts';
 import type { Vec3 } from './maths.ts';
-import { names, seen, stage } from './page.ts';
-import { nameOf, tour as at } from './tour.ts';
+import { names, seen, stage, steps } from './page.ts';
+import { FIRST, MIDDLE, SIZES, nameOf, stepOf, tour as at } from './tour.ts';
 
 export const N = 15;
 
@@ -41,11 +41,13 @@ export const house = { work: 1, knob: 1 };
 export const onScreen: [x: number, y: number, d: number][] = [];
 
 export function colourNames() {
-  names.forEach((name, i) => name.style.setProperty('--gel', `rgb(${LAMPS[i % N].gel.map(v => Math.round(v ** 0.45 * 255)).join(' ')})`));
+  const colour = (e: HTMLElement, i: number) => e.style.setProperty('--gel', `rgb(${LAMPS[i % N].gel.map(v => Math.round(v ** 0.45 * 255)).join(' ')})`);
+  names.forEach(colour);
+  steps.forEach((step, i) => colour(step, Math.round(MIDDLE[i])));
 }
 
 /** A cold filament flares, falls back and comes up, quickly: somebody is waiting for it. By seconds since it was switched on. */
-const catching = (t: number) => t < 0.07 ? 0.9 : t < 0.12 ? 0.3 : 1;
+const catching = (t: number) => t < 0 ? 0 : t < 0.07 ? 0.9 : t < 0.12 ? 0.3 : 1;
 
 /** Says for every lamp how bright it should be now. */
 export function setGoals() {
@@ -53,9 +55,10 @@ export function setGoals() {
   // Each part of the home page has lamps that lead. In the gallery they all burn the same and never change while it is scrolled.
   const cue = cues.findLast(c => y > c.from)?.lamps;
   for (let i = 0; i < N; i++) {
-    if (tour) {   // the lamps the camera has been at stay on, and at the last one all of them burn
-      const name = nameOf(i, N);
-      goal[i] = name === lit.name ? catching(lit.since) : lit.name === names.length - 1 || name >= 0 && name < at.place - 0.3 ? 0.78 : 0;
+    if (tour) {   // in a step the lamp of the skill at work is the bright one. Those before it stay on, and those after it wait
+      const name = nameOf(i, N), step = stepOf(name), act = step >= 0 && step === lit.step ? name - FIRST[step] : -1, done = Math.floor(lit.since / ACT);
+      if (act >= 0) goal[i] = act === Math.min(done, SIZES[step] - 1) ? catching(lit.since - act * ACT) : act < done ? 0.62 : 0;
+      else goal[i] = step >= 0 && step < at.place - 0.3 ? 0.78 : 0;
     }
     else {
       const leads = !cue || cue.includes(i);

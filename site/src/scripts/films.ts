@@ -2,7 +2,7 @@
 // With reduced motion or a data saver nothing loads until "Play".
 import { calm } from './shared.ts';
 
-const NEAR = '300px';
+const NEAR = '300px', OPENS_MS = 120;
 let held = false, update = () => {};
 /** An open effect stops the films behind it. */
 export function holdFilms(on: boolean) { held = on; update(); }
@@ -35,12 +35,25 @@ export function startFilms() {
   };
   const watch = (now: Set<Element>, rootMargin: string) => {
     const eye = new IntersectionObserver(all => { for (const { target, isIntersecting } of all) now[isIntersecting ? 'add' : 'delete'](target); update(); }, { rootMargin });
-    films.forEach(film => eye.observe(film));
+    films.forEach(film => { if (!film.closest('.wide')) eye.observe(film); });
   };
   for (const film of films) {
     film.muted = true;
     film.addEventListener('playing', () => film.classList.add('on'), { once: true });
     film.addEventListener('error', () => film.remove());
+  }
+  // On the wall of the home page: the wide film of a panel loads and plays only while the panel is open. A pointer that crosses the wall opens none.
+  for (const link of document.querySelectorAll<HTMLElement>('.wall-ring a')) {
+    const wide = link.querySelector('.wide video');
+    let wait = 0;
+    const turn = (on: boolean) => {
+      link.classList.toggle('open', on);
+      if (wide) { for (const now of [near, seen]) now[on ? 'add' : 'delete'](wide); update(); }
+    };
+    link.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') wait = window.setTimeout(turn, OPENS_MS, true); });
+    link.addEventListener('pointerleave', () => { clearTimeout(wait); turn(link.matches(':focus-visible')); });
+    link.addEventListener('focus', () => { if (link.matches(':focus-visible')) turn(true); });
+    link.addEventListener('blur', () => turn(false));
   }
   for (const button of buttons) {
     button.addEventListener('click', e => { e.stopPropagation(); playing = !playing; update(); });   // a click on the picture round it opens the effect

@@ -6,7 +6,9 @@ export const world = need('.world');
 export const canvas = need<HTMLCanvasElement>('#world');
 /** The box of the sheets. */
 export const sheetBox = need('.sheets');
-export const names = [...document.querySelectorAll<HTMLElement>('.rig li')];
+/** "Who does what": its steps, and all skills in them. Each skill has a lamp. */
+export const steps = [...document.querySelectorAll<HTMLElement>('.rig ol > li')];
+export const names = [...document.querySelectorAll<HTMLElement>('.rig ul > li')];
 /** The live examples between the hero and the jobs. */
 export const slots = [...document.querySelectorAll<HTMLElement>('.compare .slot')];
 

@@ -8,7 +8,7 @@ import { lever } from './lever.ts';
 import { clamp, near } from './maths.ts';
 import { follow, look, measure } from './measure.ts';
 import { pace, tryAgain, watchFrame } from './pace.ts';
-import { names, root, seen, size, stage, world } from './page.ts';
+import { root, seen, size, stage, steps, world } from './page.ts';
 import { noteScroll, step, stepLamps } from './physics.ts';
 import { hanging } from './picture/beams.ts';
 import { swayAnew, swaySlots } from './slots.ts';
@@ -112,7 +112,7 @@ export function settle() {
 /** The picture is lost, or could not be made: the page goes on without it, and what is on the screen stays there. */
 export function goDark() {
   const middle = document.elementFromPoint(size.width / 2, size.height / 2), top = middle?.getBoundingClientRect().top ?? 0;
-  const skill = pinned() ? names[tour.goal] : null;
+  const step = pinned() ? steps[tour.goal] : null;
   stage.dark = true;
   stage.paint = null;
   root.classList.add('nolight');
@@ -121,6 +121,6 @@ export function goDark() {
   look();
   follow();
   setGoals();
-  if (skill) skill.scrollIntoView({ block: 'center', behavior: 'instant' });
+  if (step) step.scrollIntoView({ block: 'center', behavior: 'instant' });
   else if (middle) scrollBy({ top: middle.getBoundingClientRect().top - top, behavior: 'instant' });
 }

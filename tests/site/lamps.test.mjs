@@ -46,7 +46,7 @@ test('the unseen job names do not catch clicks further up the page', async () =>
 
 for (const [name, options, before] of [['WebGL', {}, noPicture], ['JavaScript', { javaScriptEnabled: false }]]) {
   test(`headline, jobs and a sheet can be seen without ${name}`, async () => {
-    for (const [path, parts] of [['', ['.title h1', '.meet h2', '.library .sheet >> nth=3', '.jobs li >> nth=0', '.jobs li >> nth=-1']], [GALLERY, ['h1', '#ripple']]]) {
+    for (const [path, parts] of [['', ['.title h1', '.meet h2', '.library .sheet >> nth=3', '.jobs ul li >> nth=0', '.jobs ul li >> nth=-1']], [GALLERY, ['h1', '#ripple']]]) {
     const page = await open(path, options, before);
     for (const q of parts) {
       const it = page.locator(q); await it.scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
@@ -165,14 +165,14 @@ test('a sheet of the gallery comes in once, quietly, lies still after it, and is
 
 // Where "Who does what" is, and where each name stands. Names that cannot be seen are left out.
 const tour = page => page.evaluate(() => {
-  const all = [...document.querySelectorAll('.rig li')], rig = document.querySelector('.rig'), top = rig.getBoundingClientRect().top, x = parseFloat(rig.style.getPropertyValue('--x'));
+  const all = [...document.querySelectorAll('.rig ol > li')], rig = document.querySelector('.rig'), top = rig.getBoundingClientRect().top, x = parseFloat(rig.style.getPropertyValue('--x'));
   const names = all.map((li, i) => { const e = li.querySelector('.name'), r = e.getBoundingClientRect(); return { id: i, x: r.left, r: r.right, y: r.top, b: r.bottom, seen: +getComputedStyle(e).opacity }; }).filter(n => n.seen > 0.05);
   return { goal: all.findIndex(li => li.querySelector('[aria-current=true]')), here: all.flatMap((li, i) => li.matches('.here') ? [i] : []), names, top, x };
 });
 const toJobs = (page, screens = 0) => page.evaluate(by => scrollTo({ top: document.querySelector('.jobs').getBoundingClientRect().top + scrollY + by * innerHeight, behavior: 'instant' }), screens);
-const arrived = (page, i) => page.locator('.rig li').nth(i).and(page.locator('.here')).waitFor({ timeout: 9000 });
+const arrived = (page, i) => page.locator('.rig ol > li').nth(i).and(page.locator('.here')).waitFor({ timeout: 9000 });
 const slideTo = (page, i) => page.locator('.tour-row input').evaluate((e, i) => { e.value = i + 1; e.dispatchEvent(new Event('input', { bubbles: true })); }, i);
-// At this skill and nowhere else: its name is lit, is the largest one, and stands where it should.
+// At this step and nowhere else: its title is lit, is the largest one, and stands where it should.
 const at = async (page, i) => {
   await arrived(page, i); await page.waitForTimeout(500);
   await page.waitForFunction(i => { const r = document.querySelectorAll('.rig .name')[i].getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - parseFloat(document.querySelector('.rig').style.getPropertyValue('--x'))) < 12; }, i, { timeout: 5000 }).catch(() => {});
@@ -180,13 +180,13 @@ const at = async (page, i) => {
   assert.deepEqual([now.goal, now.here], [i, [i]]); assert.ok(Math.abs(now.top) < 2, `the section is not pinned: ${now.top}`);
   assert.ok(Math.abs((n.x + n.r) / 2 - now.x) < 25, JSON.stringify(n)); assert.ok(now.names.every(o => o === n || high(o) < high(n) / 2.5), 'the lit name is the largest by far');
 };
-// Writes down every skill the camera is sent to, and "out" while the section is not pinned.
+// Writes down every step the camera is sent to, and "out" while the section is not pinned.
 const record = page => page.evaluate(() => { window.route = []; const jobs = document.querySelector('.jobs'), row = document.querySelector('.tour-row input'); const look = () => { const r = jobs.getBoundingClientRect(), now = r.top > 2 || r.bottom < innerHeight - 2 ? 'out' : row.value - 1; if (route.at(-1) !== now) route.push(now); }; look(); new MutationObserver(look).observe(jobs, { subtree: true, attributeFilter: ['aria-current'] }); addEventListener('scroll', look); });
 const route = page => page.evaluate(() => window.route);
-const count = page => page.locator('.rig li').count();
+const count = page => page.locator('.rig ol > li').count();
 const flick = (touch, by, speed) => touch.send('Input.synthesizeScrollGesture', { x: 200, y: by < 0 ? 700 : 250, yDistance: by, speed, gestureSourceType: 'touch', preventFling: false });
 
-test('scrolling stops at every skill, forwards and backwards, and the page is free before and after', async () => {
+test('scrolling stops at every step, forwards and backwards, and the page is free before and after', async () => {
   await Promise.all([{}, phone].map(async options => {
     const page = await open('', options), all = await count(page), there = [...Array(all).keys()], touch = options.isMobile && await page.context().newCDPSession(page);
     const on = way => touch ? flick(touch, way * -260, 3000) : page.mouse.wheel(0, way * 120);
@@ -199,57 +199,64 @@ test('scrolling stops at every skill, forwards and backwards, and the page is fr
   }));
 });
 
-test('one movement goes one skill further, however strong it is, and a tiny one stays', async () => {
+test('one movement goes one step further, however strong it is, and a tiny one stays', async () => {
   const page = await open(), hold = await open('', phone), touch = await hold.context().newCDPSession(hold); await page.mouse.move(300, 400);
   // A trackpad: quickly stronger, then it runs out for a second or two
   const swipe = async (peak, ms) => { const all = [], start = Date.now(); for (let i = 0; i * 16 < ms; i++) { while (Date.now() - start < i * 16) await page.waitForTimeout(1); all.push(page.mouse.wheel(0, Math.sign(peak) * Math.max(1, Math.abs(i < 4 ? peak * (i + 1) / 4 : peak * Math.exp((4 - i) * 80 / ms))))); } await Promise.all(all); };
   const press = key => async () => { await page.evaluate(() => document.activeElement.blur()); await page.keyboard.press(key); };
-  for (const [p, name, move, to] of [[page, 'small swipe', () => swipe(12, 500), 7], [page, 'swipe', () => swipe(60, 1200), 7], [page, 'hard swipe', () => swipe(180, 1500), 7], [page, 'swipe back', () => swipe(-60, 1200), 5],
-    [page, 'notch', () => page.mouse.wheel(0, 100), 7], [page, 'huge turn', () => page.mouse.wheel(0, 3000), 7], [page, 'huge turn back', () => page.mouse.wheel(0, -3000), 5], [page, 'a touch of the wheel', () => page.mouse.wheel(0, 3), 6],
-    ...[['PageDown', 7], ['Space', 7], ['ArrowDown', 7], ['PageUp', 5], ['Shift+Space', 5], ['ArrowUp', 5]].map(([key, to]) => [page, key, press(key), to]),
-    ...[[-60, 400, 7], [-450, 800, 7], [-450, 8000, 7], [400, 5000, 5]].map(([by, speed, to]) => [hold, `finger ${by} at ${speed}`, () => flick(touch, by, speed), to])]) {
-    await slideTo(p, 6); await at(p, 6); await record(p); await move(); await p.waitForTimeout(700); assert.deepEqual(await route(p), to === 6 ? [6] : [6, to], name); await at(p, to);
+  for (const [p, name, move, to] of [[page, 'small swipe', () => swipe(12, 500), 3], [page, 'swipe', () => swipe(60, 1200), 3], [page, 'hard swipe', () => swipe(180, 1500), 3], [page, 'swipe back', () => swipe(-60, 1200), 1],
+    [page, 'notch', () => page.mouse.wheel(0, 100), 3], [page, 'huge turn', () => page.mouse.wheel(0, 3000), 3], [page, 'huge turn back', () => page.mouse.wheel(0, -3000), 1], [page, 'a touch of the wheel', () => page.mouse.wheel(0, 3), 2],
+    ...[['PageDown', 3], ['Space', 3], ['ArrowDown', 3], ['PageUp', 1], ['Shift+Space', 1], ['ArrowUp', 1]].map(([key, to]) => [page, key, press(key), to]),
+    ...[[-60, 400, 3], [-450, 800, 3], [-450, 8000, 3], [400, 5000, 1]].map(([by, speed, to]) => [hold, `finger ${by} at ${speed}`, () => flick(touch, by, speed), to])]) {
+    await slideTo(p, 2); await at(p, 2); await record(p); await move(); await p.waitForTimeout(700); assert.deepEqual(await route(p), to === 2 ? [2] : [2, to], name); await at(p, to);
   }
-  await page.waitForTimeout(3000); await at(page, 5); assert.deepEqual([...page.faults, ...hold.faults], []);
+  await page.waitForTimeout(3000); await at(page, 1); assert.deepEqual([...page.faults, ...hold.faults], []);
 });
 
-test('a wheel answers slow notches and quick ones, on every skill in turn, also over the menu', async () => {
+test('a wheel answers slow notches and quick ones, on every step in turn, also over the menu', async () => {
   const page = await open(), last = await count(page) - 1, spin = async (px, ms, times) => { for (let i = 0; i < times; i++) { page.mouse.wheel(0, px); await page.waitForTimeout(ms); } await page.waitForTimeout(900); };
   await page.mouse.move(300, 400);
-  await slideTo(page, 3); await at(page, 3); await record(page); await spin(4, 300, 10); const slow = await route(page); assert.deepEqual(slow, slow.map((_, i) => i + 3)); assert.ok(slow.length > 4, 'stuck: ' + slow);
-  await slideTo(page, 0); await at(page, 0); await record(page); await spin(120, 60, 70); const quick = await route(page); assert.deepEqual(quick, quick.map((_, i) => i)); assert.ok(quick.length > 9, 'slow: ' + quick);
+  await slideTo(page, 0); await at(page, 0); await record(page); await spin(4, 300, 5); const slow = await route(page); assert.deepEqual(slow, slow.map((_, i) => i)); assert.ok(slow.length > 2, 'stuck: ' + slow);
+  await slideTo(page, 0); await at(page, 0); await record(page); await spin(120, 60, 24); const quick = (await route(page)).filter(r => r !== 'out'); assert.deepEqual(quick, quick.map((_, i) => i)); assert.ok(quick.length > 3, 'slow: ' + quick);
   await page.mouse.move(300, 20); assert.equal(await page.evaluate(() => !!document.elementFromPoint(300, 20).closest('.jobs')), false);
-  for (const [from, by, to] of [[6, -3000, 5], [2, -1000, 1], [last - 2, 1000, last - 1]]) { await slideTo(page, from); await at(page, from); await page.mouse.wheel(0, by); await page.waitForTimeout(600); await at(page, to); }
+  for (const [from, by, to] of [[3, -3000, 2], [2, -1000, 1], [last - 2, 1000, last - 1]]) { await slideTo(page, from); await at(page, from); await page.mouse.wheel(0, by); await page.waitForTimeout(600); await at(page, to); }
   assert.deepEqual(page.faults, []);
 });
 
-test('a finger on the row of dots: a swipe goes one skill further, a tap and a slide go to a dot, and it leads out at the ends', async () => {
+test('a finger on the row of dots: a swipe goes one step further, a tap and a slide go to a dot, and it leads out at the ends', async () => {
   await Promise.all([phone, { ...phone, viewport: { width: 844, height: 390 } }].map(async options => {
-    const page = await open('', options), last = await count(page) - 1, touch = await page.context().newCDPSession(page), high = options.viewport.height; await slideTo(page, 6); await at(page, 6); const row = await page.locator('.tour-row input').boundingBox();
+    const page = await open('', options), last = await count(page) - 1, touch = await page.context().newCDPSession(page), high = options.viewport.height; await slideTo(page, 2); await at(page, 2); const row = await page.locator('.tour-row input').boundingBox();
     const dot = i => row.x + 7 + (row.width - 14) * i / last, y = row.y + row.height / 2; assert.ok(dot(1) - dot(0) > 18, 'too close for a thumb');
     const drag = async (x, dx, dy) => { const send = (type, k) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: k === undefined ? [] : [{ x: x + dx * k, y: y + dy * k }] }); await send('touchStart', 0); for (let i = 1; i <= 8; i++) { await send('touchMove', i / 8); await page.waitForTimeout(16); } await send('touchEnd'); };
-    for (const part of [0.1, 0.5, 0.9]) { await slideTo(page, 6); await at(page, 6); await record(page); await drag(row.x + row.width * part, 0, -high * 0.3); await page.waitForTimeout(700); assert.deepEqual(await route(page), [6, 7], `begun at ${part}`); }
-    await page.touchscreen.tap(dot(15), y); await at(page, 15); await drag(dot(15), dot(4) - dot(15), 0); await at(page, 4);
-    await slideTo(page, last); await at(page, last); await drag(dot(9), 0, -high * 0.5); await page.waitForTimeout(900); assert.ok((await tour(page)).top < -20, 'stuck at the end'); assert.deepEqual(page.faults, []);
+    for (const part of [0.1, 0.5, 0.9]) { await slideTo(page, 2); await at(page, 2); await record(page); await drag(row.x + row.width * part, 0, -high * 0.3); await page.waitForTimeout(700); assert.deepEqual(await route(page), [2, 3], `begun at ${part}`); }
+    await page.touchscreen.tap(dot(3), y); await at(page, 3); await drag(dot(3), dot(1) - dot(3), 0); await at(page, 1);
+    await slideTo(page, last); await at(page, last); await drag(dot(2), 0, -high * 0.5); await page.waitForTimeout(900); assert.ok((await tour(page)).top < -20, 'stuck at the end'); assert.deepEqual(page.faults, []);
   }));
 });
 
 test('after a click on a dot or a name the keys still turn the page', async () => {
-  const page = await open(), last = await count(page) - 1; await slideTo(page, 6); await at(page, 6); const row = await page.locator('.tour-row input').boundingBox();
-  for (const [key, to] of [['ArrowDown', 10], ['PageDown', 10], ['Space', 10], ['ArrowRight', 10], ['ArrowUp', 8], ['PageUp', 8], ['ArrowLeft', 8]]) { await page.mouse.click(row.x + 7 + (row.width - 14) * 9 / last, row.y + 22); await at(page, 9); await page.keyboard.press(key); await page.waitForTimeout(500); await at(page, to); }
+  const page = await open(), last = await count(page) - 1; await slideTo(page, 2); await at(page, 2); const row = await page.locator('.tour-row input').boundingBox();
+  for (const [key, to] of [['ArrowDown', 3], ['PageDown', 3], ['Space', 3], ['ArrowRight', 3], ['ArrowUp', 1], ['PageUp', 1], ['ArrowLeft', 1]]) { await page.mouse.click(row.x + 7 + (row.width - 14) * 2 / last, row.y + 22); await at(page, 2); await page.keyboard.press(key); await page.waitForTimeout(500); await at(page, to); }
   for (const key of ['Space', 'ArrowDown', 'ArrowRight']) {
-    await slideTo(page, 6); await at(page, 6); const n = (await tour(page)).names.find(n => n.id === 4); await page.mouse.click((n.x + n.r) / 2, (n.y + n.b) / 2); await at(page, 4);
-    await page.keyboard.press(key); await page.waitForTimeout(500); await at(page, 5);
+    await slideTo(page, 2); await at(page, 2); const n = (await tour(page)).names.find(n => n.id === 1); await page.mouse.click((n.x + n.r) / 2, (n.y + n.b) / 2); await at(page, 1);
+    await page.keyboard.press(key); await page.waitForTimeout(500); await at(page, 2);
   }
-  await page.locator('.tour-row input').focus(); await page.keyboard.press('Space'); await page.waitForTimeout(500); await at(page, 6); await page.keyboard.press('ArrowRight'); await at(page, 7); assert.deepEqual(page.faults, []);
+  await page.locator('.tour-row input').focus(); await page.keyboard.press('Space'); await page.waitForTimeout(500); await at(page, 3); await page.keyboard.press('ArrowRight'); await at(page, 4); assert.deepEqual(page.faults, []);
 });
 
-test('the name is bright as soon as it is large, and trackers are on the page only while "Privacy" sweeps them off', async () => {
-  const page = await open(); await slideTo(page, 6); await at(page, 6);
-  await page.evaluate(() => { const name = document.querySelectorAll('.rig .name')[7]; window.dim = 0; (function look() { const now = name.getBoundingClientRect().height; if (now > 120 && +name.style.getPropertyValue('--warm') < 0.9) dim++; requestAnimationFrame(look); })(); });
-  await slideTo(page, 7); await at(page, 7); assert.equal(await page.evaluate(() => window.dim), 0);
-  const skills = await page.evaluate(() => [...document.querySelectorAll('.rig li a')].map(a => a.hash.replace('#skill-', '')));
-  for (const [i, skill] of skills.entries()) { await slideTo(page, i); await at(page, i); assert.equal(await page.locator('.spies span').first().evaluate(e => +getComputedStyle(e).opacity > 0.05), skill === 'gdpr-audit', skill); }
+test('the title is bright as soon as it is large, and trackers are on the page only while "Privacy" sweeps them off', async () => {
+  const page = await open(); await slideTo(page, 2); await at(page, 2);
+  await page.evaluate(() => { const name = document.querySelectorAll('.rig .name')[3]; window.dim = 0; (function look() { const now = name.getBoundingClientRect().height; if (now > 90 && +name.style.getPropertyValue('--warm') < 0.9) dim++; requestAnimationFrame(look); })(); });
+  await slideTo(page, 3); await at(page, 3); assert.equal(await page.evaluate(() => window.dim), 0);
+  const spies = () => page.locator('.spies span').first().evaluate(e => +getComputedStyle(e).opacity > 0.05), works = i => page.locator('.rig ul li').nth(i).and(page.locator('.now')).waitFor({ timeout: 9000 });
+  assert.equal(await spies(), false); await slideTo(page, 4); await works(15); await page.waitForTimeout(300); assert.equal(await spies(), true); await works(17); await page.waitForTimeout(700); assert.equal(await spies(), false);
+});
+
+test('in a step every skill has its turn: one after the other, each with one lamp and one row lit, and the last one stays', async () => {
+  const page = await open(); await slideTo(page, 0); await arrived(page, 0);
+  const turns = await page.evaluate(async () => { const all = []; for (const end = performance.now() + 6500; performance.now() < end; await new Promise(requestAnimationFrame)) { const now = [...document.querySelectorAll('.rig ul li')].flatMap((li, i) => li.matches('.now') ? [i] : []).join(); if (now && all.at(-1) !== now) all.push(now); } return all; });
+  assert.deepEqual(turns, ['0', '1', '2', '3']);
+  assert.deepEqual(await page.locator('.rig ol > li').evaluateAll(all => all.map(li => getComputedStyle(li, '::before').content)), ['1–4', '5–8', '9–12', '13–15', '16–18'].map(n => `"Skills ${n} of 18"`)); assert.deepEqual(page.faults, []);
 });
 
 test('coming in fast from outside stops at the nearest end, and nobody is stuck at the ends', async () => {
@@ -262,16 +269,16 @@ test('coming in fast from outside stops at the nearest end, and nobody is stuck 
 
 // One size after the other: seven stages at once starve each other on a machine without a graphics card.
 for (const options of [{}, phone, { ...phone, viewport: { width: 844, height: 390 } }, { ...phone, viewport: { width: 740, height: 360 } }, { ...phone, viewport: { width: 390, height: 664 } }, { viewport: { width: 1920, height: 950 } }, { viewport: { width: 1280, height: 720 } }]) {
-  test(`names meet nobody, the page being built is all on the screen, and it grows and shrinks with the skills: ${options.viewport ? Object.values(options.viewport).join('x') : 'desktop'}`, async () => {
-    const page = await open('', options), all = await count(page), low = options.viewport?.height < 500, built = () => page.evaluate(() => [...document.querySelector('.building').classList].sort().join(' ')), first = [];
+  test(`titles meet nobody, the page being built is all on the screen, and it grows and shrinks with the steps: ${options.viewport ? Object.values(options.viewport).join('x') : 'desktop'}`, async () => {
+    const page = await open('', options), all = await count(page), low = options.viewport?.height < 500, built = () => page.evaluate(() => [...document.querySelector('.building').classList].sort().join(' ')), first = [], over = () => page.waitForFunction(() => document.querySelector('.rig .here ul li:last-child.now'), null, { timeout: 12000 });
     for (let i = 0; i < all; i++) {
-      await slideTo(page, i); await at(page, i); first.push(await built());
-      const { names } = await tour(page), { wide, high, boxes } = await page.evaluate(() => ({ wide: innerWidth, high: innerHeight, boxes: ['.building .front', '.rig li.here > span', '.rig li.here > a', '.rig li.here .name', '.tour-row input', '.tour-row button'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return { id: q, x: r.left, y: r.top, r: r.right, b: r.bottom }; }).filter(b => b.b > b.y) }));
-      assert.equal(boxes.length, low || wide < 500 ? 5 : 6); const size = `${wide}x${high} ${i}`; assert.deepEqual(overlaps(names.map(n => ({ ...n, y: n.y + (n.b - n.y) * 0.2, b: n.b - (n.b - n.y) * 0.2 }))), [], size); assert.deepEqual(overlaps(boxes), [], size);
+      await slideTo(page, i); await at(page, i); await over(); first.push(await built());
+      const { names } = await tour(page), { wide, high, boxes } = await page.evaluate(() => ({ wide: innerWidth, high: innerHeight, boxes: ['.building .front', '.rig .here ul', '.rig .here .name', '.tour-row input', '.tour-row button'].map(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return { id: q, x: r.left, y: r.top, r: r.right, b: r.bottom }; }).filter(b => b.b > b.y) }));
+      assert.equal(boxes.length, 5); const size = `${wide}x${high} ${i}`; assert.deepEqual(overlaps(names.map(n => ({ ...n, y: n.y + (n.b - n.y) * 0.2, b: n.b - (n.b - n.y) * 0.2 }))), [], size); assert.deepEqual(overlaps(boxes), [], size);
       assert.ok(boxes.every(b => b.x >= 0 && b.r <= wide && b.y >= 40 && b.b <= high), size + JSON.stringify(boxes)); assert.ok(await page.evaluate(() => document.querySelector('.building').offsetWidth) > 250, size + ' is too small to see what changes');
     }
-    assert.equal(new Set(first).size, all, 'every skill changes the page');
-    for (const i of [all - 2, 5, 0]) { await slideTo(page, i); await at(page, i); assert.equal(await built(), first[i], 'the same on the way back'); }
+    assert.equal(new Set(first).size, all, 'every step changes the page');
+    for (const i of [all - 2, 0]) { await slideTo(page, i); await at(page, i); await over(); assert.equal(await built(), first[i], 'the same on the way back'); }
     assert.deepEqual(page.faults, []);
   });
 }
@@ -279,11 +286,11 @@ for (const options of [{}, phone, { ...phone, viewport: { width: 844, height: 39
 test('a name, the row and the arrow keys send the camera there, also on its way, and it waits there', async () => {
   for (const options of [{}, phone]) {
     const page = await open('', options), last = await count(page) - 1; await toJobs(page); await at(page, 0);
-    for (const i of [last, 2, 11, 5]) { await slideTo(page, i); await page.waitForTimeout(250); }
-    await at(page, 5); await page.waitForTimeout(3000); await at(page, 5);
-    const next = (await tour(page)).names.find(n => n.id === 6); await page.mouse.click((next.x + next.r) / 2, (next.y + next.b) / 2); await at(page, 6);
-    await page.locator('.rig .name[aria-current=true]').focus(); await page.keyboard.press('ArrowRight'); await at(page, 7);
-    assert.ok(await page.evaluate(() => document.activeElement === document.querySelectorAll('.rig .name')[7])); assert.deepEqual(page.faults, []);
+    for (const i of [last, 0, 3, 1]) { await slideTo(page, i); await page.waitForTimeout(250); }
+    await at(page, 1); await page.waitForTimeout(3000); await at(page, 1); await slideTo(page, 2); await at(page, 2);
+    const next = (await tour(page)).names.find(n => n.id === 1) ?? await page.evaluate(() => { const r = document.querySelectorAll('.rig .name')[2].getBoundingClientRect(); return { x: r.left, r: r.right, y: r.top, b: r.bottom }; }), to = options === phone ? 2 : 1; await page.mouse.click((next.x + next.r) / 2, (next.y + next.b) / 2); await at(page, to);
+    await page.locator('.rig .name[aria-current=true]').focus(); await page.keyboard.press('ArrowRight'); await at(page, to + 1);
+    assert.ok(await page.evaluate(i => document.activeElement === document.querySelectorAll('.rig .name')[i], to + 1)); assert.deepEqual(page.faults, []);
   }
 });
 
@@ -294,23 +301,23 @@ test('Skip lands on what follows, with the focus, and the Tab key brings the sec
   await page.waitForTimeout(700); assert.equal((await tour(page)).top < -100, true, 'it stays there');
 });
 
-test('a click on the lit name opens its skill, one on a name beside it only goes there, and Back returns to the skill', async () => {
-  const page = await open(); await toJobs(page); await at(page, 0);
+test('a click on a title goes there, one on a skill opens its entry, and Back returns to the step', async () => {
+  const page = await open(); await slideTo(page, 2); await at(page, 2);
   const { names } = await tour(page), next = names.find(n => n.id === 1); await page.mouse.click((next.x + next.r) / 2, (next.y + next.b) / 2); await at(page, 1); assert.equal(new URL(page.url()).hash, '');
-  await page.locator('.rig .name[aria-current=true]').click(); await page.waitForURL(/about(\.html)?#skill-/); await page.goBack(); await page.waitForTimeout(2500); await at(page, 1);
+  await page.locator('.rig .here ul a').first().click(); await page.waitForURL(/about(\.html)?#skill-/); await page.goBack(); await page.waitForTimeout(2500); await at(page, 1);
 });
 
 test('links past the section and a new window size keep the right place', async () => {
-  const page = await open(); await slideTo(page, 4); await at(page, 4);
-  for (const viewport of [{ width: 1500, height: 800 }, { width: 700, height: 900 }, { width: 1280, height: 860 }]) { await page.setViewportSize(viewport); await page.waitForTimeout(700); await at(page, 4); }
+  const page = await open(); await slideTo(page, 3); await at(page, 3);
+  for (const viewport of [{ width: 1500, height: 800 }, { width: 700, height: 900 }, { width: 1280, height: 860 }]) { await page.setViewportSize(viewport); await page.waitForTimeout(700); await at(page, 3); }
   for (const id of ['support', 'install']) { await page.evaluate(id => { location.hash = id; }, id); await page.waitForTimeout(900); const top = await page.evaluate(id => document.getElementById(id).getBoundingClientRect().top, id); assert.ok(top >= 0 && top < 860, `${id} ${top}`); }
   for (const steps of [3, 30]) for (const way of [1, -1]) for (let i = -steps; i <= steps; i++) { await toJobs(page, way * i / steps * 12); await page.waitForTimeout(16); }
   await toJobs(page); await at(page, 0); assert.deepEqual(page.faults, []);
 });
 
 test('"Who does what" draws nothing while nobody touches it', async () => {
-  const page = await open('', {}, counted), pictures = () => page.evaluate(() => window.pictures); await slideTo(page, 9); await at(page, 9);
-  await page.waitForTimeout(16000); const rest = await pictures(); await page.waitForTimeout(1500); assert.equal(await pictures(), rest); await at(page, 9);
+  const page = await open('', {}, counted), pictures = () => page.evaluate(() => window.pictures); await slideTo(page, 2); await at(page, 2);
+  await page.waitForTimeout(16000); const rest = await pictures(); await page.waitForTimeout(1500); assert.equal(await pictures(), rest); await at(page, 2);
   await page.mouse.wheel(0, 100); await page.waitForTimeout(600); assert.ok(await pictures() > rest + 10);
 });
 
@@ -318,7 +325,7 @@ for (const [name, options, before] of [['reduced motion', { reducedMotion: 'redu
   test(`all jobs can be read at once: ${name}`, async () => {
     for (const size of [{}, phone]) {
       const page = await open('', { ...options, ...size }, before), wide = page.viewportSize().width;
-      const items = page.locator('.rig li > *'); assert.equal(await items.count(), 3 * await page.locator('.rig li').count());
+      const items = page.locator('.rig ul li > *, .rig ol > li > :first-child'); assert.equal(await items.count(), 2 * 18 + 5);
       const all = await items.evaluateAll(es => es.map(e => { const r = e.getBoundingClientRect(); let o = 1; for (let x = e; x; x = x.parentElement) o *= getComputedStyle(x).opacity; return { x: r.left, y: r.top, r: r.right, b: r.bottom, id: e.textContent, o }; }));
       assert.deepEqual(overlaps(all), []); assert.ok(all.every(a => a.o === 1 && a.x >= 0 && a.r <= wide && a.b > a.y), JSON.stringify(all.find(a => a.o !== 1 || a.r > wide)));
       assert.deepEqual(page.faults, []);
@@ -326,12 +333,12 @@ for (const [name, options, before] of [['reduced motion', { reducedMotion: 'redu
   });
 }
 
-test('with reduced motion the jobs are a list without a long empty way, and without it the section is back at the same skill', async () => {
+test('with reduced motion the jobs are a list without a long empty way, and without it the section is back at the same step', async () => {
   const page = await open(); await toJobs(page); await at(page, 0); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.waitForTimeout(600);
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('.rig .name')].filter(e => e.style.transform).length), 0);
   assert.ok(await page.evaluate(() => document.querySelector('.jobs').offsetHeight - document.querySelector('.rig ol').offsetHeight < 120)); assert.equal(await page.locator('.building').isVisible(), false);
-  await page.locator('.rig .name').nth(7).click(); assert.equal((await tour(page)).goal, 7);
-  await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.waitForTimeout(400); await slideTo(page, 7); await at(page, 7);
+  assert.equal(await page.locator('.rig .name:enabled').count(), 0, 'a button that does nothing');
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.waitForTimeout(400); await slideTo(page, 3); await at(page, 3);
 });
 
 test('on the home page the way to all interactions stands below the cards beside it, and leaves no hole', async () => {

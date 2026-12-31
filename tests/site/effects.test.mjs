@@ -70,11 +70,12 @@ test('the wall on the home page shows all of them at once, each a link to its ef
     const { width, height } = page.viewportSize();
     for (const [l, t, r, b] of await page.locator('.wall-ring li').evaluateAll(all => all.map(x => { const q = x.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }))) assert.ok(l >= -1 && t >= 0 && r <= width + 1 && b <= height, [l, t, r, b].join());
     if (options.hasTouch) continue;
-    // The one pointed at comes nearer and is still whole: on the screen, and not cut by the section
+    // The one pointed at opens to 18:9 with its wide film, whole on the screen, and only that one does
     assert.equal(await page.locator('.effects-wall').evaluate(w => getComputedStyle(w).overflowY), 'visible');
     if (width > height) for (const n of [0, EFFECTS.length - 1]) {
-      const panel = page.locator('.wall-ring li').nth(n), before = await panel.boundingBox(); await panel.hover(); await page.waitForTimeout(800); const now = await panel.boundingBox();
-      assert.ok(now.height > before.height + 10 && now.x >= -1 && now.x + now.width <= width + 1, JSON.stringify([before, now]));
+      const link = page.locator('.wall-ring a').nth(n), at = await link.boundingBox(); await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2); await link.and(page.locator('.open')).waitFor(); await link.locator('.pane').evaluate(async e => { await Promise.all(e.getAnimations().map(a => a.finished)); }); const now = await link.locator('.pane').boundingBox();
+      assert.ok(Math.abs(now.width / now.height - 2) < 0.06 && now.width > width / 2 && now.x >= -1 && now.x + now.width <= width + 1, JSON.stringify([at, now]));
+      await page.waitForFunction(n => { const all = [...document.querySelectorAll('.wall-ring .wide video')].map(v => !v.paused); return all[n] && all.filter(Boolean).length === 1; }, n); assert.equal(await page.locator('.wall-ring a.open').count(), 1);
     }
   }
 });

@@ -1,22 +1,34 @@
 /* The films of the large effects on the home page (components/Wall.astro). A piece of a round wall seen from its middle: every panel stands --far away and is turned to the eye,
    so the outer ones come nearer and look larger. 45 degrees to each side fill the width exactly: the panels take 43 (--step for each of the --n), and the turn while scrolling the rest. */
-.effects-wall { --far: 50cqw; --high: max(180px, min(48svh, 52cqw)); container-type: inline-size; overflow-x: clip; margin-top: 14vh; padding-bottom: 24px; }
+.effects-wall { --far: 50cqw; --high: max(180px, min(48svh, 34cqw)); container-type: inline-size; width: min(100% - 48px, var(--container-page) - 48px); margin-inline: auto; overflow-x: clip; margin-top: 14vh; padding-bottom: 24px; }
 main:has(.effects-wall) { overflow-y: clip; }   /* the ring stands at the eye itself, so for the browser it is endlessly high: without this the page went on below its footer */
 .wall-head { position: relative; z-index: 1; text-align: center; margin: 0 24px; }
 .wall-foot { position: relative; z-index: 1; }
 .wall-room { position: relative; height: calc(var(--high) * 1.44); perspective: var(--far); }
 .wall-ring { --step: calc(86.4deg / var(--n)); position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; transform-style: preserve-3d; transform: translateZ(var(--far)) rotateY(var(--turn, 0deg)); }
-.wall-ring li { --near: 0px; --in: 1; position: absolute; left: 50%; top: 50%; width: calc(var(--far) * 2 * tan(var(--step) * 0.49)); height: var(--high); transform: translate(-50%, -50%) rotateY(calc(((var(--n) - 1) / 2 - var(--i)) * var(--step) * var(--in))) translateZ(calc(var(--near) - var(--far))); transition: transform 0.5s var(--ease-settle); }
-.wall-ring a { position: absolute; inset: 0; overflow: clip; border-radius: var(--radius-card); background: var(--color-well); color: var(--color-white); text-decoration: none; }
+.wall-ring li { --at: calc((var(--i) - (var(--n) - 1) / 2) * var(--step)); position: absolute; left: 50%; top: 50%; width: calc(var(--far) * 2 * tan(var(--step) * 0.49)); height: var(--high); transform: translate(-50%, -50%) rotateY(calc(var(--at) * -1)) translateZ(calc(var(--far) * -1)); }
+.wall-ring a { position: absolute; inset: 0; color: var(--color-white); text-decoration: none; outline: none; }
+.pane { position: absolute; inset: 0; overflow: clip; border-radius: var(--radius-card); background: var(--color-well); }
+.wide { position: absolute; inset: 0; display: none; }   /* not shown, its picture is not loaded either */
 .wall-ring picture { position: absolute; inset: 0; }
 .wall-ring span { position: absolute; inset: auto 0 0; padding: 72px 12px 16px; font-weight: 700; font-size: clamp(14px, 1.45cqw, 26px); line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; background: linear-gradient(transparent, rgb(5 12 22 / 0.55) 45%, rgb(5 12 22 / 0.9)); }
-.wall-ring a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-halo); opacity: 0; transition: opacity 0.3s ease-out; }
-.wall-ring a:focus-visible { outline: 3px solid var(--color-brass); outline-offset: 3px; }
-.wall-ring:has(a:focus-visible) li:not(:has(a:focus-visible)) a::after { opacity: 0.6; }
-.wall-ring li:has(a:focus-visible) { --near: 6cqw; --in: 0.974; }   /* nearer, and in by as much as it grows, so the outer edge stays on the screen */
-@media (hover: hover) {
-  .wall-ring:has(a:hover) li:not(:hover) a::after { opacity: 0.25; }   /* little: a pointer that only rests there while the page scrolls counts too */
-  .wall-ring li:hover { --near: 6cqw; --in: 0.974; }
+.pane::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-halo); opacity: 0; transition: opacity 0.3s ease-out; }
+.wall-ring a:focus-visible .pane { outline: 3px solid var(--color-brass); outline-offset: 3px; }
+.wall-ring:has(a:focus-visible) a:not(:focus-visible) .pane::after { opacity: 0.6; }
+@media (hover: hover) { .wall-ring:has(a:hover) a:not(:hover) .pane::after { opacity: 0.25; } }   /* little: a pointer that only rests there while the page scrolls counts too */
+
+/* Pointed at or reached with Tab, a film leaves the bend: it straightens, comes forward and opens to 18:9 with its wide film. The link itself stays where it was and the
+   opened film lets the pointer through, so the neighbours can still be reached. It stands at --out of the way to the wall, before the nearest panel, and never past the wall's ends. */
+@media (min-width: 901px), (min-width: 721px) and (orientation: landscape) {
+  .wall-ring { --out: 0.7; --wide: min(72cqw, var(--high) * 2.3); --most: calc(48cqw - var(--wide) / 2); }
+  .wall-ring :is(li, a) { transform-style: preserve-3d; }
+  .pane { inset: auto; left: 50%; top: 50%; width: 100%; height: 100%; pointer-events: none; transform-origin: 0 0; transform: translateZ(var(--far)) rotateY(0deg) translate3d(0px, 0, calc(var(--far) * -1)) translate(-50%, -50%);
+    transition: 0.55s var(--ease-settle); transition-property: transform, width, height; }
+  .wide { opacity: 0; transition: opacity 0.35s, display 0.35s allow-discrete; }
+  .wall-ring a:is(:focus-visible, .open) {
+    .pane { width: calc(var(--wide) * var(--out)); height: calc(var(--wide) * var(--out) / 2); transform: translateZ(var(--far)) rotateY(var(--at)) translate3d(calc(clamp(var(--most) * -1, var(--far) * tan(var(--at)), var(--most)) * var(--out)), 0, calc(var(--far) * var(--out) * -1)) translate(-50%, -50%); }
+    .wide { display: block; opacity: 1; @starting-style { opacity: 0; } }
+  }
 }
 /* What matters stays in a narrow panel */
 .at-dust-in-light { object-position: 45% 50%; }
@@ -33,7 +45,7 @@ main:has(.effects-wall) { overflow-y: clip; }   /* the ring stands at the eye it
   .wall-ring span { padding: 48px 8px 12px; font-size: 13px; }
 }
 @media (max-width: 720px), (max-width: 900px) and (orientation: portrait) {   /* two beside each other, each side turned a little to the middle */
-  .effects-wall { margin-top: 10vh; }
+  .effects-wall { margin-top: 10vh; width: auto; }
   .wall-room { height: auto; perspective: max(700px, 180cqw); padding: 20px 14px 34px; }
   .wall-ring { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; transform: none; }
   .wall-ring li { position: relative; left: auto; top: auto; width: auto; height: clamp(120px, 17svh, 260px); transform: rotateY(14deg); }
@@ -47,4 +59,4 @@ main:has(.effects-wall) { overflow-y: clip; }   /* the ring stands at the eye it
     @keyframes wall-turn { from { transform: translateZ(var(--far)) rotateY(1.8deg); } to { transform: translateZ(var(--far)) rotateY(-1.8deg); } }
   }
 }
-@media (prefers-reduced-motion: reduce) { .wall-ring :is(li, a::after) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pane, .pane::after, .wide { transition: none; } }

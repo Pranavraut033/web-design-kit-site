@@ -10,8 +10,10 @@ const HERO = 0, JOBS = 1, GALLERY = 2;
 type Place = typeof HERO | typeof GALLERY;
 
 /** So many straight bits make up one row of the cable. */
-export const CUTS = 28;
+export const CUTS = 32;   // room for the names, and for the seven lamps before the first and after the last
 const BEFORE = (CUTS - names.length + 1) >> 1;   // the cable of the jobs bends at its lamps, and goes on for so many bits before the first
+/** Where on a row this place on the cable of the jobs is. */
+export const seatOf = (name: number) => (name + BEFORE) / CUTS * 2 - 1;
 /** How many lamps hang on each row. */
 export const rows = () => size.small ? [5, 5, 5] : [15];
 /** A hanging cable: 0 in the middle, 1 at both ends. */
@@ -51,10 +53,9 @@ export function hangCable() {
 /** A point of the cable on the stage. `rigged` may lie between two places: then the cable is on its way from one to the other. `name`: for
  *  a lamp, whose name it has on the cable of the jobs. */
 export function along(row: number, u: number, rigged: number, name?: number): Vec3 {
-  const on = (place: number) => {
-    const f = place === JOBS && name !== undefined ? clamp(name + BEFORE, 0, CUTS) : clamp((u + 1) / 2) * CUTS, j = Math.min(CUTS - 1, Math.trunc(f));
-    return mix3(hung[place][row][j], hung[place][row][j + 1], f - j);
-  };
+  // The same bit of the cable at both places, or a lamp would leave it on the way
+  const free = clamp((u + 1) / 2) * CUTS, f = name === undefined ? free : mix(free, clamp(name + BEFORE, 0, CUTS), clamp(1 - Math.abs(rigged - JOBS))), j = Math.min(CUTS - 1, Math.trunc(f));
+  const on = (place: number) => mix3(hung[place][row][j], hung[place][row][j + 1], f - j);
   const a = Math.trunc(rigged), way = rigged - a;
   return way ? mix3(on(a), on(a + 1), way) : on(a);
 }

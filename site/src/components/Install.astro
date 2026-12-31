@@ -1,7 +1,7 @@
 ---
 import Building from './Building.astro';
 import Prompt from './Prompt.astro';
-import { JOBS } from '../lib/jobs.ts';
+import { JOBS, STEPS } from '../lib/jobs.ts';
 import { KIT_REPO, KIT_URL } from '../lib/settings.ts';
 const text = 'mb-4 max-w-[46ch] text-17 text-pretty text-lit-2';
 const summary = 'w-fit min-h-11 py-2.5 font-semibold hover-tap:underline hover-tap:underline-offset-3';
@@ -20,11 +20,11 @@ const commands = 'mb-4 rounded-control border border-seam bg-well p-4 font-mono 
       </details>
       <p class:list={[text, 'mt-3']}>Then ask for a page as you always do. All {JOBS.length} skills are free under the MIT licence. <a href={KIT_URL}>See the code on GitHub</a>.</p>
     </div>
-    <div class="jobs" style={`--of: ${JOBS.length}`}><div class="rig">
+    <div class="jobs" style={`--of: ${STEPS.length}`}><div class="rig">
       <h3>Who does what</h3>
-      <ol>{JOBS.map(j => <li><b>{j.name}</b> <span>{j.does}</span> <a href={`about#skill-${j.skill}`}>More about {j.name}</a></li>)}</ol>
+      <ol>{STEPS.map(s => <li data-count={`Skills ${JOBS.indexOf(s.jobs[0]) + 1}–${JOBS.indexOf(s.jobs[0]) + s.jobs.length} of ${JOBS.length}`}><b>{s.title}</b><ul>{s.jobs.map(j => <li><a href={`about#skill-${j.skill}`}>{j.name}</a> <span>{j.does}</span></li>)}</ul></li>)}</ol>
       <Building />
-      <div class="tour-row"><input type="range" min="1" max={JOBS.length} value="1" aria-label="Skill" /><button class="min-h-11 rounded-pill border border-pick-line bg-night-pick px-4 text-14 leading-none font-semibold whitespace-nowrap text-lit" type="button">Skip to the end</button></div>
+      <div class="tour-row"><input type="range" min="1" max={STEPS.length} value="1" aria-label="Step" /><button class="min-h-11 rounded-pill border border-pick-line bg-night-pick px-4 text-14 leading-none font-semibold whitespace-nowrap text-lit" type="button">Skip to the end</button></div>
     </div></div>
   </div>
 </section>

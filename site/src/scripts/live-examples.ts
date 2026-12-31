@@ -4,7 +4,7 @@ import { calm, need } from './shared.ts';
 import { windowOf } from './frames.ts';
 
 const WIPE_MS = 280, GROW_MS = 260, EASE = 'cubic-bezier(0.2, 0, 0, 1)';
-const LAPTOP_PX = 1120, PHONE_PX = 390, SMALL_PX = 900;
+const LAPTOP_PX = 1280, PHONE_PX = 390, SMALL_PX = 900;
 
 export function startLiveExamples() {
   document.querySelectorAll<HTMLDialogElement>('.stage').forEach(startStage);

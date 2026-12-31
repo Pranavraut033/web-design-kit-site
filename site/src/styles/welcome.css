@@ -1,0 +1,10 @@
+/* Manbun on the right end of the install prompt, legs over its edge, or on the full stop of the headline (scripts/welcome.ts). One pixel of the 8-bit picture is --cell wide.
+   That picture was made from the smooth one with 74 pixels to its height, and the place of both is worked out from that. */
+.prompt:has(.welcome) { position: relative; }
+.welcome { --cell: 3px; position: absolute; left: calc(100% - 23 * var(--cell)); top: calc(-55.5 * var(--cell)); width: calc(38.48 * var(--cell)); height: calc(74 * var(--cell)); pointer-events: none; }
+.welcome img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.welcome img + img { inset: calc(5 * var(--cell)) auto auto calc(5 * var(--cell)); width: calc(31 * var(--cell)); height: calc(66 * var(--cell)); image-rendering: pixelated; }
+@media (max-width: 720px) { .welcome { --cell: 2px; left: calc(100% - 28 * var(--cell)); } }
+@media (max-width: 560px) { .welcome { display: none; } }   /* neither the prompt nor the headline has room beside its words */
+@media (max-width: 440px) { .welcome { --cell: 1.5px; display: block; left: calc(100% - 11 * var(--cell)); top: calc(0.72em - 55.5 * var(--cell)); } }
+@media print { .welcome { display: none; } }

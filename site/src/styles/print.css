@@ -9,7 +9,8 @@
   .lamps .install, .jobs { margin: 24px 0 0; }
   .rig ol { transform: none !important; }
   .rig .name { opacity: 1 !important; transform: none !important; }
-  .rig li { font-size: 14px; padding: 3px 0; }
+  .rig ol > li { font-size: 14px; margin-bottom: 8px; }
+  .rig ul li > * { padding: 3px 0; }
   .sheets { --columns: 2 !important; }
   .laid .grid { display: grid !important; }
   .laid .label { position: static; margin: 24px 0 12px; }

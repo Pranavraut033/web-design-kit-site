@@ -50,7 +50,7 @@ test('heading, prompt and the whole live page are on the screen at once, for eve
         return { bar: box(document.querySelector('.pegbar')).bottom, head: box(document.querySelector('#compare-h')).top, prompt: box(pair.querySelector('q')).bottom, page: box(slot).bottom, turned: slot.style.transform, high: view.offsetHeight, inside: view.querySelector('iframe').offsetWidth, fit: +view.style.getPropertyValue('--fit'), details: box(pair.querySelector('.note')).height };
       }, n);
       assert.ok(at.head >= at.bar && at.prompt < height && at.page <= height && at.high > (height < 480 ? 240 : 370) && at.details > 0, `${width} example ${n + 1} ${JSON.stringify(at)}`);
-      assert.ok(width < 1000 ? at.inside < 500 : at.inside >= 1119 && at.fit > 0.75, `${width}: laid out ${at.inside} wide, shown at ${at.fit}`);   // as on a laptop, and large enough to read
+      assert.ok(width < 1000 ? at.inside < 500 : at.inside >= 1279 && at.fit > 0.6, `${width}: laid out ${at.inside} wide, shown at ${at.fit}`);   // as on a laptop, and large enough to read
     }
     await page.close();
   }

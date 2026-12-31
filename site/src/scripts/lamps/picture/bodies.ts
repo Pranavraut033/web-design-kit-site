@@ -1,6 +1,6 @@
 // Where everything solid stands.
 import type { Shot } from '../camera.ts';
-import { heroPlaces, type Hung } from '../hero.ts';
+import { heroPlaces, installPlaces, type Hung } from '../hero.ts';
 import { house } from '../lamps.ts';
 import { ease, mix, mix3, type Vec3 } from '../maths.ts';
 import { multiply, pose } from './matrix.ts';
@@ -20,7 +20,7 @@ export function spotOn(piece: number, x: number, y: number): Vec3 {
 
 const BUTTON = 1, TOGGLE = 2, KNOB = 3, SLIDER = 4, PANEL = 5;
 const VALUE = 0.42;   // of the slider
-/** Where each piece stands once the page has left the first screen. */
+/** Where each piece stands once the page has left the first screen, on a small window. A wide one: installPlaces. */
 const PIECES: (Hung | null)[] = [
   { at: [0.35, 1.5, -1.0], turn: [0.16, -0.08, -0.05], size: 1 },
   { at: [-1.15, 0.42, 1.25], turn: [0.34, -0.12, 0.03], size: 1 },
@@ -32,8 +32,9 @@ const PIECES: (Hung | null)[] = [
 
 export function setPieces(shot: Shot) {
   const inHero = ease(shot.hero), lift = Math.sin(inHero * Math.PI);
-  PIECES.forEach((piece, i) => {
-    if (!piece) return;
+  PIECES.forEach((small, i) => {
+    if (!small) return;
+    const piece = installPlaces[i] || small;
     const hero = heroPlaces[i] || piece, at = mix3(piece.at, hero.at, inHero), scale = mix(piece.size, hero.size, inHero);
     at[0] += lift * (i % 2 ? 0.5 : -0.5);
     at[1] += lift * 0.35 + 9 * ease(shot.lifted);

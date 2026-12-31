@@ -1,12 +1,12 @@
 /* The page that "Who does what" builds (components/Building.astro). It is an example of somebody else's product, so it has its own colours.
    One em is one unit of the drawing: the script sets nothing but the classes, the light (--gel) and how far it is turned.
-   A skill's own class stays on from there to the end, `now-` and its name is on only while the camera is at that skill. */
+   A skill's own class stays on from there to the end, `now-` and its name is on only while that skill is at work. */
 .building { display: none; }
 
 @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (min-height: 331px) {
   .lamps:not(.nolight, .generic) .building {
     --wide: 40; --high: 45;
-    --over: calc(var(--name) + var(--letters) * 0.62 + 100px); --below: 82px;
+    --over: calc(var(--name) + var(--letters) * 0.72 + 112px); --below: 82px;
     position: absolute; z-index: 1; display: block; pointer-events: none; user-select: none; -webkit-user-select: none;
     font-size: min((100vw - 40px) / var(--wide), (100svh - var(--over) - var(--below)) / var(--high));
     width: calc(var(--wide) * 1em); height: calc(var(--high) * 1em);

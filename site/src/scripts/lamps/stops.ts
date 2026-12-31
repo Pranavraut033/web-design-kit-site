@@ -1,10 +1,10 @@
-// How a visitor's hand moves "Who does what". The section is pinned for one stop of the page for each skill (jobs.css says how far apart).
-// A turn of the wheel, a swipe or a key pulls the camera along with it and lets it stop at the next skill, never further.
+// How a visitor's hand moves "Who does what". The section is pinned for one stop of the page for each step (a few skills, jobs.css says how far apart).
+// A turn of the wheel, a swipe or a key pulls the camera along with it and lets it stop at the next step, never further.
 // scroll-snap-stop cannot do that: Chrome passes several stops on one turn of a wheel, and goes back to the old one after a small one.
 // While the section is pinned nobody sees where the page itself is, so it only has to be brought to the right stop, without any motion.
 import { bar } from '../shared.ts';
 import { clamp } from './maths.ts';
-import { home, names, size } from './page.ts';
+import { home, size, steps } from './page.ts';
 import { tour } from './tour.ts';
 
 const QUIET_MS = 100;      // so long without input, and the hand has let go
@@ -16,7 +16,7 @@ const SLIP_PX = 6;         // less is not meant, unless more follows: a slow not
 const REST_MS = 1500;      // so long it is remembered
 const FLOW_MS = 120;       // the wheel's strength is taken over so long: single events are uneven, because the browser puts several into one
 
-const last = names.length - 1;
+const last = steps.length - 1;
 let changed = () => {}, listed = () => true;
 /** Where the page is: -1 before the section, 0 pinned, 1 after it. */
 let side = -1;
@@ -41,10 +41,10 @@ const bring = () => {
   scrollTo({ top: first + tour.goal * step, behavior: 'instant' });
 };
 export const pinned = () => side === 0 && !listed();
-/** The window or the page above has changed: still at the same skill. */
+/** The window or the page above has changed: still at the same step. */
 export const holdStop = () => { if (pinned()) bring(); };
 
-/** To this skill, from wherever the page is. */
+/** To this step, from wherever the page is. */
 export function goTo(i: number) {
   tour.goal = wanted = clamp(i, 0, last);
   tour.lean = 0;
@@ -194,14 +194,14 @@ function scrolled() {
   const { first, step } = stops(), y = scrollY - first, now = y < -1 ? -1 : y > step * last + 1 ? 1 : 0;
   if (hand) keepOn();
   if (turn?.leaving && Math.sign(y - tour.goal * step) === turn.way) { side = now; return; }
-  if (now) {
+  if (now && !(hand && now === -side)) {   // a hand that is so quick that it would jump over the whole section stands at its nearest end
     side = now;
     tour.goal = wanted = now < 0 ? 0 : last;
     tour.lean = 0;
     changed();
     return;
   }
-  if (hand) {   // it came in from outside, or runs on: it stands at the first skill it meets
+  if (hand) {   // it came in from outside, or runs on: it stands at the first step it meets
     if (side && turn) Object.assign(turn, { done: true, leaving: false, since: performance.now(), most: 0, least: Infinity });
     side = 0;
     if (Math.abs(y - tour.goal * step) > 1) bring();
@@ -221,7 +221,7 @@ export function measureStops() {
   holdStop();
 }
 
-/** `moved` runs after every change that the picture has to follow, `plain` says whether the skills are a plain list. */
+/** `moved` runs after every change that the picture has to follow, `plain` says whether the steps are a plain list. */
 export function startStops(moved: () => void, plain: () => boolean) {
   if (!home) return;
   changed = moved;

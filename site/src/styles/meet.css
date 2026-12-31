@@ -6,6 +6,13 @@ html:not(.lamps) .ask { display: none; }
 .still { position: absolute; left: 3.467em; top: -1.017em; width: 0.915em; max-width: none; height: auto; }
 .lamps .still { display: none; }
 
+/* The page each button shows, small, and the sign for stopping or going on */
+.ask .btn svg { flex: none; width: 54px; border-radius: 3px; }
+@media (max-width: 480px) { .ask .btn { flex-direction: column; gap: 6px; } }
+.quiet:not(.resting) .go, .quiet.resting .stop { display: none; }
+.quiet:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.quiet:active { background: color-mix(in srgb, currentColor 22%, transparent); }
+
 /* Manbun's face beside what Manbun says */
 .said { padding-left: 44px; }
 .said:not(:empty) { background: url("../pictures/manbun-small.svg") 0 0 / 32px no-repeat; }

@@ -72,7 +72,7 @@ if (home) {
     if (!e.isIntersecting) return;
     near.disconnect();
     import('../manbun/index.ts').catch(console.error);
-  }, { rootMargin: '100% 0px' });
+  }, { rootMargin: '60% 0px' });
   near.observe(home.meet);
 }
 

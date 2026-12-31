@@ -4,15 +4,15 @@
 // so that a short screen holds them and Manbun at once.
 import still from '../pictures/manbun.svg?url';
 import { KIT_URL } from '../lib/settings.ts';
-const text = 'mb-4 max-w-[46ch] text-17 text-pretty text-lit-2', button = 'btn secondary border-pick-line text-lit max-phone:flex-1 max-phone:basis-[45%] max-phone:px-1.5 max-phone:py-2';
+const text = 'mb-4 max-w-[46ch] text-17 text-pretty text-lit-2', button = 'btn secondary flex-1 basis-[45%] self-stretch gap-3 border-pick-line px-3 py-2 text-left leading-tight text-balance text-lit tablet:max-w-75 max-phone:px-1.5 max-phone:text-center';
 ---
 <section class="wrap meet relative grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-[6%] pt-75 max-desk:grid-cols-[minmax(0,1fr)] max-desk:pt-47 tablet:max-desk:pt-36" id="manbun" aria-labelledby="meet-h">
   <h2 class="shade col-span-full w-fit text-name whitespace-nowrap text-lit max-desk:text-name-narrow max-desk:whitespace-normal" id="meet-h" aria-label="Meet Manbun"><span class="inline-block translate-y-[0.05em] -rotate-4">Meet</span> <span class="relative inline-block"><span class="name relative z-0 inline-block whitespace-nowrap">Manbun</span><img class="still" src={still} width="208" height="400" alt="" loading="lazy"></span></h2>
   <div class="ask shade invisible mt-15 flex flex-wrap content-start items-center gap-3 self-start max-desk:mt-6 desk:col-start-2 desk:row-start-2">
     <button type="button" class={button} data-show="generic">Show a generic page</button>
     <button type="button" class={button} data-show="care">Show a page made with care</button>
-    <button type="button" class="quiet min-h-11 text-15 text-lit-2 underline underline-offset-4 hover-tap:text-lit">Sit still</button>
-    <p class="said mt-2 min-h-[2.7em] basis-full text-22 leading-[1.35] font-semibold text-balance text-lit max-phone:text-19" role="status"></p>
+    <p class="said mt-2 min-h-[2.7em] flex-1 basis-[calc(100%-200px)] text-22 leading-[1.35] font-semibold text-balance text-lit max-phone:text-19" role="status"></p>
+    <button type="button" class="quiet mt-2 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 self-start rounded-pill px-3 text-15 text-lit-2 hover-tap:text-lit"><svg class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="stop" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/><path class="go" d="M4 2l10 6-10 6z"/></svg><span class="max-phone:sr-only">Sit still</span></button>
   </div>
   <div class="words shade mt-8 desk:col-start-1 desk:row-start-2 max-desk:mt-6">
     <p class="mb-3 text-says text-pretty text-link">Pickiest in the room.</p>

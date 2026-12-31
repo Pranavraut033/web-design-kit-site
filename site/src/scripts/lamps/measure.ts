@@ -3,7 +3,7 @@ import { bar, finderEl } from '../shared.ts';
 import { hangCable } from './cable.ts';
 import { readPlaces } from './camera.ts';
 import { bendHeadings } from './headings.ts';
-import { hangHeroPieces } from './hero.ts';
+import { hangPieces } from './hero.ts';
 import { placeJobs } from './jobs.ts';
 import { home, measureWindow, seen, stage } from './page.ts';
 import { findWords } from './picture/words.ts';
@@ -14,7 +14,7 @@ export function measure() {
   stage.painted = -1;
   readPlaces();
   look();
-  hangHeroPieces();
+  hangPieces();
   hangCable();
   bendHeadings();
   placeJobs();

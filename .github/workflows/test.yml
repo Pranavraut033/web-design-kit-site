@@ -59,7 +59,7 @@ jobs:
       fail-fast: false
       matrix:
         # lamps and lever take longest, so each has a machine of its own.
-        files: [lamps, lever, stage manbun, effects pages, publish end demo-heights]
+        files: [lamps, lever, stage manbun, effects pages welcome, publish end demo-heights]
     name: site (${{ matrix.files }})
     steps:
       - uses: actions/checkout@v7

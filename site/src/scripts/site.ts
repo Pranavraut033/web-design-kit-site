@@ -9,7 +9,7 @@ import { q, startRoute } from './gallery.ts';
 import { startGenericLook, startWords } from './headline.ts';
 import { startLiveExamples } from './live-examples.ts';
 import { startSearchBox } from './search-box.ts';
-import { bench } from './shared.ts';
+import { bench, calm } from './shared.ts';
 import { startTabRow } from './tab-row.ts';
 
 if (q) startSearchBox(q);
@@ -24,3 +24,7 @@ if (eggs && q) startEggs(eggs, q);
 startGenericLook();
 startLiveExamples();
 startEffects();
+// The links in the profiles of the 8-bit channels end in ?from=instagram and ?from=youtube
+if (bench && !calm.matches && /^(instagram|youtube)$/.test(new URLSearchParams(location.search).get('from') ?? '')) {
+  import('./welcome.ts').then(({ welcome }) => welcome()).catch(console.error);
+}

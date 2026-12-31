@@ -7,7 +7,7 @@ import { openManbun, rest, show, turnGeneric } from './clock.ts';
 import type { Kind } from './sheets.ts';
 
 const LINES: Record<Kind, string> = { generic: 'Purple to blue. Any name fits on it, so no name does.', care: 'Only a bakery could use this one. Leave it alone.' };
-const section = need('.meet'), said = need('.said', section), quiet = need('.quiet', section);
+const section = need('.meet'), said = need('.said', section), quiet = need('.quiet', section), quietName = need('span', quiet);
 const page = (kind: Kind) => need<HTMLTemplateElement>(`#page-${kind}`, section).content.firstElementChild ?? section;
 const isGeneric = () => root.classList.contains('generic');
 
@@ -18,14 +18,17 @@ openManbun(need('.name', section), {
   light: () => isGeneric() ? { x: 0, y: -1, warmth: 0, level: 0.6 } : { ...TO_KEY, warmth: 0.35, level: 1 },
 });
 for (const button of section.querySelectorAll<HTMLElement>('[data-show]')) {
+  const kind = button.dataset.show === 'care' ? 'care' : 'generic';
+  button.prepend(page(kind).cloneNode(true));   // a small picture of the page tells the two buttons apart
   button.addEventListener('click', () => {
     said.textContent = '';
-    show(button.dataset.show === 'care' ? 'care' : 'generic');
+    show(kind);
   });
 }
 quiet.addEventListener('click', () => {
-  const on = quiet.textContent === 'Sit still';
-  quiet.textContent = on ? 'Carry on' : 'Sit still';
+  const on = quietName.textContent === 'Sit still';
+  quietName.textContent = on ? 'Carry on' : 'Sit still';
+  quiet.classList.toggle('resting', on);
   rest(on);
 });
 const offerQuiet = () => { quiet.hidden = calm.matches; };   // without motion there is nothing to stop
