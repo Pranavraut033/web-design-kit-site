@@ -1,0 +1,7 @@
+Required Notice: Copyright (c) 2026 Pranav Raut (https://github.com/Pranavraut033/web-design-kit-site)
+
+LICENSE (PolyForm Shield 1.0.0) covers this repository, except:
+
+- demos/entries/, demos/scenes/, demos/looks/: the demos, under the MIT licence in demos/LICENSE
+- kit/: the plugin, a repository of its own, under the MIT licence in kit/LICENSE
+- demos/fonts/, demos/vendor/, demos/scenes/lib/ and other work by others: the licences that lie beside them
