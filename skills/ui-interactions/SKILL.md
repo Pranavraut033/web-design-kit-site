@@ -1,6 +1,6 @@
 ---
 name: ui-interactions
-description: Pick and build UI interactions (microinteractions) by name from the owner's collection of 219+ entries, each with numbers and a working demo (ripple, press scale, hold to confirm, rubber-band and stretch overscroll, pull to refresh, bottom sheet detents, skeleton shimmer, squash-and-stretch toggle, text effects, iOS, Android/Material, web), plus a library of large motion - whole scenes with real light (dust, sunlight, water, a sand picture, a product that comes apart, things that swing, fall or turn). Use whenever the user asks to add motion, animation, feedback, a gesture, a transition, a hover or press effect, a loading state, 3D, particles or physics, or "make it feel native / alive / less flat", half-remembers an interaction ("the button that fills while you hold"), asks what an interaction is called, or wants a demo, in any stack (CSS/JS, React, SwiftUI, Compose, Flutter). Not for choosing colours, type or brand (brand-first-design), and not for components, tokens or Tailwind clean-up (ui-builder).
+description: Pick and build UI interactions (microinteractions) by name from the owner's collection of 219+ entries, each with numbers and a working demo (ripple, press scale, hold to confirm, rubber-band and stretch overscroll, pull to refresh, bottom sheet detents, skeleton shimmer, squash-and-stretch toggle, text effects, iOS, Android/Material, web), plus a library of large motion - whole scenes with real light (dust, sunlight, water, sand, a product that comes apart, falling things). Use whenever the user asks to add motion, animation, feedback, a gesture, a transition, a hover or press effect, a loading state, 3D, particles, physics, a gradient, grain, liquid metal, or "make it feel native / alive / less flat", half-remembers an interaction ("the button that fills while you hold"), asks what an interaction is called, or wants a demo, in any stack (CSS/JS, React, SwiftUI, Compose, Flutter). Not for choosing colours, type or brand (brand-first-design), and not for components, tokens or Tailwind clean-up (ui-builder).
 metadata:
   author: Pranav Raut
 ---
@@ -28,6 +28,7 @@ the skill was installed on its own: read entries and demos from
 | Known gaps in a demo | `<root>/research/open-items.md` |
 | **Large motion:** 3D, particles, physics (eight so far) | `references/scenes.md`, then `<root>/scenes/<id>/` |
 | How to make a 3D scene look real | `references/realistic-scenes.md` |
+| **Free libraries for a special look:** gradients, grain, print dots, liquid metal, hand-drawn lines | `references/creative-libraries.md`, with three demos in `<root>/looks/` |
 
 **Start from the library, then feel free to invent.** Look here first. When you use a known effect, take its
 behaviour and numbers from its entry instead of guessing them. You may also change an entry, join two, or make
@@ -45,6 +46,7 @@ step 5. When you report, say which effects came from an entry and which are your
   element. Feedback on the main action and the waiting states come first. Do not decorate.
 - **Something large** ("3D", "particles", "dust", "things falling", "make the hero alive"): read `references/scenes.md`. Heavy
   ones need the owner's yes and a simpler version next to them.
+- **A look** ("moving gradient", "grain", "liquid metal", "halftone", "make the background special"): read `references/creative-libraries.md`.
 - **"What is it called?"**: answer with the name, the also-called names and the origin. Offer
   the demo.
 - **A mockup, Claude Design or Stitch** ("draw it first", "use Stitch"): that is not motion. Skip steps
@@ -102,7 +104,8 @@ implementation to ship on a platform that already has one.
 | Web, React with Motion or GSAP already installed | Use that library's springs, layout and gesture tools. Port the entry's numbers. |
 | Web, anything else | Port the demo's CSS and JS into the project's own language: typed, where it uses TypeScript. Prefer CSS transitions, `@starting-style`, view transitions and scroll-driven animations where they cover it; `requestAnimationFrame` springs only for dragged things. |
 
-Do not add an animation library just for one effect. Do not paste a demo file into a product:
+A small effect needs no library. For the page's main picture one is welcome, after the owner's yes: choose it with
+`references/creative-libraries.md` and install the newest version, not one from memory. Do not paste a demo file into a product:
 port the mechanism and the numbers, and use the project's tokens, components and naming.
 
 ## 5. Check before calling it done

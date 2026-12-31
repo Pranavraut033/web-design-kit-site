@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Print under a loupe</title>
+<style>
+  @font-face { font-family: Bricolage; src: url(../../fonts/examples/bricolage-grotesque-opsz-latin.woff2); font-weight: 200 800; }
+  @font-face { font-family: Plex; src: url(../../fonts/examples/ibm-plex-sans-latin.woff2); font-weight: 400 700; }
+  :root { --y: #f6d50e; --k: #17150f; --loupe: 216px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--y); }
+  body { font: 400 1.0625rem/1.5 Plex, system-ui, sans-serif; color: var(--k); }
+  main { overflow: clip; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem); align-items: center; gap: clamp(24px, 4vw, 64px); padding: clamp(20px, 4vw, 60px); }
+  h1 { margin: 0 0 1rem; font: 800 clamp(2.5rem, 1.5rem + 3vw, 4.5rem)/.9 Bricolage, sans-serif; letter-spacing: -.05em; }
+  p { margin: 0; text-wrap: pretty; }
+  #sheet { position: relative; justify-self: center; width: min(100%, 118svh); aspect-ratio: 4 / 3; background: #e4e5e0; box-shadow: 0 1px 1px rgb(60 48 0 / .5), 0 18px 34px -14px rgb(60 48 0 / .55); }
+  #sheet > img, #print { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #print canvas, #glass canvas { width: 100%; height: 100%; display: block; }
+  .ready > img { visibility: hidden; }
+  #loupe { position: absolute; left: 0; top: 0; width: var(--loupe); height: var(--loupe); margin: calc(var(--loupe) / -2) 0 0 calc(var(--loupe) / -2); padding: 0; border: 0; border-radius: 50%; background: #e4e5e0; cursor: grab; touch-action: none; box-shadow: 0 0 0 9px #17150f, 0 0 0 10px #5c5745, 0 22px 30px 4px rgb(20 16 0 / .5); }
+  #loupe:active { cursor: grabbing; }
+  #glass { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; }
+  #glass::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 16px 3px rgb(20 16 0 / .5); }
+  #loupe:focus-visible { outline: 4px solid #fff; outline-offset: 12px; }
+  .bar { display: flex; margin-top: 1.5rem; }
+  .bar button { flex: 1; font: inherit; font-weight: 600; line-height: 1; min-height: 48px; padding: 0 .75rem; border: 2px solid var(--k); background: transparent; color: var(--k); cursor: pointer; touch-action: manipulation; }
+  .bar button + button { border-left: 0; }
+  .bar button:hover { background: #e2c200; } .bar button:active { background: #c9ad00; }
+  .bar [aria-pressed=true], .bar [aria-pressed=true]:hover { background: var(--k); color: #fff; }
+  .bar button:focus-visible { outline: 3px solid #fff; outline-offset: -7px; }
+  #inks { display: grid; grid-template-columns: auto 1fr 3.2rem; column-gap: .75rem; align-items: center; margin-top: .25rem; }
+  .row { display: contents; }
+  .row label { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-weight: 600; cursor: pointer; }
+  .row input { width: 20px; height: 20px; margin: 0; accent-color: var(--k); cursor: pointer; }
+  .row input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .row:has(input:not(:checked)) :is(.ink, output) { opacity: .3; }
+  output { text-align: right; font-variant-numeric: tabular-nums; }
+  .ink { height: 12px; border: 1.5px solid var(--k); background: #e4e5e0; }
+  .ink i { display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(0); background: var(--c); }
+  h2 { margin: 1.75rem 0 0; font: 600 1.0625rem/1.3 Plex, sans-serif; }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; min-height: 44px; }
+  .head h2 { margin: 0; }
+  #again { font: inherit; font-weight: 600; min-height: 44px; padding: 0 .25rem; border: 0; background: none; color: var(--k); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; touch-action: manipulation; }
+  #again:hover { text-decoration-thickness: 3px; } #again:active { opacity: .6; }
+  #again:focus-visible { outline: 3px solid #fff; }
+  [hidden] { display: none !important; }
+  .wait { visibility: hidden; }        /* keeps its place, so nothing jumps when the picture is ready */
+  @media (max-width: 860px) {
+    :root { --loupe: 148px; }
+    main { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; padding: 20px; }
+    .bar, h2 { margin-top: 1rem; } h1 { margin-bottom: .5rem; }
+  }
+</style>
+<script type="importmap">{"imports":{"@paper-design/shaders":"../node_modules/@paper-design/shaders/dist/index.js"}}</script>
+</head>
+<body>
+<main>
+  <div id="sheet">
+    <img src="picture.webp" alt="A heap of painted wooden building blocks in red, blue, yellow and green on a table" width="1200" height="900">
+    <div id="print"></div>
+    <button id="loupe" type="button" hidden aria-label="Loupe. Move it with the arrow keys." aria-describedby="inks"><span id="glass"></span></button>
+  </div>
+  <section>
+    <h1>There is no green ink</h1>
+    <p>Every colour here is cyan, magenta, yellow and black. Green is yellow printed over cyan.<span id="how" class="wait"> <span id="watch">Watch the loupe print one ink after another, or take</span><span id="plainly" hidden>Take</span> an ink out yourself.</span></p>
+    <div id="tools" class="wait">
+      <div class="bar" role="group" aria-label="Paper">
+        <button type="button" data-size=".62" aria-pressed="true">Newspaper</button>
+        <button type="button" data-size=".34" aria-pressed="false">Magazine</button>
+      </div>
+      <div class="head"><h2 id="inkhead">Inks in the loupe</h2><button id="again" type="button">Print again</button></div>
+      <div id="inks" role="group" aria-labelledby="inkhead">
+        <div class="row" style="--c:#00a3d9"><label><input type="checkbox" checked data-ink="u_colorC">Cyan</label><span class="ink" aria-hidden="true"><i></i></span><output aria-live="off"></output></div>
+        <div class="row" style="--c:#e0147f"><label><input type="checkbox" checked data-ink="u_colorM">Magenta</label><span class="ink" aria-hidden="true"><i></i></span><output aria-live="off"></output></div>
+        <div class="row" style="--c:#f6d50e"><label><input type="checkbox" checked data-ink="u_colorY">Yellow</label><span class="ink" aria-hidden="true"><i></i></span><output aria-live="off"></output></div>
+        <div class="row" style="--c:#17150f"><label><input type="checkbox" checked data-ink="u_colorK">Black</label><span class="ink" aria-hidden="true"><i></i></span><output aria-live="off"></output></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module">
+import { halftoneCmykFragmentShader, getShaderNoiseTexture } from '@paper-design/shaders';
+import { controls, mount, rgba, clamp, load, still } from '../lib/look.js';
+
+const ZOOM = 7;            // how much the loupe enlarges
+const KEY_STEP = .03;      // one arrow key, as a part of the sheet; with Shift four times as far
+const CONTRAST = 1.12;
+const BARE_MS = 350, INK_MS = 450, HOLD_MS = 550; // bare paper, one ink arriving, time to look at it
+const SETTLE_MS = 400;     // after an arrow key, wait this long before printing
+const $ = id => document.getElementById(id);
+const sheet = $('sheet'), loupe = $('loupe'), papers = [...document.querySelectorAll('.bar button')];
+const bars = [...document.querySelectorAll('.ink i')], numbers = [...document.querySelectorAll('#inks output')];
+const boxes = [...document.querySelectorAll('#inks input')], colours = boxes.map(b => rgba(getComputedStyle(b).getPropertyValue('--c').trim()));
+let laid = [1, 1, 1, 1], amounts = [0, 0, 0, 0], run = 0, soon = 0;   // laid: how much of each ink is on the paper in the loupe
+let print, glass, pixels, at = { x: .52, y: .41 }, grab = null;
+
+// the same sums the shader does, so the numbers and the dots agree
+function inksAt({ x, y }) {
+  const W = pixels.width, H = pixels.height, sum = [0, 0, 0]; let n = 0;
+  for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) {
+    const p = (clamp(Math.round(y * H) + j, 0, H - 1) * W + clamp(Math.round(x * W) + i, 0, W - 1)) * 4;
+    for (let c = 0; c < 3; c++) sum[c] += pixels.data[p + c]; n++;
+  }
+  const rgb = sum.map(v => clamp((v / n / 255 - .5) * CONTRAST + .5, 0, 1)), top = Math.max(...rgb);
+  return [...rgb.map(v => top > 1e-5 ? (top - v) / top : 0), 1 - top];
+}
+function place() {
+  const w = sheet.clientWidth, h = sheet.clientHeight;
+  loupe.style.transform = `translate(${at.x * w}px, ${at.y * h}px)`;
+  const scale = ZOOM * w / loupe.clientWidth;      // the round picture is as wide as the loupe, so this makes dots ZOOM times larger
+  glass.setUniforms({ u_scale: scale, u_offsetX: (.5 - at.x) * scale, u_offsetY: (.5 - at.y) * scale });
+  amounts = inksAt(at); amounts.forEach((v, i) => { numbers[i].textContent = Math.round(v * 100) + ' %'; }); showInks();
+}
+const go = (x, y) => { at = { x: clamp(x, 0, 1), y: clamp(y, 0, 1) }; place(); };
+
+loupe.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  const r = sheet.getBoundingClientRect();
+  grab = { id: e.pointerId, x: e.clientX - at.x * r.width, y: e.clientY - at.y * r.height };
+  loupe.setPointerCapture(e.pointerId); finish();
+});
+loupe.addEventListener('pointermove', e => {
+  if (grab?.id !== e.pointerId) return;
+  go((e.clientX - grab.x) / sheet.clientWidth, (e.clientY - grab.y) / sheet.clientHeight);
+});
+for (const end of ['pointerup', 'pointercancel']) loupe.addEventListener(end, () => { if (grab) { grab = null; printInks(); } });
+$('print').addEventListener('click', e => { if (!glass) return; const r = sheet.getBoundingClientRect(); go((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); printInks(); });
+loupe.addEventListener('keydown', e => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!d) return;
+  e.preventDefault(); const s = KEY_STEP * (e.shiftKey ? 4 : 1); finish(); go(at.x + d[0] * s, at.y + d[1] * s); soon = setTimeout(printInks, SETTLE_MS);
+});
+papers.forEach(b => b.addEventListener('click', () => {
+  papers.forEach(o => o.setAttribute('aria-pressed', o === b));
+  for (const m of [print, glass]) m.setUniforms({ u_size: +b.dataset.size });
+}));
+
+// Inks change in the loupe only: the print around it keeps all four, to compare with.
+function showInks() {
+  if (!glass) return;
+  glass.setUniforms(Object.fromEntries(boxes.map((b, i) => [b.dataset.ink, [...colours[i].slice(0, 3), b.checked ? laid[i] : 0]])));
+  bars.forEach((bar, i) => { bar.style.transform = `scaleX(${amounts[i] * laid[i]})`; });
+}
+function finish() { cancelAnimationFrame(run); clearTimeout(soon); run = 0; if (laid.some(v => v < 1)) { laid = [1, 1, 1, 1]; showInks(); } }
+function printInks() {
+  finish();
+  if (still.matches || !glass) return;
+  let wait = BARE_MS;                    // an ink that is hardly there takes no turn
+  const starts = boxes.map((b, i) => { const s = wait; if (b.checked && amounts[i] > .04) wait += INK_MS + HOLD_MS; return s; });
+  let begun = 0;
+  const step = t => {
+    begun ||= t;
+    laid = starts.map(s => clamp((t - begun - s) / INK_MS, 0, 1)); showInks();
+    run = laid.some(v => v < 1) ? requestAnimationFrame(step) : 0;
+  };
+  run = requestAnimationFrame(step);
+}
+boxes.forEach(b => b.addEventListener('change', () => { finish(); showInks(); }));
+$('again').addEventListener('click', () => { boxes.forEach(b => { b.checked = true; }); printInks(); });
+const calm = () => { finish(); $('again').hidden = $('watch').hidden = still.matches; $('plainly').hidden = !still.matches; };
+still.addEventListener('change', calm); calm();
+
+const flat = () => { finish(); print = glass = null; sheet.classList.remove('ready'); $('print').replaceChildren(); loupe.hidden = true; controls(false); };
+const noise = getShaderNoiseTexture();
+Promise.all([load('picture.webp'), noise.decode()]).then(([image]) => {
+  const c = document.createElement('canvas'); c.width = image.naturalWidth; c.height = image.naturalHeight;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(image, 0, 0); pixels = g.getImageData(0, 0, c.width, c.height);
+  const ink = { u_image: image, u_noiseTexture: noise, u_colorBack: rgba('#e4e5e0'), u_colorC: rgba('#00a3d9'), u_colorM: rgba('#e0147f'), u_colorY: rgba('#f6d50e'), u_colorK: rgba('#17150f'),
+    u_size: +papers[0].dataset.size, u_contrast: CONTRAST, u_softness: .25, u_grainSize: .3, u_grainMixer: .1, u_grainOverlay: 0, u_gridNoise: .12,
+    u_floodC: 0, u_floodM: 0, u_floodY: 0, u_floodK: 0, u_gainC: 0, u_gainM: 0, u_gainY: 0, u_gainK: 0, u_type: 1 };
+  loupe.hidden = false; controls(true);
+  print = mount($('print'), halftoneCmykFragmentShader, ink, { ratio: 2, pixels: 4e6, lost: flat });
+  glass = mount($('glass'), halftoneCmykFragmentShader, ink, { ratio: 2, lost: flat });
+  sheet.classList.add('ready'); place(); printInks();
+  new ResizeObserver(() => glass && place()).observe(sheet);
+}).catch(e => { console.warn(e); flat(); });
+</script>
+</body>
+</html>

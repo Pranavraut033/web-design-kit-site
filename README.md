@@ -158,6 +158,7 @@ None of them will say a site is compliant, accessible or award-winning. They say
 | `skills/` | The eighteen skills, one folder each |
 | `entries/<id>/` | One interaction: `entry.md` (when to use it, numbers, reduced-motion version) and `demo.html` |
 | `scenes/<id>/` | One moving scene, in the same form |
+| `looks/<id>/` | One page made with a free library, in the same form ([how to open them](looks/README.md)) |
 | `hooks/`, `commands/` | Manbun: the always-on page and the command |
 | `research/` | The facts, counts and tests behind the skills, including what they did not show |
 | `examples/` | Pages made with and without the kit |
@@ -199,5 +200,8 @@ These parts belong to others and keep their own licence:
 | `scenes/lib/three*`, `scenes/lib/addons/` | Three.js | MIT |
 | `scenes/lib/rapier.mjs` | Rapier | Apache-2.0 |
 | `skills/gdpr-audit/data` | [Open Cookie Database](https://github.com/jkwakman/Open-Cookie-Database) | Apache-2.0 |
+
+The demos in `looks/` are made with [Paper Shaders](https://github.com/paper-design/shaders) (Apache-2.0). npm brings it; it is not copied
+here.
 
 Company names in the entries belong to their owners.

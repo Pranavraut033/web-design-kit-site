@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Type that melts</title>
+<style>
+  @font-face { font-family: Fraunces; src: url(../../fonts/examples/fraunces-italic-latin.woff2); font-style: italic; font-weight: 100 900; }
+  @font-face { font-family: Instrument; src: url(../../fonts/examples/instrument-sans-latin.woff2); font-weight: 400 700; }
+  :root { color-scheme: dark; --enamel: #39584c; --deep: #1c2f28; --pale: #eef4ee; --soft: #cfdcd3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--enamel); }
+  body { font: 400 1rem/1.5 Instrument, system-ui, sans-serif; color: var(--pale); }
+  main { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); align-items: center; gap: 2rem; padding: clamp(20px, 5vw, 72px); }
+  h1 { margin: 0 0 .75rem; font-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.5rem); line-height: 1; letter-spacing: -.03em; font-weight: 600; text-wrap: balance; }
+  p { margin: 0; text-wrap: pretty; }
+  .soft { color: var(--soft); }
+  #letter { position: relative; justify-self: center; width: min(100%, 74svh); aspect-ratio: 1; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #metal { position: absolute; inset: 0; }
+  #metal canvas { width: 100%; height: 100%; }
+  #shade { position: absolute; inset: 0; width: 100%; height: 100%; transform: translate(1.2%, 2.6%); filter: blur(14px); opacity: .5; }
+  /* the same letter as plain text: seen while the metal is made, and instead of it when it cannot be */
+  #plain { position: absolute; inset: 0; display: grid; place-items: center; font: italic 700 min(82vw, 80svh)/1 Fraunces, Georgia, serif; color: #c9d2cd; }
+  .ready #plain { visibility: hidden; }
+  .bar { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: 1.5rem; }
+  button { font: inherit; font-weight: 600; line-height: 1; min-height: 48px; padding: 0 1.1rem; border-radius: 3px; border: 1px solid #8fa99b; background: var(--deep); color: var(--pale); cursor: pointer; touch-action: manipulation; }
+  button:hover { background: #274137; } button:active { background: #101c18; }
+  #hot { min-width: 9.5rem; background: var(--pale); border-color: var(--pale); color: var(--deep); }
+  #hot:hover { background: #fff; } #hot:active { background: #c4d1c8; }
+  .sorts button { width: 48px; padding: 0; font: italic 600 1.6rem/1 Fraunces, Georgia, serif; }
+  .sorts [aria-pressed=true] { background: var(--pale); color: var(--deep); border-color: var(--pale); }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  #say { margin-top: 1rem; min-height: 1.5em; }
+  [hidden] { display: none !important; }
+  .wait { visibility: hidden; }        /* keeps its place, so nothing jumps when the picture is ready */
+  @media (max-width: 760px) {
+    main { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1rem; padding: 20px; }
+    #letter { grid-row: 1; width: min(100%, 50svh); }
+    #plain { font-size: min(82vw, 48svh); }
+    .bar { margin-top: 1rem; }
+  }
+</style>
+<script type="importmap">{"imports":{"@paper-design/shaders":"../node_modules/@paper-design/shaders/dist/index.js"}}</script>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Type, before it sets</h1>
+    <p class="soft">Printers cast letters from a lead alloy that melts long before it glows.<span id="how" class="wait"> Press the letter and hold to melt it. Let go and it sets.</span></p>
+    <div id="tools" class="wait">
+      <div class="bar sorts" role="group" aria-label="Letter to cast">
+        <button type="button" aria-pressed="true" aria-label="Ampersand">&amp;</button>
+        <button type="button" aria-pressed="false" aria-label="Lower-case g">g</button>
+        <button type="button" aria-pressed="false" aria-label="Capital R">R</button>
+        <button type="button" aria-pressed="false" aria-label="Question mark">?</button>
+      </div>
+      <div class="bar"><button id="hot" type="button">Keep it hot</button></div>
+      <p id="say" class="soft" role="status">Set</p>
+    </div>
+  </section>
+  <div id="letter"><canvas id="shade" aria-hidden="true"></canvas><div id="plain">&amp;</div><div id="metal"></div></div>
+</main>
+<script type="module">
+import { liquidMetalFragmentShader, toProcessedLiquidMetal } from '@paper-design/shaders';
+import { controls, mount, rgba, load, still } from '../lib/look.js';
+
+const HEAT_PER_S = 1.9, COOL_PER_S = .55;      // how fast it takes heat, how fast it loses it
+const SET_AT = .04;                            // below this it is solid and nothing is drawn any more
+const RUN_SPEED = 1.5;                         // speed of the flow when fully hot
+const FACE = { cold: { u_distortion: .03, u_softness: .12, u_repetition: 2.4, u_shiftRed: .05, u_shiftBlue: .1 },
+               hot:  { u_distortion: .34, u_softness: .3,  u_repetition: 3.4, u_shiftRed: .35, u_shiftBlue: .45 } };
+const $ = id => document.getElementById(id);
+const letter = $('letter'), hot = $('hot'), say = $('say'), sorts = [...document.querySelectorAll('.sorts button')];
+let m, heat = 0, held = false, kept = false, raf = 0, last = 0, turn = 0, state = '';
+
+const tell = s => { if (s !== state) say.textContent = state = s; };
+function face() {
+  const now = {};
+  for (const k in FACE.cold) now[k] = FACE.cold[k] + (FACE.hot[k] - FACE.cold[k]) * heat;
+  return now;
+}
+function step(t) {
+  const dt = Math.min(.1, (t - last) / 1000); last = t;
+  const fire = held || kept;
+  heat += (fire ? 1 - heat : -heat) * (1 - Math.exp(-dt * (fire ? HEAT_PER_S : COOL_PER_S * (1 + 1.5 * (1 - heat)))));
+  if (!fire && heat < SET_AT) heat = 0;
+  if (still.matches) heat = fire ? 1 : 0;      // no flowing: the picture changes once and stays
+  m.setSpeed(still.matches ? 0 : heat * RUN_SPEED);
+  m.setUniforms(face());
+  tell(fire ? (heat > .7 ? 'Running' : 'Melting') : heat ? 'Setting' : 'Set');
+  raf = (fire || heat) && !still.matches ? requestAnimationFrame(step) : 0;
+}
+const wake = () => { if (!m) return; if (still.matches) step(performance.now()); else if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+
+function flat() { cancelAnimationFrame(raf); raf = 0; m = null; $('metal').replaceChildren(); letter.classList.remove('ready'); controls(false); }
+
+async function cast(char) {
+  const mine = ++turn;
+  await document.fonts.load('italic 700 600px Fraunces', char);
+  const c = document.createElement('canvas'); c.width = c.height = 1024;
+  const g = c.getContext('2d'); g.font = 'italic 700 760px Fraunces, Georgia, serif';
+  const b = g.measureText(char), w = b.actualBoundingBoxLeft + b.actualBoundingBoxRight, h = b.actualBoundingBoxAscent + b.actualBoundingBoxDescent;
+  const k = 800 / Math.max(w, h);              // every letter fills the same square
+  g.setTransform(k, 0, 0, k, 512, 512); g.fillText(char, (b.actualBoundingBoxLeft - b.actualBoundingBoxRight) / 2, (b.actualBoundingBoxAscent - b.actualBoundingBoxDescent) / 2);
+  const file = await new Promise(ok => c.toBlob(ok));
+  const url = URL.createObjectURL((await toProcessedLiquidMetal(file)).pngBlob);
+  const image = await load(url);
+  if (mine !== turn) return URL.revokeObjectURL(url);   // another letter was chosen meanwhile
+  const s = $('shade'); s.width = s.height = 256; const sg = s.getContext('2d'); sg.drawImage(c, 0, 0, 256, 256); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#0c1712'; sg.fillRect(0, 0, 256, 256);
+  const first = !m;
+  if (first) m = mount($('metal'), liquidMetalFragmentShader, { u_image: image, u_isImage: true, u_shape: 0, u_colorBack: [0, 0, 0, 0], u_colorTint: rgba('#ffffff'), u_contour: .42, u_angle: 60, ...FACE.cold }, { frame: 5200, ratio: 2, lost: flat });
+  else m.setUniforms({ u_image: image });
+  URL.revokeObjectURL(url);
+  $('plain').textContent = char;
+  letter.classList.add('ready'); controls(true);
+  if (!still.matches) heat = Math.max(heat, .85);        // a fresh cast is still warm
+  wake();
+}
+
+letter.addEventListener('pointerdown', e => { if (e.button) return; held = true; wake(); });
+for (const end of ['pointerup', 'pointercancel', 'blur']) addEventListener(end, () => { if (held) { held = false; wake(); } });
+letter.addEventListener('contextmenu', e => e.preventDefault());
+hot.addEventListener('click', () => { kept = !kept; hot.textContent = kept ? 'Let it set' : 'Keep it hot'; wake(); });
+sorts.forEach(b => b.addEventListener('click', () => { sorts.forEach(o => o.setAttribute('aria-pressed', o === b)); cast(b.textContent).catch(flat); }));
+still.addEventListener('change', wake);
+cast('&').catch(e => { console.warn(e); flat(); });
+</script>
+</body>
+</html>

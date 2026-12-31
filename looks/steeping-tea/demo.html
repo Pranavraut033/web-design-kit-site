@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Hibiscus, steeping</title>
+<style>
+  @font-face { font-family: Bricolage; src: url(../../fonts/examples/bricolage-grotesque-opsz-latin.woff2); font-weight: 200 800; }
+  @font-face { font-family: Figtree; src: url(../../fonts/examples/figtree-latin.woff2); font-weight: 300 900; }
+  :root { --china: #e9eef0; --ink: #3a0718; --soft: #6b3a49; --tea: #a90f3e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--china); }
+  body { font: 400 1.0625rem/1.5 Figtree, system-ui, sans-serif; color: var(--ink); }
+  main { min-height: 100svh; display: grid; grid-template-columns: minmax(19rem, 34%) minmax(0, 1fr); }
+  section { padding: clamp(20px, 4vw, 60px); display: flex; flex-direction: column; justify-content: center; }
+  h1 { margin: 0 0 1rem; font: 700 clamp(2.5rem, 1.4rem + 3.4vw, 4.5rem)/.92 Bricolage, sans-serif; letter-spacing: -.045em; }
+  p { margin: 0; color: var(--soft); max-width: 34ch; text-wrap: pretty; }
+  /* the plain colours are seen first, and stay when the moving picture cannot be drawn */
+  #water { position: relative; min-height: 60svh; background: linear-gradient(180deg, #6d0a2b, #d3174f 55%, #f3a9b6); touch-action: pan-y; overflow: hidden; }
+  #water canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  label { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.25rem; font-weight: 600; }
+  output { font-variant-numeric: tabular-nums; }
+  input { appearance: none; -webkit-appearance: none; width: 100%; height: 48px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+  input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #f0c3ca, #d3174f 45%, #4d0720); }
+  input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #f0c3ca, #d3174f 45%, #4d0720); }
+  input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; border: 4px solid var(--china); background: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+  input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 4px solid var(--china); background: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+  .bar { display: flex; gap: .625rem; margin-top: .75rem; }
+  button { font: inherit; font-weight: 600; line-height: 1; min-height: 48px; padding: 0 1.25rem; border-radius: 24px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; touch-action: manipulation; }
+  button:hover { background: #d6dfe3; } button:active { background: #c0ced4; }
+  #stir { background: var(--tea); border-color: var(--tea); color: #fff; } #stir:hover { background: #8d0a32; } #stir:active { background: #6d0a2b; }
+  #pause { min-width: 6.2rem; }
+  :is(button, input):focus-visible { outline: 3px solid var(--tea); outline-offset: 3px; border-radius: 24px; }
+  small { display: block; margin-top: 1.5rem; color: var(--soft); font-size: .875rem; }
+  [hidden] { display: none !important; }
+  .wait { visibility: hidden; }        /* keeps its place, so nothing jumps when the picture is ready */
+  @media (max-width: 760px) {
+    main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(38svh, 1fr) auto; }
+    #water { grid-row: 1; min-height: 0; }
+    label { margin-top: 1rem; } section { justify-content: start; } small { margin-top: 1rem; }
+  }
+</style>
+<script type="importmap">{"imports":{"@paper-design/shaders":"../node_modules/@paper-design/shaders/dist/index.js"}}</script>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Hibiscus, steeping</h1>
+    <p>Dried flowers turn hot water red within minutes.<span id="how" class="wait"> Choose how long they stay in, and stir.</span></p>
+    <div id="tools" class="wait">
+      <label for="min"><span>Time in the water</span><output id="out" for="min">3:00 min, crimson</output></label>
+      <input id="min" type="range" min="0" max="8" step="0.25" value="3">
+      <div class="bar"><button id="stir" type="button">Stir</button><button id="pause" type="button">Pause</button></div>
+      <small>An example, not a recipe: the colours are chosen by eye.</small>
+    </div>
+  </section>
+  <div id="water" role="img" aria-label="Red hibiscus colour spreading in folds through hot water"></div>
+</main>
+<script type="module">
+import { grainGradientFragmentShader, getShaderNoiseTexture } from '@paper-design/shaders';
+import { controls, mount, mix, rgba, clamp, still } from '../lib/look.js';
+
+const DRIFT = .32;                 // the water is never quite still
+const STIR = 3.2, REST_PER_S = .9; // one stir, and how fast the water calms
+const DRAW_MIN = 2.2;              // minutes until about two thirds of the colour is out
+const EASE_PER_S = 5;              // the picture follows the slider a little late, as colour does
+const WEAK = ['#eadfdd', '#f3d9d8', '#f6cdd0', '#efb7be'].map(rgba);
+const PINK = ['#fbc3cc', '#f48fa5', '#ec6484', '#dc3f66'].map(rgba);     // a middle stop: mixing pale straight into garnet goes through grey
+const FULL = ['#f47f95', '#e0124e', '#a5062f', '#5a0018'].map(rgba);
+const $ = id => document.getElementById(id);
+const water = $('water'), min = $('min'), out = $('out');
+let m, shown = 0, stir = 0, paused = false, raf = 0, last = 0;
+
+const strength = t => 1 - Math.exp(-t / DRAW_MIN);
+const word = t => t === 0 ? 'clear water' : t < 1 ? 'blush' : t < 2.5 ? 'pink' : t < 5 ? 'crimson' : 'garnet';
+const clock = t => `${Math.floor(t)}:${String(Math.round(t % 1 * 60)).padStart(2, '0')}`;
+function look(t) {
+  const s = strength(t);
+  // the pale end stays pale longest, so there is always water to see the colour in
+  return { u_colorBack: mix(rgba('#eef0ee'), rgba('#f7b3bb'), s ** 1.6), u_colors: s < .45 ? WEAK.map((c, i) => mix(c, PINK[i], s / .45)) : PINK.map((c, i) => mix(c, FULL[i], clamp((s - .45) / .35, 0, 1))),
+    u_softness: .62 + .3 * s, u_intensity: .28 + .3 * s, u_noise: .1 + .12 * s };
+}
+function step(t) {
+  const dt = Math.min(.1, (t - last) / 1000), want = +min.value; last = t;
+  shown = still.matches ? want : want + (shown - want) * Math.exp(-dt * EASE_PER_S);
+  if (Math.abs(shown - want) < .004) shown = want;
+  stir *= Math.exp(-dt * REST_PER_S); if (stir < .01) stir = 0;
+  m.setUniforms(look(shown));
+  m.setSpeed(still.matches ? 0 : (paused ? 0 : DRIFT) + stir);
+  raf = !still.matches && (shown !== want || stir) ? requestAnimationFrame(step) : 0;
+}
+const wake = () => { if (!m) return; if (still.matches) step(performance.now()); else if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+function read() { const t = +min.value; out.textContent = `${clock(t)} min, ${word(t)}`; min.setAttribute('aria-valuetext', out.textContent); }
+function push(v) { stir = Math.min(STIR * 1.6, stir + v); wake(); }
+
+min.addEventListener('input', () => { read(); wake(); });
+$('stir').addEventListener('click', () => push(STIR));
+$('pause').addEventListener('click', e => { paused = !paused; if (paused) stir = 0; e.target.textContent = paused ? 'Play' : 'Pause'; wake(); });
+let from = null;
+water.addEventListener('pointerdown', e => { from = e; });
+addEventListener('pointermove', e => { if (!from) return; push(Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) / 160); from = e; });
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { from = null; });
+const calm = () => { $('stir').hidden = $('pause').hidden = still.matches; wake(); };
+still.addEventListener('change', calm);
+
+const noise = getShaderNoiseTexture();
+noise.decode().then(() => {
+  shown = +min.value;
+  m = mount(water, grainGradientFragmentShader, { ...look(shown), u_colorsCount: 4, u_shape: 1, u_noiseTexture: noise, u_fit: 0, u_scale: 1.5, u_rotation: 152 },
+    { frame: 9000, lost: () => { m = null; controls(false); } });
+  controls(true); read(); calm();
+}).catch(e => { console.warn(e); controls(false); });
+</script>
+</body>
+</html>

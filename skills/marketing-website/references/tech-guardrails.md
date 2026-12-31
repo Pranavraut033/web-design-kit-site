@@ -45,6 +45,10 @@ Take the first that does the job:
      (https://github.com/darkroomengineering/lenis).
    - Three.js (or React Three Fiber in a React project) for 3D.
    - Rive or Lottie for designed vector animation.
+   - Moving gradients, grain, print dots, liquid metal, hand-drawn lines: `ui-interactions`'
+     `references/creative-libraries.md` says which, and how to keep it from looking like everybody's.
+
+   Install the newest version, never one from memory, and read the README that came with it.
 
 Whatever you pick: ask before installing it (the skill's step 5), then ship it from the
 site's own files. Do not add a script, font or media tag that points at another company's

@@ -33,7 +33,7 @@ For web pages, two references back it. Each claim in them is tagged **Verified**
 - `references/ui-ux.md`: hierarchy, spacing, type, WCAG 2.2 contrast and target
   sizes, states, feedback and undo, keyboard patterns (APG), density, polish mistakes,
   and desktop / Tauri specifics. Read §1–3 for step 1, §4 before step 2, §5–7 before
-  step 3, and §8–9 before step 5. Read §10 whenever the app is a Tauri app. Electron
+  step 3, §11 before step 4, and §8–9 before step 5. Read §10 whenever the app is a Tauri app. Electron
   is Chromium and is not covered there.
 
 Prefer a Verified rule over an Assumed one when they conflict. If an Assumed rule
@@ -157,6 +157,8 @@ Go one screen at a time:
 - Use `tabular-nums` for numbers that change.
 - Keep **one primary action per view** and de-emphasise the rest rather than making the primary louder.
 - Use progressive disclosure for rare settings, at most two levels deep.
+- Finish with the small things (ui-ux §11): inner corners that match the outer ones, see-through borders, clean gradients,
+  faded scroll edges, soft icon swaps, product photos blended into the surface. Only where the screen has a place for them.
 
 Screenshot after each screen and compare with the "before" images.
 

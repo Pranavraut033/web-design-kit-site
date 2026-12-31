@@ -1,0 +1,8 @@
+{
+  "name": "looks",
+  "private": true,
+  "description": "Libraries the looks are built with. Run npm install here once to open the demos.",
+  "dependencies": {
+    "@paper-design/shaders": "latest"
+  }
+}

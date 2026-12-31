@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Versions before 0.6.0 were not tagged; their dates are in the commit history.
 
+## [Unreleased]
+
+### Added
+- A guide to free libraries for special looks (gradients, grain, print dots, liquid metal, hand-drawn lines) in `ui-interactions`, with three demos in `looks/`.
+- A weekly check that reports when one of those libraries changes version, licence or stops.
+- Six finishing touches in `ui-builder`: matching inner corners, see-through borders, clean gradients, faded scroll edges, soft icon swaps and blended product photos.
+
+### Changed
+- `ui-interactions` may use a library for a page's main picture, after the owner's yes. Small effects still need none.
+
 ## [0.6.0] - 2026-12-29
 
 ### Breaking Changes

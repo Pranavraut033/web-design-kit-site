@@ -13,6 +13,7 @@ Researched 2026-11-26. Every claim is tagged **Verified** (followed by the sourc
 8. Density, consistency, progressive disclosure
 9. Common polish mistakes
 10. Desktop-app specifics (Tauri 2 / webviews)
+11. Finishing touches (web)
 - Sources
 
 ---
@@ -255,6 +256,25 @@ None of these items cite a single source. Each is tagged.
 - [ ] The window starts hidden and is shown after state restore. **Verified** [TAURI-WSTATE]
 - [ ] The UI is tested in WKWebView, WebView2 and WebKitGTK, in light, dark, Increase Contrast and Reduce Motion modes. **Verified** [TAURI-WV], [HIG-DARK]
 
+## 11. Finishing touches (web)
+
+Six small things that make a finished screen look cared for. Use the ones the screen has a place for, through the tokens and
+shared components, never one element at a time. Checked 2026-12-31: "tried" means seen in Chrome, not in other browsers.
+
+- **Inner corners follow the outer ones.** Inner radius = outer radius − the gap between them: a 24px card with 12px padding holds a 12px image. The same radius on both makes the gap look thicker at the corners. If the sum is 0 or less, the two are too far apart to relate: use the small radius token. `border-radius: calc(var(--radius-card) - var(--pad-card))`. **Assumed** (geometry, tried)
+- **See-through borders.** A border made of the text colour at about 10–15% suits every surface; a fixed grey looks dirty on a coloured one. An element's fill also runs underneath its border, so a border on a white card is simply grey: add `background-clip: padding-box` to let what is behind the card show through. **Verified** [MDN-CLIP] for the fill; the percentages are **Assumed**. Where the border is the only thing marking a control, it still needs 3:1 (§4), so an input keeps its solid one.
+- **Gradients without the grey middle.** Plain CSS mixes hex colours in sRGB, and far-apart colours turn muddy halfway. `linear-gradient(90deg in oklch, …)` keeps the middle vivid, but walks round the colour wheel: blue to pink passes through purple, blue to yellow through bright green (tried). Use `in oklch` for neighbouring hues and `in oklab` for opposite ones, or add a middle colour. Tailwind v4 already uses oklab; `bg-linear-to-r/oklch` switches. **Verified** [MDN-INTERP], [TW-BG] for the syntax. Put a plain gradient on the line before as the fallback. Check text contrast along the whole gradient.
+- **Faded edges on what scrolls.** Fade the content itself with a mask, so it works over any background: `mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent)`, or `mask-b-from-*` in Tailwind v4. **Verified** [MDN-MASK], [TW-MASK]. Fade only a side that has more to show and drop the fade at the end of the list, or the last row looks disabled. The mask also fades focus rings and the scrollbar: give the scroller `scroll-padding` as large as the fade. For a bar floating over content, see `progressive-blur` in `ui-interactions`.
+- **Icons that swap softly.** Copy to check, play to pause: stack both icons in one grid cell so nothing moves, and cross-fade with `opacity` 0↔1, `scale` .8↔1 and `filter: blur(4px)`↔0 over about 180ms. The blur hides the moment when two outlines overlap. **Assumed** (starting values). Both icons are `aria-hidden`; the button's name or a status message says what changed. Reduced motion: swap at once. An icon whose move means something is `animated-state-icon` or `icon-morph` in `ui-interactions`.
+- **Product photos that sit in the page.** A photo on white becomes a white box on a tinted surface. `mix-blend-mode: multiply` on the image, with `isolation: isolate` on its container, turns the white into the surface colour. **Verified** [MDN-BLEND] for the mechanism. It tints the product as well: a white or pale product nearly vanishes (tried), a dark surface swallows everything, and customers may choose by colour. For those, use a cut-out picture with a transparent background.
+
+**Rules**
+- [ ] Every rounded box directly inside a rounded box has the smaller, calculated radius
+- [ ] Each blended photo was looked at in both themes, next to the original
+- [ ] A faded edge disappears when there is nothing more to scroll to
+
+Thanks to [charles.unemployed](https://www.instagram.com/reel/DfxOhZmyLXz/), whose video of design rules prompted this section. The wording, limits and tests are ours.
+
 ---
 
 ## Sources
@@ -290,6 +310,12 @@ None of these items cite a single source. Each is tagged.
 - [MDN-FVN] https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric
 - [MDN-SYSCOLOR] https://developer.mozilla.org/en-US/docs/Web/CSS/system-color
 - [MDN-PRM] https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
+- [MDN-CLIP] https://developer.mozilla.org/en-US/docs/Web/CSS/background-clip
+- [MDN-INTERP] https://developer.mozilla.org/en-US/docs/Web/CSS/color-interpolation-method
+- [MDN-MASK] https://developer.mozilla.org/en-US/docs/Web/CSS/mask-image
+- [MDN-BLEND] https://developer.mozilla.org/en-US/docs/Web/CSS/mix-blend-mode
+- [TW-BG] https://tailwindcss.com/docs/background-image
+- [TW-MASK] https://tailwindcss.com/docs/mask-image
 - [TAURI-WV] https://v2.tauri.app/reference/webview-versions/
 - [TAURI-WIN] https://v2.tauri.app/learn/window-customization/
 - [TAURI-CONF] https://v2.tauri.app/reference/config/
