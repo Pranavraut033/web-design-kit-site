@@ -7,6 +7,7 @@ export const SITE_URL = 'https://webdesignkit.pranavraut.dev/';
 export const SUPPORT = { 'Sponsor on GitHub': 'https://github.com/sponsors/Pranavraut033', 'Support on Ko-fi': 'https://ko-fi.com/pranavraut' };
 export const KIT_REPO = 'Pranavraut033/web-design-kit';
 export const KIT_URL = `https://github.com/${KIT_REPO}`;
+export const DEMOS_URL = 'https://github.com/Pranavraut033/web-design-kit-site/tree/main/demos';   // the code of the demos, in the repository of this website
 
 export const PAGES = { interactions: 'Interactions', effects: 'Effects', about: 'About', 'how-it-was-built': 'How it was built' };   // the menu, the same on every page, in this order
 export type Path = '' | keyof typeof PAGES;   // '' is the home page

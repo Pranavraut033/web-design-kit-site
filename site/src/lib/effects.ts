@@ -2,7 +2,7 @@
 // Node built-ins only, because src/publish.ts and its test read this file with plain Node.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT } from './entries.ts';
+import { fileAt, TEXTS } from './entries.ts';
 
 /** How it lies on a wide screen: over the full width with the words under or over it, beside the words, or upright beside them. */
 export type Shape = 'words-under' | 'words-over' | 'right' | 'left' | 'upright';
@@ -62,7 +62,7 @@ export interface Effect extends Line { name: string; size: string }
 export const STILLS = ['still-wide.webp', 'still-tall.webp'];
 
 export const EFFECTS: Effect[] = LIST.map(line => {
-  const file = (name: string) => join(ROOT, 'scenes', line.id, name);
+  const file = (name: string) => name === 'entry.md' ? join(TEXTS, 'scenes', line.id, name) : fileAt(`scenes/${line.id}/${name}`);
   const missing = ['entry.md', 'demo.html', ...STILLS].filter(name => !existsSync(file(name)));
   if (missing.length) throw new Error(`site/src/lib/effects.ts lists ${line.id}, but scenes/${line.id} has no ${missing.join(', ')}`);
   const entry = readFileSync(file('entry.md'), 'utf8');

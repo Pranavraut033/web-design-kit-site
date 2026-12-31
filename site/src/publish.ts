@@ -5,7 +5,7 @@ import { dirname, extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { EFFECTS, STILLS } from './lib/effects.ts';
-import { entryIds, gallery, movedIds, readEntry, ROOT } from './lib/entries.ts';
+import { entryIds, fileAt, gallery, movedIds, readEntry } from './lib/entries.ts';
 import { LOOKS, lookStill } from './lib/looks.ts';
 import { EXAMPLES, type Example } from './lib/examples.ts';
 import { COUNTER_TOKEN, GOOGLE_FILE, LEGAL_PAGES, PAGES, SITE_NAME, SITE_URL } from './lib/settings.ts';
@@ -65,22 +65,22 @@ const LIBRARY = 'site/node_modules/@paper-design/shaders/', LIBRARY_AT = 'looks/
 const lookPage = (id: string, does: string) => demoPage(`looks/${id}`, does, home('effects', 'All effects'), tell([]) + LOOK_TELLS).replace('../node_modules/@paper-design/shaders/dist/', '../lib/paper-shaders/');
 /** What the scripts of a large effect import only while they run. They all lie beside the demo, so the names are right for the page too. */
 const importedLater = (id: string) => [...new Set(filesOfEffects().filter(file => file.startsWith(`scenes/${id}/`) && /\.(html|m?js)$/.test(file))
-  .flatMap(file => [...readFileSync(join(ROOT, file), 'utf8').matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)].map(m => m[1])))];
+  .flatMap(file => [...readFileSync(fileAt(file), 'utf8').matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)].map(m => m[1])))];
 
 const count = (text: string, part: RegExp) => [...text.matchAll(part)].length;
 const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#x27;');
 
 /** A demo as it goes online: working notes and its empty icon out, icon, facts and links in. The replacements are functions, because $ has a meaning in a replacement text. */
 function demoPage(folder: string, what: string, homeRow: string, first = ''): string {
-  const text = readFileSync(join(ROOT, folder, 'demo.html'), 'utf8').replace(/<!--\s*ponytail:[\s\S]*?-->\n?/g, '').replace(/<link rel="icon" href="data:,">\n?/, '');
+  const text = readFileSync(fileAt(`${folder}/demo.html`), 'utf8').replace(/<!--\s*ponytail:[\s\S]*?-->\n?/g, '').replace(/<link rel="icon" href="data:,">\n?/, '');
   if (count(text, /<\/head>/g) !== 1 || count(text, /<\/body>/g) !== 1) throw new Error(`${folder}/demo.html needs one </head> and one </body>`);
   const about = `<meta name="description" content="${escape(what)} Live demo.">\n<link rel="canonical" href="${SITE_URL}${folder}/demo">\n`;
   return text.replace('<head>', () => '<head>' + first).replace('</title>', () => `: live demo | ${SITE_NAME}</title>`).replace('</head>', () => about + ICON).replace('</body>', () => homeRow);
 }
 
-/** What a script or the page of a large effect asks for by name: other scripts and pictures, as paths from the repository's root. */
+/** What a script or the page of a large effect asks for by name: other scripts and pictures, as published addresses. */
 function asksFor(file: string): string[] {
-  const text = readFileSync(join(ROOT, file), 'utf8'), map = JSON.parse(text.match(/<script type="importmap">(.*?)<\/script>/s)?.[1] ?? '{"imports":{}}').imports as Record<string, string>;
+  const text = readFileSync(fileAt(file), 'utf8'), map = JSON.parse(text.match(/<script type="importmap">(.*?)<\/script>/s)?.[1] ?? '{"imports":{}}').imports as Record<string, string>;
   const near = [...text.matchAll(/^\s*(?:import|export)\b[^;'"]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]\s*\)|<script[^>]*\ssrc="([^"]+)"|\burl\(["']?([\w./-]+)["']?\)|['"]([\w-]+\.webp)['"]/gm)].map(m => m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5]);
   return [...near, ...Object.values(map).filter(to => !to.endsWith('/'))].flatMap(name => name.startsWith('three/addons/') ? [name.replace('three/addons/', 'scenes/lib/addons/')]
     : name === 'three' ? ['scenes/lib/three.module.js'] : [join(dirname(file), name).split(sep).join('/')]);
@@ -93,11 +93,11 @@ function filesOfEffects(): string[] {
   for (const file of found) {   // grows while it is read
     if (!/\.(html|m?js)$/.test(file)) continue;
     for (const next of asksFor(file)) {
-      if (!existsSync(join(ROOT, next))) throw new Error(`${file} needs ${next}, which is missing`);
+      if (!existsSync(fileAt(next))) throw new Error(`${file} needs ${next}, which is missing`);
       found.add(next);
     }
   }
-  const licences = readdirSync(join(ROOT, 'scenes/lib')).filter(name => name.endsWith('LICENSE')).map(name => `scenes/lib/${name}`);
+  const licences = readdirSync(fileAt('scenes/lib')).filter(name => name.endsWith('LICENSE')).map(name => `scenes/lib/${name}`);
   return effectFiles = [...found, ...EFFECTS.flatMap(e => STILLS.map(still => `scenes/${e.id}/${still}`)), ...licences];
 }
 
@@ -108,7 +108,7 @@ const FORGET = `<meta name="robots" content="noindex">
 
 /** An example page as it goes online: a banner with the way back when it is opened on its own, and no storage. The file itself is not changed. */
 function examplePage(file: string, key: string, { sides }: Example): string {
-  const text = readFileSync(join(ROOT, file), 'utf8'), home = '../'.repeat(file.split('/').length - 1);
+  const text = readFileSync(fileAt(file), 'utf8'), home = '../'.repeat(file.split('/').length - 1);
   if (count(text, /<head>/g) !== 1 || count(text, /<body[^>]*>/g) !== 1) throw new Error(`${file} needs one <head> and one <body>`);
   const link = (href: string, name: string) => `<a href="${href}" style="color:inherit;padding:6px 0">${name}</a>`;
   const links = Object.entries(sides).map(([name, address]) => address === file || address === dirname(file) + '/'
@@ -126,10 +126,11 @@ function examplePage(file: string, key: string, { sides }: Example): string {
 /** The path from a folder to a file, written with / on Windows too, like the addresses it is compared with. */
 const pathFrom = (folder: string, file: string) => relative(folder, file).split(sep).join('/');
 
-/** A file or every file under a folder, as paths from the repository's root. */
+/** A file or every file under a folder, as published addresses. */
 function filesIn(path: string): string[] {
-  if (!statSync(join(ROOT, path)).isDirectory()) return [path];
-  return readdirSync(join(ROOT, path), { recursive: true, withFileTypes: true }).filter(f => f.isFile() && f.name !== '.DS_Store').map(f => pathFrom(ROOT, join(f.parentPath, f.name))).sort();
+  const folder = fileAt(path);
+  if (!statSync(folder).isDirectory()) return [path];
+  return readdirSync(folder, { recursive: true, withFileTypes: true }).filter(f => f.isFile() && f.name !== '.DS_Store').map(f => pathFrom('.', join(path, pathFrom(folder, join(f.parentPath, f.name))))).sort();
 }
 
 /** Everything published besides the pages: its address, and either new text or the file in the repository to copy. */
@@ -137,7 +138,8 @@ function publishedFiles(): Map<string, { text: () => string } | { file: string }
   const out: ReturnType<typeof publishedFiles> = new Map();
   const copy = (files: string[]) => files.forEach(file => out.set(file, { file }));
   // Share image, icon and pictures are linked from elsewhere, so they keep their addresses and are not renamed by Astro.
-  copy([`${GOOGLE_FILE}.html`, 'site/share.png', 'site/favicon.svg', ...filesIn('site/compare').filter(f => f.endsWith('.jpg'))]);
+  out.set(`${GOOGLE_FILE}.html`, { file: `site/${GOOGLE_FILE}.html` });
+  copy(['site/share.png', 'site/favicon.svg', ...filesIn('site/compare').filter(f => f.endsWith('.jpg'))]);
   copy([...filesIn('fonts'), ...filesIn('vendor')].filter(f => !f.endsWith('README.md')));
   for (const id of entryIds('demo.html')) out.set(`entries/${id}/demo.html`, { text: () => demoPage(`entries/${id}`, readEntry(id).what, HOME) });
   copy(filesOfEffects());
@@ -222,14 +224,14 @@ export default function publish(): AstroIntegration {
           const found = files.get(name)!;
           response.setHeader('content-type', TYPES[extname(name)] ?? 'application/octet-stream');
           response.setHeader('cache-control', 'no-cache');
-          response.end('text' in found ? found.text() : readFileSync(join(ROOT, found.file)));
+          response.end('text' in found ? found.text() : readFileSync(fileAt(found.file)));
         });
       },
       'astro:build:done': ({ dir, logger }) => {
         const dist = fileURLToPath(dir);
         for (const [name, found] of publishedFiles()) {
           mkdirSync(dirname(join(dist, name)), { recursive: true });
-          if ('text' in found) writeFileSync(join(dist, name), found.text()); else copyFileSync(join(ROOT, found.file), join(dist, name));
+          if ('text' in found) writeFileSync(join(dist, name), found.text()); else copyFileSync(fileAt(found.file), join(dist, name));
         }
         for (const name of FULL_PAGES) {
           const page = join(dist, name + '.html');

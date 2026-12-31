@@ -5,8 +5,6 @@ DECISIONS.md
 /DEVLOG.md
 research/*.md
 !research/brand-list.md
-!research/master-list.md
-!research/open-items.md
 site/mockups/
 .DS_Store
 __pycache__/

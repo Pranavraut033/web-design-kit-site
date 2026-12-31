@@ -1,4 +1,4 @@
-// All eggs. An egg stops working if its demo is reworded: the demos know nothing about it. tools/check_entries.py guards that wording.
+// All eggs. An egg stops working if its demo is reworded: the demos know nothing about it. tools/check_demos.py guards that wording.
 import { calm, finderEl, frames, sheets } from '../shared.ts';
 import { seen, setGeneric } from '../frames.ts';
 import { CAT } from './cat.ts';

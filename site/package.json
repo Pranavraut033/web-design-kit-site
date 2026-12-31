@@ -9,7 +9,7 @@
     "dev": "astro dev --port 4323 --ignore-lock",
     "check": "astro check",
     "build": "astro check && astro build",
-    "test": "node --test --test-concurrency=2 ../tests/site/*.test.mjs"
+    "test": "node --test --test-concurrency=2 tests/*.test.mjs"
   },
   "dependencies": {
     "@paper-design/shaders": "0.0.84",

@@ -3,7 +3,7 @@
 // Not for the browser: it reads the folders, so that a build stops when the two differ.
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT } from './entries.ts';
+import { KIT } from './entries.ts';
 
 export interface Job { name: string; does: string; skill: string }   // the short name for a lamp, what it does, its folder in skills/
 /** One step of "Who does what" on the home page: skills that belong together. */
@@ -40,7 +40,7 @@ export const STEPS: Step[] = [
 ];
 export const JOBS = STEPS.flatMap(s => s.jobs);
 
-const listed = JOBS.map(j => j.skill), folders = readdirSync(join(ROOT, 'skills')).filter(name => existsSync(join(ROOT, 'skills', name, 'SKILL.md')));
+const listed = JOBS.map(j => j.skill), folders = readdirSync(join(KIT, 'skills')).filter(name => existsSync(join(KIT, 'skills', name, 'SKILL.md')));
 const wrong = [
   ...STEPS.filter(s => s.jobs.length > 4).map(s => `"${s.title}" has more than four skills, and the stage has room for four`),
   ...folders.filter(name => !listed.includes(name)).map(name => `skills/${name} is not in the list`),

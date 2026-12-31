@@ -1,7 +1,7 @@
 ---
 // One large effect: its film with the button that opens it (scripts/effects.ts) and the one that stops all films (scripts/films.ts), its name, what to do in it and what it is for.
 import type { Effect, Shape } from '../lib/effects.ts';
-import { KIT_URL } from '../lib/settings.ts';
+import { DEMOS_URL } from '../lib/settings.ts';
 import Film from './Film.astro';
 interface Props { effect: Effect; first: boolean }
 const { effect: e, first } = Astro.props;
@@ -30,7 +30,7 @@ const shape = SHAPES[e.shape], demo = `scenes/${e.id}/demo`;
       </div>
       <div>
         <p class="max-w-[42ch] text-17 leading-text text-pretty text-lit-2">Good for {e.best}</p>
-        <p class="mt-1 flex flex-wrap items-center gap-x-5 text-15 text-lit-2 [&_a]:py-2.5"><span>About {e.size}</span><a href={demo} aria-label={`Own page: ${e.name}`}>Own page</a><a href={`${KIT_URL}/tree/main/scenes/${e.id}`} aria-label={`Code: ${e.name}`}>Code</a></p>
+        <p class="mt-1 flex flex-wrap items-center gap-x-5 text-15 text-lit-2 [&_a]:py-2.5"><span>About {e.size}</span><a href={demo} aria-label={`Own page: ${e.name}`}>Own page</a><a href={`${DEMOS_URL}/scenes/${e.id}`} aria-label={`Code: ${e.name}`}>Code</a></p>
       </div>
     </div>
   </div>

@@ -3,7 +3,7 @@
 // Node built-ins only, because src/publish.ts and its test read this file with plain Node.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT } from './entries.ts';
+import { ROOT, TEXTS } from './entries.ts';
 
 interface Line { id: string; does: string; best: string; alt: string; size: string }   // size: what the browser fetches when it is opened
 const LIST: Line[] = [
@@ -29,7 +29,7 @@ const LIST: Line[] = [
 
 export interface Look extends Line { name: string }
 export const LOOKS: Look[] = LIST.map(line => {
-  const file = join(ROOT, 'looks', line.id, 'entry.md'), name = existsSync(file) && readFileSync(file, 'utf8').match(/^name:\s*(.+?)\s*$/m)?.[1];
+  const file = join(TEXTS, 'looks', line.id, 'entry.md'), name = existsSync(file) && readFileSync(file, 'utf8').match(/^name:\s*(.+?)\s*$/m)?.[1];
   const missing = ['wide', 'tall'].filter(shape => !existsSync(join(ROOT, lookStill(line.id, shape))));
   if (!name || missing.length) throw new Error(`site/src/lib/looks.ts lists ${line.id}, but ${name ? `its ${missing.join(' and ')} picture is missing in site/src/looks` : `looks/${line.id}/entry.md has no name`}`);
   return { ...line, name };

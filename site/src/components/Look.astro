@@ -2,7 +2,7 @@
 // A demo made with a library: its picture with the button that opens it (scripts/effects.ts), its name, what to do in it and what it is for.
 import type { ImageMetadata } from 'astro';
 import type { Look } from '../lib/looks.ts';
-import { KIT_URL } from '../lib/settings.ts';
+import { DEMOS_URL } from '../lib/settings.ts';
 interface Props { look: Look }
 const { look: l } = Astro.props, demo = `looks/${l.id}/demo`;
 const still = import.meta.glob<ImageMetadata>('../looks/*-tall.webp', { eager: true, import: 'default' })[`../looks/${l.id}-tall.webp`];
@@ -15,5 +15,5 @@ const still = import.meta.glob<ImageMetadata>('../looks/*-tall.webp', { eager: t
   <h3 class="mt-5 mb-2 text-22 leading-tight font-bold text-lit" id={`${l.id}-h`}>{l.name}</h3>
   <p class="max-w-[42ch] text-17 leading-text text-pretty text-lit">{l.does}</p>
   <p class="mt-2 max-w-[42ch] text-15 leading-text text-pretty text-lit-2">Good for {l.best}</p>
-  <p class="mt-1 flex flex-wrap items-center gap-x-5 text-15 text-lit-2 [&_a]:py-2.5"><span>About {l.size}</span><a href={demo} aria-label={`Own page: ${l.name}`}>Own page</a><a href={`${KIT_URL}/tree/main/looks/${l.id}`} aria-label={`Code: ${l.name}`}>Code</a></p>
+  <p class="mt-1 flex flex-wrap items-center gap-x-5 text-15 text-lit-2 [&_a]:py-2.5"><span>About {l.size}</span><a href={demo} aria-label={`Own page: ${l.name}`}>Own page</a><a href={`${DEMOS_URL}/looks/${l.id}`} aria-label={`Code: ${l.name}`}>Code</a></p>
 </section>

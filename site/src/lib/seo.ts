@@ -2,7 +2,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { EFFECTS } from './effects.ts';
-import { ROOT, type Group, type Sheet } from './entries.ts';
+import { fileAt, ROOT, TEXTS, type Group, type Sheet } from './entries.ts';
 import { JOBS } from './jobs.ts';
 import { AUTHOR, AUTHOR_GITHUB, AUTHOR_URL, SITE_NAME, SITE_URL, type Path } from './settings.ts';
 
@@ -11,8 +11,8 @@ export const AGENTS = 655, DAYS = 9;
 
 /** The day the content last changed, not the day of the build; code in lib/ and scripts/ does not count. It comes from file times, which git does not keep: a new clone shows the day it was made. */
 export function lastChanged(): Date {
-  const times = ['entries', 'site/src/pages', 'site/src/layouts', 'site/src/components'].flatMap(folder =>
-    readdirSync(join(ROOT, folder), { withFileTypes: true, recursive: true }).filter(f => f.isFile() && !f.name.startsWith('.')).map(f => statSync(join(f.parentPath, f.name)).mtimeMs));
+  const times = [join(TEXTS, 'entries'), fileAt('entries'), ...['pages', 'layouts', 'components'].map(name => join(ROOT, 'site/src', name))].flatMap(folder =>
+    readdirSync(folder, { withFileTypes: true, recursive: true }).filter(f => f.isFile() && !f.name.startsWith('.')).map(f => statSync(join(f.parentPath, f.name)).mtimeMs));
   return new Date(times.reduce((a, b) => Math.max(a, b)));
 }
 
