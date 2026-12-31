@@ -9,7 +9,9 @@ import { browser, DIST, home, noPicture, open, phone } from './chrome.mjs';
 
 const state = page => page.evaluate(() => ({ open: document.querySelector('#live').open, frames: document.querySelectorAll('iframe').length, left: document.querySelector('.live-view').children.length, at: document.activeElement.dataset.effect }));
 const shut = at => ({ open: false, frames: 0, left: 1, at });
-const closed = async (page, id) => { await page.waitForTimeout(400); assert.deepEqual(await state(page), shut(`scenes/${id}/demo`)); assert.equal(new URL(page.url()).pathname, '/effects'); };
+// The view tells a moment late that it was closed, on a slow computer later than that.
+const gone = async page => { await page.waitForFunction(() => !document.querySelector('.live-view iframe'), null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(400); };
+const closed = async (page, id) => { await gone(page); assert.deepEqual(await state(page), shut(`scenes/${id}/demo`)); assert.equal(new URL(page.url()).pathname, '/effects'); };
 // A stand-in for the demos, so that these tests do not hang on the graphics chip.
 const LIVE = '<!doctype html><main class="ready"><canvas></canvas><button>In here</button></main>';
 const standIn = (page, body = LIVE) => page.route('**/scenes/*/demo', r => r.fulfill({ contentType: 'text/html', body }));
@@ -166,7 +168,7 @@ test('the demos made with a library open in the same view, run there, and leave 
       const part = page.locator(`#${id}`); await part.scrollIntoViewIfNeeded(); assert.equal(await part.locator('h3').textContent(), name); assert.ok((await part.innerText()).includes(`About ${size}`));
       await part.locator('[data-effect]').click(); await page.waitForSelector('.live iframe.ready', { timeout: 20_000 });
       assert.match(await page.locator('.live img').evaluate(i => i.currentSrc), new RegExp(`/looks/${id}/still-${options === phone ? 'tall' : 'wide'}\\.webp$`));
-      assert.ok(await page.frameLocator('.live iframe').locator('main canvas').count()); await page.keyboard.press('Escape'); await page.waitForTimeout(400); assert.deepEqual(await state(page), shut(`looks/${id}/demo`));
+      assert.ok(await page.frameLocator('.live iframe').locator('main canvas').count()); await page.keyboard.press('Escape'); await gone(page); assert.deepEqual(await state(page), shut(`looks/${id}/demo`));
     }
     assert.deepEqual(asked.filter(a => /node_modules|^https?:/.test(a)), []); assert.deepEqual(page.faults, []);
   }

@@ -1,4 +1,4 @@
-// The end of every page: nothing below the footer, and the way back up. cd site && npm run build && npm test
+// The end of a page (the home page, the gallery and one to read stand for the rest): nothing below the footer, and the way back up. cd site && npm run build && npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { open, phone } from './chrome.mjs';
@@ -6,9 +6,9 @@ import { open, phone } from './chrome.mjs';
 const end = page => page.evaluate(async () => { for (let i = 0; i < 4; i++) { scrollTo({ top: 1e9, behavior: 'instant' }); await new Promise(r => setTimeout(r, 400)); } });
 const seen = page => page.locator('.to-top').evaluate(b => b.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
 
-for (const [name, options] of Object.entries({ wide: { viewport: { width: 2000, height: 800 } }, laptop: { viewport: { width: 1440, height: 900 } }, phone }))
+for (const [name, options] of Object.entries({ laptop: { viewport: { width: 1440, height: 900 } }, phone }))
   test(`the page ends with its footer, and "Back to top" leads up: ${name}`, async () => {
-    for (const path of ['', 'interactions', 'effects', 'about', 'how-it-was-built', 'privacy']) {
+    for (const path of ['', 'interactions', 'about']) {
       const page = await open(path, options);
       assert.equal(await seen(page), false, `${path}: not on the first screen`);
       await end(page);

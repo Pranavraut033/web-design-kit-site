@@ -62,14 +62,14 @@ To change the line "Pickiest in the room.":
 - "The kit on its own site" on "How it was built" shows the home page itself (`src/pages/home-now.astro`), so it is never out of date. The two older versions beside it are copies in `../demos/examples/kit-site/`.
 - `src/publish.ts`: demos, examples, fonts, host settings, the visitor counter and the check at the end of a build.
 - `share.png`, `favicon.svg`, `compare/`: published as `/site/...`, because other sites link to them there.
-- `tests/`: the tests. `tools/share_image.ts` takes the share picture.
+- `tests/`: the tests. `gallery`, `tour` and `lamps` test the stage and share `shared.mjs`. `open()` in `chrome.mjs` waits until the page has settled, so do not add a pause after it. `tools/share_image.ts` takes the share picture.
 
 Three traps:
 - The build folds `animation-timeline: scroll()` into the `animation` shorthand when that holds only plain values, and Chrome ignores the result. It works in `npm run dev` and not in the built site. A variable in the shorthand prevents it (`.to-top` in `styles/article.css`), so look at scroll-driven effects in a build.
 - Something in 3D at the distance of the eye (`translateZ` as large as `perspective`) is endlessly high for the browser and makes the page longer, at some window sizes only. `overflow-y: clip` on a parent stops that (`styles/wall.css`).
 - An element that gets `display: none` while the page scrolls smoothly can stop the scroll. Hide it with `visibility`.
 
-The full test run takes about ten minutes. To go faster, build once and run the test files side by side in groups, with `stage`, `lamps` and `lever` in different groups: together those three alone take over ten minutes.
+To run all tests faster, build once and run the test files side by side in the five groups of `.github/workflows/test.yml`, not more than two or three at a time: much in them is timed, and a busy computer fails them. Run what failed once more on its own before you believe it.
 
 The gallery has no hero, no steps and no Manbun, but runs the same `scripts/lamps/`. A number that is not one there makes the page give up its picture without an error (`nolight` on `<html>`), so open `/interactions` too after a change to the lamps.
 

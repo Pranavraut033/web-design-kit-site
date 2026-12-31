@@ -101,7 +101,11 @@ test('the generic look: it shuts its eyes until that is over', async () => {
   await page.evaluate(() => document.querySelector('.meet').scrollIntoView({ behavior: 'instant' })); await arrived(page);
   /** How far the lids cover the eyes, 0 to 1. */
   const shut = () => page.evaluate(up => Math.min(...[...document.querySelectorAll(`${up} path[fill="#EBB07C"]`)].map(lid => { const eye = lid.parentNode.firstChild.getBoundingClientRect(); return (lid.getBoundingClientRect().bottom - eye.top) / eye.height; })), UP);
-  await page.waitForTimeout(9000); for (let n = 0; n < 4; n++) { assert.ok(await shut() > 0.85, 'an eye is open'); await page.waitForTimeout(500); }
-  await page.keyboard.press('Escape'); await page.waitForTimeout(3500);
-  const open2 = []; for (let n = 0; n < 6; n++) { open2.push(await shut()); await page.waitForTimeout(150); } assert.ok(Math.min(...open2) < 0.7, 'it still does not look'); assert.deepEqual(page.faults, []);
+  // Shut four looks in a row, so not a blink. A slow computer plays all of it more slowly.
+  let times = 0; for (const end = Date.now() + 30000; times < 4 && Date.now() < end; await page.waitForTimeout(500)) times = await shut() > 0.85 ? times + 1 : 0;
+  assert.equal(times, 4, 'an eye is open');
+  await page.waitForTimeout(2000); assert.ok(await shut() > 0.85, 'it looks again');
+  await page.keyboard.press('Escape');
+  let looks = false; for (const end = Date.now() + 12000; !looks && Date.now() < end; await page.waitForTimeout(150)) looks = await shut() < 0.7;
+  assert.ok(looks, 'it still does not look'); assert.deepEqual(page.faults, []);
 });

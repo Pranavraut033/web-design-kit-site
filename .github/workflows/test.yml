@@ -51,8 +51,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # lamps and lever take longest, so each has a machine of its own.
-        files: [lamps, lever, stage manbun, effects pages welcome, publish end demo-heights]
+        # Five groups of about the same length: GitHub runs no more than five Macs at once. After adding a slow test, look at the times and even them out.
+        files: [gallery end, lamps stage demo-heights publish, tour lever, pages welcome, effects manbun]
     name: site (${{ matrix.files }})
     steps:
       - uses: actions/checkout@v7

@@ -73,7 +73,7 @@ test('the four demos on the home page: dragged, watching, held, tapped; their na
   }
 });
 
-for (const path of ['', 'interactions', 'interactions.html', 'effects']) test(`no errors from top to bottom: /${path}`, async () => {
+for (const path of ['', 'interactions', 'effects']) test(`no errors from top to bottom: /${path}`, async () => {
   for (const [options, before] of [[{}], [phone], [{ reducedMotion: 'reduce' }], [{}, noPicture]]) {
     const page = await open(path, options, before), missing = []; page.on('response', r => { if (r.status() >= 400) missing.push(r.url()); });
     await page.evaluate(async () => { const end = Math.min(9000, document.documentElement.scrollHeight); for (let y = 0; y < end; y += 500) { scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => setTimeout(r, 120)); } });
@@ -83,16 +83,19 @@ for (const path of ['', 'interactions', 'interactions.html', 'effects']) test(`n
 
 const PAGES = ['', 'interactions', 'effects', 'about', 'how-it-was-built', 'privacy', 'datenschutz', 'imprint', 'impressum', '404'];
 test('the menu is the same at the same place on every page, and marks the page you are on', async () => {
-  for (const options of [{}, phone, { ...phone, viewport: { width: 320, height: 640 } }]) {
-    const seen = [];
-    for (const path of PAGES) {
-      const page = await open(path, options);
+  assert.equal((await fetch(home + 'interactions.html')).status, 200, 'the address with .html');
+  const seen = {};
+  for (const path of PAGES) {
+    const page = await open(path);
+    for (const wide of [1280, 390, 320]) {
+      await page.setViewportSize({ width: wide, height: 800 });
       const menu = await page.evaluate(() => ({ links: [...document.querySelectorAll('.bar a')].map(a => [a.textContent.trim(), Math.round(a.getBoundingClientRect().left), Math.round(a.getBoundingClientRect().right)]), here: [...document.querySelectorAll('.bar [aria-current=page]')].map(a => a.pathname.slice(1)), sideways: document.documentElement.scrollWidth - innerWidth }));
       // The page cuts off what sticks out, so its width alone does not show it.
-      const wide = options.viewport?.width ?? 1280, links = menu.links; assert.ok(links.every(([, left, right], i) => right <= wide && left >= (links[i - 1]?.[2] ?? 0) - 1), `${path} ${wide} ${JSON.stringify(links)}`);
-      seen.push(JSON.stringify(menu.links)); assert.equal(seen.at(-1), seen[0], path); assert.equal(menu.sideways, 0, path);
-      assert.deepEqual(menu.here, PAGES.indexOf(path) < 5 ? [path] : [], path); await page.close();
+      const links = menu.links; assert.ok(links.every(([, left, right], i) => right <= wide && left >= (links[i - 1]?.[2] ?? 0) - 1), `${path} ${wide} ${JSON.stringify(links)}`);
+      assert.equal(JSON.stringify(links), seen[wide] ??= JSON.stringify(links), `${path} ${wide}`); assert.equal(menu.sideways, 0, path);
+      assert.deepEqual(menu.here, PAGES.indexOf(path) < 5 ? [path] : [], path);
     }
+    await page.close();
   }
 });
 

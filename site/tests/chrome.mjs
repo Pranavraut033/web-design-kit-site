@@ -26,13 +26,19 @@ test.after(async () => { await browser.close(); server.close(); });
 test.afterEach(() => Promise.all(browser.contexts().map(c => c.close())));   // a page left open keeps drawing its stage and slows the next test
 
 export const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+// The picture of the stage is there, if the page has one, and the page has kept its height and its place for 300 ms.
+const settled = page => page.waitForFunction(() => {
+  const root = document.documentElement, world = document.querySelector('.world'), now = [scrollY, root.scrollHeight].join();
+  if (window.wasAt?.[0] !== now) window.wasAt = [now, performance.now()];
+  return (!world || root.matches('.nolight') || world.matches('.on')) && document.fonts.status === 'loaded' && performance.now() - wasAt[1] > 300;
+}, null, { polling: 50, timeout: 15000 });
 // Opens a page of the site. Requests to other hosts are blocked and errors on the page are collected in page.faults.
 export const open = async (path = '', options = {}, before) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, ...options });
   page.faults = []; page.on('pageerror', e => page.faults.push(e.message));
   await page.route(u => u.hostname !== '127.0.0.1', r => r.abort());
   if (before) await page.addInitScript(before);
-  await page.goto(home + path); await page.waitForTimeout(1500);
+  await page.goto(home + path); if (options.javaScriptEnabled !== false) await settled(page);
   return page;
 };
 export const noPicture = () => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest); }; };
