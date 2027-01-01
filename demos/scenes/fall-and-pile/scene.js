@@ -339,9 +339,9 @@ function loop(now) {
   const gap = last ? (now - last) / 1000 : STEP; last = now;
   if (gaps.length < 40 && gap > .002) { gaps.push(gap); if (gaps.length === 40) every = Math.max(1, Math.floor(1 / gaps.sort((a, b) => a - b)[12] / 60 + .05)); }
   if (!done()) { spare += Math.min(gap, LONGEST_FRAME); while (spare >= STEP) { step(); spare -= STEP; } }
-  if (++tick % every === 0) { if (place(done() ? 1 : spare / STEP)) { if (pace.low && view.scale === 1) { view.scale = now < pace.until ? pace.low : 1; pace.low = 0; if (view.scale < 1) frame(); } fresh(); } if (still < SETTLE_FRAMES) draw(); pace(now); }
+  if (++tick % every === 0) { if (place(done() ? 1 : spare / STEP)) { if (pace.low && view.scale === 1) { view.scale = now < pace.until ? pace.low : 1; pace.low = 0; if (view.scale < 1) frame(); } fresh(); } pace(now); if (still < SETTLE_FRAMES) draw(); }   // pace first: a new size clears the canvas, so a draw has to follow it
   report();
-  if (done() && still >= SETTLE_FRAMES && view.scale < 1) { pace.low = view.scale; pace.until = now + 30000; pace.at = pace.before = 0; view.scale = 1; frame(); }   // at rest there is time for the sharp picture
+  if (done() && still >= SETTLE_FRAMES && view.scale < 1) { pace.low = view.scale; pace.until = now + 30000; pace.at = pace.before = 0; view.scale = 1; frame(); draw(); }   // at rest there is time for the sharp picture
   if (done() && still >= SETTLE_FRAMES) { spare = 0; pace.at = 0; waiters.splice(0).forEach((f) => f()); return; }
   id = requestAnimationFrame(loop);
 }
